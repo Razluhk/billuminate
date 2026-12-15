@@ -14,8 +14,8 @@
 
 declare(strict_types=1);
 
-use ERechnungLeserTests\Golden;
-use OCA\ERechnungLeser\Service\InvoiceReader;
+use FilesteadInvoicesTests\Golden;
+use OCA\FilesteadInvoices\Service\InvoiceReader;
 
 $reader = new InvoiceReader();
 $filter = (string)getenv('ERL_GOLDEN_FILTER');

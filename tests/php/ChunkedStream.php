@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace ERechnungLeserTests;
+namespace FilesteadInvoicesTests;
 
 /**
  * A stream that hands out at most 8 KB per read, like Nextcloud's storage

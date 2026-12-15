@@ -30,9 +30,9 @@ declare(strict_types=1);
  * result: no PHP error of any other kind.
  */
 
-use ERechnungLeserTests\PdfTools;
-use OCA\ERechnungLeser\Service\PdfExtractor;
-use OCA\ERechnungLeser\Service\ReaderException;
+use FilesteadInvoicesTests\PdfTools;
+use OCA\FilesteadInvoices\Service\PdfExtractor;
+use OCA\FilesteadInvoices\Service\ReaderException;
 
 $hExtractor = new PdfExtractor();
 $hMiB = 1024 * 1024;

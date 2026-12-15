@@ -31,8 +31,8 @@ for need in "$ROOT/tools/pdf-oracle/vendor/autoload.php" "$ROOT/tools/pdf-oracle
 done
 
 rm -rf "$STAGE"
-mkdir -p "$STAGE/erechnung_leser" "$STAGE/oracle"
-cp -r "$ROOT/erechnung_leser/lib" "$STAGE/erechnung_leser/lib"
+mkdir -p "$STAGE/filestead_invoices" "$STAGE/oracle"
+cp -r "$ROOT/filestead_invoices/lib" "$STAGE/filestead_invoices/lib"
 cp -r "$ROOT/tools/pdf-oracle/vendor" "$ROOT/tools/pdf-oracle/old" "$STAGE/oracle/"
 cp "$ROOT/scripts/pdf-oracle-compare.php" "$STAGE/compare.php"
 cp -r "$ROOT/tools/pdf-corpus" "$STAGE/corpus"

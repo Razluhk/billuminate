@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use ERechnungLeserTests\PdfTools;
-use OCA\ERechnungLeser\Service\Detector;
-use OCA\ERechnungLeser\Service\PdfExtractor;
-use OCA\ERechnungLeser\Service\ReaderException;
-use OCA\ERechnungLeser\Service\XmlLoader;
+use FilesteadInvoicesTests\PdfTools;
+use OCA\FilesteadInvoices\Service\Detector;
+use OCA\FilesteadInvoices\Service\PdfExtractor;
+use OCA\FilesteadInvoices\Service\ReaderException;
+use OCA\FilesteadInvoices\Service\XmlLoader;
 
 $extractor = new PdfExtractor();
 $detector = new Detector();

@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Razluhk
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>filestead_invoices</id>
+    <name>Filestead Invoices</name>
+    <name lang="de">Filestead E-Rechnung</name>
+    <summary>Shows received e-invoices (XRechnung, ZUGFeRD, Factur-X) in readable form</summary>
+    <summary lang="de">Zeigt empfangene E-Rechnungen (XRechnung, ZUGFeRD, Factur-X) lesbar an</summary>
+    <description><![CDATA[
+Open an e-invoice in Nextcloud Files and see at once what it says: seller and
+buyer, invoice number and due date, lines, VAT, the amount due and the bank
+details. The app reads XRechnung (XML) and PDFs with an embedded ZUGFeRD 2 or
+Factur-X invoice.
+
+* "Show e-invoice" appears only on files that really contain an invoice;
+  every other XML file opens as before. An XML invoice opens with a click. A
+  PDF keeps opening as a PDF and offers the invoice view in its menu.
+* Display only: the app does not check an invoice against the XRechnung
+  rules, changes no file and archives nothing.
+* Everything happens on your own server. No Java, no external service.
+* An invoice comes from outside, so it is treated with care: the page is built
+  on the server without any script and shown in a sealed frame that has no
+  access to your Nextcloud session.
+* Readable on a phone, in the light and the dark theme, in English and German.
+
+Limits: ZUGFeRD 1.0 is recognised and named, but not displayed. Attachments
+of an invoice are listed, not opened. The page shows up to 5000 lines. The
+Viewer app, which is part of Nextcloud, has to be enabled.
+
+For those who know the formats: UBL 2.1 invoice and credit note, UN/CEFACT CII
+D16B; the fields follow the mapping of the official KoSIT visualization.
+]]></description>
+    <description lang="de"><![CDATA[
+Öffnen Sie eine E-Rechnung in Nextcloud Dateien und sehen Sie sofort, was
+darin steht: Verkäufer und Käufer, Rechnungsnummer und Fälligkeit, Positionen,
+Umsatzsteuer, Zahlbetrag und Bankverbindung. Die App liest XRechnung (XML)
+und PDFs mit eingebetteter ZUGFeRD-2- oder Factur-X-Rechnung.
+
+* „E-Rechnung anzeigen“ erscheint nur bei Dateien, die wirklich eine Rechnung
+  enthalten; jede andere XML-Datei öffnet wie bisher. Eine XML-Rechnung öffnet
+  mit einem Klick. Eine PDF öffnet weiter als PDF und bietet die
+  Rechnungsansicht in ihrem Menü an.
+* Nur Anzeige: Die App prüft eine Rechnung nicht gegen die XRechnung-Regeln,
+  verändert keine Datei und archiviert nichts.
+* Alles geschieht auf Ihrem eigenen Server. Kein Java, kein externer Dienst.
+* Eine Rechnung kommt von außen und wird deshalb vorsichtig behandelt: Die
+  Seite entsteht auf dem Server ganz ohne Skripte und wird in einem
+  abgeschotteten Rahmen gezeigt, der keinen Zugriff auf Ihre
+  Nextcloud-Sitzung hat.
+* Lesbar am Handy, im hellen und im dunklen Design, auf Deutsch und Englisch.
+
+Grenzen: ZUGFeRD 1.0 wird erkannt und benannt, aber nicht angezeigt. Anlagen
+einer Rechnung werden aufgelistet, nicht geöffnet. Die Seite zeigt bis zu
+5000 Positionen. Die Viewer-App, die zu Nextcloud gehört, muss aktiviert sein.
+
+Für alle, die die Formate kennen: UBL 2.1 Rechnung und Gutschrift, UN/CEFACT
+CII D16B; die Felder folgen der Zuordnung der offiziellen
+KoSIT-Visualisierung.
+]]></description>
+    <version>1.1.0</version>
+    <licence>AGPL-3.0-or-later</licence>
+    <author>Razluhk</author>
+    <namespace>FilesteadInvoices</namespace>
+    <category>files</category>
+    <category>office</category>
+    <website>https://github.com/Razluhk/filestead-invoices</website>
+    <bugs>https://github.com/Razluhk/filestead-invoices/issues</bugs>
+    <repository type="git">https://github.com/Razluhk/filestead-invoices.git</repository>
+    <screenshot>https://raw.githubusercontent.com/Razluhk/filestead-invoices/main/docs/screenshots/viewer-hell.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Razluhk/filestead-invoices/main/docs/screenshots/viewer-dunkel.png</screenshot>
+    <dependencies>
+        <php min-version="8.2"/>
+        <nextcloud min-version="33" max-version="35"/>
+    </dependencies>
+</info>

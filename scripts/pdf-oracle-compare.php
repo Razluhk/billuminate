@@ -12,7 +12,7 @@
  *
  *   php pdf-oracle-compare.php <root> <pdf>
  *
- * <root> holds erechnung_leser/lib (the app) and oracle/ (vendor + old/).
+ * <root> holds filestead_invoices/lib (the app) and oracle/ (vendor + old/).
  * Prints one line: STATUS <tab> file <tab> details.
  */
 
@@ -27,7 +27,7 @@ if ($root === null || $file === null) {
 require_once $root . '/oracle/vendor/autoload.php';
 spl_autoload_register(static function (string $class) use ($root): void {
     $map = [
-        'OCA\\ERechnungLeser\\' => $root . '/erechnung_leser/lib/',
+        'OCA\\FilesteadInvoices\\' => $root . '/filestead_invoices/lib/',
         'ERLOracle\\Old\\' => $root . '/oracle/old/',
     ];
     foreach ($map as $prefix => $dir) {
@@ -41,8 +41,8 @@ spl_autoload_register(static function (string $class) use ($root): void {
     }
 });
 
-use OCA\ERechnungLeser\Service\PdfExtractor;
-use OCA\ERechnungLeser\Service\ReaderException;
+use OCA\FilesteadInvoices\Service\PdfExtractor;
+use OCA\FilesteadInvoices\Service\ReaderException;
 
 ini_set('memory_limit', '512M');
 $bytes = (string)file_get_contents($file);

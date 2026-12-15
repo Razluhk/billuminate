@@ -5,9 +5,9 @@
 # Generates the PHP field mapping tables of the readers from the KoSIT
 # XRechnung visualization stylesheets (tools/vis/xsl, Apache-2.0):
 #
-#   ubl-invoice-xr.xsl     -> erechnung_leser/lib/Reader/Mapping/UblInvoiceMap.php
-#   ubl-creditnote-xr.xsl  -> erechnung_leser/lib/Reader/Mapping/UblCreditNoteMap.php
-#   cii-xr.xsl             -> erechnung_leser/lib/Reader/Mapping/CiiMap.php
+#   ubl-invoice-xr.xsl     -> filestead_invoices/lib/Reader/Mapping/UblInvoiceMap.php
+#   ubl-creditnote-xr.xsl  -> filestead_invoices/lib/Reader/Mapping/UblCreditNoteMap.php
+#   cii-xr.xsl             -> filestead_invoices/lib/Reader/Mapping/CiiMap.php
 #
 # The stylesheets are XSLT 2.0 and cannot run in PHP. Almost all of their
 # templates follow two fixed shapes, though: a group template (BG-n) that
@@ -29,7 +29,7 @@ from lxml import etree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 XSL_DIR = os.path.join(ROOT, 'tools', 'vis', 'xsl')
-OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'erechnung_leser', 'lib', 'Reader', 'Mapping')
+OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'filestead_invoices', 'lib', 'Reader', 'Mapping')
 X = '{http://www.w3.org/1999/XSL/Transform}'
 XR = '{urn:ce.eu:en16931:2017:xoev-de:kosit:standard:xrechnung-1}'
 
@@ -231,7 +231,7 @@ def generate(xsl_name, class_name):
         '',
         'declare(strict_types=1);',
         '',
-        'namespace OCA\\ERechnungLeser\\Reader\\Mapping;',
+        'namespace OCA\\FilesteadInvoices\\Reader\\Mapping;',
         '',
         f'final class {class_name} {{',
         f'    public const ROOT_MATCH = {php(root_match)};',

@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use ERechnungLeserTests\ChunkedStream;
-use ERechnungLeserTests\PdfTools;
-use OCA\ERechnungLeser\Service\Detector;
-use OCA\ERechnungLeser\Service\InvoiceSource;
-use OCA\ERechnungLeser\Service\ReaderException;
+use FilesteadInvoicesTests\ChunkedStream;
+use FilesteadInvoicesTests\PdfTools;
+use OCA\FilesteadInvoices\Service\Detector;
+use OCA\FilesteadInvoices\Service\InvoiceSource;
+use OCA\FilesteadInvoices\Service\ReaderException;
 
 $source = new InvoiceSource();
 

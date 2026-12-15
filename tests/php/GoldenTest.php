@@ -10,7 +10,7 @@
 
 declare(strict_types=1);
 
-use ERechnungLeserTests\Golden;
+use FilesteadInvoicesTests\Golden;
 
 $goldenFiles = glob(TESTS_ROOT . '/golden/*.xr.xml') ?: [];
 check(count($goldenFiles) === 106, 'golden directory holds 106 files (86 testsuite + 14 visualization edge cases + 1 Mustangproject PDF + 5 generated sample PDFs) (found ' . count($goldenFiles) . ')');

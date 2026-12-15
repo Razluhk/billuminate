@@ -2,10 +2,10 @@
 # SPDX-FileCopyrightText: 2026 Razluhk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Deploys the erechnung_leser app to the local test station (:8082).
+# Deploys the filestead_invoices app to the local test station (:8082).
 #
 # Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/erechnung-leser/scripts/deploy-station.sh
+#   wsl -d Ubuntu -- bash /mnt/f/Programme/filestead-invoices/scripts/deploy-station.sh
 #
 # Copies the runtime parts of the app (include list, as in the store package)
 # to custom_apps, enables it, runs the upgrade when the version changed and
@@ -17,7 +17,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP=erechnung_leser
+APP=filestead_invoices
 CONTAINER="${CONTAINER:-nextcloud-test-app}"
 STAGE=/tmp/erl-deploy
 TARGET=/var/www/html/custom_apps/$APP
