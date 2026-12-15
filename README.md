@@ -69,13 +69,10 @@ on your own server.
 
 ## Installation
 
-From the Nextcloud App Store: <https://apps.nextcloud.com/apps/erechnung_leser>,
-or in your Nextcloud under Apps, category Files.
-
-By hand: download `erechnung_leser-<version>.tar.gz` from the
-[releases](https://github.com/Razluhk/erechnung_leser/releases), unpack it
-into the `apps` or `custom_apps` directory of your Nextcloud and enable the
-app:
+The app is not listed in the Nextcloud App Store yet, and there is no packaged
+release yet. Install it from this repository: copy the `erechnung_leser`
+folder (it holds the complete app, including the built script) into the `apps`
+or `custom_apps` directory of your Nextcloud and enable the app:
 
 ```
 occ app:enable erechnung_leser
@@ -156,7 +153,7 @@ and pikepdf; set `PYTHON` if your interpreter is not `py -3.11`.
 ## Feedback
 
 Please report an invoice that is displayed wrongly or not at all in the
-[issue tracker](https://github.com/Razluhk/erechnung_leser/issues). Do not
+[issue tracker](https://github.com/Razluhk/erechnung-leser/issues). Do not
 attach a real invoice: remove names, addresses and bank details first, or
 describe which field is affected.
 
