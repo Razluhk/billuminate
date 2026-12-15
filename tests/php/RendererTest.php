@@ -1,0 +1,314 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+use OCA\ERechnungLeser\Model\InvoiceModel;
+use OCA\ERechnungLeser\Model\Node;
+use OCA\ERechnungLeser\Service\Format;
+use OCA\ERechnungLeser\Service\HtmlRenderer;
+use OCA\ERechnungLeser\Service\InvoiceReader;
+use OCA\ERechnungLeser\Service\OutputGuard;
+use OCA\ERechnungLeser\Service\Translator;
+
+$german = Translator::fromJsonFile(APP_ROOT . '/l10n/de.json', 'de');
+$english = Translator::english();
+$reader = new InvoiceReader();
+$guard = new OutputGuard();
+
+// Every fixture renders, in both languages and both themes, and passes the
+// output guard.
+$failed = [];
+$slowest = [0.0, ''];
+foreach ([...glob(TESTS_ROOT . '/fixtures/ubl/*.xml'), ...glob(TESTS_ROOT . '/fixtures/cii/*.xml')] as $file) {
+    $model = $reader->read((string)file_get_contents($file));
+    foreach ([[$german, 'light'], [$english, 'dark']] as [$tr, $theme]) {
+        $start = microtime(true);
+        $html = (new HtmlRenderer($tr))->render($model, ['name' => basename($file)], $theme);
+        $ms = (microtime(true) - $start) * 1000;
+        if ($ms > $slowest[0]) {
+            $slowest = [$ms, basename($file)];
+        }
+        try {
+            $guard->check($html);
+        } catch (\RuntimeException $e) {
+            $failed[] = basename($file) . " ({$theme}): " . $e->getMessage();
+        }
+    }
+}
+check($failed === [], 'all 106 fixtures render and pass the output guard in de/light and en/dark' . ($failed === [] ? '' : ': ' . implode('; ', array_slice($failed, 0, 5))));
+check($slowest[0] < 200, sprintf('slowest render %s took %.0f ms', $slowest[1], $slowest[0]));
+
+// The German page: banner, sections, formatted values.
+$source = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml');
+$model = $reader->read($source);
+$html = (new HtmlRenderer($german))->render($model, ['name' => '01.01a-INVOICE_ubl.xml'], 'light');
+check(str_contains($html, 'Anzeige, keine Prüfung. Quelle: 01.01a-INVOICE_ubl.xml, UBL Invoice, urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0'),
+    'banner names display-only, file, syntax and specification');
+foreach (['id="overview"', 'id="lines"', 'id="supplements"', 'id="attachments"', 'href="#lines"'] as $needle) {
+    check(str_contains($html, $needle), "page has {$needle}");
+}
+check(str_contains($html, '<title>Rechnung 123456XX</title>'), 'title is "Rechnung <number>"');
+check(str_contains($html, '04.04.2016'), 'invoice date in German format');
+check(!str_contains($html, '<script') && !str_contains($html, 'http-equiv'), 'no script, no meta refresh');
+check(preg_match('/<style>/', $html) === 1, 'exactly the one embedded style sheet');
+
+// Foreign markup in values is text: item name and note with tags.
+$hostile = str_replace(
+    '<cbc:Note>#ADU#',
+    '<cbc:Note>&lt;img src=x onerror=alert(1)&gt;' . "\n" . 'zweite Zeile #ADU#',
+    $source,
+);
+$hostile = preg_replace('#<cbc:Name>([^<]*)</cbc:Name>(\s*<cac:SellersItemIdentification>)#', '<cbc:Name>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</cbc:Name>$2', $hostile, 1, $replaced);
+$html = (new HtmlRenderer($german))->render($reader->read($hostile), ['name' => 'x.xml'], 'light');
+check($replaced === 1, 'hostile item name was planted in the source');
+check(str_contains($html, '&lt;script&gt;alert(document.cookie)&lt;/script&gt;'), 'script markup in an item name is shown as text');
+check(!str_contains($html, '<script') && !str_contains($html, '<img'), 'no element from invoice values reaches the page');
+check(str_contains($html, '&lt;img src=x onerror=alert(1)&gt;'), 'img markup in a note is shown as text');
+check(str_contains($html, "&gt;\nzweite Zeile"), 'line break of a free text survives (shown via pre-wrap)');
+$guardOk = true;
+try {
+    $guard->check($html);
+} catch (\RuntimeException) {
+    $guardOk = false;
+}
+check($guardOk, 'page with hostile values passes the guard (they are text)');
+
+// The guard refuses what the renderer must never produce.
+foreach ([
+    '<html><body><script>x()</script></body></html>' => 'script',
+    '<html><body><p onclick="x()">a</p></body></html>' => 'event handler',
+    '<html><body><a href="https://example.org">a</a></body></html>' => 'outside link',
+    '<html><body><img src="data:image/png;base64,AA" alt=""></body></html>' => 'image',
+    '<html><body><p style="background:red">a</p></body></html>' => 'style attribute',
+    '<html><head><style>a{}</style><style>b{}</style></head><body></body></html>' => 'second style element',
+] as $bad => $what) {
+    $refused = false;
+    try {
+        $guard->check($bad);
+    } catch (\RuntimeException) {
+        $refused = true;
+    }
+    check($refused, "guard refuses {$what}");
+}
+
+// Empty groups leave no empty headings.
+$minimal = $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.05_minimal_test_ubl.xml'));
+$html = (new HtmlRenderer($german))->render($minimal, ['name' => 'min.xml'], 'light');
+check(!str_contains($html, '<h3>Fremdforderungen</h3>'), 'no heading for absent third party payments');
+check(!str_contains($html, '<dl class="fields"></dl>'), 'no empty definition list');
+check(str_contains($html, 'Die Rechnung führt keine rechnungsbegründenden Unterlagen auf.') || str_contains($html, 'Eingebettete Datei'),
+    'attachments section says when there are none');
+
+// Sub invoice lines are rendered nested.
+$sub = $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/sub-invoice-lines-deep-nesting_ubl.xml'));
+$html = (new HtmlRenderer($german))->render($sub, ['name' => 'sub.xml'], 'light');
+check(str_contains($html, 'class="line depth1"') && str_contains($html, 'class="line depth2"'), 'sub lines are indented by depth');
+
+// Credit notes are titled as such.
+$credit = $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_creditnote.xml'));
+$html = (new HtmlRenderer($german))->render($credit, ['name' => 'gs.xml'], 'light');
+check(str_contains($html, '<title>Gutschrift '), 'credit note is titled "Gutschrift"');
+
+// A PDF source names the attachment.
+$html = (new HtmlRenderer($german))->render($minimal, ['name' => 'r.pdf', 'embedded' => 'factur-x.xml'], 'dark');
+check(str_contains($html, 'factur-x.xml eingebettet in r.pdf'), 'banner names the embedded attachment and the PDF');
+check(str_contains($html, 'class="dark"'), 'dark theme class is set');
+
+// The line cap.
+$lines = [];
+for ($i = 1; $i <= HtmlRenderer::MAX_LINES + 2; $i++) {
+    $lines[] = new Node('BG-25', 'INVOICE_LINE', null, [], [new Node('BT-126', 'Invoice_line_identifier', (string)$i)]);
+}
+$big = new InvoiceModel('cii', new Node('invoice', 'invoice', null, [], [new Node('BT-1', 'Invoice_number', 'X'), ...$lines]));
+$html = (new HtmlRenderer($german))->render($big, ['name' => 'big.xml'], 'light');
+check(str_contains($html, 'Gezeigt werden nur die ersten 5000 von 5002 Positionen.'), 'more than 5000 lines: notice with counts');
+check(substr_count($html, '<tr class="line') === HtmlRenderer::MAX_LINES, 'exactly 5000 line rows rendered');
+
+// Card numbers are masked.
+$card = new InvoiceModel('cii', new Node('invoice', 'invoice', null, [], [
+    new Node('BG-16', 'PAYMENT_INSTRUCTIONS', null, [], [
+        new Node('BT-81', 'Payment_means_type_code', '48'),
+        new Node('BG-18', 'PAYMENT_CARD_INFORMATION', null, [], [new Node('BT-87', 'Payment_card_primary_account_number', '1234567812345678')]),
+    ]),
+]));
+$html = (new HtmlRenderer($german))->render($card, ['name' => 'c.xml'], 'light');
+check(str_contains($html, '•••• 5678') && !str_contains($html, '12345678'), 'card number shows only the last four digits');
+
+// Number formatting works on the decimal strings.
+$de = new Format(true);
+$en = new Format(false);
+check($de->amount('1234.5', 'EUR') === '1.234,50 EUR', 'German amount 1.234,50 EUR');
+check($en->amount('1234567.125', 'EUR') === '1,234,567.125 EUR', 'English amount keeps three decimals');
+check($de->amount('-0.5') === '-0,50', 'negative amount');
+check($de->amount('12,34') === '12,34', 'non-decimal value shown unchanged');
+check($de->percent('19') === '19,00 %', 'percent with two decimals');
+check($de->number('45.0') === '45,0', 'quantity keeps its decimals');
+check($de->date('2026-10-06') === '06.10.2026' && $en->date('2026-10-06') === '2026-10-06', 'date per language');
+check($de->date('ILLEGAL DATE FORMAT of "x".') === 'ILLEGAL DATE FORMAT of "x".', 'reported bad date passes through');
+
+// Error page.
+$html = (new HtmlRenderer($german))->renderError('Keine E-Rechnung', 'Die Datei <x> enthält nichts.', 'light');
+check(str_contains($html, 'Die Datei &lt;x&gt; enthält nichts.'), 'error message is escaped');
+
+// Own-producer fixtures (drafthorse, 2026-10-23): country names, unit plurals,
+// readable discount terms, no duplicated payment means text, and the labels
+// the narrow layout needs on every line cell.
+$ownSource = (string)file_get_contents(TESTS_ROOT . '/fixtures/own/RE-2026-10-0042.xml');
+$own = $reader->read($ownSource);
+$html = (new HtmlRenderer($german))->render($own, ['name' => 'RE-2026-10-0042.xml'], 'light');
+$guard->check($html);
+check(str_contains($html, '38100 Braunschweig<br>Deutschland'), 'country code DE is shown as Deutschland');
+check(!preg_match('/<br>DE<\/p>/', $html), 'bare country code no longer shown');
+check(str_contains($html, '12,5 Stunden'), 'quantity 12.5 HUR reads "12,5 Stunden"');
+check(str_contains($html, '>1 Stück<'), 'quantity 1 C62 reads "1 Stück"');
+check(str_contains($html, '120 m<'), 'metre keeps its symbol');
+check(str_contains($html, '<span class="code">58</span> SEPA-Überweisung</dd>'), 'payment means text equal to the code name is left out');
+check(!str_contains($html, '(SEPA-Überweisung)'), 'no duplicated payment means text');
+check(!str_contains($html, '#SKONTO#'), 'machine form of the discount line is not shown');
+check(str_contains($html, '<dt>Skonto</dt><dd>2,00 % bei Zahlung innerhalb von 7 Tagen</dd>'), 'discount line reads as a sentence');
+check(str_contains($html, '<dt>Zahlungsbedingungen</dt><dd><span class="ml">Zahlbar bis 03.11.2026. Bei Zahlung innerhalb von 7 Tagen 2 % Skonto.</span></dd>'), 'free text of the terms stays, without the machine line');
+check(str_contains($html, '<td data-label="Pos.">1</td>'), 'line cell carries its column label');
+check(str_contains($html, '<td class="num" data-label="Menge">12,5 Stunden</td>'), 'numeric line cell carries its column label');
+check(substr_count($html, 'data-label="Gesamt (netto)"') === 4, 'every line has the net amount label');
+check(str_contains($html, '@media (max-width:700px)') && str_contains($html, 'table.lines td::before{content:attr(data-label)'), 'narrow layout turns line rows into cards');
+
+$html = (new HtmlRenderer($english))->render($own, ['name' => 'RE-2026-10-0042.xml'], 'light');
+check(str_contains($html, '38100 Braunschweig<br>Germany'), 'English page names the country in English');
+check(str_contains($html, '12.5 hours') && str_contains($html, '>1 piece<'), 'English unit plural and singular');
+check(str_contains($html, '<dt>Early payment discount</dt><dd>2.00 % if paid within 7 days</dd>'), 'English discount sentence');
+
+// Terms consisting only of machine lines, with base amount and late payment.
+$machine = str_replace(
+    "Zahlbar bis 03.11.2026. Bei Zahlung innerhalb von 7 Tagen 2 % Skonto.\n#SKONTO#TAGE=7#PROZENT=2.00#\n",
+    "#SKONTO#TAGE=14#PROZENT=3.00#BASISBETRAG=1000.00#\n#VERZUG#TAGE=30#PROZENT=5.00#\n",
+    $ownSource,
+    $replaced,
+);
+check($replaced === 1, 'machine-only terms planted in the source');
+$html = (new HtmlRenderer($german))->render($reader->read($machine), ['name' => 'x.xml'], 'light');
+check(str_contains($html, '<dt>Skonto</dt><dd>3,00 % bei Zahlung innerhalb von 14 Tagen, auf 1.000,00 EUR</dd>'), 'discount with base amount');
+check(str_contains($html, '<dt>Verzugszinsen</dt><dd>5,00 % nach 30 Tagen</dd>'), 'late payment interest line');
+check(!str_contains($html, '<dt>Zahlungsbedingungen</dt>'), 'no empty terms text row when only machine lines exist');
+
+// A malformed machine line stays text (the reader does not guess).
+$odd = str_replace('#SKONTO#TAGE=7#PROZENT=2.00#', '#SKONTO#TAGE=7#PROZENT=2#', $ownSource);
+$html = (new HtmlRenderer($german))->render($reader->read($odd), ['name' => 'x.xml'], 'light');
+check(str_contains($html, '#SKONTO#TAGE=7#PROZENT=2#') && !str_contains($html, '<dt>Skonto</dt>'), 'malformed discount line is shown as text');
+
+// The credit note of the same producer renders and references the invoice.
+$ownCredit = $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/own/GS-2026-10-0007.xml'));
+$html = (new HtmlRenderer($german))->render($ownCredit, ['name' => 'GS-2026-10-0007.xml'], 'dark');
+$guard->check($html);
+check(str_contains($html, '<title>Gutschrift GS-2026-10-0007</title>') && str_contains($html, 'RE-2026-10-0042'), 'own credit note is titled and references the invoice');
+
+// The guard admits data-label and nothing else from the data-* family.
+$refused = false;
+try {
+    $guard->check('<html><body><table><tr><td data-x="1">a</td></tr></table></body></html>');
+} catch (\RuntimeException) {
+    $refused = true;
+}
+check($refused, 'guard refuses data attributes other than data-label');
+
+// Terms that occur more than once. The golden files cannot catch these: the
+// KoSIT mapping yields every value, the page used to show only the first.
+$text = static function (string $html): string {
+    $body = preg_replace('~<style.*?</style>~s', '', $html) ?? '';
+    $body = preg_replace('~</(p|dt|dd|td|th|h[1-6]|div)>~', "\n", $body) ?? '';
+    return html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5);
+};
+$plant = static function (string $xml, string $search, string $replace): string {
+    $pos = strpos($xml, $search);
+    if ($pos === false) {
+        throw new \RuntimeException("anchor not found in fixture: {$search}");
+    }
+    return substr_replace($xml, $replace, $pos, strlen($search));
+};
+$page = static fn (string $xml): string => (new HtmlRenderer($german))->render($reader->read($xml), ['name' => 'x.xml'], 'light');
+$cii = (string)file_get_contents(TESTS_ROOT . '/fixtures/cii/01.01a-INVOICE_uncefact.xml');
+$ubl = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml');
+
+$html = $page($plant($cii, '<ram:IBANID>DE79000000001234567890</ram:IBANID>', '<ram:IBANID>DE79000000001234567890</ram:IBANID><ram:ProprietaryID>0202051</ram:ProprietaryID>'));
+$guard->check($html);
+$shown = $text($html);
+check(str_contains($shown, 'DE79000000001234567890') && str_contains($shown, '0202051'), 'CII account with IBAN and proprietary id shows both');
+check(strpos($shown, 'DE79000000001234567890') < strpos($shown, '0202051'), 'the IBAN is listed before the proprietary account number');
+
+$html = $page($plant($cii, '<ram:PersonName>nicht vorhanden</ram:PersonName>', '<ram:PersonName>Tim Tester</ram:PersonName><ram:DepartmentName>Einkaufsabteilung</ram:DepartmentName>'));
+check(str_contains($text($html), 'Tim Tester, Einkaufsabteilung'), 'CII contact with person and department shows both, the person first');
+
+preg_match('~<cac:PaymentTerms>.*?</cac:PaymentTerms>~s', $ubl, $found);
+$twoTerms = '<cac:PaymentTerms><cbc:Note>30 Tage netto</cbc:Note></cac:PaymentTerms>'
+    . '<cac:PaymentTerms><cbc:Note>#SKONTO#TAGE=7#PROZENT=2.00#</cbc:Note></cac:PaymentTerms>';
+$html = $page(isset($found[0]) ? $plant($ubl, $found[0], $twoTerms) : $plant($ubl, '<cac:TaxTotal>', $twoTerms . '<cac:TaxTotal>'));
+$shown = $text($html);
+check(str_contains($shown, '30 Tage netto') && str_contains($shown, '2,00 % bei Zahlung innerhalb von 7 Tagen'), 'two UBL payment terms are both shown');
+
+// CII joins several term descriptions with ";": machine lines are taken apart,
+// free text with a semicolon is not.
+$termsOf = static function (string $terms) use ($german): string {
+    $model = new InvoiceModel('cii', new Node('', 'invoice', null, [], [
+        new Node('BT-1', 'Invoice_number', 'T1'), new Node('BT-5', 'Invoice_currency_code', 'EUR'),
+        new Node('BT-20', 'Payment_terms', $terms),
+    ]));
+    return (new HtmlRenderer($german))->render($model, ['name' => 't.xml'], 'light');
+};
+$shown = $text($termsOf('#SKONTO#TAGE=7#PROZENT=2.00#;#VERZUG#TAGE=30#PROZENT=9.00#'));
+check(str_contains($shown, '2,00 % bei Zahlung innerhalb von 7 Tagen') && str_contains($shown, '9,00 % nach 30 Tagen') && !str_contains($shown, '#SKONTO#'), 'machine lines joined with ";" are read one by one');
+check(str_contains($text($termsOf('Zahlbar sofort; ohne Abzug')), 'Zahlbar sofort; ohne Abzug'), 'free text with a semicolon stays one line');
+
+// The subject code that XRechnung writes in front of a UBL note.
+$html = $page($ubl);
+$shown = $text($html);
+check(!str_contains($shown, '#ADU#') && str_contains($shown, "ADU\n") && str_contains($shown, 'Es gelten unsere Allgem. Geschäftsbedingungen'), 'UBL note "#ADU#text" shows the subject code and the text apart');
+
+// The object identifier (type 130) is not a supporting document.
+$comprehensive = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01_comprehensive_test_ubl.xml');
+$html = $page($comprehensive);
+preg_match('~<section id="attachments">.*?</section>~s', $html, $section);
+check(isset($section[0]) && !str_contains($section[0], 'OK987654321') && substr_count($section[0], '<tr') === 3, 'object identifier is not listed as an attachment (two documents remain)');
+check(substr_count($html, 'OK987654321') === 1, 'object identifier is still shown once, as the invoiced object');
+
+// Profiles: MINIMUM and BASIC WL carry no lines, EXTENDED carries more than the page shows.
+$noLines = preg_replace('~<ram:IncludedSupplyChainTradeLineItem>.*</ram:IncludedSupplyChainTradeLineItem>~s', '', $cii) ?? '';
+$spec = 'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0';
+check(str_contains($cii, $spec), 'fixture carries the specification identifier the profile tests replace');
+$shown = $text($page(str_replace($spec, 'urn:factur-x.eu:1p0:minimum', $noLines)));
+check(str_contains($shown, 'Diese Rechnung nutzt das Profil MINIMUM.') && !str_contains($shown, 'Die Rechnung hat keine Positionen.'), 'MINIMUM: the page names the profile instead of claiming an invoice without lines');
+$shown = $text($page(str_replace($spec, 'urn:factur-x.eu:1p0:basicwl', $noLines)));
+check(str_contains($shown, 'Diese Rechnung nutzt das Profil BASIC WL.'), 'BASIC WL: the page names the profile');
+check(str_contains($text($page($noLines)), 'Die Rechnung hat keine Positionen.'), 'no lines without such a profile: the plain sentence stays');
+$shown = $text($page(str_replace($spec, 'urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended', $cii)));
+check(str_contains($shown, 'Profil EXTENDED: Angaben, die über die europäische Norm EN 16931 hinausgehen, werden nicht angezeigt.'), 'EXTENDED: the page says that it shows the EN 16931 part only');
+check(!str_contains($text($page($cii)), 'Profil EXTENDED'), 'no profile notice on an XRechnung');
+
+// Base quantity one, however written, is not repeated behind the unit price.
+$line = static fn (string $base): InvoiceModel => new InvoiceModel('cii', new Node('', 'invoice', null, [], [
+    new Node('BT-1', 'Invoice_number', 'B1'), new Node('BT-5', 'Invoice_currency_code', 'EUR'),
+    new Node('BG-25', 'INVOICE_LINE', null, [], [
+        new Node('BT-126', 'Invoice_line_identifier', '1'),
+        new Node('BT-129', 'Invoiced_quantity', '3'),
+        new Node('BT-130', 'Invoiced_quantity_unit_of_measure_code', 'H87'),
+        new Node('BG-29', 'PRICE_DETAILS', null, [], [
+            new Node('BT-146', 'Item_net_price', '2.50'),
+            new Node('BT-149', 'Item_price_base_quantity', $base),
+            new Node('BT-150', 'Item_price_base_quantity_unit_of_measure', 'H87'),
+        ]),
+    ]),
+]));
+$shown = $text((new HtmlRenderer($german))->render($line('1.0000'), ['name' => 'b.xml'], 'light'));
+check(!str_contains($shown, '/ 1'), 'base quantity "1.0000" is left out');
+$shown = $text((new HtmlRenderer($german))->render($line('100'), ['name' => 'b.xml'], 'light'));
+check(str_contains($shown, '/ 100 Stück'), 'base quantity 100 is shown');
+
+// Several due dates (CII joins them with ";") are each formatted.
+$due = new InvoiceModel('cii', new Node('', 'invoice', null, [], [
+    new Node('BT-1', 'Invoice_number', 'D1'), new Node('BT-5', 'Invoice_currency_code', 'EUR'),
+    new Node('BT-9', 'Payment_due_date', '2026-11-01;2026-12-01'),
+]));
+check(str_contains($text((new HtmlRenderer($german))->render($due, ['name' => 'd.xml'], 'light')), '01.11.2026, 01.12.2026'), 'two due dates are both formatted');

@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xr:invoice xmlns:xr="urn:ce.eu:en16931:2017:xoev-de:kosit:standard:xrechnung-1">
+   <xr:Invoice_number xr:id="BT-1"
+                      xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:ID">1234567</xr:Invoice_number>
+   <xr:Invoice_issue_date xr:id="BT-2"
+                          xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:IssueDateTime/udt:DateTimeString">2018-04-13</xr:Invoice_issue_date>
+   <xr:Invoice_type_code xr:id="BT-3"
+                         xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:TypeCode">380</xr:Invoice_type_code>
+   <xr:Invoice_currency_code xr:id="BT-5"
+                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:InvoiceCurrencyCode">EUR</xr:Invoice_currency_code>
+   <xr:Payment_due_date xr:id="BT-9"
+                        xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime">2018-04-13</xr:Payment_due_date>
+   <xr:Buyer_reference xr:id="BT-10"
+                       xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerReference">90000000-03083-72</xr:Buyer_reference>
+   <xr:Purchase_order_reference xr:id="BT-13"
+                                xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID">65002278</xr:Purchase_order_reference>
+   <xr:Sales_order_reference xr:id="BT-14"
+                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerOrderReferencedDocument/ram:IssuerAssignedID">ABC123456789</xr:Sales_order_reference>
+   <xr:INVOICE_NOTE xr:id="BG-1"
+                    xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:IncludedNote">
+      <xr:Invoice_note_subject_code xr:id="BT-21"
+                                    xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:IncludedNote/ram:SubjectCode">AAC</xr:Invoice_note_subject_code>
+      <xr:Invoice_note xr:id="BT-22"
+                       xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:IncludedNote/ram:Content">Invoice Note Description</xr:Invoice_note>
+   </xr:INVOICE_NOTE>
+   <xr:PROCESS_CONTROL xr:id="BG-2"
+                       xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext">
+      <xr:Business_process_type xr:id="BT-23"
+                                xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:BusinessProcessSpecifiedDocumentContextParameter/ram:ID">urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</xr:Business_process_type>
+      <xr:Specification_identifier xr:id="BT-24"
+                                   xr:src="/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID">urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</xr:Specification_identifier>
+   </xr:PROCESS_CONTROL>
+   <xr:SELLER xr:id="BG-4"
+              xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty">
+      <xr:Seller_name xr:id="BT-27"
+                      xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:Name">[Seller name]</xr:Seller_name>
+      <xr:Seller_legal_registration_identifier xr:id="BT-30"
+                                               xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:SpecifiedLegalOrganization/ram:ID">HRB 123</xr:Seller_legal_registration_identifier>
+      <xr:Seller_VAT_identifier xr:id="BT-31"
+                                xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID"
+                                scheme_identifier="VA">ATU123456789</xr:Seller_VAT_identifier>
+      <xr:Seller_electronic_address xr:id="BT-34"
+                                    xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:URIUniversalCommunication/ram:URIID"
+                                    scheme_identifier="EM">seller@email.de</xr:Seller_electronic_address>
+      <xr:SELLER_POSTAL_ADDRESS xr:id="BG-5"
+                                xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:PostalTradeAddress">
+         <xr:Seller_city xr:id="BT-37"
+                         xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:PostalTradeAddress/ram:CityName">[Seller city]</xr:Seller_city>
+         <xr:Seller_post_code xr:id="BT-38"
+                              xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:PostalTradeAddress/ram:PostcodeCode">12345</xr:Seller_post_code>
+         <xr:Seller_country_code xr:id="BT-40"
+                                 xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:PostalTradeAddress/ram:CountryID">DE</xr:Seller_country_code>
+      </xr:SELLER_POSTAL_ADDRESS>
+      <xr:SELLER_CONTACT xr:id="BG-6"
+                         xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:DefinedTradeContact">
+         <xr:Seller_contact_point xr:id="BT-41"
+                                  xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:DefinedTradeContact/ram:PersonName">Tim Tester</xr:Seller_contact_point>
+         <xr:Seller_contact_telephone_number xr:id="BT-42"
+                                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:DefinedTradeContact/ram:TelephoneUniversalCommunication/ram:CompleteNumber">012 3456789</xr:Seller_contact_telephone_number>
+         <xr:Seller_contact_email_address xr:id="BT-43"
+                                          xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTradeParty/ram:DefinedTradeContact/ram:EmailURIUniversalCommunication/ram:URIID">tim.tester@test.com</xr:Seller_contact_email_address>
+      </xr:SELLER_CONTACT>
+   </xr:SELLER>
+   <xr:BUYER xr:id="BG-7"
+             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty">
+      <xr:Buyer_name xr:id="BT-44"
+                     xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:Name">[Buyer name]</xr:Buyer_name>
+      <xr:Buyer_identifier xr:id="BT-46"
+                           xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:ID">138</xr:Buyer_identifier>
+      <xr:Buyer_legal_registration_identifier xr:id="BT-47"
+                                              xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:SpecifiedLegalOrganization/ram:ID">HRB 3456</xr:Buyer_legal_registration_identifier>
+      <xr:Buyer_VAT_identifier xr:id="BT-48"
+                               xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID"
+                               scheme_identifier="VA">DE12345ABC</xr:Buyer_VAT_identifier>
+      <xr:Buyer_electronic_address xr:id="BT-49"
+                                   xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:URIUniversalCommunication/ram:URIID"
+                                   scheme_identifier="EM">buyer@info.de</xr:Buyer_electronic_address>
+      <xr:BUYER_POSTAL_ADDRESS xr:id="BG-8"
+                               xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:PostalTradeAddress">
+         <xr:Buyer_city xr:id="BT-52"
+                        xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:PostalTradeAddress/ram:CityName">[Buyer city]</xr:Buyer_city>
+         <xr:Buyer_post_code xr:id="BT-53"
+                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:PostalTradeAddress/ram:PostcodeCode">98765</xr:Buyer_post_code>
+         <xr:Buyer_country_code xr:id="BT-55"
+                                xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:PostalTradeAddress/ram:CountryID">DE</xr:Buyer_country_code>
+      </xr:BUYER_POSTAL_ADDRESS>
+      <xr:BUYER_CONTACT xr:id="BG-9"
+                        xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:DefinedTradeContact">
+         <xr:Buyer_contact_point xr:id="BT-56"
+                                 xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:DefinedTradeContact/ram:PersonName">Tina Tester</xr:Buyer_contact_point>
+         <xr:Buyer_contact_telephone_number xr:id="BT-57"
+                                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:DefinedTradeContact/ram:TelephoneUniversalCommunication/ram:CompleteNumber">0800 123456</xr:Buyer_contact_telephone_number>
+         <xr:Buyer_contact_email_address xr:id="BT-58"
+                                         xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:BuyerTradeParty/ram:DefinedTradeContact/ram:EmailURIUniversalCommunication/ram:URIID">tester@test.de</xr:Buyer_contact_email_address>
+      </xr:BUYER_CONTACT>
+   </xr:BUYER>
+   <xr:PAYEE xr:id="BG-10"
+             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:PayeeTradeParty">
+      <xr:Payee_name xr:id="BT-59"
+                     xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:PayeeTradeParty/ram:Name">[Payee name]</xr:Payee_name>
+      <xr:Payee_identifier xr:id="BT-60"
+                           xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:PayeeTradeParty/ram:ID">74</xr:Payee_identifier>
+   </xr:PAYEE>
+   <xr:SELLER_TAX_REPRESENTATIVE_PARTY xr:id="BG-11"
+                                       xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTaxRepresentativeTradeParty">
+      <xr:Seller_tax_representative_name xr:id="BT-62"
+                                         xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTaxRepresentativeTradeParty/ram:Name">[Seller tax representative name]</xr:Seller_tax_representative_name>
+      <xr:Seller_tax_representative_VAT_identifier xr:id="BT-63"
+                                                   xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTaxRepresentativeTradeParty/ram:SpecifiedTaxRegistration/ram:ID"
+                                                   scheme_identifier="VA">DE124567</xr:Seller_tax_representative_VAT_identifier>
+      <xr:SELLER_TAX_REPRESENTATIVE_POSTAL_ADDRESS xr:id="BG-12"
+                                                   xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTaxRepresentativeTradeParty/ram:PostalTradeAddress">
+         <xr:Tax_representative_country_code xr:id="BT-69"
+                                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement/ram:SellerTaxRepresentativeTradeParty/ram:PostalTradeAddress/ram:CountryID">DE</xr:Tax_representative_country_code>
+      </xr:SELLER_TAX_REPRESENTATIVE_POSTAL_ADDRESS>
+   </xr:SELLER_TAX_REPRESENTATIVE_PARTY>
+   <xr:DELIVERY_INFORMATION xr:id="BG-13"
+                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction">
+      <xr:Deliver_to_party_name xr:id="BT-70"
+                                xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:Name">[Deliver to party name]</xr:Deliver_to_party_name>
+      <xr:Deliver_to_location_identifier xr:id="BT-71"
+                                         xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:ID">68</xr:Deliver_to_location_identifier>
+      <xr:Actual_delivery_date xr:id="BT-72"
+                               xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString">2018-04-13</xr:Actual_delivery_date>
+      <xr:DELIVER_TO_ADDRESS xr:id="BG-15"
+                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:PostalTradeAddress">
+         <xr:Deliver_to_address_line_1 xr:id="BT-75"
+                                       xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:PostalTradeAddress/ram:LineOne">[Deliver to street]</xr:Deliver_to_address_line_1>
+         <xr:Deliver_to_address_line_2 xr:id="BT-76"
+                                       xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:PostalTradeAddress/ram:LineTwo">4. OG</xr:Deliver_to_address_line_2>
+         <xr:Deliver_to_city xr:id="BT-77"
+                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CityName">[Deliver to city]</xr:Deliver_to_city>
+         <xr:Deliver_to_post_code xr:id="BT-78"
+                                  xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:PostalTradeAddress/ram:PostcodeCode">98765</xr:Deliver_to_post_code>
+         <xr:Deliver_to_country_subdivision xr:id="BT-79"
+                                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CountrySubDivisionName">Bayern</xr:Deliver_to_country_subdivision>
+         <xr:Deliver_to_country_code xr:id="BT-80"
+                                     xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery/ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CountryID">DE</xr:Deliver_to_country_code>
+      </xr:DELIVER_TO_ADDRESS>
+   </xr:DELIVERY_INFORMATION>
+   <xr:INVOICING_PERIOD xr:id="BG-14"
+                        xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:BillingSpecifiedPeriod">
+      <xr:Invoicing_period_start_date xr:id="BT-73"
+                                      xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:BillingSpecifiedPeriod/ram:StartDateTime/udt:DateTimeString">2018-04-13</xr:Invoicing_period_start_date>
+      <xr:Invoicing_period_end_date xr:id="BT-74"
+                                    xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:BillingSpecifiedPeriod/ram:EndDateTime/udt:DateTimeString">2018-04-13</xr:Invoicing_period_end_date>
+   </xr:INVOICING_PERIOD>
+   <xr:PAYMENT_INSTRUCTIONS xr:id="BG-16"
+                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans">
+      <xr:Payment_means_type_code xr:id="BT-81"
+                                  xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode">58</xr:Payment_means_type_code>
+      <xr:Remittance_information xr:id="BT-83"
+                                 xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:PaymentReference">Deb. 12345 / Fact. 9876543</xr:Remittance_information>
+      <xr:CREDIT_TRANSFER xr:id="BG-17"
+                          xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:PayeePartyCreditorFinancialAccount">
+         <xr:Payment_account_identifier xr:id="BT-84"
+                                        xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:PayeePartyCreditorFinancialAccount/ram:IBANID">DE79000000001234567890</xr:Payment_account_identifier>
+      </xr:CREDIT_TRANSFER>
+   </xr:PAYMENT_INSTRUCTIONS>
+   <xr:DOCUMENT_TOTALS xr:id="BG-22"
+                       xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation">
+      <xr:Sum_of_Invoice_line_net_amount xr:id="BT-106"
+                                         xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:LineTotalAmount">10781.25</xr:Sum_of_Invoice_line_net_amount>
+      <xr:Invoice_total_amount_without_VAT xr:id="BT-109"
+                                           xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxBasisTotalAmount">10781.25</xr:Invoice_total_amount_without_VAT>
+      <xr:Invoice_total_VAT_amount xr:id="BT-110"
+                                   xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxTotalAmount">2048.44</xr:Invoice_total_VAT_amount>
+      <xr:Invoice_total_amount_with_VAT xr:id="BT-112"
+                                        xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:GrandTotalAmount">12829.69</xr:Invoice_total_amount_with_VAT>
+      <xr:Amount_due_for_payment xr:id="BT-115"
+                                 xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:DuePayableAmount">12829.69</xr:Amount_due_for_payment>
+   </xr:DOCUMENT_TOTALS>
+   <xr:VAT_BREAKDOWN xr:id="BG-23"
+                     xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax">
+      <xr:VAT_category_taxable_amount xr:id="BT-116"
+                                      xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:BasisAmount">10781.25</xr:VAT_category_taxable_amount>
+      <xr:VAT_category_tax_amount xr:id="BT-117"
+                                  xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:CalculatedAmount">2048.44</xr:VAT_category_tax_amount>
+      <xr:VAT_category_code xr:id="BT-118"
+                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:CategoryCode">S</xr:VAT_category_code>
+      <xr:VAT_category_rate xr:id="BT-119"
+                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:RateApplicablePercent">19</xr:VAT_category_rate>
+   </xr:VAT_BREAKDOWN>
+   <xr:INVOICE_LINE xr:id="BG-25"
+                    xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]">
+      <xr:Invoice_line_identifier xr:id="BT-126"
+                                  xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:AssociatedDocumentLineDocument/ram:LineID">1</xr:Invoice_line_identifier>
+      <xr:Invoiced_quantity xr:id="BT-129"
+                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity">33</xr:Invoiced_quantity>
+      <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                 xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity/@unitCode">XPP</xr:Invoiced_quantity_unit_of_measure_code>
+      <xr:Invoice_line_net_amount xr:id="BT-131"
+                                  xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeSettlement/ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount">4743.75</xr:Invoice_line_net_amount>
+      <xr:PRICE_DETAILS xr:id="BG-29"
+                        xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeAgreement">
+         <xr:Item_net_price xr:id="BT-146"
+                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeAgreement/ram:NetPriceProductTradePrice/ram:ChargeAmount">143.75</xr:Item_net_price>
+      </xr:PRICE_DETAILS>
+      <xr:LINE_VAT_INFORMATION xr:id="BG-30"
+                               xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax">
+         <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:CategoryCode">S</xr:Invoiced_item_VAT_category_code>
+         <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                    xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:RateApplicablePercent">19</xr:Invoiced_item_VAT_rate>
+      </xr:LINE_VAT_INFORMATION>
+      <xr:ITEM_INFORMATION xr:id="BG-31"
+                           xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedTradeProduct">
+         <xr:Item_name xr:id="BT-153"
+                       xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[1]/ram:SpecifiedTradeProduct/ram:Name">Beratung</xr:Item_name>
+      </xr:ITEM_INFORMATION>
+   </xr:INVOICE_LINE>
+   <xr:INVOICE_LINE xr:id="BG-25"
+                    xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]">
+      <xr:Invoice_line_identifier xr:id="BT-126"
+                                  xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:AssociatedDocumentLineDocument/ram:LineID">2</xr:Invoice_line_identifier>
+      <xr:Invoiced_quantity xr:id="BT-129"
+                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity">42</xr:Invoiced_quantity>
+      <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                 xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity/@unitCode">XPP</xr:Invoiced_quantity_unit_of_measure_code>
+      <xr:Invoice_line_net_amount xr:id="BT-131"
+                                  xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedLineTradeSettlement/ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount">6037.5</xr:Invoice_line_net_amount>
+      <xr:PRICE_DETAILS xr:id="BG-29"
+                        xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedLineTradeAgreement">
+         <xr:Item_net_price xr:id="BT-146"
+                            xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedLineTradeAgreement/ram:NetPriceProductTradePrice/ram:ChargeAmount">143.75</xr:Item_net_price>
+      </xr:PRICE_DETAILS>
+      <xr:LINE_VAT_INFORMATION xr:id="BG-30"
+                               xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax">
+         <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                             xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:CategoryCode">S</xr:Invoiced_item_VAT_category_code>
+         <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                    xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:RateApplicablePercent">19</xr:Invoiced_item_VAT_rate>
+      </xr:LINE_VAT_INFORMATION>
+      <xr:ITEM_INFORMATION xr:id="BG-31"
+                           xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedTradeProduct">
+         <xr:Item_name xr:id="BT-153"
+                       xr:src="/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem[2]/ram:SpecifiedTradeProduct/ram:Name">Beratung</xr:Item_name>
+      </xr:ITEM_INFORMATION>
+   </xr:INVOICE_LINE>
+</xr:invoice>

@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xr:invoice xmlns:xr="urn:ce.eu:en16931:2017:xoev-de:kosit:standard:xrechnung-1">
+   <xr:Invoice_number xr:id="BT-1" xr:src="/Invoice/cbc:ID">1234567</xr:Invoice_number>
+   <xr:Invoice_issue_date xr:id="BT-2" xr:src="/Invoice/cbc:IssueDate">2018-04-13</xr:Invoice_issue_date>
+   <xr:Invoice_type_code xr:id="BT-3" xr:src="/Invoice/cbc:InvoiceTypeCode">380</xr:Invoice_type_code>
+   <xr:Invoice_currency_code xr:id="BT-5" xr:src="/Invoice/cbc:DocumentCurrencyCode">EUR</xr:Invoice_currency_code>
+   <xr:VAT_accounting_currency_code xr:id="BT-6" xr:src="/Invoice/cbc:TaxCurrencyCode">GBP</xr:VAT_accounting_currency_code>
+   <xr:Value_added_tax_point_date xr:id="BT-7" xr:src="/Invoice/cbc:TaxPointDate">2018-04-13</xr:Value_added_tax_point_date>
+   <xr:Payment_due_date xr:id="BT-9" xr:src="/Invoice/cbc:DueDate">2018-04-13</xr:Payment_due_date>
+   <xr:Buyer_reference xr:id="BT-10" xr:src="/Invoice/cbc:BuyerReference">90000000-03083-72</xr:Buyer_reference>
+   <xr:Project_reference xr:id="BT-11" xr:src="/Invoice/cac:ProjectReference/cbc:ID">PR12345678</xr:Project_reference>
+   <xr:Contract_reference xr:id="BT-12" xr:src="/Invoice/cac:ContractDocumentReference/cbc:ID">0000000752</xr:Contract_reference>
+   <xr:Purchase_order_reference xr:id="BT-13" xr:src="/Invoice/cac:OrderReference/cbc:ID">65002278</xr:Purchase_order_reference>
+   <xr:Sales_order_reference xr:id="BT-14" xr:src="/Invoice/cac:OrderReference/cbc:SalesOrderID">ABC123456789</xr:Sales_order_reference>
+   <xr:Receiving_advice_reference xr:id="BT-15" xr:src="/Invoice/cac:ReceiptDocumentReference/cbc:ID">RAR123456789</xr:Receiving_advice_reference>
+   <xr:Despatch_advice_reference xr:id="BT-16" xr:src="/Invoice/cac:DespatchDocumentReference/cbc:ID">DAR123456789</xr:Despatch_advice_reference>
+   <xr:Tender_or_lot_reference xr:id="BT-17" xr:src="/Invoice/cac:OriginatorDocumentReference/cbc:ID">ANG987654321</xr:Tender_or_lot_reference>
+   <xr:Invoiced_object_identifier xr:id="BT-18" xr:src="/Invoice/cac:AdditionalDocumentReference/cbc:ID">OK987654321</xr:Invoiced_object_identifier>
+   <xr:Buyer_accounting_reference xr:id="BT-19" xr:src="/Invoice/cbc:AccountingCost">Buchungscode1</xr:Buyer_accounting_reference>
+   <xr:Payment_terms xr:id="BT-20" xr:src="/Invoice/cac:PaymentTerms/cbc:Note">Beschreibung 1: Bitte überweisen Sie bis zum 13.04.2018 auf das unten aufgeführte Konto.</xr:Payment_terms>
+   <xr:INVOICE_NOTE xr:id="BG-1" xr:src="/Invoice">
+      <xr:Invoice_note xr:id="BT-22" xr:src="/Invoice/cbc:Note[1]">#AAC#Invoice Note Description</xr:Invoice_note>
+   </xr:INVOICE_NOTE>
+   <xr:INVOICE_NOTE xr:id="BG-1" xr:src="/Invoice">
+      <xr:Invoice_note xr:id="BT-22" xr:src="/Invoice/cbc:Note[2]">#AAC#Invoice Note Description 2</xr:Invoice_note>
+   </xr:INVOICE_NOTE>
+   <xr:PROCESS_CONTROL xr:id="BG-2" xr:src="/Invoice">
+      <xr:Business_process_type xr:id="BT-23" xr:src="/Invoice">urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</xr:Business_process_type>
+      <xr:Specification_identifier xr:id="BT-24" xr:src="/Invoice">urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#compliant#urn:xeinkauf.de:kosit:xrechnung:cvd_0.9</xr:Specification_identifier>
+   </xr:PROCESS_CONTROL>
+   <xr:PRECEDING_INVOICE_REFERENCE xr:id="BG-3"
+                                   xr:src="/Invoice/cac:BillingReference/cac:InvoiceDocumentReference">
+      <xr:Preceding_Invoice_reference xr:id="BT-25"
+                                      xr:src="/Invoice/cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID">PIR1234567890</xr:Preceding_Invoice_reference>
+      <xr:Preceding_Invoice_issue_date xr:id="BT-26"
+                                       xr:src="/Invoice/cac:BillingReference/cac:InvoiceDocumentReference/cbc:IssueDate">2018-02-04</xr:Preceding_Invoice_issue_date>
+   </xr:PRECEDING_INVOICE_REFERENCE>
+   <xr:SELLER xr:id="BG-4" xr:src="/Invoice/cac:AccountingSupplierParty">
+      <xr:Seller_name xr:id="BT-27"
+                      xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName">[Seller name]</xr:Seller_name>
+      <xr:Seller_trading_name xr:id="BT-28"
+                              xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyName/cbc:Name">[Seller trading name]</xr:Seller_trading_name>
+      <xr:Seller_identifier xr:id="BT-29"
+                            xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID"
+                            scheme_identifier="0088">987654321</xr:Seller_identifier>
+      <xr:Seller_legal_registration_identifier xr:id="BT-30"
+                                               xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID"
+                                               scheme_identifier="0088">123456789</xr:Seller_legal_registration_identifier>
+      <xr:Seller_VAT_identifier xr:id="BT-31"
+                                xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme[1]/cbc:CompanyID">ATU123456789</xr:Seller_VAT_identifier>
+      <xr:Seller_tax_registration_identifier xr:id="BT-32"
+                                             xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme[2]/cbc:CompanyID">123/456/789</xr:Seller_tax_registration_identifier>
+      <xr:Seller_additional_legal_information xr:id="BT-33"
+                                              xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyLegalForm">Amtsgericht […], Geschäftsführer: […], Sitz der Gesellschaft […], Aufsichtsratvorsitzender: […]</xr:Seller_additional_legal_information>
+      <xr:Seller_electronic_address xr:id="BT-34"
+                                    xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cbc:EndpointID"
+                                    scheme_identifier="EM">rechnungsausgang@test.com</xr:Seller_electronic_address>
+      <xr:SELLER_POSTAL_ADDRESS xr:id="BG-5"
+                                xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress">
+         <xr:Seller_address_line_1 xr:id="BT-35"
+                                   xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cbc:StreetName">[Seller address line 1]</xr:Seller_address_line_1>
+         <xr:Seller_address_line_2 xr:id="BT-36"
+                                   xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cbc:AdditionalStreetName">[Seller address line 2]</xr:Seller_address_line_2>
+         <xr:Seller_address_line_3 xr:id="BT-162"
+                                   xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:AddressLine/cbc:Line">[Seller address line 3]</xr:Seller_address_line_3>
+         <xr:Seller_city xr:id="BT-37"
+                         xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cbc:CityName">[Seller city]</xr:Seller_city>
+         <xr:Seller_post_code xr:id="BT-38"
+                              xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cbc:PostalZone">12345</xr:Seller_post_code>
+         <xr:Seller_country_subdivision xr:id="BT-39"
+                                        xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cbc:CountrySubentity">Bayern</xr:Seller_country_subdivision>
+         <xr:Seller_country_code xr:id="BT-40"
+                                 xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode">DE</xr:Seller_country_code>
+      </xr:SELLER_POSTAL_ADDRESS>
+      <xr:SELLER_CONTACT xr:id="BG-6"
+                         xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact">
+         <xr:Seller_contact_point xr:id="BT-41"
+                                  xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact/cbc:Name">Tim Tester</xr:Seller_contact_point>
+         <xr:Seller_contact_telephone_number xr:id="BT-42"
+                                             xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact/cbc:Telephone">012 3456789</xr:Seller_contact_telephone_number>
+         <xr:Seller_contact_email_address xr:id="BT-43"
+                                          xr:src="/Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact/cbc:ElectronicMail">tim.tester@test.com</xr:Seller_contact_email_address>
+      </xr:SELLER_CONTACT>
+   </xr:SELLER>
+   <xr:BUYER xr:id="BG-7" xr:src="/Invoice/cac:AccountingCustomerParty">
+      <xr:Buyer_name xr:id="BT-44"
+                     xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName">[Buyer name]</xr:Buyer_name>
+      <xr:Buyer_trading_name xr:id="BT-45"
+                             xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyName/cbc:Name">[Buyer trading name]</xr:Buyer_trading_name>
+      <xr:Buyer_identifier xr:id="BT-46"
+                           xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID">138</xr:Buyer_identifier>
+      <xr:Buyer_legal_registration_identifier xr:id="BT-47"
+                                              xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID"
+                                              scheme_identifier="0204">90000000-03083-72</xr:Buyer_legal_registration_identifier>
+      <xr:Buyer_VAT_identifier xr:id="BT-48"
+                               xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID">DE12345ABC</xr:Buyer_VAT_identifier>
+      <xr:Buyer_electronic_address xr:id="BT-49"
+                                   xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cbc:EndpointID"
+                                   scheme_identifier="EM">rechnungseingang@test.de</xr:Buyer_electronic_address>
+      <xr:BUYER_POSTAL_ADDRESS xr:id="BG-8"
+                               xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress">
+         <xr:Buyer_address_line_1 xr:id="BT-50"
+                                  xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:StreetName">[Buyer address line 1]</xr:Buyer_address_line_1>
+         <xr:Buyer_address_line_2 xr:id="BT-51"
+                                  xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:AdditionalStreetName">[Buyer address line 2]</xr:Buyer_address_line_2>
+         <xr:Buyer_address_line_3 xr:id="BT-163"
+                                  xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:AddressLine/cbc:Line">[Buyer address line 3]</xr:Buyer_address_line_3>
+         <xr:Buyer_city xr:id="BT-52"
+                        xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CityName">[Buyer city]</xr:Buyer_city>
+         <xr:Buyer_post_code xr:id="BT-53"
+                             xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:PostalZone">98765</xr:Buyer_post_code>
+         <xr:Buyer_country_subdivision xr:id="BT-54"
+                                       xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CountrySubentity">Bayern</xr:Buyer_country_subdivision>
+         <xr:Buyer_country_code xr:id="BT-55"
+                                xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode">DE</xr:Buyer_country_code>
+      </xr:BUYER_POSTAL_ADDRESS>
+      <xr:BUYER_CONTACT xr:id="BG-9"
+                        xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:Contact">
+         <xr:Buyer_contact_point xr:id="BT-56"
+                                 xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Name">Tina Tester</xr:Buyer_contact_point>
+         <xr:Buyer_contact_telephone_number xr:id="BT-57"
+                                            xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Telephone">0800 123456</xr:Buyer_contact_telephone_number>
+         <xr:Buyer_contact_email_address xr:id="BT-58"
+                                         xr:src="/Invoice/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:ElectronicMail">tester@test.de</xr:Buyer_contact_email_address>
+      </xr:BUYER_CONTACT>
+   </xr:BUYER>
+   <xr:PAYEE xr:id="BG-10" xr:src="/Invoice/cac:PayeeParty">
+      <xr:Payee_name xr:id="BT-59" xr:src="/Invoice/cac:PayeeParty/cac:PartyName/cbc:Name">[Payee name]</xr:Payee_name>
+      <xr:Payee_identifier xr:id="BT-60"
+                           xr:src="/Invoice/cac:PayeeParty/cac:PartyIdentification/cbc:ID">74</xr:Payee_identifier>
+   </xr:PAYEE>
+   <xr:SELLER_TAX_REPRESENTATIVE_PARTY xr:id="BG-11" xr:src="/Invoice/cac:TaxRepresentativeParty">
+      <xr:Seller_tax_representative_name xr:id="BT-62"
+                                         xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PartyName/cbc:Name">[Seller tax representative name]</xr:Seller_tax_representative_name>
+      <xr:Seller_tax_representative_VAT_identifier xr:id="BT-63"
+                                                   xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PartyTaxScheme/cbc:CompanyID">DE124567</xr:Seller_tax_representative_VAT_identifier>
+      <xr:SELLER_TAX_REPRESENTATIVE_POSTAL_ADDRESS xr:id="BG-12"
+                                                   xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PostalAddress">
+         <xr:Tax_representative_address_line_1 xr:id="BT-64"
+                                               xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cbc:StreetName">[Seller tax representative address line 1]</xr:Tax_representative_address_line_1>
+         <xr:Tax_representative_address_line_2 xr:id="BT-65"
+                                               xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cbc:AdditionalStreetName">[Seller tax representative address line 2]</xr:Tax_representative_address_line_2>
+         <xr:Tax_representative_address_line_3 xr:id="BT-164"
+                                               xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cac:AddressLine/cbc:Line">[Seller tax representative address line 3]</xr:Tax_representative_address_line_3>
+         <xr:Tax_representative_city xr:id="BT-66"
+                                     xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cbc:CityName">[Seller tax representative city]</xr:Tax_representative_city>
+         <xr:Tax_representative_post_code xr:id="BT-67"
+                                          xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cbc:PostalZone">12345</xr:Tax_representative_post_code>
+         <xr:Tax_representative_country_subdivision xr:id="BT-68"
+                                                    xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cbc:CountrySubentity">Bayern</xr:Tax_representative_country_subdivision>
+         <xr:Tax_representative_country_code xr:id="BT-69"
+                                             xr:src="/Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country/cbc:IdentificationCode">DE</xr:Tax_representative_country_code>
+      </xr:SELLER_TAX_REPRESENTATIVE_POSTAL_ADDRESS>
+   </xr:SELLER_TAX_REPRESENTATIVE_PARTY>
+   <xr:DELIVERY_INFORMATION xr:id="BG-13" xr:src="/Invoice/cac:Delivery">
+      <xr:Deliver_to_party_name xr:id="BT-70"
+                                xr:src="/Invoice/cac:Delivery/cac:DeliveryParty/cac:PartyName/cbc:Name">[Deliver to party name]</xr:Deliver_to_party_name>
+      <xr:Deliver_to_location_identifier xr:id="BT-71"
+                                         xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cbc:ID">68</xr:Deliver_to_location_identifier>
+      <xr:Actual_delivery_date xr:id="BT-72" xr:src="/Invoice/cac:Delivery/cbc:ActualDeliveryDate">2018-04-13</xr:Actual_delivery_date>
+      <xr:DELIVER_TO_ADDRESS xr:id="BG-15"
+                             xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address">
+         <xr:Deliver_to_address_line_1 xr:id="BT-75"
+                                       xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cbc:StreetName">[Deliver to street]</xr:Deliver_to_address_line_1>
+         <xr:Deliver_to_address_line_2 xr:id="BT-76"
+                                       xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cbc:AdditionalStreetName">4. OG</xr:Deliver_to_address_line_2>
+         <xr:Deliver_to_address_line_3 xr:id="BT-165"
+                                       xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:AddressLine/cbc:Line">More Details</xr:Deliver_to_address_line_3>
+         <xr:Deliver_to_city xr:id="BT-77"
+                             xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cbc:CityName">[Deliver to city]</xr:Deliver_to_city>
+         <xr:Deliver_to_post_code xr:id="BT-78"
+                                  xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cbc:PostalZone">98765</xr:Deliver_to_post_code>
+         <xr:Deliver_to_country_subdivision xr:id="BT-79"
+                                            xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cbc:CountrySubentity">Bayern</xr:Deliver_to_country_subdivision>
+         <xr:Deliver_to_country_code xr:id="BT-80"
+                                     xr:src="/Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode">DE</xr:Deliver_to_country_code>
+      </xr:DELIVER_TO_ADDRESS>
+   </xr:DELIVERY_INFORMATION>
+   <xr:INVOICING_PERIOD xr:id="BG-14" xr:src="/Invoice/cac:InvoicePeriod">
+      <xr:Invoicing_period_start_date xr:id="BT-73" xr:src="/Invoice/cac:InvoicePeriod/cbc:StartDate">2018-04-13</xr:Invoicing_period_start_date>
+      <xr:Invoicing_period_end_date xr:id="BT-74" xr:src="/Invoice/cac:InvoicePeriod/cbc:EndDate">2018-04-13</xr:Invoicing_period_end_date>
+   </xr:INVOICING_PERIOD>
+   <xr:PAYMENT_INSTRUCTIONS xr:id="BG-16" xr:src="/Invoice">
+      <xr:Payment_means_type_code xr:id="BT-81"
+                                  xr:src="/Invoice/cac:PaymentMeans[1]/cbc:PaymentMeansCode">58</xr:Payment_means_type_code>
+      <xr:Payment_means_text xr:id="BT-82"
+                             xr:src="/Invoice/cac:PaymentMeans[1]/cbc:PaymentMeansCode/@name">[Payment means text]</xr:Payment_means_text>
+      <xr:Remittance_information xr:id="BT-83" xr:src="/Invoice/cac:PaymentMeans[1]/cbc:PaymentID">Deb. 12345 / Fact. 9876543</xr:Remittance_information>
+      <xr:CREDIT_TRANSFER xr:id="BG-17"
+                          xr:src="/Invoice/cac:PaymentMeans[1]/cac:PayeeFinancialAccount">
+         <xr:Payment_account_identifier xr:id="BT-84"
+                                        xr:src="/Invoice/cac:PaymentMeans[1]/cac:PayeeFinancialAccount/cbc:ID">DE79000000001234567890</xr:Payment_account_identifier>
+         <xr:Payment_account_name xr:id="BT-85"
+                                  xr:src="/Invoice/cac:PaymentMeans[1]/cac:PayeeFinancialAccount/cbc:Name">[Payment account name]</xr:Payment_account_name>
+         <xr:Payment_service_provider_identifier xr:id="BT-86"
+                                                 xr:src="/Invoice/cac:PaymentMeans[1]/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cbc:ID">[BIC]</xr:Payment_service_provider_identifier>
+      </xr:CREDIT_TRANSFER>
+      <xr:CREDIT_TRANSFER xr:id="BG-17"
+                          xr:src="/Invoice/cac:PaymentMeans[2]/cac:PayeeFinancialAccount">
+         <xr:Payment_account_identifier xr:id="BT-84"
+                                        xr:src="/Invoice/cac:PaymentMeans[2]/cac:PayeeFinancialAccount/cbc:ID">DE16000000002345678901</xr:Payment_account_identifier>
+         <xr:Payment_account_name xr:id="BT-85"
+                                  xr:src="/Invoice/cac:PaymentMeans[2]/cac:PayeeFinancialAccount/cbc:Name">[Payment account name 2]</xr:Payment_account_name>
+         <xr:Payment_service_provider_identifier xr:id="BT-86"
+                                                 xr:src="/Invoice/cac:PaymentMeans[2]/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cbc:ID">[BIC]</xr:Payment_service_provider_identifier>
+      </xr:CREDIT_TRANSFER>
+   </xr:PAYMENT_INSTRUCTIONS>
+   <xr:DOCUMENT_LEVEL_ALLOWANCES xr:id="BG-20" xr:src="/Invoice/cac:AllowanceCharge[3]">
+      <xr:Document_level_allowance_amount xr:id="BT-92" xr:src="/Invoice/cac:AllowanceCharge[3]/cbc:Amount">10000</xr:Document_level_allowance_amount>
+      <xr:Document_level_allowance_base_amount xr:id="BT-93" xr:src="/Invoice/cac:AllowanceCharge[3]/cbc:BaseAmount">100000</xr:Document_level_allowance_base_amount>
+      <xr:Document_level_allowance_percentage xr:id="BT-94"
+                                              xr:src="/Invoice/cac:AllowanceCharge[3]/cbc:MultiplierFactorNumeric">10</xr:Document_level_allowance_percentage>
+      <xr:Document_level_allowance_VAT_category_code xr:id="BT-95"
+                                                     xr:src="/Invoice/cac:AllowanceCharge[3]/cac:TaxCategory/cbc:ID">E</xr:Document_level_allowance_VAT_category_code>
+      <xr:Document_level_allowance_VAT_rate xr:id="BT-96"
+                                            xr:src="/Invoice/cac:AllowanceCharge[3]/cac:TaxCategory/cbc:Percent">0</xr:Document_level_allowance_VAT_rate>
+      <xr:Document_level_allowance_reason xr:id="BT-97"
+                                          xr:src="/Invoice/cac:AllowanceCharge[3]/cbc:AllowanceChargeReason">Fixed long term</xr:Document_level_allowance_reason>
+      <xr:Document_level_allowance_reason_code xr:id="BT-98"
+                                               xr:src="/Invoice/cac:AllowanceCharge[3]/cbc:AllowanceChargeReasonCode">102</xr:Document_level_allowance_reason_code>
+   </xr:DOCUMENT_LEVEL_ALLOWANCES>
+   <xr:DOCUMENT_LEVEL_ALLOWANCES xr:id="BG-20" xr:src="/Invoice/cac:AllowanceCharge[4]">
+      <xr:Document_level_allowance_amount xr:id="BT-92" xr:src="/Invoice/cac:AllowanceCharge[4]/cbc:Amount">10000</xr:Document_level_allowance_amount>
+      <xr:Document_level_allowance_base_amount xr:id="BT-93" xr:src="/Invoice/cac:AllowanceCharge[4]/cbc:BaseAmount">100000</xr:Document_level_allowance_base_amount>
+      <xr:Document_level_allowance_percentage xr:id="BT-94"
+                                              xr:src="/Invoice/cac:AllowanceCharge[4]/cbc:MultiplierFactorNumeric">10</xr:Document_level_allowance_percentage>
+      <xr:Document_level_allowance_VAT_category_code xr:id="BT-95"
+                                                     xr:src="/Invoice/cac:AllowanceCharge[4]/cac:TaxCategory/cbc:ID">E</xr:Document_level_allowance_VAT_category_code>
+      <xr:Document_level_allowance_VAT_rate xr:id="BT-96"
+                                            xr:src="/Invoice/cac:AllowanceCharge[4]/cac:TaxCategory/cbc:Percent">0</xr:Document_level_allowance_VAT_rate>
+      <xr:Document_level_allowance_reason xr:id="BT-97"
+                                          xr:src="/Invoice/cac:AllowanceCharge[4]/cbc:AllowanceChargeReason">Fixed long term 2</xr:Document_level_allowance_reason>
+      <xr:Document_level_allowance_reason_code xr:id="BT-98"
+                                               xr:src="/Invoice/cac:AllowanceCharge[4]/cbc:AllowanceChargeReasonCode">102</xr:Document_level_allowance_reason_code>
+   </xr:DOCUMENT_LEVEL_ALLOWANCES>
+   <xr:DOCUMENT_LEVEL_CHARGES xr:id="BG-21" xr:src="/Invoice/cac:AllowanceCharge[1]">
+      <xr:Document_level_charge_amount xr:id="BT-99" xr:src="/Invoice/cac:AllowanceCharge[1]/cbc:Amount">10000</xr:Document_level_charge_amount>
+      <xr:Document_level_charge_base_amount xr:id="BT-100" xr:src="/Invoice/cac:AllowanceCharge[1]/cbc:BaseAmount">100000</xr:Document_level_charge_base_amount>
+      <xr:Document_level_charge_percentage xr:id="BT-101"
+                                           xr:src="/Invoice/cac:AllowanceCharge[1]/cbc:MultiplierFactorNumeric">10</xr:Document_level_charge_percentage>
+      <xr:Document_level_charge_VAT_category_code xr:id="BT-102"
+                                                  xr:src="/Invoice/cac:AllowanceCharge[1]/cac:TaxCategory/cbc:ID">E</xr:Document_level_charge_VAT_category_code>
+      <xr:Document_level_charge_VAT_rate xr:id="BT-103"
+                                         xr:src="/Invoice/cac:AllowanceCharge[1]/cac:TaxCategory/cbc:Percent">0</xr:Document_level_charge_VAT_rate>
+      <xr:Document_level_charge_reason xr:id="BT-104"
+                                       xr:src="/Invoice/cac:AllowanceCharge[1]/cbc:AllowanceChargeReason">Testing</xr:Document_level_charge_reason>
+      <xr:Document_level_charge_reason_code xr:id="BT-105"
+                                            xr:src="/Invoice/cac:AllowanceCharge[1]/cbc:AllowanceChargeReasonCode">TAC</xr:Document_level_charge_reason_code>
+   </xr:DOCUMENT_LEVEL_CHARGES>
+   <xr:DOCUMENT_LEVEL_CHARGES xr:id="BG-21" xr:src="/Invoice/cac:AllowanceCharge[2]">
+      <xr:Document_level_charge_amount xr:id="BT-99" xr:src="/Invoice/cac:AllowanceCharge[2]/cbc:Amount">10000</xr:Document_level_charge_amount>
+      <xr:Document_level_charge_base_amount xr:id="BT-100" xr:src="/Invoice/cac:AllowanceCharge[2]/cbc:BaseAmount">100000</xr:Document_level_charge_base_amount>
+      <xr:Document_level_charge_percentage xr:id="BT-101"
+                                           xr:src="/Invoice/cac:AllowanceCharge[2]/cbc:MultiplierFactorNumeric">10</xr:Document_level_charge_percentage>
+      <xr:Document_level_charge_VAT_category_code xr:id="BT-102"
+                                                  xr:src="/Invoice/cac:AllowanceCharge[2]/cac:TaxCategory/cbc:ID">E</xr:Document_level_charge_VAT_category_code>
+      <xr:Document_level_charge_VAT_rate xr:id="BT-103"
+                                         xr:src="/Invoice/cac:AllowanceCharge[2]/cac:TaxCategory/cbc:Percent">0</xr:Document_level_charge_VAT_rate>
+      <xr:Document_level_charge_reason xr:id="BT-104"
+                                       xr:src="/Invoice/cac:AllowanceCharge[2]/cbc:AllowanceChargeReason">Testing 2</xr:Document_level_charge_reason>
+      <xr:Document_level_charge_reason_code xr:id="BT-105"
+                                            xr:src="/Invoice/cac:AllowanceCharge[2]/cbc:AllowanceChargeReasonCode">TAC</xr:Document_level_charge_reason_code>
+   </xr:DOCUMENT_LEVEL_CHARGES>
+   <xr:DOCUMENT_TOTALS xr:id="BG-22" xr:src="/Invoice/cac:LegalMonetaryTotal">
+      <xr:Sum_of_Invoice_line_net_amount xr:id="BT-106"
+                                         xr:src="/Invoice/cac:LegalMonetaryTotal/cbc:LineExtensionAmount">10781250</xr:Sum_of_Invoice_line_net_amount>
+      <xr:Sum_of_allowances_on_document_level xr:id="BT-107"
+                                              xr:src="/Invoice/cac:LegalMonetaryTotal/cbc:AllowanceTotalAmount">20000</xr:Sum_of_allowances_on_document_level>
+      <xr:Sum_of_charges_on_document_level xr:id="BT-108"
+                                           xr:src="/Invoice/cac:LegalMonetaryTotal/cbc:ChargeTotalAmount">20000</xr:Sum_of_charges_on_document_level>
+      <xr:Invoice_total_amount_without_VAT xr:id="BT-109"
+                                           xr:src="/Invoice/cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount">10781250</xr:Invoice_total_amount_without_VAT>
+      <xr:Invoice_total_VAT_amount xr:id="BT-110" xr:src="/Invoice/cac:TaxTotal[1]/cbc:TaxAmount">2048437.50</xr:Invoice_total_VAT_amount>
+      <xr:Invoice_total_VAT_amount_in_accounting_currency xr:id="BT-111" xr:src="/Invoice/cac:TaxTotal[2]/cbc:TaxAmount">2048437.50</xr:Invoice_total_VAT_amount_in_accounting_currency>
+      <xr:Invoice_total_amount_with_VAT xr:id="BT-112"
+                                        xr:src="/Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount">12829687.50</xr:Invoice_total_amount_with_VAT>
+      <xr:Paid_amount xr:id="BT-113"
+                      xr:src="/Invoice/cac:LegalMonetaryTotal/cbc:PrepaidAmount">0</xr:Paid_amount>
+      <xr:Amount_due_for_payment xr:id="BT-115"
+                                 xr:src="/Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount">12829687.50</xr:Amount_due_for_payment>
+   </xr:DOCUMENT_TOTALS>
+   <xr:VAT_BREAKDOWN xr:id="BG-23" xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[1]">
+      <xr:VAT_category_taxable_amount xr:id="BT-116"
+                                      xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[1]/cbc:TaxableAmount">10781250</xr:VAT_category_taxable_amount>
+      <xr:VAT_category_tax_amount xr:id="BT-117"
+                                  xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[1]/cbc:TaxAmount">2048437.50</xr:VAT_category_tax_amount>
+      <xr:VAT_category_code xr:id="BT-118"
+                            xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[1]/cac:TaxCategory/cbc:ID">S</xr:VAT_category_code>
+      <xr:VAT_category_rate xr:id="BT-119"
+                            xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[1]/cac:TaxCategory/cbc:Percent">19</xr:VAT_category_rate>
+   </xr:VAT_BREAKDOWN>
+   <xr:VAT_BREAKDOWN xr:id="BG-23" xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[2]">
+      <xr:VAT_category_taxable_amount xr:id="BT-116"
+                                      xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[2]/cbc:TaxableAmount">0</xr:VAT_category_taxable_amount>
+      <xr:VAT_category_tax_amount xr:id="BT-117"
+                                  xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[2]/cbc:TaxAmount">0</xr:VAT_category_tax_amount>
+      <xr:VAT_category_code xr:id="BT-118"
+                            xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[2]/cac:TaxCategory/cbc:ID">E</xr:VAT_category_code>
+      <xr:VAT_category_rate xr:id="BT-119"
+                            xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[2]/cac:TaxCategory/cbc:Percent">0</xr:VAT_category_rate>
+      <xr:VAT_exemption_reason_text xr:id="BT-120"
+                                    xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[2]/cac:TaxCategory/cbc:TaxExemptionReason">[VAT exemption reason text]</xr:VAT_exemption_reason_text>
+      <xr:VAT_exemption_reason_code xr:id="BT-121"
+                                    xr:src="/Invoice/cac:TaxTotal[1]/cac:TaxSubtotal[2]/cac:TaxCategory/cbc:TaxExemptionReasonCode">VATEX-EU-132-1A</xr:VAT_exemption_reason_code>
+   </xr:VAT_BREAKDOWN>
+   <xr:ADDITIONAL_SUPPORTING_DOCUMENTS xr:id="BG-24" xr:src="/Invoice/cac:AdditionalDocumentReference">
+      <xr:Supporting_document_reference xr:id="BT-122" xr:src="/Invoice/cac:AdditionalDocumentReference/cbc:ID">OK987654321</xr:Supporting_document_reference>
+   </xr:ADDITIONAL_SUPPORTING_DOCUMENTS>
+   <xr:INVOICE_LINE xr:id="BG-25" xr:src="/Invoice/cac:InvoiceLine[1]">
+      <xr:Invoice_line_identifier xr:id="BT-126" xr:src="/Invoice/cac:InvoiceLine[1]/cbc:ID">1</xr:Invoice_line_identifier>
+      <xr:Invoice_line_note xr:id="BT-127" xr:src="/Invoice/cac:InvoiceLine[1]/cbc:Note">Invoice Note Description Line Item</xr:Invoice_line_note>
+      <xr:Invoice_line_object_identifier xr:id="BT-128"
+                                         xr:src="/Invoice/cac:InvoiceLine[1]/cac:DocumentReference/cbc:ID"
+                                         scheme_identifier="ABZ">ANG987654321</xr:Invoice_line_object_identifier>
+      <xr:Invoiced_quantity xr:id="BT-129"
+                            xr:src="/Invoice/cac:InvoiceLine[1]/cbc:InvoicedQuantity">30</xr:Invoiced_quantity>
+      <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                 xr:src="/Invoice/cac:InvoiceLine[1]/cbc:InvoicedQuantity/@unitCode">XPP</xr:Invoiced_quantity_unit_of_measure_code>
+      <xr:Invoice_line_net_amount xr:id="BT-131"
+                                  xr:src="/Invoice/cac:InvoiceLine[1]/cbc:LineExtensionAmount">4743750</xr:Invoice_line_net_amount>
+      <xr:Referenced_purchase_order_line_reference xr:id="BT-132"
+                                                   xr:src="/Invoice/cac:InvoiceLine[1]/cac:OrderLineReference/cbc:LineID">6171175.1</xr:Referenced_purchase_order_line_reference>
+      <xr:Invoice_line_Buyer_accounting_reference xr:id="BT-133" xr:src="/Invoice/cac:InvoiceLine[1]/cbc:AccountingCost">Konto 1</xr:Invoice_line_Buyer_accounting_reference>
+      <xr:INVOICE_LINE_PERIOD xr:id="BG-26" xr:src="/Invoice/cac:InvoiceLine[1]/cac:InvoicePeriod">
+         <xr:Invoice_line_period_start_date xr:id="BT-134"
+                                            xr:src="/Invoice/cac:InvoiceLine[1]/cac:InvoicePeriod/cbc:StartDate">2018-04-13</xr:Invoice_line_period_start_date>
+         <xr:Invoice_line_period_end_date xr:id="BT-135"
+                                          xr:src="/Invoice/cac:InvoiceLine[1]/cac:InvoicePeriod/cbc:EndDate">2018-04-13</xr:Invoice_line_period_end_date>
+      </xr:INVOICE_LINE_PERIOD>
+      <xr:INVOICE_LINE_ALLOWANCES xr:id="BG-27"
+                                  xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[3]">
+         <xr:Invoice_line_allowance_amount xr:id="BT-136"
+                                           xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[3]/cbc:Amount">20000</xr:Invoice_line_allowance_amount>
+         <xr:Invoice_line_allowance_base_amount xr:id="BT-137"
+                                                xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[3]/cbc:BaseAmount">200000</xr:Invoice_line_allowance_base_amount>
+         <xr:Invoice_line_allowance_percentage xr:id="BT-138"
+                                               xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[3]/cbc:MultiplierFactorNumeric">10</xr:Invoice_line_allowance_percentage>
+         <xr:Invoice_line_allowance_reason xr:id="BT-139"
+                                           xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[3]/cbc:AllowanceChargeReason">Fixed long term</xr:Invoice_line_allowance_reason>
+         <xr:Invoice_line_allowance_reason_code xr:id="BT-140"
+                                                xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[3]/cbc:AllowanceChargeReasonCode">102</xr:Invoice_line_allowance_reason_code>
+      </xr:INVOICE_LINE_ALLOWANCES>
+      <xr:INVOICE_LINE_ALLOWANCES xr:id="BG-27"
+                                  xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[4]">
+         <xr:Invoice_line_allowance_amount xr:id="BT-136"
+                                           xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[4]/cbc:Amount">20000</xr:Invoice_line_allowance_amount>
+         <xr:Invoice_line_allowance_base_amount xr:id="BT-137"
+                                                xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[4]/cbc:BaseAmount">200000</xr:Invoice_line_allowance_base_amount>
+         <xr:Invoice_line_allowance_percentage xr:id="BT-138"
+                                               xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[4]/cbc:MultiplierFactorNumeric">10</xr:Invoice_line_allowance_percentage>
+         <xr:Invoice_line_allowance_reason xr:id="BT-139"
+                                           xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[4]/cbc:AllowanceChargeReason">Fixed long term 2</xr:Invoice_line_allowance_reason>
+         <xr:Invoice_line_allowance_reason_code xr:id="BT-140"
+                                                xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[4]/cbc:AllowanceChargeReasonCode">102</xr:Invoice_line_allowance_reason_code>
+      </xr:INVOICE_LINE_ALLOWANCES>
+      <xr:INVOICE_LINE_CHARGES xr:id="BG-28"
+                               xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[1]">
+         <xr:Invoice_line_charge_amount xr:id="BT-141"
+                                        xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[1]/cbc:Amount">20000</xr:Invoice_line_charge_amount>
+         <xr:Invoice_line_charge_base_amount xr:id="BT-142"
+                                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[1]/cbc:BaseAmount">200000</xr:Invoice_line_charge_base_amount>
+         <xr:Invoice_line_charge_percentage xr:id="BT-143"
+                                            xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[1]/cbc:MultiplierFactorNumeric">10</xr:Invoice_line_charge_percentage>
+         <xr:Invoice_line_charge_reason xr:id="BT-144"
+                                        xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[1]/cbc:AllowanceChargeReason">Testing</xr:Invoice_line_charge_reason>
+         <xr:Invoice_line_charge_reason_code xr:id="BT-145"
+                                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[1]/cbc:AllowanceChargeReasonCode">TAC</xr:Invoice_line_charge_reason_code>
+      </xr:INVOICE_LINE_CHARGES>
+      <xr:INVOICE_LINE_CHARGES xr:id="BG-28"
+                               xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[2]">
+         <xr:Invoice_line_charge_amount xr:id="BT-141"
+                                        xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[2]/cbc:Amount">20000</xr:Invoice_line_charge_amount>
+         <xr:Invoice_line_charge_base_amount xr:id="BT-142"
+                                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[2]/cbc:BaseAmount">200000</xr:Invoice_line_charge_base_amount>
+         <xr:Invoice_line_charge_percentage xr:id="BT-143"
+                                            xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[2]/cbc:MultiplierFactorNumeric">10</xr:Invoice_line_charge_percentage>
+         <xr:Invoice_line_charge_reason xr:id="BT-144"
+                                        xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[2]/cbc:AllowanceChargeReason">Testing 2</xr:Invoice_line_charge_reason>
+         <xr:Invoice_line_charge_reason_code xr:id="BT-145"
+                                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:AllowanceCharge[2]/cbc:AllowanceChargeReasonCode">TAC</xr:Invoice_line_charge_reason_code>
+      </xr:INVOICE_LINE_CHARGES>
+      <xr:PRICE_DETAILS xr:id="BG-29" xr:src="/Invoice/cac:InvoiceLine[1]/cac:Price">
+         <xr:Item_net_price xr:id="BT-146"
+                            xr:src="/Invoice/cac:InvoiceLine[1]/cac:Price/cbc:PriceAmount">158125</xr:Item_net_price>
+         <xr:Item_price_discount xr:id="BT-147"
+                                 xr:src="/Invoice/cac:InvoiceLine[1]/cac:Price/cac:AllowanceCharge/cbc:Amount">10000</xr:Item_price_discount>
+         <xr:Item_gross_price xr:id="BT-148"
+                              xr:src="/Invoice/cac:InvoiceLine[1]/cac:Price/cac:AllowanceCharge/cbc:BaseAmount">168125</xr:Item_gross_price>
+         <xr:Item_price_base_quantity xr:id="BT-149"
+                                      xr:src="/Invoice/cac:InvoiceLine[1]/cac:Price/cbc:BaseQuantity">1</xr:Item_price_base_quantity>
+         <xr:Item_price_base_quantity_unit_of_measure xr:id="BT-150"
+                                                      xr:src="/Invoice/cac:InvoiceLine[1]/cac:Price/cbc:BaseQuantity/@unitCode">XPP</xr:Item_price_base_quantity_unit_of_measure>
+      </xr:PRICE_DETAILS>
+      <xr:LINE_VAT_INFORMATION xr:id="BG-30"
+                               xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:ClassifiedTaxCategory">
+         <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+         <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                    xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19</xr:Invoiced_item_VAT_rate>
+      </xr:LINE_VAT_INFORMATION>
+      <xr:ITEM_INFORMATION xr:id="BG-31" xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item">
+         <xr:Item_name xr:id="BT-153" xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cbc:Name">Fahrzeug XY der Klasse Z</xr:Item_name>
+         <xr:Item_description xr:id="BT-154"
+                              xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cbc:Description">Gruppe von Fahrzeug XY der Klasse Z</xr:Item_description>
+         <xr:Item_Sellers_identifier xr:id="BT-155"
+                                     xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:SellersItemIdentification/cbc:ID">1034</xr:Item_Sellers_identifier>
+         <xr:Item_Buyers_identifier xr:id="BT-156"
+                                    xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:BuyersItemIdentification/cbc:ID">5034</xr:Item_Buyers_identifier>
+         <xr:Item_standard_identifier xr:id="BT-157"
+                                      xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:StandardItemIdentification/cbc:ID"
+                                      scheme_identifier="0088">123456789</xr:Item_standard_identifier>
+         <xr:Item_classification_identifier xr:id="BT-158"
+                                            xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:CommodityClassification[1]/cbc:ItemClassificationCode"
+                                            scheme_identifier="CVD">M2</xr:Item_classification_identifier>
+         <xr:Item_classification_identifier xr:id="BT-158"
+                                            xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:CommodityClassification[2]/cbc:ItemClassificationCode"
+                                            scheme_identifier="IB"
+                                            scheme_version_identifier="88">0721-880XYZ</xr:Item_classification_identifier>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[1]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[1]/cbc:Name">cva</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[1]/cbc:Value">clean</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[2]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[2]/cbc:Name">Leistung</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[2]/cbc:Value">[Leistung Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[3]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[3]/cbc:Name">Länge</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[3]/cbc:Value">[Länge Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[4]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[4]/cbc:Name">Starthöchstmasse</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[4]/cbc:Value">[Starthöchstmasse Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[5]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[5]/cbc:Name">Laufleistung</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[5]/cbc:Value">[Laufleistung Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[6]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[6]/cbc:Name">Zeitpunkt Inbetriebnahme</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[1]/cac:Item/cac:AdditionalItemProperty[6]/cbc:Value">[Zeitpunkt Inbetriebnahme Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+      </xr:ITEM_INFORMATION>
+   </xr:INVOICE_LINE>
+   <xr:INVOICE_LINE xr:id="BG-25" xr:src="/Invoice/cac:InvoiceLine[2]">
+      <xr:Invoice_line_identifier xr:id="BT-126" xr:src="/Invoice/cac:InvoiceLine[2]/cbc:ID">2</xr:Invoice_line_identifier>
+      <xr:Invoiced_quantity xr:id="BT-129"
+                            xr:src="/Invoice/cac:InvoiceLine[2]/cbc:InvoicedQuantity">42</xr:Invoiced_quantity>
+      <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                 xr:src="/Invoice/cac:InvoiceLine[2]/cbc:InvoicedQuantity/@unitCode">XPP</xr:Invoiced_quantity_unit_of_measure_code>
+      <xr:Invoice_line_net_amount xr:id="BT-131"
+                                  xr:src="/Invoice/cac:InvoiceLine[2]/cbc:LineExtensionAmount">6037500</xr:Invoice_line_net_amount>
+      <xr:PRICE_DETAILS xr:id="BG-29" xr:src="/Invoice/cac:InvoiceLine[2]/cac:Price">
+         <xr:Item_net_price xr:id="BT-146"
+                            xr:src="/Invoice/cac:InvoiceLine[2]/cac:Price/cbc:PriceAmount">143750</xr:Item_net_price>
+      </xr:PRICE_DETAILS>
+      <xr:LINE_VAT_INFORMATION xr:id="BG-30"
+                               xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:ClassifiedTaxCategory">
+         <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                             xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+         <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                    xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19</xr:Invoiced_item_VAT_rate>
+      </xr:LINE_VAT_INFORMATION>
+      <xr:ITEM_INFORMATION xr:id="BG-31" xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item">
+         <xr:Item_name xr:id="BT-153" xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cbc:Name">Fahrzeug AB der Klasse C</xr:Item_name>
+         <xr:Item_description xr:id="BT-154"
+                              xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cbc:Description">Gruppe von Fahrzeugde AB der Klasse C</xr:Item_description>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[1]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[1]/cbc:Name">Leistung</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[1]/cbc:Value">[Leistung Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[2]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[2]/cbc:Name">Länge</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[2]/cbc:Value">[Länge Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[3]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[3]/cbc:Name">Starthöchstmasse</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[3]/cbc:Value">[Starthöchstmasse Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[4]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[4]/cbc:Name">Laufleistung</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[4]/cbc:Value">[Laufleistung Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+         <xr:ITEM_ATTRIBUTES xr:id="BG-32"
+                             xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[5]">
+            <xr:Item_attribute_name xr:id="BT-160"
+                                    xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[5]/cbc:Name">Zeitpunkt Inbetriebnahme</xr:Item_attribute_name>
+            <xr:Item_attribute_value xr:id="BT-161"
+                                     xr:src="/Invoice/cac:InvoiceLine[2]/cac:Item/cac:AdditionalItemProperty[5]/cbc:Value">[Zeitpunkt Inbetriebnahme Value]</xr:Item_attribute_value>
+         </xr:ITEM_ATTRIBUTES>
+      </xr:ITEM_INFORMATION>
+   </xr:INVOICE_LINE>
+</xr:invoice>

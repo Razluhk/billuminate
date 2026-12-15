@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this app are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## 1.1.0 - 2026-11-13
+
+First public release. Versions 1.0.0 to 1.0.2 were internal builds.
+
+### What the app does
+
+- Shows received e-invoices in Nextcloud Files: XRechnung in UBL 2.1 (invoice
+  and credit note) and UN/CEFACT CII D16B, and PDFs with an embedded
+  ZUGFeRD 2 or Factur-X invoice.
+- "Show e-invoice" appears only on files that contain an invoice. An XML
+  invoice opens with a click; a PDF keeps opening as a PDF and offers the
+  invoice view in its menu.
+- The page shows seller and buyer, invoice data, totals, VAT breakdown,
+  payment details, notes, lines with sub lines, supplements and the list of
+  attachments, in German or English, in the light and the dark theme, and as
+  stacked cards on a phone.
+- Display only: no validation, no change to any file.
+
+### How it treats the files
+
+- XML is parsed without external entities; a DOCTYPE is refused.
+- The embedded invoice is taken out of a PDF by a small reader of this app
+  that follows only the path to the embedded files and has fixed limits for
+  size, depth and work. No PDF library is bundled.
+- The page is built on the server without any script and shown in a sandboxed
+  frame without permissions.
+- A file shared without permission to download it is not shown.

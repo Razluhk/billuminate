@@ -1,0 +1,185 @@
+# E-Invoice Reader for Nextcloud (E-Rechnung Leser)
+
+Shows received e-invoices in readable form, right in Nextcloud Files:
+XRechnung (UBL 2.1 and UN/CEFACT CII D16B) and hybrid PDFs with an embedded
+ZUGFeRD 2 / Factur-X invoice. App id: `erechnung_leser`.
+
+Zeigt empfangene E-Rechnungen direkt in Nextcloud Dateien lesbar an: XRechnung
+(UBL 2.1 und UN/CEFACT CII D16B) und hybride PDFs mit eingebetteter
+ZUGFeRD-2- bzw. Factur-X-Rechnung. Nur Anzeige, keine Prüfung. Die Oberfläche
+gibt es auf Deutsch und Englisch.
+
+![Invoice view, light theme](docs/screenshots/viewer-hell.png)
+
+![Invoice view, dark theme](docs/screenshots/viewer-dunkel.png)
+
+## What it does
+
+Since 1 January 2025, businesses in Germany must be able to receive e-invoices
+in domestic business-to-business transactions; the obligation to issue them is
+being phased in until the end of 2027. An XRechnung is an XML file that is
+hard to read without a tool, and the readable page of a ZUGFeRD PDF is only a
+copy: the structured XML inside is the invoice that counts. This app shows
+that data. It is not tax or legal advice, and it does not archive anything:
+keep the original file.
+
+- Seller, buyer, invoice data, totals, VAT breakdown, payment details, notes,
+  all lines including nested sub lines, supplements and the list of
+  attachments.
+- Invoices and credit notes in UBL 2.1, invoices in CII D16B, and the XML
+  embedded in ZUGFeRD 2 / Factur-X PDFs.
+- The action "Show e-invoice" appears only on files that actually contain an
+  invoice. Other XML files keep opening as before. On an XML invoice it is the
+  default click; a PDF keeps opening as a PDF and offers the invoice view as an
+  additional action in the file menu.
+- Payment terms in the machine form of the German rule BR-DE-18
+  (`#SKONTO#TAGE=7#PROZENT=2.00#`) are shown as a readable line.
+- Usable on a phone: below 700 px the line table turns into stacked cards.
+- Light and dark theme follow Nextcloud.
+
+## What it does not do
+
+- It displays, it does not validate. The app does not check an invoice against
+  the XRechnung rules; use the [KoSIT validator](https://github.com/itplr-kosit/validator)
+  for that.
+- ZUGFeRD 1.0 (2014) is recognised and named, but not displayed.
+- Attachments are listed, not offered for download.
+- It does not write or send invoices.
+- From the ZUGFeRD / Factur-X profile EXTENDED it shows the part that EN 16931
+  defines; the profiles MINIMUM and BASIC WL carry no lines, and the page says
+  so.
+- Limits: XML up to 20 MB and 250 000 elements, PDF up to 50 MB; the page
+  shows up to 5000 lines.
+- A file shared without permission to download it is not shown, and the
+  action is offered only on your own files (not in the trash bin, not on
+  public share pages).
+- Keyboard: once you have clicked into the invoice, Escape no longer closes
+  the viewer, because the invoice page runs in a sandboxed frame without
+  scripts and cannot pass the key on. Press Tab to leave the frame (the close
+  button of the viewer is reachable from there) or click outside the invoice.
+
+## Requirements
+
+- Nextcloud 33 to 35 with the Viewer app enabled (it is part of Nextcloud and
+  on by default)
+- PHP 8.2 or newer
+
+No Java, no external service, no network access: the invoice is read by PHP
+on your own server.
+
+## Installation
+
+From the Nextcloud App Store: <https://apps.nextcloud.com/apps/erechnung_leser>,
+or in your Nextcloud under Apps, category Files.
+
+By hand: download `erechnung_leser-<version>.tar.gz` from the
+[releases](https://github.com/Razluhk/erechnung_leser/releases), unpack it
+into the `apps` or `custom_apps` directory of your Nextcloud and enable the
+app:
+
+```
+occ app:enable erechnung_leser
+```
+
+## How it treats untrusted files
+
+An invoice comes from outside, so the app treats it as hostile input.
+
+- The XML is parsed without loading external entities; a document with a
+  DOCTYPE is refused.
+- The page is built on the server. Every value is escaped, the page contains
+  no script and loads nothing from the network.
+- It is shown in a sandboxed frame without any permission
+  (`Content-Security-Policy: sandbox; default-src 'none'`, among other
+  directives), so it has no access to your Nextcloud session.
+- The embedded invoice is taken out of a PDF by a small reader of this app,
+  not by a PDF library. It follows only the path from the document catalog to
+  the embedded files and has fixed limits for sizes, nesting and the amount of
+  work, so the cost of reading a PDF depends on that path and not on what
+  else the file contains. At most 64 MB are ever decompressed per file. A file
+  beyond a limit is refused.
+- An XML invoice may have at most 250 000 elements; reading is linear in its
+  size.
+
+The tests in `tests/php/PdfHostileTest.php` feed the PDF reader files built to
+exhaust memory or time, and several hundred damaged copies of real PDFs.
+
+## How the reader is tested
+
+The field mapping is not written by hand. `scripts/gen-mapping.py` translates
+the templates of the official KoSIT visualization stylesheets into PHP tables
+(`erechnung_leser/lib/Reader/Mapping/`). The KoSIT stylesheets themselves need
+XSLT 2.0 and Java; they run only at development time, to produce reference
+files. The PHP reader then has to return, field by field, the same values as
+the KoSIT stylesheets for 106 sample invoices (`tests/golden/`): 100 published
+by KoSIT, one by Mustangproject and five generated for this app.
+
+Where the KoSIT mapping itself is unhelpful for a reader (a subject code
+written in front of a note, the invoiced object listed again as an
+attachment, a field that occurs twice), the page corrects it in the display;
+the tests for that are in `tests/php/RendererTest.php`.
+
+The PDF reader was compared with the library it replaced
+(smalot/pdfparser) and with pypdf over 248 public sample PDFs: every invoice
+the library found, the reader finds too, with the same bytes apart from one
+trailing line break that the library adds. `scripts/pdf-oracle-compare.sh`
+repeats that comparison; the corpus is not part of this repository.
+
+## Development
+
+The app is in `erechnung_leser/`, tests and tooling around it.
+
+```
+cd erechnung_leser
+npm ci
+npm test
+npm run build
+```
+
+The PHP tests need PHP with `ext-dom` and run without a Nextcloud instance:
+
+```
+php tests/php/run.php
+```
+
+The shell scripts in `scripts/` are the author's own tooling. They expect a
+Nextcloud Docker container named `nextcloud-test-app` (override with
+`CONTAINER=...`) and run the PHP tests, a deployment and a smoke test inside
+it. `scripts/package_appstore.sh` builds the release archive into `dist/`.
+
+To rebuild the reference files after a new KoSIT release:
+`scripts/fetch-sources.sh`, `scripts/make-golden.sh`, `scripts/gen-mapping.py`.
+The sample PDFs are generated by `scripts/make-sample-pdfs.py`. These tools
+need Java 11 or newer and Python 3.11 with lxml, pypdf, drafthorse, reportlab
+and pikepdf; set `PYTHON` if your interpreter is not `py -3.11`.
+
+## Feedback
+
+Please report an invoice that is displayed wrongly or not at all in the
+[issue tracker](https://github.com/Razluhk/erechnung_leser/issues). Do not
+attach a real invoice: remove names, addresses and bank details first, or
+describe which field is affected.
+
+Security problems do not belong in the public tracker; see
+[SECURITY.md](SECURITY.md).
+
+## How it was made
+
+Built with substantial help from AI coding assistants. The author reviews and
+tests all code; the tests in this repository are how you can check that
+yourself.
+
+## Licence and sources
+
+Copyright 2026 Razluhk. Licensed under the GNU Affero General Public
+License v3.0 or later, see [COPYING](COPYING).
+
+Third-party material is listed in [erechnung_leser/NOTICE](erechnung_leser/NOTICE):
+the field mapping is derived from the KoSIT
+[xrechnung-visualization](https://github.com/itplr-kosit/xrechnung-visualization)
+(Apache-2.0), and the JavaScript bundle contains libraries of Nextcloud and
+others. The sample invoices in `tests/fixtures/` come from the KoSIT
+[xrechnung-testsuite](https://github.com/itplr-kosit/xrechnung-testsuite) and
+from [Mustangproject](https://github.com/ZUGFeRD/mustangproject), both
+Apache-2.0, or are generated for this app; see
+[tests/fixtures/README.md](tests/fixtures/README.md).

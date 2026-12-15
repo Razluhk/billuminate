@@ -1,0 +1,12 @@
+# Text files are stored with LF and checked out with LF on every platform:
+# the shell scripts run inside Linux containers, also when the clone is on
+# Windows.
+* text=auto eol=lf
+
+*.png binary
+*.pdf binary
+
+# Sample invoices and the reference output generated from them are kept byte
+# for byte as their sources published them (several use CRLF).
+tests/fixtures/** -text
+tests/golden/** -text

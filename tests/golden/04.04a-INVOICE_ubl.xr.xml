@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xr:invoice xmlns:xr="urn:ce.eu:en16931:2017:xoev-de:kosit:standard:xrechnung-1">
+   <xr:Invoice_number xr:id="BT-1" xr:src="/ubl:Invoice/cbc:ID">17794</xr:Invoice_number>
+   <xr:Invoice_issue_date xr:id="BT-2" xr:src="/ubl:Invoice/cbc:IssueDate">2021-07-14</xr:Invoice_issue_date>
+   <xr:Invoice_type_code xr:id="BT-3" xr:src="/ubl:Invoice/cbc:InvoiceTypeCode">877</xr:Invoice_type_code>
+   <xr:Invoice_currency_code xr:id="BT-5" xr:src="/ubl:Invoice/cbc:DocumentCurrencyCode">EUR</xr:Invoice_currency_code>
+   <xr:Buyer_reference xr:id="BT-10" xr:src="/ubl:Invoice/cbc:BuyerReference">992-90009-96</xr:Buyer_reference>
+   <xr:Payment_terms xr:id="BT-20" xr:src="/ubl:Invoice/cac:PaymentTerms/cbc:Note">Zahlung ohne Abzug bis zum 13.08.2021 bei uns
+            eingehend.</xr:Payment_terms>
+   <xr:PROCESS_CONTROL xr:id="BG-2" xr:src="/ubl:Invoice">
+      <xr:Business_process_type xr:id="BT-23" xr:src="/ubl:Invoice">urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</xr:Business_process_type>
+      <xr:Specification_identifier xr:id="BT-24" xr:src="/ubl:Invoice">urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0#conformant#urn:xeinkauf.de:kosit:extension:xrechnung_3.0</xr:Specification_identifier>
+   </xr:PROCESS_CONTROL>
+   <xr:SELLER xr:id="BG-4" xr:src="/ubl:Invoice/cac:AccountingSupplierParty">
+      <xr:Seller_name xr:id="BT-27"
+                      xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName">Test Gerüstbau GmbH</xr:Seller_name>
+      <xr:Seller_VAT_identifier xr:id="BT-31"
+                                xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID">DE814060619</xr:Seller_VAT_identifier>
+      <xr:Seller_additional_legal_information xr:id="BT-33"
+                                              xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyLegalForm">176/77/1508</xr:Seller_additional_legal_information>
+      <xr:Seller_electronic_address xr:id="BT-34"
+                                    xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cbc:EndpointID"
+                                    scheme_identifier="EM">seller@email.de</xr:Seller_electronic_address>
+      <xr:SELLER_POSTAL_ADDRESS xr:id="BG-5"
+                                xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress">
+         <xr:Seller_address_line_1 xr:id="BT-35"
+                                   xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cbc:StreetName">Bahnhofstraße 46</xr:Seller_address_line_1>
+         <xr:Seller_city xr:id="BT-37"
+                         xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cbc:CityName">Gerüstbau Ort</xr:Seller_city>
+         <xr:Seller_post_code xr:id="BT-38"
+                              xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cbc:PostalZone">12345</xr:Seller_post_code>
+         <xr:Seller_country_code xr:id="BT-40"
+                                 xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode">DE</xr:Seller_country_code>
+      </xr:SELLER_POSTAL_ADDRESS>
+      <xr:SELLER_CONTACT xr:id="BG-6"
+                         xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact">
+         <xr:Seller_contact_point xr:id="BT-41"
+                                  xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact/cbc:Name">Frau Test</xr:Seller_contact_point>
+         <xr:Seller_contact_telephone_number xr:id="BT-42"
+                                             xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact/cbc:Telephone">0123/456 78-0</xr:Seller_contact_telephone_number>
+         <xr:Seller_contact_email_address xr:id="BT-43"
+                                          xr:src="/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact/cbc:ElectronicMail">test@test.test</xr:Seller_contact_email_address>
+      </xr:SELLER_CONTACT>
+   </xr:SELLER>
+   <xr:BUYER xr:id="BG-7" xr:src="/ubl:Invoice/cac:AccountingCustomerParty">
+      <xr:Buyer_name xr:id="BT-44"
+                     xr:src="/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName">Bau Auftraggeber</xr:Buyer_name>
+      <xr:Buyer_identifier xr:id="BT-46"
+                           xr:src="/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID">14217</xr:Buyer_identifier>
+      <xr:Buyer_electronic_address xr:id="BT-49"
+                                   xr:src="/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cbc:EndpointID"
+                                   scheme_identifier="EM">buyer@info.de</xr:Buyer_electronic_address>
+      <xr:BUYER_POSTAL_ADDRESS xr:id="BG-8"
+                               xr:src="/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress">
+         <xr:Buyer_address_line_1 xr:id="BT-50"
+                                  xr:src="/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:StreetName">Am Mühlberg 4</xr:Buyer_address_line_1>
+         <xr:Buyer_city xr:id="BT-52"
+                        xr:src="/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:CityName">Gerüstbau Ort</xr:Buyer_city>
+         <xr:Buyer_post_code xr:id="BT-53"
+                             xr:src="/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cbc:PostalZone">12345</xr:Buyer_post_code>
+         <xr:Buyer_country_code xr:id="BT-55"
+                                xr:src="/ubl:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode">DE</xr:Buyer_country_code>
+      </xr:BUYER_POSTAL_ADDRESS>
+   </xr:BUYER>
+   <xr:PAYMENT_INSTRUCTIONS xr:id="BG-16" xr:src="/ubl:Invoice">
+      <xr:Payment_means_type_code xr:id="BT-81"
+                                  xr:src="/ubl:Invoice/cac:PaymentMeans/cbc:PaymentMeansCode">58</xr:Payment_means_type_code>
+      <xr:CREDIT_TRANSFER xr:id="BG-17"
+                          xr:src="/ubl:Invoice/cac:PaymentMeans/cac:PayeeFinancialAccount">
+         <xr:Payment_account_identifier xr:id="BT-84"
+                                        xr:src="/ubl:Invoice/cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID">DE79000000001234567890</xr:Payment_account_identifier>
+      </xr:CREDIT_TRANSFER>
+   </xr:PAYMENT_INSTRUCTIONS>
+   <xr:DOCUMENT_TOTALS xr:id="BG-22" xr:src="/ubl:Invoice/cac:LegalMonetaryTotal">
+      <xr:Sum_of_Invoice_line_net_amount xr:id="BT-106"
+                                         xr:src="/ubl:Invoice/cac:LegalMonetaryTotal/cbc:LineExtensionAmount">3508.77</xr:Sum_of_Invoice_line_net_amount>
+      <xr:Invoice_total_amount_without_VAT xr:id="BT-109"
+                                           xr:src="/ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount">3508.77</xr:Invoice_total_amount_without_VAT>
+      <xr:Invoice_total_VAT_amount xr:id="BT-110" xr:src="/ubl:Invoice/cac:TaxTotal/cbc:TaxAmount">666.67</xr:Invoice_total_VAT_amount>
+      <xr:Invoice_total_amount_with_VAT xr:id="BT-112"
+                                        xr:src="/ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount">4175.44</xr:Invoice_total_amount_with_VAT>
+      <xr:Amount_due_for_payment xr:id="BT-115"
+                                 xr:src="/ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount">4175.44</xr:Amount_due_for_payment>
+   </xr:DOCUMENT_TOTALS>
+   <xr:VAT_BREAKDOWN xr:id="BG-23" xr:src="/ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal">
+      <xr:VAT_category_taxable_amount xr:id="BT-116"
+                                      xr:src="/ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal/cbc:TaxableAmount">3508.77</xr:VAT_category_taxable_amount>
+      <xr:VAT_category_tax_amount xr:id="BT-117"
+                                  xr:src="/ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal/cbc:TaxAmount">666.67</xr:VAT_category_tax_amount>
+      <xr:VAT_category_code xr:id="BT-118"
+                            xr:src="/ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:ID">S</xr:VAT_category_code>
+      <xr:VAT_category_rate xr:id="BT-119"
+                            xr:src="/ubl:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:Percent">19</xr:VAT_category_rate>
+   </xr:VAT_BREAKDOWN>
+   <xr:INVOICE_LINE xr:id="BG-25" xr:src="/ubl:Invoice/cac:InvoiceLine">
+      <xr:Invoice_line_identifier xr:id="BT-126" xr:src="/ubl:Invoice/cac:InvoiceLine/cbc:ID">1</xr:Invoice_line_identifier>
+      <xr:Invoiced_quantity xr:id="BT-129"
+                            xr:src="/ubl:Invoice/cac:InvoiceLine/cbc:InvoicedQuantity">1</xr:Invoiced_quantity>
+      <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cbc:InvoicedQuantity/@unitCode">EA</xr:Invoiced_quantity_unit_of_measure_code>
+      <xr:Invoice_line_net_amount xr:id="BT-131"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cbc:LineExtensionAmount">3508.77</xr:Invoice_line_net_amount>
+      <xr:PRICE_DETAILS xr:id="BG-29" xr:src="/ubl:Invoice/cac:InvoiceLine/cac:Price">
+         <xr:Item_net_price xr:id="BT-146"
+                            xr:src="/ubl:Invoice/cac:InvoiceLine/cac:Price/cbc:PriceAmount">3508.77</xr:Item_net_price>
+      </xr:PRICE_DETAILS>
+      <xr:LINE_VAT_INFORMATION xr:id="BG-30"
+                               xr:src="/ubl:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory">
+         <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+         <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                    xr:src="/ubl:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+      </xr:LINE_VAT_INFORMATION>
+      <xr:ITEM_INFORMATION xr:id="BG-31" xr:src="/ubl:Invoice/cac:InvoiceLine/cac:Item">
+         <xr:Item_name xr:id="BT-153" xr:src="/ubl:Invoice/cac:InvoiceLine/cac:Item/cbc:Name">Arbeitsgerüst</xr:Item_name>
+      </xr:ITEM_INFORMATION>
+      <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                           xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine">
+         <xr:Invoice_line_identifier xr:id="BT-126"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cbc:ID">1.02</xr:Invoice_line_identifier>
+         <xr:Invoiced_quantity xr:id="BT-129"
+                               xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cbc:InvoicedQuantity">1</xr:Invoiced_quantity>
+         <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                    xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cbc:InvoicedQuantity/@unitCode">EA</xr:Invoiced_quantity_unit_of_measure_code>
+         <xr:Invoice_line_net_amount xr:id="BT-131"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cbc:LineExtensionAmount">3508.77</xr:Invoice_line_net_amount>
+         <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:Item/cac:ClassifiedTaxCategory">
+            <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+            <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+         </xr:LINE_VAT_INFORMATION>
+         <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:Item">
+            <xr:Item_name xr:id="BT-153"
+                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:Item/cbc:Name">Zwischensumme</xr:Item_name>
+         </xr:ITEM_INFORMATION>
+         <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]">
+            <xr:Invoice_line_identifier xr:id="BT-126"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cbc:ID">1.02.005</xr:Invoice_line_identifier>
+            <xr:Invoiced_quantity xr:id="BT-129"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cbc:InvoicedQuantity">277.290</xr:Invoiced_quantity>
+            <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cbc:InvoicedQuantity/@unitCode">MTK</xr:Invoiced_quantity_unit_of_measure_code>
+            <xr:Invoice_line_net_amount xr:id="BT-131"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cbc:LineExtensionAmount">2024.22</xr:Invoice_line_net_amount>
+            <xr:PRICE_DETAILS xr:id="BG-DEX-07"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cac:Price">
+               <xr:Item_net_price xr:id="BT-146"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cac:Price/cbc:PriceAmount">7.30</xr:Item_net_price>
+            </xr:PRICE_DETAILS>
+            <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cac:Item/cac:ClassifiedTaxCategory">
+               <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                   xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+               <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+            </xr:LINE_VAT_INFORMATION>
+            <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cac:Item">
+               <xr:Item_name xr:id="BT-153"
+                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[1]/cac:Item/cbc:Name">Fassadengerüst, Gr.3</xr:Item_name>
+            </xr:ITEM_INFORMATION>
+         </xr:SUB_INVOICE_LINE>
+         <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]">
+            <xr:Invoice_line_identifier xr:id="BT-126"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cbc:ID">1.02.006</xr:Invoice_line_identifier>
+            <xr:Invoiced_quantity xr:id="BT-129"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cbc:InvoicedQuantity">3882.083</xr:Invoiced_quantity>
+            <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cbc:InvoicedQuantity/@unitCode">MKW</xr:Invoiced_quantity_unit_of_measure_code>
+            <xr:Invoice_line_net_amount xr:id="BT-131"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cbc:LineExtensionAmount">465.85</xr:Invoice_line_net_amount>
+            <xr:PRICE_DETAILS xr:id="BG-DEX-07"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cac:Price">
+               <xr:Item_net_price xr:id="BT-146"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cac:Price/cbc:PriceAmount">0.12</xr:Item_net_price>
+            </xr:PRICE_DETAILS>
+            <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cac:Item/cac:ClassifiedTaxCategory">
+               <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                   xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+               <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+            </xr:LINE_VAT_INFORMATION>
+            <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cac:Item">
+               <xr:Item_name xr:id="BT-153"
+                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[2]/cac:Item/cbc:Name">Fassadengerüst, Gebrauchsüberlassung</xr:Item_name>
+            </xr:ITEM_INFORMATION>
+         </xr:SUB_INVOICE_LINE>
+         <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]">
+            <xr:Invoice_line_identifier xr:id="BT-126"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cbc:ID">1.02.007</xr:Invoice_line_identifier>
+            <xr:Invoiced_quantity xr:id="BT-129"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cbc:InvoicedQuantity">5.210</xr:Invoiced_quantity>
+            <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cbc:InvoicedQuantity/@unitCode">MTR</xr:Invoiced_quantity_unit_of_measure_code>
+            <xr:Invoice_line_net_amount xr:id="BT-131"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cbc:LineExtensionAmount">119.57</xr:Invoice_line_net_amount>
+            <xr:PRICE_DETAILS xr:id="BG-DEX-07"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cac:Price">
+               <xr:Item_net_price xr:id="BT-146"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cac:Price/cbc:PriceAmount">22.95</xr:Item_net_price>
+            </xr:PRICE_DETAILS>
+            <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cac:Item/cac:ClassifiedTaxCategory">
+               <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                   xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+               <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+            </xr:LINE_VAT_INFORMATION>
+            <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cac:Item">
+               <xr:Item_name xr:id="BT-153"
+                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[3]/cac:Item/cbc:Name">Gerüstträger für Durchfahrt einbauen</xr:Item_name>
+            </xr:ITEM_INFORMATION>
+         </xr:SUB_INVOICE_LINE>
+         <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]">
+            <xr:Invoice_line_identifier xr:id="BT-126"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cbc:ID">1.02.008</xr:Invoice_line_identifier>
+            <xr:Invoiced_quantity xr:id="BT-129"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cbc:InvoicedQuantity">72.932</xr:Invoiced_quantity>
+            <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cbc:InvoicedQuantity/@unitCode">MRW</xr:Invoiced_quantity_unit_of_measure_code>
+            <xr:Invoice_line_net_amount xr:id="BT-131"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cbc:LineExtensionAmount">32.09</xr:Invoice_line_net_amount>
+            <xr:PRICE_DETAILS xr:id="BG-DEX-07"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cac:Price">
+               <xr:Item_net_price xr:id="BT-146"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cac:Price/cbc:PriceAmount">0.44</xr:Item_net_price>
+            </xr:PRICE_DETAILS>
+            <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cac:Item/cac:ClassifiedTaxCategory">
+               <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                   xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+               <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+            </xr:LINE_VAT_INFORMATION>
+            <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cac:Item">
+               <xr:Item_name xr:id="BT-153"
+                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[4]/cac:Item/cbc:Name">Gerüstträger für Durchf., Gebrauchsüberl.</xr:Item_name>
+            </xr:ITEM_INFORMATION>
+         </xr:SUB_INVOICE_LINE>
+         <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]">
+            <xr:Invoice_line_identifier xr:id="BT-126"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cbc:ID">1.02.009</xr:Invoice_line_identifier>
+            <xr:Invoiced_quantity xr:id="BT-129"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cbc:InvoicedQuantity">1.000</xr:Invoiced_quantity>
+            <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cbc:InvoicedQuantity/@unitCode">EA</xr:Invoiced_quantity_unit_of_measure_code>
+            <xr:Invoice_line_net_amount xr:id="BT-131"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cbc:LineExtensionAmount">216.00</xr:Invoice_line_net_amount>
+            <xr:PRICE_DETAILS xr:id="BG-DEX-07"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cac:Price">
+               <xr:Item_net_price xr:id="BT-146"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cac:Price/cbc:PriceAmount">216.00</xr:Item_net_price>
+            </xr:PRICE_DETAILS>
+            <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cac:Item/cac:ClassifiedTaxCategory">
+               <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                   xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+               <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+            </xr:LINE_VAT_INFORMATION>
+            <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cac:Item">
+               <xr:Item_name xr:id="BT-153"
+                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[5]/cac:Item/cbc:Name">Treppenturm/Geschoss, Außengerüst</xr:Item_name>
+            </xr:ITEM_INFORMATION>
+         </xr:SUB_INVOICE_LINE>
+         <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]">
+            <xr:Invoice_line_identifier xr:id="BT-126"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cbc:ID">1.02.010</xr:Invoice_line_identifier>
+            <xr:Invoiced_quantity xr:id="BT-129"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cbc:InvoicedQuantity">18.000</xr:Invoiced_quantity>
+            <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cbc:InvoicedQuantity/@unitCode">HWE</xr:Invoiced_quantity_unit_of_measure_code>
+            <xr:Invoice_line_net_amount xr:id="BT-131"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cbc:LineExtensionAmount">72.00</xr:Invoice_line_net_amount>
+            <xr:PRICE_DETAILS xr:id="BG-DEX-07"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cac:Price">
+               <xr:Item_net_price xr:id="BT-146"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cac:Price/cbc:PriceAmount">4.00</xr:Item_net_price>
+            </xr:PRICE_DETAILS>
+            <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cac:Item/cac:ClassifiedTaxCategory">
+               <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                   xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+               <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+            </xr:LINE_VAT_INFORMATION>
+            <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cac:Item">
+               <xr:Item_name xr:id="BT-153"
+                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[6]/cac:Item/cbc:Name">Treppenturm Gebrauchsüberl.</xr:Item_name>
+            </xr:ITEM_INFORMATION>
+         </xr:SUB_INVOICE_LINE>
+         <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]">
+            <xr:Invoice_line_identifier xr:id="BT-126"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cbc:ID">1.02.011</xr:Invoice_line_identifier>
+            <xr:Invoiced_quantity xr:id="BT-129"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cbc:InvoicedQuantity">112.000</xr:Invoiced_quantity>
+            <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cbc:InvoicedQuantity/@unitCode">MTR</xr:Invoiced_quantity_unit_of_measure_code>
+            <xr:Invoice_line_net_amount xr:id="BT-131"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cbc:LineExtensionAmount">453.60</xr:Invoice_line_net_amount>
+            <xr:PRICE_DETAILS xr:id="BG-DEX-07"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cac:Price">
+               <xr:Item_net_price xr:id="BT-146"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cac:Price/cbc:PriceAmount">4.05</xr:Item_net_price>
+            </xr:PRICE_DETAILS>
+            <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cac:Item/cac:ClassifiedTaxCategory">
+               <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                   xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+               <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+            </xr:LINE_VAT_INFORMATION>
+            <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cac:Item">
+               <xr:Item_name xr:id="BT-153"
+                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[7]/cac:Item/cbc:Name">Systemkonsolbelag 0,30 m</xr:Item_name>
+            </xr:ITEM_INFORMATION>
+         </xr:SUB_INVOICE_LINE>
+         <xr:SUB_INVOICE_LINE xr:id="BG-DEX-01"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]">
+            <xr:Invoice_line_identifier xr:id="BT-126"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cbc:ID">1.02.012</xr:Invoice_line_identifier>
+            <xr:Invoiced_quantity xr:id="BT-129"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cbc:InvoicedQuantity">1568.000</xr:Invoiced_quantity>
+            <xr:Invoiced_quantity_unit_of_measure_code xr:id="BT-130"
+                                                       xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cbc:InvoicedQuantity/@unitCode">MRW</xr:Invoiced_quantity_unit_of_measure_code>
+            <xr:Invoice_line_net_amount xr:id="BT-131"
+                                        xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cbc:LineExtensionAmount">125.44</xr:Invoice_line_net_amount>
+            <xr:PRICE_DETAILS xr:id="BG-DEX-07"
+                              xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cac:Price">
+               <xr:Item_net_price xr:id="BT-146"
+                                  xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cac:Price/cbc:PriceAmount">0.08</xr:Item_net_price>
+            </xr:PRICE_DETAILS>
+            <xr:LINE_VAT_INFORMATION xr:id="BG-DEX-06"
+                                     xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cac:Item/cac:ClassifiedTaxCategory">
+               <xr:Invoiced_item_VAT_category_code xr:id="BT-151"
+                                                   xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cac:Item/cac:ClassifiedTaxCategory/cbc:ID">S</xr:Invoiced_item_VAT_category_code>
+               <xr:Invoiced_item_VAT_rate xr:id="BT-152"
+                                          xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cac:Item/cac:ClassifiedTaxCategory/cbc:Percent">19.00</xr:Invoiced_item_VAT_rate>
+            </xr:LINE_VAT_INFORMATION>
+            <xr:ITEM_INFORMATION xr:id="BG-DEX-02"
+                                 xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cac:Item">
+               <xr:Item_name xr:id="BT-153"
+                             xr:src="/ubl:Invoice/cac:InvoiceLine/cac:SubInvoiceLine/cac:SubInvoiceLine[8]/cac:Item/cbc:Name">Vorhaltung Konsolbelag 0,30</xr:Item_name>
+            </xr:ITEM_INFORMATION>
+         </xr:SUB_INVOICE_LINE>
+      </xr:SUB_INVOICE_LINE>
+   </xr:INVOICE_LINE>
+</xr:invoice>
