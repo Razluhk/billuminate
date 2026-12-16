@@ -1,5 +1,7 @@
 # Filestead Invoices for Nextcloud (E-Rechnung)
 
+[![CI](https://github.com/Razluhk/filestead-invoices/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/filestead-invoices/actions/workflows/ci.yml)
+
 Shows received e-invoices in readable form, right in Nextcloud Files:
 XRechnung (UBL 2.1 and UN/CEFACT CII D16B) and hybrid PDFs with an embedded
 ZUGFeRD 2 / Factur-X invoice. App id: `filestead_invoices`.
