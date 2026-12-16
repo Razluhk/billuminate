@@ -7,7 +7,7 @@
 # composer/ once it exists) into the container and runs tests/php/run.php there.
 #
 # Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/filestead-invoices/scripts/test-in-container.sh [filter]
+#   wsl -d Ubuntu -- bash /mnt/f/Programme/billuminate/scripts/test-in-container.sh [filter]
 #
 # The last line of the output is the verdict ("all N checks passed" or
 # "N of M check(s) failed"); read that, since exit codes that travel back
@@ -23,12 +23,12 @@ STAGE="${ERL_TEST_DIR:-/tmp/erl-test}"
 TARGET="$STAGE"
 
 rm -rf "$STAGE"
-mkdir -p "$STAGE/filestead_invoices"
+mkdir -p "$STAGE/billuminate"
 cp -r "$ROOT/tests" "$STAGE/tests"
-cp -r "$ROOT/filestead_invoices/lib" "$STAGE/filestead_invoices/lib"
-cp -r "$ROOT/filestead_invoices/l10n" "$STAGE/filestead_invoices/l10n"
-if [ -d "$ROOT/filestead_invoices/composer" ]; then
-    cp -r "$ROOT/filestead_invoices/composer" "$STAGE/filestead_invoices/composer"
+cp -r "$ROOT/billuminate/lib" "$STAGE/billuminate/lib"
+cp -r "$ROOT/billuminate/l10n" "$STAGE/billuminate/l10n"
+if [ -d "$ROOT/billuminate/composer" ]; then
+    cp -r "$ROOT/billuminate/composer" "$STAGE/billuminate/composer"
 fi
 
 docker exec "$CONTAINER" rm -rf "$TARGET"

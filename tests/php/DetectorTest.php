@@ -7,9 +7,9 @@
 
 declare(strict_types=1);
 
-use OCA\FilesteadInvoices\Service\Detector;
-use OCA\FilesteadInvoices\Service\ReaderException;
-use OCA\FilesteadInvoices\Service\XmlLoader;
+use OCA\Billuminate\Service\Detector;
+use OCA\Billuminate\Service\ReaderException;
+use OCA\Billuminate\Service\XmlLoader;
 
 $detector = new Detector();
 

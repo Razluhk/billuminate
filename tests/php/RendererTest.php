@@ -7,13 +7,13 @@
 
 declare(strict_types=1);
 
-use OCA\FilesteadInvoices\Model\InvoiceModel;
-use OCA\FilesteadInvoices\Model\Node;
-use OCA\FilesteadInvoices\Service\Format;
-use OCA\FilesteadInvoices\Service\HtmlRenderer;
-use OCA\FilesteadInvoices\Service\InvoiceReader;
-use OCA\FilesteadInvoices\Service\OutputGuard;
-use OCA\FilesteadInvoices\Service\Translator;
+use OCA\Billuminate\Model\InvoiceModel;
+use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Service\Format;
+use OCA\Billuminate\Service\HtmlRenderer;
+use OCA\Billuminate\Service\InvoiceReader;
+use OCA\Billuminate\Service\OutputGuard;
+use OCA\Billuminate\Service\Translator;
 
 $german = Translator::fromJsonFile(APP_ROOT . '/l10n/de.json', 'de');
 $english = Translator::english();

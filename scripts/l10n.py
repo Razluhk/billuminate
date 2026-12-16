@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Translation upkeep for the app. The German translation lives in ONE file,
-# filestead_invoices/l10n/de.json (English source string => German); this script
+# billuminate/l10n/de.json (English source string => German); this script
 #
 #   check  lists every source string used in lib/ and src/ that de.json lacks
 #          (exit 1 if any), and every de.json entry no code uses any more
@@ -16,7 +16,7 @@
 import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.join(ROOT, 'filestead_invoices')
+APP = os.path.join(ROOT, 'billuminate')
 L10N = os.path.join(APP, 'l10n')
 
 SQ = r"'((?:[^'\\]|\\.)*)'"
@@ -72,7 +72,7 @@ def sync():
     translations = data['translations']
     plural = data.get('pluralForm', 'nplurals=2; plural=(n != 1);')
     body = json.dumps(translations, ensure_ascii=False, indent=4)
-    js = 'OC.L10N.register(\n    "filestead_invoices",\n    ' + body.replace('\n', '\n    ') + ',\n"' + plural + '");\n'
+    js = 'OC.L10N.register(\n    "billuminate",\n    ' + body.replace('\n', '\n    ') + ',\n"' + plural + '");\n'
     with open(os.path.join(L10N, 'de.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(js)
     with open(os.path.join(L10N, 'de_DE.js'), 'w', encoding='utf-8', newline='\n') as f:

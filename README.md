@@ -1,10 +1,10 @@
-# Filestead Invoices for Nextcloud (E-Rechnung)
+# Billuminate for Nextcloud (E-Rechnung)
 
-[![CI](https://github.com/Razluhk/filestead-invoices/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/filestead-invoices/actions/workflows/ci.yml)
+[![CI](https://github.com/Razluhk/billuminate/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/billuminate/actions/workflows/ci.yml)
 
 Shows received e-invoices in readable form, right in Nextcloud Files:
 XRechnung (UBL 2.1 and UN/CEFACT CII D16B) and hybrid PDFs with an embedded
-ZUGFeRD 2 / Factur-X invoice. App id: `filestead_invoices`.
+ZUGFeRD 2 / Factur-X invoice. App id: `billuminate`.
 
 Zeigt empfangene E-Rechnungen direkt in Nextcloud Dateien lesbar an: XRechnung
 (UBL 2.1 und UN/CEFACT CII D16B) und hybride PDFs mit eingebetteter
@@ -72,12 +72,12 @@ on your own server.
 ## Installation
 
 The app is not listed in the Nextcloud App Store yet, and there is no packaged
-release yet. Install it from this repository: copy the `filestead_invoices`
+release yet. Install it from this repository: copy the `billuminate`
 folder (it holds the complete app, including the built script) into the `apps`
 or `custom_apps` directory of your Nextcloud and enable the app:
 
 ```
-occ app:enable filestead_invoices
+occ app:enable billuminate
 ```
 
 ## How it treats untrusted files
@@ -107,7 +107,7 @@ exhaust memory or time, and several hundred damaged copies of real PDFs.
 
 The field mapping is not written by hand. `scripts/gen-mapping.py` translates
 the templates of the official KoSIT visualization stylesheets into PHP tables
-(`filestead_invoices/lib/Reader/Mapping/`). The KoSIT stylesheets themselves need
+(`billuminate/lib/Reader/Mapping/`). The KoSIT stylesheets themselves need
 XSLT 2.0 and Java; they run only at development time, to produce reference
 files. The PHP reader then has to return, field by field, the same values as
 the KoSIT stylesheets for 106 sample invoices (`tests/golden/`): 100 published
@@ -126,10 +126,10 @@ repeats that comparison; the corpus is not part of this repository.
 
 ## Development
 
-The app is in `filestead_invoices/`, tests and tooling around it.
+The app is in `billuminate/`, tests and tooling around it.
 
 ```
-cd filestead_invoices
+cd billuminate
 npm ci
 npm test
 npm run build
@@ -155,7 +155,7 @@ and pikepdf; set `PYTHON` if your interpreter is not `py -3.11`.
 ## Feedback
 
 Please report an invoice that is displayed wrongly or not at all in the
-[issue tracker](https://github.com/Razluhk/filestead-invoices/issues). Do not
+[issue tracker](https://github.com/Razluhk/billuminate/issues). Do not
 attach a real invoice: remove names, addresses and bank details first, or
 describe which field is affected.
 
@@ -173,7 +173,7 @@ yourself.
 Copyright 2026 Razluhk. Licensed under the GNU Affero General Public
 License v3.0 or later, see [COPYING](COPYING).
 
-Third-party material is listed in [filestead_invoices/NOTICE](filestead_invoices/NOTICE):
+Third-party material is listed in [billuminate/NOTICE](billuminate/NOTICE):
 the field mapping is derived from the KoSIT
 [xrechnung-visualization](https://github.com/itplr-kosit/xrechnung-visualization)
 (Apache-2.0), and the JavaScript bundle contains libraries of Nextcloud and

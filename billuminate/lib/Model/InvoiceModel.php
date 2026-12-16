@@ -1,0 +1,80 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Billuminate\Model;
+
+/**
+ * An invoice in the EN 16931 semantic model, keyed by BT-/BG- numbers.
+ *
+ * Both readers (UBL, CII) produce this structure; the renderer knows nothing
+ * else. The tree has the shape of the KoSIT XR intermediate model, which is
+ * what makes the field-by-field comparison with the golden files possible.
+ */
+final class InvoiceModel {
+    /**
+     * @param string $format Detector format constant (ubl-invoice, ubl-creditnote, cii)
+     * @param Node $root the xr:invoice root, id "invoice"
+     */
+    public function __construct(
+        public readonly string $format,
+        public readonly Node $root,
+    ) {
+    }
+
+    public function value(string $path): ?string {
+        return $this->root->value($path);
+    }
+
+    public function find(string $path): ?Node {
+        return $this->root->find($path);
+    }
+
+    /** @return list<Node> */
+    public function all(string $id): array {
+        return $this->root->childrenOf($id);
+    }
+
+    /**
+     * Flattens the model into "path = value" lines with the same rules as the
+     * golden file flattening: path segments are ids, a 1-based index only on
+     * ids repeated among siblings, attributes as "path@name".
+     *
+     * @return array<string, string>
+     */
+    public function flatten(): array {
+        $lines = [];
+        self::flattenChildren($this->root->children, '', $lines);
+        return $lines;
+    }
+
+    /**
+     * @param list<Node> $children
+     * @param array<string, string> $lines
+     */
+    private static function flattenChildren(array $children, string $prefix, array &$lines): void {
+        $counts = [];
+        foreach ($children as $child) {
+            $counts[$child->id] = ($counts[$child->id] ?? 0) + 1;
+        }
+        $seen = [];
+        foreach ($children as $child) {
+            $seen[$child->id] = ($seen[$child->id] ?? 0) + 1;
+            $segment = $counts[$child->id] > 1 ? "{$child->id}[{$seen[$child->id]}]" : $child->id;
+            $path = $prefix === '' ? $segment : "{$prefix}/{$segment}";
+            foreach ($child->attrs as $name => $value) {
+                $lines["{$path}@{$name}"] = $value;
+            }
+            if ($child->children !== []) {
+                self::flattenChildren($child->children, $path, $lines);
+            } else {
+                $lines[$path] = $child->value ?? '';
+            }
+        }
+    }
+}

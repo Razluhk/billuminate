@@ -15,7 +15,7 @@
 declare(strict_types=1);
 
 const TESTS_ROOT = __DIR__ . '/..';
-const APP_ROOT = __DIR__ . '/../../filestead_invoices';
+const APP_ROOT = __DIR__ . '/../../billuminate';
 
 $failures = 0;
 $checks = 0;
@@ -38,7 +38,7 @@ function check(bool $condition, string $message): void {
 function reasonOf(callable $fn): ?string {
     try {
         $fn();
-    } catch (\OCA\FilesteadInvoices\Service\ReaderException $e) {
+    } catch (\OCA\Billuminate\Service\ReaderException $e) {
         return $e->reason;
     }
     return null;
@@ -51,8 +51,8 @@ if (is_file(APP_ROOT . '/composer/autoload.php')) {
 }
 spl_autoload_register(static function (string $class): void {
     $map = [
-        'OCA\\FilesteadInvoices\\' => APP_ROOT . '/lib/',
-        'FilesteadInvoicesTests\\' => __DIR__ . '/',
+        'OCA\\Billuminate\\' => APP_ROOT . '/lib/',
+        'BilluminateTests\\' => __DIR__ . '/',
     ];
     foreach ($map as $prefix => $dir) {
         if (str_starts_with($class, $prefix)) {

@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-use OCA\FilesteadInvoices\Service\GiroCode;
-use OCA\FilesteadInvoices\Service\HtmlRenderer;
-use OCA\FilesteadInvoices\Service\InvoiceReader;
-use OCA\FilesteadInvoices\Service\Translator;
+use OCA\Billuminate\Service\GiroCode;
+use OCA\Billuminate\Service\HtmlRenderer;
+use OCA\Billuminate\Service\InvoiceReader;
+use OCA\Billuminate\Service\Translator;
 
 $reader = new InvoiceReader();
 $fixture = static fn (string $name): string => (string)file_get_contents(TESTS_ROOT . '/fixtures/' . $name);

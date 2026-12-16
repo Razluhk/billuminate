@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use FilesteadInvoicesTests\ChunkedStream;
-use FilesteadInvoicesTests\PdfTools;
-use OCA\FilesteadInvoices\Service\Detector;
-use OCA\FilesteadInvoices\Service\InvoiceSource;
-use OCA\FilesteadInvoices\Service\ReaderException;
+use BilluminateTests\ChunkedStream;
+use BilluminateTests\PdfTools;
+use OCA\Billuminate\Service\Detector;
+use OCA\Billuminate\Service\InvoiceSource;
+use OCA\Billuminate\Service\ReaderException;
 
 $source = new InvoiceSource();
 
