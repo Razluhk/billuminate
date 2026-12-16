@@ -24,6 +24,12 @@ final class InvoiceSource {
     public const PDF_MIME = 'application/pdf';
 
     /**
+     * Signed invoices (.p7m, CAdES). Nextcloud has no mime type of its own for
+     * them and stores application/octet-stream: mimeOf() decides by the name.
+     */
+    public const P7M_MIME = 'application/pkcs7-mime';
+
+    /**
      * Bytes asked of the stream per read call. Storage wrappers hand out
      * 8 KB per call whatever is asked; the loop collects them, and the
      * header check runs as soon as the first kilobyte is there instead of
@@ -42,7 +48,14 @@ final class InvoiceSource {
     }
 
     public static function isCandidate(string $mime): bool {
-        return $mime === self::PDF_MIME || in_array($mime, self::XML_MIMES, true);
+        return $mime === self::PDF_MIME || $mime === self::P7M_MIME || in_array($mime, self::XML_MIMES, true);
+    }
+
+    /** The mime type the app works with: P7M_MIME for a .p7m file, the stored one otherwise. */
+    public static function mimeOf(string $storedMime, string $name): string {
+        $signed = str_ends_with(strtolower($name), '.p7m')
+            && in_array($storedMime, ['application/octet-stream', self::P7M_MIME], true);
+        return $signed ? self::P7M_MIME : $storedMime;
     }
 
     /** Size limit for the given mime type. */
@@ -58,6 +71,10 @@ final class InvoiceSource {
     public function load(string $mime, string $bytes): array {
         if (strlen($bytes) > self::maxBytes($mime)) {
             throw new ReaderException(ReaderException::TOO_LARGE);
+        }
+        if ($mime === self::P7M_MIME) {
+            $bytes = Pkcs7::content($bytes, XmlLoader::MAX_XML_BYTES)
+                ?? throw new ReaderException(ReaderException::NOT_INVOICE, 'no signed-data envelope');
         }
         if ($mime !== self::PDF_MIME) {
             $models = $this->reader->readAll($bytes);
@@ -98,13 +115,19 @@ final class InvoiceSource {
             return Detector::NONE;
         }
         $isPdf = $mime === self::PDF_MIME;
-        $want = $isPdf ? $size : min($size, Detector::HEAD_BYTES);
+        $isSigned = $mime === self::P7M_MIME;
+        // The envelope must be read whole to reach the content.
+        $want = $isPdf || $isSigned ? $size : min($size, Detector::HEAD_BYTES);
         $bytes = $this->readFully($stream, $want, $isPdf);
         if ($bytes === null) {
             // Not a PDF after the first bytes: nothing else of it was read.
             return Detector::NONE;
         }
         try {
+            if ($isSigned) {
+                $content = Pkcs7::content($bytes, XmlLoader::MAX_XML_BYTES);
+                return $content === null ? Detector::NONE : $this->detector->detect(substr($content, 0, Detector::HEAD_BYTES));
+            }
             if (!$isPdf) {
                 return $this->detector->detect($bytes);
             }

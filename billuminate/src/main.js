@@ -11,7 +11,7 @@ import { generateUrl } from '@nextcloud/router'
 
 import { nodeIsEligible } from './eligibility.js'
 import InvoiceViewerComponent from './InvoiceViewerComponent.js'
-import { PDF_MIME, SHOWN_FORMATS, XML_MIMES, createProber } from './probe.js'
+import { P7M_MIME, PDF_MIME, SHOWN_FORMATS, XML_MIMES, createProber, invoiceMime } from './probe.js'
 
 const APP_ID = 'billuminate'
 
@@ -111,7 +111,7 @@ const prober = createProber({
  * @return {function(object): boolean} the enabled() callback
  */
 const invoiceEnabled = (mimes) => ({ nodes }) => {
-	if (nodes?.length !== 1 || nodes[0].type !== 'file' || !mimes.includes(nodes[0].mime)) {
+	if (nodes?.length !== 1 || nodes[0].type !== 'file' || !mimes.includes(invoiceMime(nodes[0]))) {
 		return false
 	}
 	if (!window.OCA?.Viewer?.openWith) {
@@ -156,7 +156,8 @@ registerFileAction({
 	// the click; -100 is what the Files app uses for its open-folder default.
 	order: -100,
 	default: DefaultType.DEFAULT,
-	enabled: invoiceEnabled(XML_MIMES),
+	// A signed invoice (.p7m) opens the same way: no other app shows it.
+	enabled: invoiceEnabled([...XML_MIMES, P7M_MIME]),
 	exec,
 })
 

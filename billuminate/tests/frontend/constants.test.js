@@ -57,7 +57,7 @@ describe('constants shared between PHP and JS', () => {
 
 	it('probed mimes match InvoiceSource', () => {
 		const php = read('lib/Service/InvoiceSource.php')
-		const phpMimes = [...listIn(php, 'XML_MIMES'), stringIn(php, 'PDF_MIME')]
+		const phpMimes = [...listIn(php, 'XML_MIMES'), stringIn(php, 'PDF_MIME'), stringIn(php, 'P7M_MIME')]
 		expect([...PROBED_MIMES].sort()).toEqual(phpMimes.sort())
 	})
 

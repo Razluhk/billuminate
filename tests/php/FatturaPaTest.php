@@ -14,7 +14,9 @@ use OCA\Billuminate\Service\Detector;
 use OCA\Billuminate\Service\GiroCode;
 use OCA\Billuminate\Service\HtmlRenderer;
 use OCA\Billuminate\Service\InvoiceReader;
+use OCA\Billuminate\Service\InvoiceSource;
 use OCA\Billuminate\Service\OutputGuard;
+use OCA\Billuminate\Service\Pkcs7;
 use OCA\Billuminate\Service\Translator;
 
 $fpReader = new InvoiceReader();
@@ -110,3 +112,30 @@ check(reasonOf(fn () => $fpReader->readAll($fpMany(FatturaPaReader::MAX_BODIES +
 $fpFifty = $fpReader->readAll($fpMany(FatturaPaReader::MAX_BODIES));
 $fpBig = (new HtmlRenderer($fpEnglish))->renderAll($fpFifty, ['name' => 'x.xml'], 'light');
 check(count($fpFifty) === 50 && substr_count($fpBig, '<tr class="line') === HtmlRenderer::MAX_LINES, 'fifty invoices of 120 lines show MAX_LINES lines in total');
+
+// Signed invoices (.p7m): the content comes out of DER, BER (indefinite
+// lengths, chunks), PEM and plain base64, byte for byte.
+$fpPlain = (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/IT01234567890_FPR01.xml');
+foreach (['', '-ber', '-pem', '-base64'] as $variant) {
+    $signed = (string)file_get_contents(TESTS_ROOT . "/fixtures/fatturapa/signed/IT01234567890_FPR01{$variant}.xml.p7m");
+    check(Pkcs7::content($signed, 1 << 20) === $fpPlain, "the signed content comes out of the {$variant} envelope unchanged");
+}
+$fpSource = new InvoiceSource();
+$fpSigned = (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/signed/IT01234567890_FPR01-ber.xml.p7m');
+$fpLoaded = $fpSource->load(InvoiceSource::P7M_MIME, $fpSigned);
+check($fpLoaded['model']->value('BT-1') === '123' && $fpLoaded['model']->format === Detector::FATTURAPA, 'a signed FatturaPA is shown like the plain one');
+$fpStream = fopen('php://memory', 'r+');
+fwrite($fpStream, $fpSigned);
+rewind($fpStream);
+check($fpSource->probe(InvoiceSource::P7M_MIME, $fpStream, strlen($fpSigned)) === Detector::FATTURAPA, 'the file list recognises a signed FatturaPA');
+check(InvoiceSource::mimeOf('application/octet-stream', 'IT0123_FPR01.XML.P7M') === InvoiceSource::P7M_MIME
+    && InvoiceSource::mimeOf('application/octet-stream', 'archive.bin') === 'application/octet-stream'
+    && InvoiceSource::mimeOf('application/pdf', 'x.p7m') === 'application/pdf', 'a .p7m name makes an octet-stream file a signed invoice, nothing else does');
+
+// Hostile envelopes: refused, never an exception or a hang.
+$fpDer = (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/signed/IT01234567890_FPR01.xml.p7m');
+check(Pkcs7::content(substr($fpDer, 0, 200), 1 << 20) === null, 'a truncated envelope gives no content');
+check(Pkcs7::content('not an envelope at all', 1 << 20) === null && Pkcs7::content('', 1 << 20) === null, 'other bytes give no content');
+check(Pkcs7::content(str_repeat("\x30\x80", 5000) . str_repeat("\x00\x00", 5000), 1 << 20) === null, 'deep nesting is refused');
+check(Pkcs7::content($fpDer, 100) === null, 'content beyond the size limit is refused');
+check(reasonOf(fn () => $fpSource->load(InvoiceSource::P7M_MIME, 'garbage')) === 'not_invoice', 'a .p7m without envelope is no invoice');

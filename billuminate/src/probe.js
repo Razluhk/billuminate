@@ -9,8 +9,14 @@ export const XML_MIMES = ['application/xml', 'text/xml']
 /** PDF stays a PDF on click: a PDF keeps opening in the PDF viewer, the invoice view is an additional action. */
 export const PDF_MIME = 'application/pdf'
 
+/**
+ * Signed invoices (.p7m). Nextcloud stores them as application/octet-stream;
+ * invoiceMime() decides by the name, as InvoiceSource::mimeOf() does.
+ */
+export const P7M_MIME = 'application/pkcs7-mime'
+
 /** Mime types Files may hand us that can hold an e-invoice. */
-export const PROBED_MIMES = [...XML_MIMES, PDF_MIME]
+export const PROBED_MIMES = [...XML_MIMES, PDF_MIME, P7M_MIME]
 
 /**
  * Probe answers that get the "show e-invoice" action. ZUGFeRD 1.0 is among
@@ -63,7 +69,7 @@ export function sizeIsProbable(node) {
 	if (typeof size !== 'number' || !Number.isFinite(size)) {
 		return true
 	}
-	return size > 0 && size <= maxBytesFor(node.mime)
+	return size > 0 && size <= maxBytesFor(invoiceMime(node))
 }
 
 /**
@@ -199,4 +205,17 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 			}
 		},
 	}
+}
+
+/**
+ * The mime type the app works with: P7M_MIME for a .p7m file stored as
+ * octet-stream (or already as pkcs7-mime), the node's own otherwise.
+ *
+ * @param {object} node a Files node
+ * @return {string} the mime type
+ */
+export function invoiceMime(node) {
+	const name = String(node?.basename ?? '').toLowerCase()
+	const signed = name.endsWith('.p7m') && ['application/octet-stream', P7M_MIME].includes(node?.mime)
+	return signed ? P7M_MIME : node?.mime
 }

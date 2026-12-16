@@ -108,7 +108,7 @@ final class DocumentController extends Controller {
                     $theme,
                 ), Http::STATUS_FORBIDDEN);
             }
-            if ($file->getSize() > InvoiceSource::maxBytes($file->getMimeType())) {
+            if ($file->getSize() > InvoiceSource::maxBytes(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()))) {
                 return $this->refusal($renderer, ReaderException::TOO_LARGE, $theme);
             }
 
@@ -127,7 +127,7 @@ final class DocumentController extends Controller {
                 return $this->page('', Http::STATUS_NOT_MODIFIED, $etag);
             }
 
-            $loaded = (new InvoiceSource())->load($file->getMimeType(), $file->getContent());
+            $loaded = (new InvoiceSource())->load(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $file->getContent());
             $html = $renderer->renderAll($loaded['models'], ['name' => $file->getName(), 'embedded' => $loaded['embedded']], $theme, $showIds);
             (new OutputGuard())->check($html);
         } catch (ReaderException $refused) {
@@ -218,7 +218,7 @@ final class DocumentController extends Controller {
                 throw new \RuntimeException('file could not be opened');
             }
             try {
-                $format = (new InvoiceSource())->probe($file->getMimeType(), $stream, (int)$file->getSize());
+                $format = (new InvoiceSource())->probe(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $stream, (int)$file->getSize());
             } finally {
                 fclose($stream);
             }
@@ -268,7 +268,7 @@ final class DocumentController extends Controller {
             $nodes = [];
         }
         foreach ($nodes as $node) {
-            if ($node instanceof File && InvoiceSource::isCandidate($node->getMimeType())) {
+            if ($node instanceof File && InvoiceSource::isCandidate(InvoiceSource::mimeOf($node->getMimeType(), $node->getName()))) {
                 return $node;
             }
         }
