@@ -73,6 +73,19 @@ check(str_contains($maxFacts, '<dt>Due date</dt><dd>2018-10-29</dd>'), 'key fact
 check(str_contains($maxFacts, '<dt>Seller</dt><dd>EntServ Deutschland GmbH</dd>'), 'key facts give the seller name');
 check(str_contains($maxFacts, '<dt>Amount due for payment</dt><dd class="amount">8,320.00 EUR</dd>'), 'key facts give the amount due in English');
 
+// Peppol BIS Billing 3.0 is UBL under EN 16931: read and shown like XRechnung.
+$peppol = preg_replace(
+    '#<cbc:CustomizationID>[^<]*</cbc:CustomizationID>#',
+    '<cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>',
+    (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_ubl.xml'),
+    1,
+    $peppolReplaced,
+);
+$peppolPage = (new HtmlRenderer($english))->render($reader->read($peppol), ['name' => 'peppol.xml'], 'light');
+$guard->check($peppolPage);
+check($peppolReplaced === 1 && str_contains($peppolPage, 'urn:fdc:peppol.eu:2017:poacc:billing:3.0') && str_contains($peppolPage, '<dd class="amount">8,320.00 EUR</dd>'),
+    'a Peppol BIS Billing 3.0 invoice is read and shown');
+
 // Field numbers: off unless asked for, then next to labels, headings and columns.
 check(!str_contains($html, 'class="bt"'), 'the page shows no field numbers unless asked for');
 $withIds = (new HtmlRenderer($german))->render(
