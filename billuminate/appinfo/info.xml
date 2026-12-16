@@ -12,6 +12,8 @@
     <summary lang="de">XRechnung, ZUGFeRD und Factur-X direkt in Nextcloud Dateien lesen</summary>
     <summary lang="fr">Lisez vos factures électroniques XRechnung, ZUGFeRD et Factur-X directement dans Nextcloud Fichiers</summary>
     <summary lang="nl">E-facturen in XRechnung, ZUGFeRD en Factur-X direct lezen in Nextcloud Bestanden</summary>
+    <summary lang="es">Lea facturas electrónicas XRechnung, ZUGFeRD y Factur-X directamente en Nextcloud Archivos</summary>
+    <summary lang="it">Legga fatture elettroniche XRechnung, ZUGFeRD e Factur-X direttamente in Nextcloud File</summary>
     <description><![CDATA[
 An e-invoice is XML, written for machines. Billuminate shows it the way people
 read an invoice: who sends it, what it is for, how much to pay, by when and to
@@ -37,7 +39,7 @@ ZUGFeRD 2 or Factur-X invoice.
   without any script and shown in a sealed frame without access to your
   Nextcloud session.
 * Readable on a phone, in the light and the dark theme, in English, German,
-  French and Dutch.
+  French, Dutch, Spanish and Italian.
 
 Display only: the app does not check an invoice against the XRechnung rules,
 changes no file and archives nothing. ZUGFeRD 1.0 is recognised and named, but
@@ -70,7 +72,7 @@ mit eingebetteter ZUGFeRD-2- oder Factur-X-Rechnung.
   Server ganz ohne Skripte und wird in einem abgeschotteten Rahmen gezeigt,
   der keinen Zugriff auf Ihre Nextcloud-Sitzung hat.
 * Lesbar am Handy, im hellen und im dunklen Design, auf Deutsch, Englisch,
-  Französisch und Niederländisch.
+  Französisch, Niederländisch, Spanisch und Italienisch.
 
 Nur Anzeige: Die App prüft eine Rechnung nicht gegen die XRechnung-Regeln,
 verändert keine Datei und archiviert nichts. ZUGFeRD 1.0 wird erkannt und
@@ -105,7 +107,7 @@ Factur-X intégrée.
   le serveur sans aucun script et affichée dans un cadre isolé, sans accès à
   votre session Nextcloud.
 * Lisible sur téléphone, en thème clair et sombre, en français, anglais,
-  allemand et néerlandais.
+  allemand, néerlandais, espagnol et italien.
 
 Affichage seul : l'application ne vérifie pas une facture selon les règles
 XRechnung, ne modifie aucun fichier et n'archive rien. ZUGFeRD 1.0 est
@@ -139,12 +141,80 @@ PDF's met een ingesloten ZUGFeRD 2- of Factur-X-factuur.
   opgebouwd zonder enig script en getoond in een afgeschermd kader zonder
   toegang tot uw Nextcloud-sessie.
 * Leesbaar op een telefoon, in het lichte en het donkere thema, in het
-  Nederlands, Engels, Duits en Frans.
+  Nederlands, Engels, Duits, Frans, Spaans en Italiaans.
 
 Alleen weergave: de app controleert een factuur niet aan de XRechnung-regels,
 wijzigt geen bestand en archiveert niets. ZUGFeRD 1.0 wordt herkend en
 benoemd, maar niet weergegeven. Bijlagen worden vermeld, niet geopend. De
 Viewer-app, die bij Nextcloud hoort, moet ingeschakeld zijn.
+]]></description>
+    <description lang="es"><![CDATA[
+Una factura electrónica es XML, escrito para máquinas. Billuminate la muestra
+como las personas leen una factura: quién la envía, por qué concepto, cuánto
+hay que pagar, hasta cuándo y en qué cuenta. Lee XRechnung (UBL y CII) y PDF
+con una factura ZUGFeRD 2 o Factur-X incrustada.
+
+* **Lo esencial arriba:** la fecha de la factura, el vencimiento, el vendedor
+  y el importe a pagar quedan a la vista mientras se desplaza por la página.
+* **Pague en pocos segundos:** para una transferencia en euros, la sección de
+  pago muestra un GiroCode. Escanéelo con su aplicación bancaria y el
+  beneficiario, el IBAN, el importe y el concepto quedan rellenados.
+* **Imprima** la factura legible y muestre los **números de campo** de la
+  norma (BT-1, BG-4, ...) cuando necesite hablar de un campo concreto.
+* **Se abre donde debe:** un clic en una factura XML abre la vista de la
+  factura, y "Mostrar factura electrónica" solo aparece en archivos que de
+  verdad contienen una factura. Un PDF se sigue abriendo como PDF y ofrece la
+  vista de la factura en su menú.
+* **Nada que instalar, nada sale de su servidor:** sin Java, sin programas
+  auxiliares, sin servicios externos, sin suscripción.
+* **Lee correctamente:** los campos siguen la visualización oficial de KoSIT
+  y se comprueban con su salida para las facturas de ejemplo de la batería de
+  pruebas oficial de XRechnung. Un PDF modificado después de crearse muestra
+  su versión más reciente.
+* **Prudencia con lo que viene de fuera:** la página se genera en el servidor
+  sin ningún script y se muestra en un marco aislado, sin acceso a su sesión
+  de Nextcloud.
+* Legible en el móvil, con tema claro y oscuro, en español, inglés, alemán,
+  francés, neerlandés e italiano.
+
+Solo visualización: la aplicación no comprueba una factura según las reglas de
+XRechnung, no modifica ningún archivo y no archiva nada. ZUGFeRD 1.0 se
+reconoce y se indica, pero no se muestra. Los anexos se enumeran, no se abren.
+La aplicación Viewer, incluida en Nextcloud, debe estar activada.
+]]></description>
+    <description lang="it"><![CDATA[
+Una fattura elettronica è XML, scritto per le macchine. Billuminate la mostra
+come le persone leggono una fattura: chi la invia, per che cosa, quanto pagare,
+entro quando e su quale conto. Legge XRechnung (UBL e CII) e PDF con una
+fattura ZUGFeRD 2 o Factur-X incorporata.
+
+* **L'essenziale in alto:** data della fattura, scadenza, venditore e importo
+  da pagare restano in vista mentre scorre la pagina.
+* **Pagato in pochi secondi:** per un bonifico in euro la sezione pagamento
+  mostra un GiroCode. Lo scansioni con la Sua app bancaria: beneficiario,
+  IBAN, importo e causale vengono compilati.
+* **Stampi** la fattura leggibile e mostri i **numeri dei campi** della norma
+  (BT-1, BG-4, ...) quando deve parlare di un campo preciso.
+* **Si apre dove deve:** un clic su una fattura XML apre la vista della
+  fattura, e "Mostra fattura elettronica" compare solo sui file che contengono
+  davvero una fattura. Un PDF continua ad aprirsi come PDF e offre la vista
+  della fattura nel suo menu.
+* **Niente da installare, niente lascia il Suo server:** niente Java, nessun
+  programma ausiliario, nessun servizio esterno, nessun abbonamento.
+* **Legge correttamente:** i campi seguono la visualizzazione ufficiale KoSIT
+  e sono verificati sul suo risultato per le fatture di esempio della suite di
+  test ufficiale XRechnung. Un PDF modificato dopo la creazione mostra la sua
+  versione più recente.
+* **Prudenza con ciò che arriva dall'esterno:** la pagina viene costruita sul
+  server senza alcuno script e mostrata in un riquadro isolato, senza accesso
+  alla Sua sessione Nextcloud.
+* Leggibile sul telefono, con tema chiaro e scuro, in italiano, inglese,
+  tedesco, francese, olandese e spagnolo.
+
+Solo visualizzazione: l'app non verifica una fattura secondo le regole
+XRechnung, non modifica alcun file e non archivia nulla. ZUGFeRD 1.0 viene
+riconosciuto e indicato, ma non visualizzato. Gli allegati vengono elencati,
+non aperti. L'app Viewer, inclusa in Nextcloud, deve essere attivata.
 ]]></description>
     <version>1.2.0</version>
     <licence>AGPL-3.0-or-later</licence>
