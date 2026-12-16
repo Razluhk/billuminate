@@ -11,6 +11,7 @@ namespace OCA\Billuminate\Service;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Reader\CiiReader;
+use OCA\Billuminate\Reader\FatturaPaReader;
 use OCA\Billuminate\Reader\UblReader;
 
 /**
@@ -25,7 +26,24 @@ final class InvoiceReader {
 
     /** @throws ReaderException */
     public function read(string $xml): InvoiceModel {
+        return $this->readAll($xml)[0];
+    }
+
+    /**
+     * Every invoice in the file: one for EN 16931 syntaxes, one per body for
+     * a FatturaPA that bundles several.
+     *
+     * @return non-empty-list<InvoiceModel>
+     */
+    public function readAll(string $xml): array {
         [$doc, $format] = $this->loader->load($xml);
+        if ($format === Detector::FATTURAPA) {
+            $models = (new FatturaPaReader())->readAll($doc);
+            if ($models === []) {
+                throw new ReaderException(ReaderException::NOT_INVOICE, 'FatturaPA without invoice body');
+            }
+            return $models;
+        }
         $reader = match ($format) {
             Detector::UBL_INVOICE => new UblReader(false),
             Detector::UBL_CREDITNOTE => new UblReader(true),
@@ -33,6 +51,6 @@ final class InvoiceReader {
             Detector::ZUGFERD1 => throw new ReaderException(ReaderException::OLD_FORMAT),
             default => throw new ReaderException(ReaderException::NOT_INVOICE),
         };
-        return $reader->read($doc, $format);
+        return [$reader->read($doc, $format)];
     }
 }

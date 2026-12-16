@@ -270,6 +270,7 @@ OC.L10N.register(
         "Print": "Stampa",
         "Printing did not work. Please try again.": "La stampa non è riuscita. Riprovi.",
         "Field numbers": "Numeri dei campi",
-        "GiroCode: scan it with a banking app to fill in the transfer of %1$s to %2$s. Check payee, IBAN and amount against the invoice before you pay.": "GiroCode: lo scansioni con un’app bancaria per compilare il bonifico di %1$s a %2$s. Prima di pagare verifichi beneficiario, IBAN e importo con la fattura."
+        "GiroCode: scan it with a banking app to fill in the transfer of %1$s to %2$s. Check payee, IBAN and amount against the invoice before you pay.": "GiroCode: lo scansioni con un’app bancaria per compilare il bonifico di %1$s a %2$s. Prima di pagare verifichi beneficiario, IBAN e importo con la fattura.",
+        "Invoice %1$s of %2$s in this file": "Fattura %1$s di %2$s in questo file"
     },
 "nplurals=2; plural=(n != 1);");

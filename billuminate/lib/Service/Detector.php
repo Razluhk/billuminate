@@ -25,6 +25,7 @@ final class Detector {
     public const UBL_CREDITNOTE = 'ubl-creditnote';
     public const CII = 'cii';
     public const ZUGFERD1 = 'zugferd1';
+    public const FATTURAPA = 'fatturapa';
     public const NONE = 'none';
 
     /** namespace URI => [local name, format] */
@@ -33,6 +34,7 @@ final class Detector {
         'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2' => ['CreditNote', self::UBL_CREDITNOTE],
         'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100' => ['CrossIndustryInvoice', self::CII],
         'urn:ferd:CrossIndustryDocument:invoice:1p0' => ['CrossIndustryDocument', self::ZUGFERD1],
+        'http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2' => ['FatturaElettronica', self::FATTURAPA],
     ];
 
     /**
@@ -67,6 +69,6 @@ final class Detector {
 
     /** Whether the format is one the readers turn into a model. */
     public static function isReadable(string $format): bool {
-        return in_array($format, [self::UBL_INVOICE, self::UBL_CREDITNOTE, self::CII], true);
+        return in_array($format, [self::UBL_INVOICE, self::UBL_CREDITNOTE, self::CII, self::FATTURAPA], true);
     }
 }

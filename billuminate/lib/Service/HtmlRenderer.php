@@ -35,6 +35,12 @@ final class HtmlRenderer {
     private bool $showIds = false;
 
     /**
+     * Appended to the section anchors of the second and later invoice of a
+     * file ("-2"), so that every jump link stays within its own invoice.
+     */
+    private string $anchor = '';
+
+    /**
      * Column labels of the lines table, repeated on every cell as data-label
      * so the narrow layout (cards instead of a table) can show them.
      *
@@ -61,7 +67,37 @@ final class HtmlRenderer {
      * @param bool $showIds whether labels carry the ids of the terms they show
      */
     public function render(InvoiceModel $model, array $source, string $theme, bool $showIds = false): string {
+        return $this->renderAll([$model], $source, $theme, $showIds);
+    }
+
+    /**
+     * One page for every invoice of a file, one after the other. A FatturaPA
+     * may bundle several invoices for the same seller and buyer.
+     *
+     * @param non-empty-list<InvoiceModel> $models
+     * @param array{name: string, embedded?: ?string} $source
+     */
+    public function renderAll(array $models, array $source, string $theme, bool $showIds = false): string {
         $this->showIds = $showIds;
+        $body = '';
+        $title = '';
+        $count = count($models);
+        foreach ($models as $i => $model) {
+            $this->anchor = $i === 0 ? '' : '-' . ($i + 1);
+            [$heading, $html] = $this->invoice($model, $source, $i + 1, $count);
+            $title = $title === '' ? $heading : $title;
+            $body .= $count === 1 ? $html : '<div class="invoice">' . $html . '</div>';
+        }
+        $this->anchor = '';
+        return $this->page($title, $body, $theme);
+    }
+
+    /**
+     * Header and main part of one invoice.
+     *
+     * @return array{0: string, 1: string} title, HTML
+     */
+    private function invoice(InvoiceModel $model, array $source, int $position, int $count): array {
         $this->currency = (string)$model->value('BT-5');
         $isCredit = $model->format === Detector::UBL_CREDITNOTE
             || in_array((string)$model->value('BT-3'), CodeLists::CREDIT_TYPES, true);
@@ -70,15 +106,16 @@ final class HtmlRenderer {
         $body = '<header class="top">'
             . '<h1>' . $this->e($title) . '</h1>'
             . $this->keyFacts($model)
+            . ($count > 1 ? '<p class="notice">' . $this->e($this->t('Invoice %1$s of %2$s in this file', [(string)$position, (string)$count])) . '</p>' : '')
             . '<p class="notice">' . $this->e($this->notice($model, $source)) . '</p>'
             . ($this->profile($model) === 'extended'
                 ? '<p class="notice">' . $this->e($this->t('Profile EXTENDED: details beyond the European standard EN 16931 are not shown.')) . '</p>'
                 : '')
             . '<nav class="jump" aria-label="' . $this->e($this->t('Sections')) . '">'
-            . '<a href="#overview">' . $this->e($this->t('Overview')) . '</a>'
-            . '<a href="#lines">' . $this->e($this->t('Lines')) . '</a>'
-            . '<a href="#supplements">' . $this->e($this->t('Supplements')) . '</a>'
-            . '<a href="#attachments">' . $this->e($this->t('Attachments')) . '</a>'
+            . '<a href="#overview' . $this->anchor . '">' . $this->e($this->t('Overview')) . '</a>'
+            . '<a href="#lines' . $this->anchor . '">' . $this->e($this->t('Lines')) . '</a>'
+            . '<a href="#supplements' . $this->anchor . '">' . $this->e($this->t('Supplements')) . '</a>'
+            . '<a href="#attachments' . $this->anchor . '">' . $this->e($this->t('Attachments')) . '</a>'
             . '</nav></header>'
             . '<main>'
             . $this->overview($model)
@@ -87,7 +124,7 @@ final class HtmlRenderer {
             . $this->attachments($model)
             . '</main>';
 
-        return $this->page($title, $body, $theme);
+        return [$title, $body];
     }
 
     /**
@@ -125,6 +162,7 @@ final class HtmlRenderer {
         $syntax = match ($model->format) {
             Detector::UBL_INVOICE => 'UBL Invoice',
             Detector::UBL_CREDITNOTE => 'UBL CreditNote',
+            Detector::FATTURAPA => 'FatturaPA',
             default => 'UN/CEFACT CII',
         };
         $file = ($source['embedded'] ?? null) !== null
@@ -165,7 +203,7 @@ final class HtmlRenderer {
     // ---------------------------------------------------------------- overview
 
     private function overview(InvoiceModel $m): string {
-        $html = '<section id="overview"><h2>' . $this->e($this->t('Overview')) . '</h2>';
+        $html = '<section id="overview' . $this->anchor . '"><h2>' . $this->e($this->t('Overview')) . '</h2>';
 
         $html .= '<div class="cards">'
             . $this->partyCard($this->t('Seller'), $m->find('BG-4'), 'BG-5', 'BG-6', ['BT-27', 'BT-28', 'BT-31', 'BT-32'], ['BT-41', 'BT-42', 'BT-43'])
@@ -521,7 +559,7 @@ final class HtmlRenderer {
 
     private function lines(InvoiceModel $m): string {
         $lines = $m->all('BG-25');
-        $html = '<section id="lines"><h2>' . $this->e($this->t('Lines')) . $this->bt('BG-25') . '</h2>';
+        $html = '<section id="lines' . $this->anchor . '"><h2>' . $this->e($this->t('Lines')) . $this->bt('BG-25') . '</h2>';
         if ($lines === []) {
             // The profiles MINIMUM and BASIC WL carry no lines by design; "the
             // invoice has no lines" would be wrong about the invoice itself.
@@ -650,7 +688,7 @@ final class HtmlRenderer {
     // -------------------------------------------------------------- supplements
 
     private function supplements(InvoiceModel $m): string {
-        $html = '<section id="supplements"><h2>' . $this->e($this->t('Supplements')) . '</h2>';
+        $html = '<section id="supplements' . $this->anchor . '"><h2>' . $this->e($this->t('Supplements')) . '</h2>';
         $blocks = '';
 
         $seller = $m->find('BG-4');
@@ -700,6 +738,14 @@ final class HtmlRenderer {
                 ]) . '</div>';
         }
 
+        $national = $m->find('NAT');
+        if ($national !== null) {
+            $blocks .= $this->block('FatturaPA', array_map(
+                fn (Node $row): array => [$row->name, $this->e($row->value)],
+                $national->childrenOf('NAT-ROW'),
+            ));
+        }
+
         $blocks .= $this->block($this->t('References'), [
             [$this->t('Receiving advice reference'), $this->e($m->value('BT-15')), 'BT-15'],
             [$this->t('Despatch advice reference'), $this->e($m->value('BT-16')), 'BT-16'],
@@ -733,7 +779,7 @@ final class HtmlRenderer {
             $objectId !== null && $doc->value('BT-122') === $objectId
             && $doc->child('BT-123') === null && $doc->child('BT-124') === null && $doc->child('BT-125') === null
         )));
-        $html = '<section id="attachments"><h2>' . $this->e($this->t('Attachments')) . $this->bt('BG-24') . '</h2>';
+        $html = '<section id="attachments' . $this->anchor . '"><h2>' . $this->e($this->t('Attachments')) . $this->bt('BG-24') . '</h2>';
         if ($docs === []) {
             return $html . '<p class="empty">' . $this->e($this->t('The invoice lists no supporting documents.')) . '</p></section>';
         }

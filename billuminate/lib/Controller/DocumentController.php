@@ -128,7 +128,7 @@ final class DocumentController extends Controller {
             }
 
             $loaded = (new InvoiceSource())->load($file->getMimeType(), $file->getContent());
-            $html = $renderer->render($loaded['model'], ['name' => $file->getName(), 'embedded' => $loaded['embedded']], $theme, $showIds);
+            $html = $renderer->renderAll($loaded['models'], ['name' => $file->getName(), 'embedded' => $loaded['embedded']], $theme, $showIds);
             (new OutputGuard())->check($html);
         } catch (ReaderException $refused) {
             return $this->refusal($renderer, $refused->reason, $theme);

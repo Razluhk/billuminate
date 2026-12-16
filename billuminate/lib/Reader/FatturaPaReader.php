@@ -1,0 +1,496 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Billuminate\Reader;
+
+use OCA\Billuminate\Model\InvoiceModel;
+use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Service\Detector;
+
+/**
+ * Reads an Italian FatturaPA (ordinary invoice, schema 1.2.x, FPR12 or
+ * FPA12) into the EN 16931 model, so that the page, the key facts, the
+ * GiroCode and the field numbers work as for XRechnung.
+ *
+ * The assignment of FatturaPA fields to EN 16931 terms follows the official
+ * table of the Agenzia delle Entrate ("Technical rules for European
+ * invoicing", v2.4, FatturaPA to EN 16931 direction). Where that table
+ * concatenates several FatturaPA fields into one term, the same is done
+ * here; where it marks a field as Italian only (EXT), the field goes into a
+ * group of national details ("NAT"), shown under its Italian element name.
+ * Nothing is computed that the invoice does not state, except the amount due
+ * for payment, which FatturaPA states per instalment and EN 16931 as one sum.
+ *
+ * A file may hold several invoices (one FatturaElettronicaBody each) for the
+ * same seller and buyer; each becomes a model of its own.
+ */
+final class FatturaPaReader {
+    /** TipoDocumento => UNTDID 1001 (BT-3), after the official table; others are 380. */
+    private const DOCUMENT_TYPES = ['TD02' => '386', 'TD03' => '386', 'TD04' => '381', 'TD05' => '383'];
+
+    /**
+     * ModalitaPagamento => UNTDID 4461 (BT-81) for the payment means that have
+     * a clear counterpart; any other code is shown as it is.
+     */
+    private const PAYMENT_MEANS = [
+        'MP01' => '10', 'MP02' => '20', 'MP03' => '20', 'MP05' => '30', 'MP08' => '48',
+        'MP09' => '49', 'MP10' => '49', 'MP11' => '49', 'MP19' => '59', 'MP20' => '59', 'MP21' => '59',
+    ];
+
+    /** Natura (first part) => VAT category (BT-118), after the official table. */
+    private const NATURE_CATEGORIES = [
+        'N1' => 'Z', 'N2' => 'E', 'N3.1' => 'G', 'N3.2' => 'K', 'N3.3' => 'G', 'N3.4' => 'G',
+        'N3.5' => 'G', 'N3.6' => 'K', 'N3' => 'G', 'N4' => 'E', 'N5' => 'E', 'N6' => 'AE',
+    ];
+
+    private \DOMXPath $xpath;
+
+    /** @return list<InvoiceModel> one model per invoice body, in file order */
+    public function readAll(\DOMDocument $doc): array {
+        $this->xpath = new \DOMXPath($doc);
+        $root = $doc->documentElement;
+        $header = $this->first('FatturaElettronicaHeader', $root);
+        $models = [];
+        foreach ($this->all('FatturaElettronicaBody', $root) as $body) {
+            $models[] = new InvoiceModel(Detector::FATTURAPA, new Node('invoice', 'invoice', null, [], $this->invoice($header, $body, $root)));
+        }
+        return $models;
+    }
+
+    /** @return list<Node> */
+    private function invoice(?\DOMElement $header, \DOMElement $body, \DOMElement $root): array {
+        $doc = $this->first('DatiGenerali/DatiGeneraliDocumento', $body);
+        $general = $this->first('DatiGenerali', $body);
+        $type = $this->text('TipoDocumento', $doc);
+        $out = [];
+        $this->leaf($out, 'BT-1', $this->text('Numero', $doc));
+        $this->leaf($out, 'BT-2', $this->text('Data', $doc));
+        $this->leaf($out, 'BT-3', $type === null ? null : (self::DOCUMENT_TYPES[$type] ?? '380'));
+        $this->leaf($out, 'BT-5', $this->text('Divisa', $doc));
+
+        // Due date: the first instalment that names one.
+        $this->leaf($out, 'BT-9', $this->text('DatiPagamento/DettaglioPagamento/DataScadenzaPagamento', $body));
+        $this->leaf($out, 'BT-10', $this->text('DatiOrdineAcquisto/CodiceCommessaConvenzione', $general));
+        $this->leaf($out, 'BT-11', $this->text('DatiContratto/CodiceCUP', $general));
+        $this->leaf($out, 'BT-12', $this->text('DatiContratto/IdDocumento', $general));
+        $this->leaf($out, 'BT-13', $this->text('DatiOrdineAcquisto/IdDocumento', $general));
+        $this->leaf($out, 'BT-15', $this->text('DatiRicezione/IdDocumento', $general));
+        $this->leaf($out, 'BT-16', $this->text('DatiDDT/NumeroDDT', $general));
+        $this->leaf($out, 'BT-17', $this->text('DatiContratto/CodiceCIG', $general));
+        $this->leaf($out, 'BT-18', $this->text('DatiConvenzione/IdDocumento', $general));
+        $this->leaf($out, 'BT-19', $this->text('CedentePrestatore/RiferimentoAmministrazione', $header));
+
+        $terms = $this->join([
+            $this->text('DatiPagamento/CondizioniPagamento', $body),
+            $this->text('DatiPagamento/DettaglioPagamento/GiorniTerminiPagamento', $body),
+        ], ' ');
+        $this->leaf($out, 'BT-20', $terms);
+
+        foreach ($this->all('Causale', $doc) as $note) {
+            $out[] = new Node('BG-1', 'INVOICE_NOTE', null, [], [new Node('BT-22', 'Invoice_note', trim($note->textContent))]);
+        }
+        $out[] = new Node('BG-2', 'PROCESS_CONTROL', null, [], [
+            new Node('BT-24', 'Specification_identifier', 'FatturaPA ' . ($root->getAttribute('versione') ?: '1.2')),
+        ]);
+        foreach ($this->all('DatiFattureCollegate', $general) as $preceding) {
+            $children = [];
+            $this->leaf($children, 'BT-25', $this->text('IdDocumento', $preceding));
+            $this->leaf($children, 'BT-26', $this->text('Data', $preceding));
+            if ($children !== []) {
+                $out[] = new Node('BG-3', 'PRECEDING_INVOICE_REFERENCE', null, [], $children);
+            }
+        }
+
+        $this->group($out, 'BG-4', $this->party($this->first('CedentePrestatore', $header), 'seller'));
+        $this->group($out, 'BG-7', $this->party($this->first('CessionarioCommittente', $header), 'buyer'));
+        $this->group($out, 'BG-11', $this->representative($this->first('RappresentanteFiscale', $header)));
+        $this->group($out, 'BG-13', $this->delivery($this->first('DatiTrasporto', $general)));
+
+        foreach ($this->all('DatiPagamento/DettaglioPagamento', $body) as $instalment) {
+            $this->group($out, 'BG-16', $this->payment($instalment));
+        }
+        $this->charges($out, $doc);
+        $this->group($out, 'BG-22', $this->totals($doc, $body));
+        foreach ($this->all('DatiBeniServizi/DatiRiepilogo', $body) as $summary) {
+            $this->group($out, 'BG-23', $this->vat($summary));
+        }
+        foreach ($this->all('Allegati', $body) as $attachment) {
+            $this->group($out, 'BG-24', $this->attachment($attachment));
+        }
+        foreach ($this->all('DatiBeniServizi/DettaglioLinee', $body) as $line) {
+            $this->group($out, 'BG-25', $this->line($line));
+        }
+        $this->group($out, 'NAT', $this->national($header, $doc, $root, $type));
+        return $out;
+    }
+
+    /** @return list<Node> seller (BG-4) or buyer (BG-7) */
+    private function party(?\DOMElement $party, string $role): array {
+        if ($party === null) {
+            return [];
+        }
+        $seller = $role === 'seller';
+        $ids = $seller
+            ? ['name' => 'BT-27', 'id' => 'BT-29', 'legal' => 'BT-30', 'vat' => 'BT-31', 'address' => 'BG-5', 'contact' => 'BG-6']
+            : ['name' => 'BT-44', 'id' => 'BT-46', 'legal' => 'BT-47', 'vat' => 'BT-48', 'address' => 'BG-8', 'contact' => 'BG-9'];
+        $data = $this->first('DatiAnagrafici', $party);
+        $out = [];
+        $this->leaf($out, $ids['name'], $this->name($this->first('Anagrafica', $data)));
+        $eori = $this->text('Anagrafica/CodEORI', $data);
+        if ($eori !== null) {
+            $out[] = new Node($ids['id'], 'identifier', 'EORI:' . $eori);
+        }
+        if ($seller) {
+            $rea = $this->join([$this->text('IscrizioneREA/Ufficio', $party), $this->text('IscrizioneREA/NumeroREA', $party)], '-');
+            if ($rea !== null) {
+                $out[] = new Node('BT-29', 'identifier', 'REA:' . $rea);
+            }
+            $register = $this->join([$this->text('AlboProfessionale', $data), $this->text('NumeroIscrizioneAlbo', $data), $this->text('DataIscrizioneAlbo', $data)], ' ');
+            if ($register !== null) {
+                $out[] = new Node('BT-29', 'identifier', $register);
+            }
+        }
+        $this->leaf($out, $ids['legal'], $this->text('CodiceFiscale', $data));
+        $this->leaf($out, $ids['vat'], $this->join([$this->text('IdFiscaleIVA/IdPaese', $data), $this->text('IdFiscaleIVA/IdCodice', $data)], ''));
+        if ($seller) {
+            $this->leaf($out, 'BT-33', $this->join([
+                $this->text('IscrizioneREA/CapitaleSociale', $party),
+                $this->text('IscrizioneREA/SocioUnico', $party),
+                $this->text('IscrizioneREA/StatoLiquidazione', $party),
+            ], ' '));
+        } else {
+            $this->leaf($out, 'BT-49', $this->codiceDestinatario($party) ?? $this->text('../DatiTrasmissione/PECDestinatario', $party));
+        }
+        $this->group($out, $ids['address'], $this->address($this->first('Sede', $party), $seller ? 'seller' : 'buyer'));
+        if ($seller) {
+            $contact = [];
+            $this->leaf($contact, 'BT-42', $this->text('Contatti/Telefono', $party));
+            $this->leaf($contact, 'BT-43', $this->text('Contatti/Email', $party));
+            $this->group($out, 'BG-6', $contact);
+        }
+        return $out;
+    }
+
+    /** The SdI recipient code, unless it is the placeholder for "by PEC" (0000000). */
+    private function codiceDestinatario(\DOMElement $buyer): ?string {
+        $code = $this->text('../DatiTrasmissione/CodiceDestinatario', $buyer);
+        return $code === null || trim($code, '0') === '' ? null : $code;
+    }
+
+    /** @return list<Node> */
+    private function address(?\DOMElement $place, string $role): array {
+        if ($place === null) {
+            return [];
+        }
+        $ids = [
+            'seller' => ['BT-35', 'BT-36', 'BT-37', 'BT-38', 'BT-39', 'BT-40'],
+            'buyer' => ['BT-50', 'BT-51', 'BT-52', 'BT-53', 'BT-54', 'BT-55'],
+            'delivery' => ['BT-75', 'BT-76', 'BT-77', 'BT-78', 'BT-79', 'BT-80'],
+        ][$role];
+        $out = [];
+        foreach (['Indirizzo', 'NumeroCivico', 'Comune', 'CAP', 'Provincia', 'Nazione'] as $i => $field) {
+            $this->leaf($out, $ids[$i], $this->text($field, $place));
+        }
+        return $out;
+    }
+
+    /** @return list<Node> */
+    private function representative(?\DOMElement $rep): array {
+        if ($rep === null) {
+            return [];
+        }
+        $data = $this->first('DatiAnagrafici', $rep);
+        $out = [];
+        $this->leaf($out, 'BT-62', $this->name($this->first('Anagrafica', $data)));
+        $this->leaf($out, 'BT-63', $this->join([$this->text('IdFiscaleIVA/IdPaese', $data), $this->text('IdFiscaleIVA/IdCodice', $data)], ''));
+        return $out;
+    }
+
+    /** @return list<Node> */
+    private function delivery(?\DOMElement $transport): array {
+        if ($transport === null) {
+            return [];
+        }
+        $out = [];
+        $when = $this->text('DataOraConsegna', $transport);
+        $this->leaf($out, 'BT-72', $when === null ? null : substr($when, 0, 10));
+        $this->group($out, 'BG-15', $this->address($this->first('IndirizzoResa', $transport), 'delivery'));
+        return $out;
+    }
+
+    /** @return list<Node> one instalment (DettaglioPagamento) as payment instructions */
+    private function payment(\DOMElement $instalment): array {
+        $out = [];
+        $mode = $this->text('ModalitaPagamento', $instalment);
+        $this->leaf($out, 'BT-81', $mode === null ? null : (self::PAYMENT_MEANS[$mode] ?? $mode));
+        $this->leaf($out, 'BT-83', $this->text('CodicePagamento', $instalment));
+        $account = [];
+        $this->leaf($account, 'BT-84', $this->text('IBAN', $instalment));
+        $this->leaf($account, 'BT-85', $this->text('Beneficiario', $instalment));
+        $this->leaf($account, 'BT-86', $this->text('BIC', $instalment));
+        $this->group($out, 'BG-17', $account);
+        return $out;
+    }
+
+    /**
+     * Stamp duty (DatiBollo) and pension fund contributions (DatiCassaPrevidenziale)
+     * as document level charges (BG-21), as the official table assigns them.
+     *
+     * @param list<Node> $out
+     */
+    private function charges(array &$out, ?\DOMElement $doc): void {
+        $stamp = $this->first('DatiBollo', $doc);
+        if ($stamp !== null) {
+            $charge = [];
+            $this->leaf($charge, 'BT-99', $this->text('ImportoBollo', $stamp));
+            $this->leaf($charge, 'BT-104', 'Bollo');
+            $this->group($out, 'BG-21', $charge);
+        }
+        foreach ($this->all('DatiCassaPrevidenziale', $doc) as $fund) {
+            $charge = [];
+            $this->leaf($charge, 'BT-99', $this->text('ImportoContributoCassa', $fund));
+            $this->leaf($charge, 'BT-100', $this->text('ImponibileCassa', $fund));
+            $this->leaf($charge, 'BT-101', $this->text('AlCassa', $fund));
+            $this->leaf($charge, 'BT-103', $this->text('AliquotaIVA', $fund));
+            $this->leaf($charge, 'BT-104', $this->join([$this->text('TipoCassa', $fund), $this->text('Natura', $fund)], ' '));
+            $this->group($out, 'BG-21', $charge);
+        }
+    }
+
+    /** @return list<Node> */
+    private function totals(?\DOMElement $doc, \DOMElement $body): array {
+        $out = [];
+        $this->leaf($out, 'BT-112', $this->text('ImportoTotaleDocumento', $doc));
+        $this->leaf($out, 'BT-114', $this->text('Arrotondamento', $doc));
+        $amounts = array_map(static fn (\DOMElement $e): string => trim($e->textContent), $this->all('DatiPagamento/DettaglioPagamento/ImportoPagamento', $body));
+        $this->leaf($out, 'BT-115', self::sum($amounts));
+        return $out;
+    }
+
+    /** @return list<Node> one VAT summary (DatiRiepilogo) */
+    private function vat(\DOMElement $summary): array {
+        $out = [];
+        $rate = $this->text('AliquotaIVA', $summary);
+        $nature = $this->text('Natura', $summary);
+        $this->leaf($out, 'BT-116', $this->text('ImponibileImporto', $summary));
+        $this->leaf($out, 'BT-117', $this->text('Imposta', $summary));
+        $this->leaf($out, 'BT-118', $this->category($nature, $rate));
+        $this->leaf($out, 'BT-119', $rate);
+        $this->leaf($out, 'BT-120', $this->join([$nature, $this->text('RiferimentoNormativo', $summary)], ' '));
+        return $out;
+    }
+
+    /** @return list<Node> */
+    private function attachment(\DOMElement $attachment): array {
+        $out = [];
+        $this->leaf($out, 'BT-122', $this->text('NomeAttachment', $attachment));
+        $this->leaf($out, 'BT-123', $this->text('DescrizioneAttachment', $attachment));
+        $content = $this->text('Attachment', $attachment);
+        if ($content !== null) {
+            $attrs = ['filename' => (string)$this->text('NomeAttachment', $attachment)];
+            $format = $this->text('FormatoAttachment', $attachment);
+            if ($format !== null) {
+                $attrs['mime_code'] = $format;
+            }
+            $out[] = new Node('BT-125', 'Attached_document', $content, $attrs);
+        }
+        return $out;
+    }
+
+    /** @return list<Node> one invoice line (DettaglioLinee) */
+    private function line(\DOMElement $line): array {
+        $out = [];
+        $this->leaf($out, 'BT-126', $this->text('NumeroLinea', $line));
+        $this->leaf($out, 'BT-129', $this->text('Quantita', $line));
+        $this->leaf($out, 'BT-130', $this->text('UnitaMisura', $line));
+        $this->leaf($out, 'BT-131', $this->text('PrezzoTotale', $line));
+        $this->leaf($out, 'BT-133', $this->text('RiferimentoAmministrazione', $line));
+        $period = [];
+        $this->leaf($period, 'BT-134', $this->text('DataInizioPeriodo', $line));
+        $this->leaf($period, 'BT-135', $this->text('DataFinePeriodo', $line));
+        $this->group($out, 'BG-26', $period);
+        foreach ($this->all('ScontoMaggiorazione', $line) as $adjust) {
+            $isCharge = $this->text('Tipo', $adjust) === 'MG';
+            $adjustment = [];
+            $this->leaf($adjustment, $isCharge ? 'BT-141' : 'BT-136', $this->text('Importo', $adjust));
+            $this->leaf($adjustment, $isCharge ? 'BT-143' : 'BT-138', $this->text('Percentuale', $adjust));
+            $this->group($out, $isCharge ? 'BG-28' : 'BG-27', $adjustment);
+        }
+        $price = [];
+        $this->leaf($price, 'BT-146', $this->text('PrezzoUnitario', $line));
+        $this->group($out, 'BG-29', $price);
+        $rate = $this->text('AliquotaIVA', $line);
+        $vat = [];
+        $this->leaf($vat, 'BT-151', $this->category($this->text('Natura', $line), $rate));
+        $this->leaf($vat, 'BT-152', $rate);
+        $this->group($out, 'BG-30', $vat);
+
+        $item = [];
+        $this->leaf($item, 'BT-153', $this->text('Descrizione', $line));
+        foreach ($this->all('CodiceArticolo', $line) as $code) {
+            $value = $this->text('CodiceValore', $code);
+            if ($value !== null) {
+                $scheme = $this->text('CodiceTipo', $code);
+                $item[] = new Node('BT-155', 'Item_Sellers_identifier', $value, $scheme === null ? [] : ['scheme_identifier' => $scheme]);
+            }
+        }
+        $attributes = [];
+        $kind = $this->text('TipoCessionePrestazione', $line);
+        if ($kind !== null) {
+            $attributes[] = ['TipoCessionePrestazione', $kind];
+        }
+        if ($this->text('Ritenuta', $line) !== null) {
+            $attributes[] = ['Ritenuta', (string)$this->text('Ritenuta', $line)];
+        }
+        if ($this->text('Natura', $line) !== null) {
+            $attributes[] = ['Natura', (string)$this->text('Natura', $line)];
+        }
+        foreach ($this->all('AltriDatiGestionali', $line) as $other) {
+            $attributes[] = [
+                (string)$this->text('TipoDato', $other),
+                (string)$this->join([$this->text('RiferimentoTesto', $other), $this->text('RiferimentoNumero', $other), $this->text('RiferimentoData', $other)], ' '),
+            ];
+        }
+        foreach ($attributes as [$name, $value]) {
+            $item[] = new Node('BG-32', 'ITEM_ATTRIBUTES', null, [], [
+                new Node('BT-160', 'Item_attribute_name', $name),
+                new Node('BT-161', 'Item_attribute_value', $value),
+            ]);
+        }
+        $this->group($out, 'BG-31', $item);
+        return $out;
+    }
+
+    /**
+     * The Italian fields without an EN 16931 term, under their element name.
+     *
+     * @return list<Node>
+     */
+    private function national(?\DOMElement $header, ?\DOMElement $doc, \DOMElement $root, ?string $type): array {
+        $rows = [
+            ['FormatoTrasmissione', $this->text('DatiTrasmissione/FormatoTrasmissione', $header)],
+            ['TipoDocumento', $type],
+            ['RegimeFiscale', $this->text('CedentePrestatore/DatiAnagrafici/RegimeFiscale', $header)],
+            ['CodiceDestinatario', $this->text('DatiTrasmissione/CodiceDestinatario', $header)],
+            ['PECDestinatario', $this->text('DatiTrasmissione/PECDestinatario', $header)],
+            ['Art73', $this->text('Art73', $doc)],
+        ];
+        foreach ($this->all('DatiRitenuta', $doc) as $tax) {
+            $rows[] = ['DatiRitenuta', $this->join([
+                $this->text('TipoRitenuta', $tax), $this->text('ImportoRitenuta', $tax),
+                $this->text('AliquotaRitenuta', $tax) === null ? null : $this->text('AliquotaRitenuta', $tax) . ' %',
+                $this->text('CausalePagamento', $tax),
+            ], ' ')];
+        }
+        $rows[] = ['BolloVirtuale', $this->text('DatiBollo/BolloVirtuale', $doc)];
+        $out = [];
+        foreach ($rows as [$name, $value]) {
+            if ($value !== null && $value !== '') {
+                $out[] = new Node('NAT-ROW', $name, $value);
+            }
+        }
+        return $out;
+    }
+
+    /** VAT category of a rate and an optional Natura code. */
+    private function category(?string $nature, ?string $rate): ?string {
+        if ($nature !== null && $nature !== '') {
+            return self::NATURE_CATEGORIES[$nature] ?? self::NATURE_CATEGORIES[substr($nature, 0, 2)] ?? null;
+        }
+        return $rate === null ? null : 'S';
+    }
+
+    /** Denominazione, or Titolo Nome Cognome of a person. */
+    private function name(?\DOMElement $registry): ?string {
+        if ($registry === null) {
+            return null;
+        }
+        return $this->text('Denominazione', $registry)
+            ?? $this->join([$this->text('Titolo', $registry), $this->text('Nome', $registry), $this->text('Cognome', $registry)], ' ');
+    }
+
+    /**
+     * Exact sum of decimal strings, without floating point; null for none.
+     *
+     * @param list<string> $amounts
+     */
+    public static function sum(array $amounts): ?string {
+        $valid = array_values(array_filter($amounts, static fn (string $a): bool => preg_match('/^[+-]?\d+(\.\d+)?$/D', $a) === 1));
+        if ($valid === []) {
+            return null;
+        }
+        if (count($valid) === 1) {
+            return $valid[0];
+        }
+        $scale = max(array_map(static fn (string $a): int => strlen(explode('.', $a . '.')[1]), $valid));
+        $total = 0;
+        foreach ($valid as $a) {
+            $negative = $a[0] === '-';
+            [$int, $frac] = explode('.', ltrim($a, '+-') . '.');
+            $units = (int)($int . str_pad($frac, $scale, '0'));
+            $total += $negative ? -$units : $units;
+        }
+        $sign = $total < 0 ? '-' : '';
+        $digits = str_pad((string)abs($total), $scale + 1, '0', STR_PAD_LEFT);
+        return $scale === 0 ? $sign . $digits : $sign . substr($digits, 0, -$scale) . '.' . substr($digits, -$scale);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private function first(string $path, ?\DOMNode $context): ?\DOMElement {
+        if ($context === null) {
+            return null;
+        }
+        $node = $this->xpath->query($path, $context)?->item(0);
+        return $node instanceof \DOMElement ? $node : null;
+    }
+
+    /** @return list<\DOMElement> */
+    private function all(string $path, ?\DOMNode $context): array {
+        if ($context === null) {
+            return [];
+        }
+        $result = [];
+        foreach ($this->xpath->query($path, $context) ?: [] as $node) {
+            if ($node instanceof \DOMElement) {
+                $result[] = $node;
+            }
+        }
+        return $result;
+    }
+
+    private function text(string $path, ?\DOMNode $context): ?string {
+        $value = $this->first($path, $context)?->textContent;
+        $value = $value === null ? null : trim($value);
+        return $value === '' ? null : $value;
+    }
+
+    /** @param list<?string> $parts */
+    private function join(array $parts, string $glue): ?string {
+        $parts = array_values(array_filter($parts, static fn (?string $p): bool => $p !== null && $p !== ''));
+        return $parts === [] ? null : implode($glue, $parts);
+    }
+
+    /** @param list<Node> $out */
+    private function leaf(array &$out, string $id, ?string $value): void {
+        if ($value !== null && $value !== '') {
+            $out[] = new Node($id, $id, $value);
+        }
+    }
+
+    /**
+     * @param list<Node> $out
+     * @param list<Node> $children
+     */
+    private function group(array &$out, string $id, array $children): void {
+        if ($children !== []) {
+            $out[] = new Node($id, $id, null, [], $children);
+        }
+    }
+}

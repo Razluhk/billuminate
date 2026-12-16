@@ -63,7 +63,7 @@ describe('constants shared between PHP and JS', () => {
 
 	it('shown formats are Detector formats other than none', () => {
 		const php = read('lib/Service/Detector.php')
-		const formats = ['UBL_INVOICE', 'UBL_CREDITNOTE', 'CII', 'ZUGFERD1'].map((name) => stringIn(php, `const ${name}`))
+		const formats = ['UBL_INVOICE', 'UBL_CREDITNOTE', 'CII', 'ZUGFERD1', 'FATTURAPA'].map((name) => stringIn(php, `const ${name}`))
 		expect([...SHOWN_FORMATS].sort()).toEqual(formats.sort())
 	})
 })

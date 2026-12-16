@@ -24,6 +24,7 @@ html.light{--bg:#fff;--fg:#1d1d1f;--muted:#5f6368;--line:#dadce0;--head:#f3f4f6;
 html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#a6a6a6;--line:#3a3a3a;--head:#222;--accent:#6cb8ec;--due:#16303f;--note:#1e1e1e;--err:#f0a3a3}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+.invoice+.invoice{border-top:6px solid var(--line)}
 header.top{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px 0}
 h1{font-size:20px;margin:0 0 4px}
 h2{font-size:17px;margin:0 0 12px;padding-top:8px;border-bottom:2px solid var(--accent)}

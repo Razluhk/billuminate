@@ -51,7 +51,7 @@ final class InvoiceSource {
     }
 
     /**
-     * @return array{model: InvoiceModel, embedded: ?string} the model, and the
+     * @return array{model: InvoiceModel, models: non-empty-list<InvoiceModel>, embedded: ?string} the first model, all models, and the
      *         attachment name when it came out of a PDF
      * @throws ReaderException
      */
@@ -60,13 +60,15 @@ final class InvoiceSource {
             throw new ReaderException(ReaderException::TOO_LARGE);
         }
         if ($mime !== self::PDF_MIME) {
-            return ['model' => $this->reader->read($bytes), 'embedded' => null];
+            $models = $this->reader->readAll($bytes);
+            return ['model' => $models[0], 'models' => $models, 'embedded' => null];
         }
         $file = $this->extractor->extractInvoice($bytes);
         if ($file === null) {
             throw new ReaderException(ReaderException::NOT_INVOICE, 'PDF carries no invoice XML');
         }
-        return ['model' => $this->reader->read($file['content']), 'embedded' => $file['name']];
+        $models = $this->reader->readAll($file['content']);
+        return ['model' => $models[0], 'models' => $models, 'embedded' => $file['name']];
     }
 
     /**
