@@ -55,6 +55,7 @@ table{border-collapse:collapse;width:100%}
 th,td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line)}
 thead th{background:var(--head);font-weight:600}
 .num{text-align:right;white-space:nowrap}
+.num,table.totals td,dl.keyfacts dd,.mono{font-variant-numeric:tabular-nums}
 td.num,th.num{text-align:right}
 table.totals{width:auto;min-width:min(360px,100%);margin:6px 0 10px}
 table.totals th{font-weight:normal;color:var(--muted)}

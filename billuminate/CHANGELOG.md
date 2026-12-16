@@ -28,6 +28,7 @@ All notable changes to this app are documented here. The format follows
 - French and Dutch, with their number and date formats (1 402,72 EUR and
   03/11/2026 in French, 1.402,72 EUR and 03-11-2026 in Dutch).
 - Spanish and Italian, with their number and date formats.
+- Amounts and quantities use digits of equal width, so columns line up.
 
 ## 1.1.0 - 2026-11-13
 
