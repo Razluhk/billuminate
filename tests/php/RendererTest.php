@@ -57,6 +57,22 @@ check(str_contains($html, '04.04.2016'), 'invoice date in German format');
 check(!str_contains($html, '<script') && !str_contains($html, 'http-equiv'), 'no script, no meta refresh');
 check(preg_match('/<style>/', $html) === 1, 'exactly the one embedded style sheet');
 
+// Key facts under the title: invoice date, due date, seller, amount due.
+$keyFacts = static fn (string $page): string => preg_match('#<dl class="keyfacts">.*?</dl>#s', $page, $kf) === 1 ? $kf[0] : '';
+$facts = $keyFacts($html);
+check($facts !== '' && strpos($html, $facts) < strpos($html, '<p class="notice">'), 'key facts stand in the header, above the banner');
+check(str_contains($facts, '<dt>Rechnungsdatum</dt><dd>04.04.2016</dd>'), 'key facts give the invoice date');
+check(str_contains($facts, '<dt>Zahlbetrag</dt><dd class="amount">336,90 EUR</dd>'), 'key facts give the amount due with its currency');
+check(!str_contains($facts, 'Fälligkeitsdatum'), 'an invoice without due date shows no due date in the key facts');
+$maxFacts = $keyFacts((new HtmlRenderer($english))->render(
+    $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_ubl.xml')),
+    ['name' => 'maxRechnung_ubl.xml'],
+    'dark',
+));
+check(str_contains($maxFacts, '<dt>Due date</dt><dd>2018-10-29</dd>'), 'key facts give the due date when there is one');
+check(str_contains($maxFacts, '<dt>Seller</dt><dd>EntServ Deutschland GmbH</dd>'), 'key facts give the seller name');
+check(str_contains($maxFacts, '<dt>Amount due for payment</dt><dd class="amount">8,320.00 EUR</dd>'), 'key facts give the amount due in English');
+
 // Foreign markup in values is text: item name and note with tags.
 $hostile = str_replace(
     '<cbc:Note>#ADU#',

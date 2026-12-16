@@ -3,6 +3,14 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- A line of key facts under the title: invoice date, due date, seller and the
+  amount due. On a wide screen it stays in view while the page scrolls; on a
+  phone the header scrolls away with the page.
+
 ## 1.1.0 - 2026-11-13
 
 First public release. Versions 1.0.0 to 1.0.2 were internal builds.

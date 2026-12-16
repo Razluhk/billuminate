@@ -64,6 +64,7 @@ final class HtmlRenderer {
 
         $body = '<header class="top">'
             . '<h1>' . $this->e($title) . '</h1>'
+            . $this->keyFacts($model)
             . '<p class="notice">' . $this->e($this->notice($model, $source)) . '</p>'
             . ($this->profile($model) === 'extended'
                 ? '<p class="notice">' . $this->e($this->t('Profile EXTENDED: details beyond the European standard EN 16931 are not shown.')) . '</p>'
@@ -82,6 +83,30 @@ final class HtmlRenderer {
             . '</main>';
 
         return $this->page($title, $body, $theme);
+    }
+
+    /**
+     * What a reader looks for first, in one line under the title: invoice
+     * date, due date, seller and the amount due. The same values stay in the
+     * overview below; a value the invoice does not carry is left out.
+     */
+    private function keyFacts(InvoiceModel $m): string {
+        $rows = [
+            [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), ''],
+            [$this->t('Due date'), $this->dates($m->value('BT-9')), ''],
+            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), ''],
+            [$this->t('Amount due for payment'), $this->format->amount($m->find('BG-22')?->value('BT-115'), $this->currency), ' class="amount"'],
+        ];
+        // Each label and value form a group (a div inside dl is valid HTML),
+        // so the groups can sit side by side and wrap as a whole.
+        $html = '';
+        foreach ($rows as [$label, $value, $class]) {
+            if (trim($value) === '') {
+                continue;
+            }
+            $html .= '<div><dt>' . $this->e($label) . "</dt><dd{$class}>" . $this->e($value) . '</dd></div>';
+        }
+        return $html === '' ? '' : '<dl class="keyfacts">' . $html . '</dl>';
     }
 
     /** An error page in the same frame and style, for refusals and failures. */

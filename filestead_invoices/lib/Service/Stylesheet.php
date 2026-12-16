@@ -29,7 +29,11 @@ h1{font-size:20px;margin:0 0 4px}
 h2{font-size:17px;margin:0 0 12px;padding-top:8px;border-bottom:2px solid var(--accent)}
 h3{font-size:14px;margin:18px 0 6px;color:var(--accent)}
 main{padding:0 20px 40px;max-width:1200px}
-section{padding-top:16px;scroll-margin-top:110px}
+section{padding-top:16px;scroll-margin-top:150px}
+dl.keyfacts{display:flex;flex-wrap:wrap;gap:6px 28px;margin:6px 0 8px;line-height:1.3}
+dl.keyfacts dt{color:var(--muted);font-size:12px}
+dl.keyfacts dd{margin:0;font-weight:600}
+dl.keyfacts dd.amount{font-size:16px;font-weight:700;background:var(--due);padding:0 6px;border-radius:4px;margin-left:-6px}
 .notice{color:var(--muted);font-size:12px;margin:0 0 8px}
 nav.jump{display:flex;gap:4px;flex-wrap:wrap}
 nav.jump a{color:var(--fg);text-decoration:none;padding:6px 12px;border-radius:6px 6px 0 0;border:1px solid var(--line);border-bottom:none;background:var(--head)}
@@ -70,7 +74,7 @@ tr.depth1,tr.depth2,tr.depth3,tr.depth4,tr.depth5{font-size:13px}
 .empty{color:var(--muted)}
 .error{padding-top:30px}
 .error h1{color:var(--err)}
-@media (max-width:600px){header.top{padding:10px 12px 0}main{padding:0 12px 30px}dl.fields{grid-template-columns:1fr}dl.fields dd{margin-bottom:6px}.cards,.blocks{grid-template-columns:1fr}}
+@media (max-width:600px){header.top{padding:10px 12px 0;position:static}section{scroll-margin-top:0}dl.keyfacts{gap:6px 18px}main{padding:0 12px 30px}dl.fields{grid-template-columns:1fr}dl.fields dd{margin-bottom:6px}.cards,.blocks{grid-template-columns:1fr}}
 @media (max-width:700px){
 table.lines thead{display:none}
 table.lines,table.lines tbody,table.lines tr,table.lines td{display:block;width:100%}
