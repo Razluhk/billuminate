@@ -402,7 +402,30 @@ final class HtmlRenderer {
         foreach ($this->values($m->root, 'BT-20') as $terms) {
             $html .= $this->dl($this->paymentTerms($terms));
         }
-        return $html === '' ? '' : $this->h3($this->t('Payment'), 'BG-16') . $html;
+        return $html === '' ? '' : $this->h3($this->t('Payment'), 'BG-16') . $html . $this->giroCode($m);
+    }
+
+    /**
+     * The GiroCode for paying with a banking app, drawn as a table of
+     * modules because the page holds no image. Black on white in either
+     * theme, with the quiet zone of four modules the EPC guideline asks for.
+     * Hidden from screen readers; the text below it says what it holds.
+     */
+    private function giroCode(InvoiceModel $m): string {
+        $code = GiroCode::fromInvoice($m);
+        if ($code === null) {
+            return '';
+        }
+        $rows = '';
+        foreach (QrCode::encode($code['payload'])['modules'] as $row) {
+            $rows .= '<tr>' . strtr($row, ['1' => '<td class="k"></td>', '0' => '<td></td>']) . '</tr>';
+        }
+        $text = $this->t('GiroCode: scan it with a banking app to fill in the transfer of %1$s to %2$s. Check payee, IBAN and amount against the invoice before you pay.', [
+            $this->format->amount($code['amount'], 'EUR'),
+            $code['name'],
+        ]);
+        return '<div class="girocode"><div class="qr" aria-hidden="true"><table><tbody>' . $rows . '</tbody></table></div>'
+            . '<p class="notice">' . $this->e($text) . '</p></div>';
     }
 
     /** Two letters, two digits, then 11 to 30 letters or digits (spaces ignored). */

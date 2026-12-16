@@ -269,6 +269,7 @@ OC.L10N.register(
         "Singapore": "Singapur",
         "Print": "Drucken",
         "Printing did not work. Please try again.": "Drucken hat nicht geklappt. Bitte noch einmal versuchen.",
-        "Field numbers": "Feldnummern"
+        "Field numbers": "Feldnummern",
+        "GiroCode: scan it with a banking app to fill in the transfer of %1$s to %2$s. Check payee, IBAN and amount against the invoice before you pay.": "GiroCode: Mit einer Banking-App scannen, um die Überweisung von %1$s an %2$s auszufüllen. Empfänger, IBAN und Betrag vor dem Bezahlen mit der Rechnung vergleichen."
     },
 "nplurals=2; plural=(n != 1);");

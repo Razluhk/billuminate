@@ -44,6 +44,9 @@ jobs:
       - name: Test suite
         run: php tests/php/run.php
 
+      - name: QR encoder against reference symbols
+        run: php tests/qr/qrcode_probe.php
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

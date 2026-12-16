@@ -16,6 +16,10 @@ All notable changes to this app are documented here. The format follows
 - A "Field numbers" button below the invoice. It shows the ids of the
   EN 16931 terms (BT-1, BG-4, ...) next to labels, headings and columns, also
   in print; the choice is kept in the browser.
+- A GiroCode (EPC QR code) in the payment section for invoices that ask for a
+  credit transfer in euro to an IBAN: a banking app scans it and fills in
+  payee, IBAN, amount and reference. Encoded by the app itself, no library and
+  no image; black on white in either theme and in print.
 
 ## 1.1.0 - 2026-11-13
 

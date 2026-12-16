@@ -73,6 +73,12 @@ tr.depth1,tr.depth2,tr.depth3,tr.depth4,tr.depth5{font-size:13px}
 .note{background:var(--note);border-left:3px solid var(--accent);padding:6px 10px;margin:6px 0}
 .subject{font-weight:600;font-size:12px;color:var(--muted)}
 .empty{color:var(--muted)}
+.girocode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:10px 0}
+.girocode .notice{max-width:420px;margin:0}
+.qr{background:#fff;padding:16px;border:1px solid var(--line);border-radius:6px;line-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qr table{border-collapse:collapse;width:auto}
+.qr td{width:4px;height:4px;padding:0;border:0;background:#fff}
+.qr td.k{background:#000}
 .error{padding-top:30px}
 .error h1{color:var(--err)}
 @media (max-width:600px){header.top{padding:10px 12px 0;position:static}section{scroll-margin-top:0}dl.keyfacts{gap:6px 18px}main{padding:0 12px 30px}dl.fields{grid-template-columns:1fr}dl.fields dd{margin-bottom:6px}.cards,.blocks{grid-template-columns:1fr}}
