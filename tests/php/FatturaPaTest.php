@@ -100,3 +100,13 @@ check(FatturaPaReader::sum(['0.1', '0.2']) === '0.3' && FatturaPaReader::sum(['-
 $fpDetector = new Detector();
 check($fpDetector->detect('<p:FatturaElettronica xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2" versione="FPR12"/>') === Detector::FATTURAPA, 'FatturaElettronica is detected');
 check($fpDetector->detect('<p:FatturaElettronicaSemplificata xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.0"/>') === Detector::NONE, 'the simplified invoice is not offered yet');
+
+// Bounds: at most MAX_BODIES invoices per file, and one line budget per page.
+$fpBody = '<FatturaElettronicaBody><DatiGenerali><DatiGeneraliDocumento><TipoDocumento>TD01</TipoDocumento><Divisa>EUR</Divisa><Data>2026-12-01</Data><Numero>X</Numero></DatiGeneraliDocumento></DatiGenerali>'
+    . '<DatiBeniServizi>' . str_repeat('<DettaglioLinee><NumeroLinea>1</NumeroLinea><Descrizione>A</Descrizione><PrezzoUnitario>1.00</PrezzoUnitario><PrezzoTotale>1.00</PrezzoTotale><AliquotaIVA>22.00</AliquotaIVA></DettaglioLinee>', 120)
+    . '</DatiBeniServizi></FatturaElettronicaBody>';
+$fpMany = static fn (int $n): string => '<p:FatturaElettronica versione="FPR12" xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2"><FatturaElettronicaHeader/>' . str_repeat($fpBody, $n) . '</p:FatturaElettronica>';
+check(reasonOf(fn () => $fpReader->readAll($fpMany(FatturaPaReader::MAX_BODIES + 1))) === 'too_large', 'more than MAX_BODIES invoices in one file are refused');
+$fpFifty = $fpReader->readAll($fpMany(FatturaPaReader::MAX_BODIES));
+$fpBig = (new HtmlRenderer($fpEnglish))->renderAll($fpFifty, ['name' => 'x.xml'], 'light');
+check(count($fpFifty) === 50 && substr_count($fpBig, '<tr class="line') === HtmlRenderer::MAX_LINES, 'fifty invoices of 120 lines show MAX_LINES lines in total');

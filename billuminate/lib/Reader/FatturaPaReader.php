@@ -12,6 +12,7 @@ namespace OCA\Billuminate\Reader;
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Model\Node;
 use OCA\Billuminate\Service\Detector;
+use OCA\Billuminate\Service\ReaderException;
 
 /**
  * Reads an Italian FatturaPA (ordinary invoice, schema 1.2.x, FPR12 or
@@ -49,6 +50,12 @@ final class FatturaPaReader {
         'N3.5' => 'G', 'N3.6' => 'K', 'N3' => 'G', 'N4' => 'E', 'N5' => 'E', 'N6' => 'AE',
     ];
 
+    /**
+     * Invoices per file. Each body repeats the header's parties on the page,
+     * so the count bounds what one file can make the renderer write.
+     */
+    public const MAX_BODIES = 50;
+
     private \DOMXPath $xpath;
 
     /** @return list<InvoiceModel> one model per invoice body, in file order */
@@ -56,8 +63,12 @@ final class FatturaPaReader {
         $this->xpath = new \DOMXPath($doc);
         $root = $doc->documentElement;
         $header = $this->first('FatturaElettronicaHeader', $root);
+        $bodies = $this->all('FatturaElettronicaBody', $root);
+        if (count($bodies) > self::MAX_BODIES) {
+            throw new ReaderException(ReaderException::TOO_LARGE, 'FatturaPA with more invoices than the reader accepts');
+        }
         $models = [];
-        foreach ($this->all('FatturaElettronicaBody', $root) as $body) {
+        foreach ($bodies as $body) {
             $models[] = new InvoiceModel(Detector::FATTURAPA, new Node('invoice', 'invoice', null, [], $this->invoice($header, $body, $root)));
         }
         return $models;

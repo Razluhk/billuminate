@@ -25,8 +25,14 @@ final class HtmlRenderer {
     public const THEME_LIGHT = 'light';
     public const THEME_DARK = 'dark';
 
-    /** Lines beyond this count are not rendered; a notice says how many. */
+    /**
+     * Lines beyond this count are not rendered; a notice says how many. The
+     * limit is per page, across all invoices of a file.
+     */
     public const MAX_LINES = 5000;
+
+    /** Lines still to be rendered on this page. */
+    private int $lineBudget = self::MAX_LINES;
 
     private Format $format;
     private string $currency = '';
@@ -79,6 +85,7 @@ final class HtmlRenderer {
      */
     public function renderAll(array $models, array $source, string $theme, bool $showIds = false): string {
         $this->showIds = $showIds;
+        $this->lineBudget = self::MAX_LINES;
         $body = '';
         $title = '';
         $count = count($models);
@@ -580,11 +587,12 @@ final class HtmlRenderer {
         $total = $this->countLines($lines);
         foreach ($lines as $line) {
             $html .= $this->lineRows($line, 0, $count);
-            if ($count >= self::MAX_LINES) {
+            if ($count >= $this->lineBudget) {
                 break;
             }
         }
         $html .= '</tbody></table></div>';
+        $this->lineBudget -= $count;
         if ($total > $count) {
             $html .= '<p class="notice">' . $this->e($this->t('Only the first %1$s of %2$s lines are shown.', [(string)$count, (string)$total])) . '</p>';
         }
@@ -606,7 +614,7 @@ final class HtmlRenderer {
      * group ids differ.
      */
     private function lineRows(Node $line, int $depth, int &$count): string {
-        if ($count >= self::MAX_LINES) {
+        if ($count >= $this->lineBudget) {
             return '';
         }
         $count++;
