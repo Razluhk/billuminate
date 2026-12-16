@@ -19,17 +19,45 @@ const APP_ID = 'filestead_invoices'
  */
 export const IFRAME_SANDBOX = ''
 
+/** Where the choice "show field numbers" is kept, in this browser only. */
+export const FIELD_IDS_KEY = `${APP_ID}.showFieldIds`
+
 /**
  * @param {number|string} fileId the file to show
  * @param {string} theme light or dark
+ * @param {boolean} [showIds] whether the page shows the ids of the terms (BT-1)
  * @return {string} path of the invoice page below the Nextcloud root
  */
-export function documentPath(fileId, theme) {
+export function documentPath(fileId, theme, showIds = false) {
 	const id = String(fileId ?? '')
 	if (!/^[1-9][0-9]*$/.test(id)) {
 		throw new Error('invalid file id')
 	}
-	return `/apps/${APP_ID}/document/${id}?theme=${encodeURIComponent(theme)}`
+	return `/apps/${APP_ID}/document/${id}?theme=${encodeURIComponent(theme)}${showIds ? '&fields=1' : ''}`
+}
+
+/**
+ * @param {Storage|undefined} storage where the choice is kept
+ * @return {boolean} the stored choice; false when there is none or no storage
+ */
+export function readShowIds(storage = globalThis.localStorage) {
+	try {
+		return storage?.getItem(FIELD_IDS_KEY) === '1'
+	} catch (error) {
+		return false
+	}
+}
+
+/**
+ * @param {boolean} showIds the choice to keep
+ * @param {Storage|undefined} storage where to keep it
+ */
+export function storeShowIds(showIds, storage = globalThis.localStorage) {
+	try {
+		storage?.setItem(FIELD_IDS_KEY, showIds ? '1' : '0')
+	} catch (error) {
+		// A browser without storage only forgets the choice.
+	}
 }
 
 /**
@@ -64,13 +92,16 @@ export default {
 			// notice when that failed.
 			printing: false,
 			printFailed: false,
+			// The ids of the terms next to the labels, for people who work
+			// with the standard; the page is rendered again when it changes.
+			showIds: readShowIds(),
 		}
 	},
 
 	computed: {
 		documentUrl() {
 			try {
-				return generateUrl(documentPath(this.fileid, this.theme))
+				return generateUrl(documentPath(this.fileid, this.theme, this.showIds))
 			} catch (error) {
 				return null
 			}
@@ -173,6 +204,12 @@ export default {
 			this.$emit('error', event)
 		},
 
+		/** Shows or hides the field numbers and remembers the choice. */
+		onToggleIds() {
+			this.showIds = !this.showIds
+			storeShowIds(this.showIds)
+		},
+
 		/** Prints the invoice page; print always uses the light palette. */
 		async onPrint() {
 			if (this.printing) {
@@ -181,7 +218,7 @@ export default {
 			this.printing = true
 			this.printFailed = false
 			try {
-				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT)))
+				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT, this.showIds)))
 			} catch (error) {
 				this.printFailed = true
 				console.error('filestead_invoices: printing failed', error)
@@ -221,6 +258,11 @@ export default {
 				this.printFailed
 					? h('span', { class: 'erechnung-viewer__bar-notice', attrs: { role: 'status' } }, t(APP_ID, 'Printing did not work. Please try again.'))
 					: null,
+				h('button', {
+					class: 'erechnung-viewer__ids',
+					attrs: { type: 'button', 'aria-pressed': this.showIds ? 'true' : 'false' },
+					on: { click: this.onToggleIds },
+				}, t(APP_ID, 'Field numbers')),
 				h('button', {
 					class: 'erechnung-viewer__print',
 					attrs: { type: 'button', disabled: this.printing },

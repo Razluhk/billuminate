@@ -69,6 +69,7 @@ tr.depth1,tr.depth2,tr.depth3,tr.depth4,tr.depth5{font-size:13px}
 .ml{white-space:pre-wrap}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted)}
+.bt{font:500 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);background:var(--head);border:1px solid var(--line);border-radius:3px;padding:1px 3px;margin-left:4px;white-space:nowrap;vertical-align:1px}
 .note{background:var(--note);border-left:3px solid var(--accent);padding:6px 10px;margin:6px 0}
 .subject{font-weight:600;font-size:12px;color:var(--muted)}
 .empty{color:var(--muted)}

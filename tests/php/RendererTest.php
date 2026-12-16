@@ -73,6 +73,34 @@ check(str_contains($maxFacts, '<dt>Due date</dt><dd>2018-10-29</dd>'), 'key fact
 check(str_contains($maxFacts, '<dt>Seller</dt><dd>EntServ Deutschland GmbH</dd>'), 'key facts give the seller name');
 check(str_contains($maxFacts, '<dt>Amount due for payment</dt><dd class="amount">8,320.00 EUR</dd>'), 'key facts give the amount due in English');
 
+// Field numbers: off unless asked for, then next to labels, headings and columns.
+check(!str_contains($html, 'class="bt"'), 'the page shows no field numbers unless asked for');
+$withIds = (new HtmlRenderer($german))->render(
+    $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_ubl.xml')),
+    ['name' => 'maxRechnung_ubl.xml'],
+    'light',
+    true,
+);
+foreach ([
+    '<dt>Rechnungsnummer <span class="bt">BT-1</span></dt>' => 'a field of the invoice data',
+    '<dt>Rechnungsdatum <span class="bt">BT-2</span></dt>' => 'the key facts',
+    '<h3>Verkäufer <span class="bt">BG-4</span></h3>' => 'the heading of a party card',
+    '<th scope="row">Zahlbetrag <span class="bt">BT-115</span></th>' => 'a row of the totals',
+    'Umsatzsteuerkategorie <span class="bt">BT-118</span></th>' => 'a column of the VAT breakdown',
+    'Pos. <span class="bt">BT-126</span></th>' => 'a column of the lines table',
+] as $needle => $what) {
+    check(str_contains($withIds, $needle), "field numbers appear at {$what}");
+}
+$idFailures = [];
+foreach ([...glob(TESTS_ROOT . '/fixtures/ubl/*.xml'), ...glob(TESTS_ROOT . '/fixtures/cii/*.xml')] as $file) {
+    try {
+        $guard->check((new HtmlRenderer($english))->render($reader->read((string)file_get_contents($file)), ['name' => basename($file)], 'dark', true));
+    } catch (\RuntimeException $e) {
+        $idFailures[] = basename($file) . ': ' . $e->getMessage();
+    }
+}
+check($idFailures === [], 'all fixtures with field numbers pass the output guard' . ($idFailures === [] ? '' : ': ' . implode('; ', array_slice($idFailures, 0, 5))));
+
 // Foreign markup in values is text: item name and note with tags.
 $hostile = str_replace(
     '<cbc:Note>#ADU#',

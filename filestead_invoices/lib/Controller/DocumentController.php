@@ -81,8 +81,10 @@ final class DocumentController extends Controller {
 
     #[NoAdminRequired]
     #[NoCSRFRequired]
-    public function show(string $fileId, string $theme = ''): DataDisplayResponse {
+    public function show(string $fileId, string $theme = '', string $fields = ''): DataDisplayResponse {
         $renderer = new HtmlRenderer($this->translator());
+        // fields=1 shows the ids of the EN 16931 terms next to the labels.
+        $showIds = $fields === '1';
         if (!HtmlRenderer::isKnownTheme($theme)) {
             $theme = HtmlRenderer::THEME_LIGHT;
         }
@@ -111,11 +113,13 @@ final class DocumentController extends Controller {
             }
 
             // The page is a pure function of the file version, the app version,
-            // the language and the theme; an unchanged file is answered with 304.
+            // the language, the theme and the field ids; an unchanged file is
+            // answered with 304.
             $etag = sha1(implode("\0", [
                 $file->getEtag(),
                 (string)$file->getId(),
                 $theme,
+                $showIds ? 'ids' : '',
                 $this->appManager->getAppVersion(Application::APP_ID),
                 $this->l->getLanguageCode(),
             ]));
@@ -124,7 +128,7 @@ final class DocumentController extends Controller {
             }
 
             $loaded = (new InvoiceSource())->load($file->getMimeType(), $file->getContent());
-            $html = $renderer->render($loaded['model'], ['name' => $file->getName(), 'embedded' => $loaded['embedded']], $theme);
+            $html = $renderer->render($loaded['model'], ['name' => $file->getName(), 'embedded' => $loaded['embedded']], $theme, $showIds);
             (new OutputGuard())->check($html);
         } catch (ReaderException $refused) {
             return $this->refusal($renderer, $refused->reason, $theme);

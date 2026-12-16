@@ -268,6 +268,7 @@ OC.L10N.register(
         "United Arab Emirates": "Vereinigte Arabische Emirate",
         "Singapore": "Singapur",
         "Print": "Drucken",
-        "Printing did not work. Please try again.": "Drucken hat nicht geklappt. Bitte noch einmal versuchen."
+        "Printing did not work. Please try again.": "Drucken hat nicht geklappt. Bitte noch einmal versuchen.",
+        "Field numbers": "Feldnummern"
     },
 "nplurals=2; plural=(n != 1);");

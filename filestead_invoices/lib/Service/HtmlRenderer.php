@@ -31,6 +31,9 @@ final class HtmlRenderer {
     private Format $format;
     private string $currency = '';
 
+    /** Whether labels carry the ids of the EN 16931 terms ("BT-1"). */
+    private bool $showIds = false;
+
     /**
      * Column labels of the lines table, repeated on every cell as data-label
      * so the narrow layout (cards instead of a table) can show them.
@@ -55,8 +58,10 @@ final class HtmlRenderer {
     /**
      * @param array{name: string, embedded?: ?string} $source file name, and the
      *        attachment name when the XML came out of a PDF
+     * @param bool $showIds whether labels carry the ids of the terms they show
      */
-    public function render(InvoiceModel $model, array $source, string $theme): string {
+    public function render(InvoiceModel $model, array $source, string $theme, bool $showIds = false): string {
+        $this->showIds = $showIds;
         $this->currency = (string)$model->value('BT-5');
         $isCredit = $model->format === Detector::UBL_CREDITNOTE
             || in_array((string)$model->value('BT-3'), CodeLists::CREDIT_TYPES, true);
@@ -92,19 +97,19 @@ final class HtmlRenderer {
      */
     private function keyFacts(InvoiceModel $m): string {
         $rows = [
-            [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), ''],
-            [$this->t('Due date'), $this->dates($m->value('BT-9')), ''],
-            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), ''],
-            [$this->t('Amount due for payment'), $this->format->amount($m->find('BG-22')?->value('BT-115'), $this->currency), ' class="amount"'],
+            [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), '', 'BT-2'],
+            [$this->t('Due date'), $this->dates($m->value('BT-9')), '', 'BT-9'],
+            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), '', 'BT-27'],
+            [$this->t('Amount due for payment'), $this->format->amount($m->find('BG-22')?->value('BT-115'), $this->currency), ' class="amount"', 'BT-115'],
         ];
         // Each label and value form a group (a div inside dl is valid HTML),
         // so the groups can sit side by side and wrap as a whole.
         $html = '';
-        foreach ($rows as [$label, $value, $class]) {
+        foreach ($rows as [$label, $value, $class, $ids]) {
             if (trim($value) === '') {
                 continue;
             }
-            $html .= '<div><dt>' . $this->e($label) . "</dt><dd{$class}>" . $this->e($value) . '</dd></div>';
+            $html .= '<div><dt>' . $this->e($label) . $this->bt($ids) . "</dt><dd{$class}>" . $this->e($value) . '</dd></div>';
         }
         return $html === '' ? '' : '<dl class="keyfacts">' . $html . '</dl>';
     }
@@ -169,27 +174,27 @@ final class HtmlRenderer {
 
         $type = (string)$m->value('BT-3');
         $rows = [
-            [$this->t('Invoice number'), $this->e($m->value('BT-1'))],
-            [$this->t('Invoice date'), $this->e($this->format->date($m->value('BT-2')))],
-            [$this->t('Invoice type'), $this->code($type, CodeLists::INVOICE_TYPES)],
-            [$this->t('Currency'), $this->e($m->value('BT-5'))],
-            [$this->t('Due date'), $this->e($this->dates($m->value('BT-9')))],
-            [$this->t('Buyer reference'), $this->e($m->value('BT-10'))],
-            [$this->t('Purchase order reference'), $this->e($m->value('BT-13'))],
-            [$this->t('Sales order reference'), $this->e($m->value('BT-14'))],
-            [$this->t('Contract reference'), $this->e($m->value('BT-12'))],
-            [$this->t('Project reference'), $this->e($m->value('BT-11'))],
-            [$this->t('VAT point date'), $this->e($this->dates($m->value('BT-7')))],
-            [$this->t('Delivery date'), $this->e($this->format->date($m->value('BG-13/BT-72')))],
-            [$this->t('Invoicing period'), $this->e($this->period($m->find('BG-14'), 'BT-73', 'BT-74'))],
+            [$this->t('Invoice number'), $this->e($m->value('BT-1')), 'BT-1'],
+            [$this->t('Invoice date'), $this->e($this->format->date($m->value('BT-2'))), 'BT-2'],
+            [$this->t('Invoice type'), $this->code($type, CodeLists::INVOICE_TYPES), 'BT-3'],
+            [$this->t('Currency'), $this->e($m->value('BT-5')), 'BT-5'],
+            [$this->t('Due date'), $this->e($this->dates($m->value('BT-9'))), 'BT-9'],
+            [$this->t('Buyer reference'), $this->e($m->value('BT-10')), 'BT-10'],
+            [$this->t('Purchase order reference'), $this->e($m->value('BT-13')), 'BT-13'],
+            [$this->t('Sales order reference'), $this->e($m->value('BT-14')), 'BT-14'],
+            [$this->t('Contract reference'), $this->e($m->value('BT-12')), 'BT-12'],
+            [$this->t('Project reference'), $this->e($m->value('BT-11')), 'BT-11'],
+            [$this->t('VAT point date'), $this->e($this->dates($m->value('BT-7'))), 'BT-7'],
+            [$this->t('Delivery date'), $this->e($this->format->date($m->value('BG-13/BT-72'))), 'BT-72'],
+            [$this->t('Invoicing period'), $this->e($this->period($m->find('BG-14'), 'BT-73', 'BT-74')), 'BT-73, BT-74'],
         ];
         $html .= '<h3>' . $this->e($this->t('Invoice data')) . '</h3>' . $this->dl($rows);
 
         $preceding = $m->all('BG-3');
         if ($preceding !== []) {
-            $html .= '<h3>' . $this->e($this->t('Preceding invoices')) . '</h3>'
+            $html .= $this->h3($this->t('Preceding invoices'), 'BG-3')
                 . $this->table(
-                    [$this->t('Invoice number'), $this->t('Invoice date')],
+                    [[$this->t('Invoice number'), 'BT-25'], [$this->t('Invoice date'), 'BT-26']],
                     array_map(fn (Node $p): array => [$this->e($p->value('BT-25')), $this->e($this->format->date($p->value('BT-26')))], $preceding),
                 );
         }
@@ -214,7 +219,7 @@ final class HtmlRenderer {
             return '';
         }
         [$name, $trading, $vat, $tax] = $ids;
-        $html = '<div class="card"><h3>' . $this->e($heading) . '</h3>'
+        $html = '<div class="card">' . $this->h3($heading, $party->id)
             . '<p class="name">' . $this->e($party->value($name)) . '</p>';
         if ($party->value($trading) !== null && $party->value($trading) !== $party->value($name)) {
             $html .= '<p>' . $this->e($party->value($trading)) . '</p>';
@@ -226,11 +231,11 @@ final class HtmlRenderer {
         // department first; the person is what a reader looks for, so it leads.
         $contactPoint = implode(', ', array_reverse($this->values($contact, $contactIds[0])));
         $rows = [
-            [$this->t('VAT identifier'), $this->e($party->value($vat))],
-            [$this->t('Tax number'), $tax !== null ? $this->e($party->value($tax)) : ''],
-            [$this->t('Contact'), $this->e($contactPoint)],
-            [$this->t('Phone'), $this->e($contact?->value($contactIds[1]))],
-            [$this->t('Email'), $this->e($contact?->value($contactIds[2]))],
+            [$this->t('VAT identifier'), $this->e($party->value($vat)), (string)$vat],
+            [$this->t('Tax number'), $tax !== null ? $this->e($party->value($tax)) : '', (string)$tax],
+            [$this->t('Contact'), $this->e($contactPoint), $contactIds[0]],
+            [$this->t('Phone'), $this->e($contact?->value($contactIds[1])), $contactIds[1]],
+            [$this->t('Email'), $this->e($contact?->value($contactIds[2])), $contactIds[2]],
         ];
         return $html . $this->dl($rows) . '</div>';
     }
@@ -284,14 +289,14 @@ final class HtmlRenderer {
             ['BT-114', $this->t('Rounding amount'), $this->currency],
             ['BT-115', $this->t('Amount due for payment'), $this->currency],
         ];
-        $html = '<h3>' . $this->e($this->t('Totals')) . '</h3><table class="totals"><tbody>';
+        $html = $this->h3($this->t('Totals'), 'BG-22') . '<table class="totals"><tbody>';
         foreach ($rows as [$id, $label, $currency]) {
             $value = $t->value($id);
             if ($value === null) {
                 continue;
             }
             $class = $id === 'BT-115' ? ' class="due"' : '';
-            $html .= "<tr{$class}><th scope=\"row\">" . $this->e($label) . '</th><td class="num">'
+            $html .= "<tr{$class}><th scope=\"row\">" . $this->e($label) . $this->bt($id) . '</th><td class="num">'
                 . $this->e($this->format->amount($value, $currency)) . '</td></tr>';
         }
         return $html . '</tbody></table>';
@@ -309,8 +314,8 @@ final class HtmlRenderer {
             '<span class="num">' . $this->e($this->format->amount($g->value('BT-117'), $this->currency)) . '</span>',
             $this->e($this->join([$g->value('BT-121'), $g->value('BT-120')])),
         ], $groups);
-        return '<h3>' . $this->e($this->t('VAT breakdown')) . '</h3>' . $this->table(
-            [$this->t('VAT category'), $this->t('VAT rate'), $this->t('Taxable amount'), $this->t('VAT amount'), $this->t('Exemption reason')],
+        return $this->h3($this->t('VAT breakdown'), 'BG-23') . $this->table(
+            [[$this->t('VAT category'), 'BT-118'], [$this->t('VAT rate'), 'BT-119'], [$this->t('Taxable amount'), 'BT-116'], [$this->t('VAT amount'), 'BT-117'], [$this->t('Exemption reason'), 'BT-121, BT-120']],
             $rows,
             [1, 2, 3],
         );
@@ -335,8 +340,8 @@ final class HtmlRenderer {
             $this->code((string)$g->value($cat), CodeLists::VAT_CATEGORIES)
                 . ($g->value($rate) !== null ? ' ' . $this->e($this->format->percent($g->value($rate))) : ''),
         ], $groups);
-        return '<h3>' . $this->e($heading) . '</h3>' . $this->table(
-            [$this->t('Reason'), $this->t('Base amount'), $this->t('Percentage'), $this->t('Amount'), $this->t('VAT')],
+        return $this->h3($heading, $amount === 'BT-92' ? 'BG-20' : 'BG-21') . $this->table(
+            [[$this->t('Reason'), "{$code}, {$reason}"], [$this->t('Base amount'), $base], [$this->t('Percentage'), $pct], [$this->t('Amount'), $amount], [$this->t('VAT'), "{$cat}, {$rate}"]],
             $rows,
             [1, 2, 3],
         );
@@ -353,8 +358,8 @@ final class HtmlRenderer {
             $this->e($g->value('BT-DEX-003')),
             '<span class="num">' . $this->e($this->format->amount($g->value('BT-DEX-002'), $this->currency)) . '</span>',
         ], $groups);
-        return '<h3>' . $this->e($this->t('Third party payments')) . '</h3>'
-            . $this->table([$this->t('Type'), $this->t('Description'), $this->t('Amount')], $rows, [2]);
+        return $this->h3($this->t('Third party payments'), 'BG-DEX-09')
+            . $this->table([[$this->t('Type'), 'BT-DEX-001'], [$this->t('Description'), 'BT-DEX-003'], [$this->t('Amount'), 'BT-DEX-002']], $rows, [2]);
     }
 
     private function payment(InvoiceModel $m): string {
@@ -368,8 +373,8 @@ final class HtmlRenderer {
                 && in_array($this->fold($text), [$this->fold(CodeLists::PAYMENT_MEANS[$code]), $this->fold($this->t(CodeLists::PAYMENT_MEANS[$code]))], true);
             $rows = [
                 [$this->t('Payment means'), $this->code($code, CodeLists::PAYMENT_MEANS)
-                    . ($text !== null && !$repeats ? ' ' . $this->e('(' . $text . ')') : '')],
-                [$this->t('Remittance information'), $this->e($means->value('BT-83'))],
+                    . ($text !== null && !$repeats ? ' ' . $this->e('(' . $text . ')') : ''), 'BT-81, BT-82'],
+                [$this->t('Remittance information'), $this->e($means->value('BT-83')), 'BT-83'],
             ];
             foreach ($means->childrenOf('BG-17') as $account) {
                 // CII can name the same account twice, as IBAN and as a
@@ -377,19 +382,19 @@ final class HtmlRenderer {
                 $ids = $this->values($account, 'BT-84');
                 usort($ids, fn (string $a, string $b): int => (int)$this->looksLikeIban($b) <=> (int)$this->looksLikeIban($a));
                 foreach ($ids as $id) {
-                    $rows[] = [$this->t('IBAN / account'), '<span class="mono">' . $this->e($id) . '</span>'];
+                    $rows[] = [$this->t('IBAN / account'), '<span class="mono">' . $this->e($id) . '</span>', 'BT-84'];
                 }
-                $rows[] = [$this->t('Account name'), $this->e($account->value('BT-85'))];
-                $rows[] = [$this->t('BIC'), '<span class="mono">' . $this->e($account->value('BT-86')) . '</span>'];
+                $rows[] = [$this->t('Account name'), $this->e($account->value('BT-85')), 'BT-85'];
+                $rows[] = [$this->t('BIC'), '<span class="mono">' . $this->e($account->value('BT-86')) . '</span>', 'BT-86'];
             }
             foreach ($means->childrenOf('BG-18') as $card) {
-                $rows[] = [$this->t('Card'), '<span class="mono">' . $this->e($this->maskCard($card->value('BT-87'))) . '</span>'];
-                $rows[] = [$this->t('Card holder'), $this->e($card->value('BT-88'))];
+                $rows[] = [$this->t('Card'), '<span class="mono">' . $this->e($this->maskCard($card->value('BT-87'))) . '</span>', 'BT-87'];
+                $rows[] = [$this->t('Card holder'), $this->e($card->value('BT-88')), 'BT-88'];
             }
             foreach ($means->childrenOf('BG-19') as $debit) {
-                $rows[] = [$this->t('Mandate reference'), $this->e($debit->value('BT-89'))];
-                $rows[] = [$this->t('Creditor identifier'), $this->e($debit->value('BT-90'))];
-                $rows[] = [$this->t('Debited account'), '<span class="mono">' . $this->e($debit->value('BT-91')) . '</span>'];
+                $rows[] = [$this->t('Mandate reference'), $this->e($debit->value('BT-89')), 'BT-89'];
+                $rows[] = [$this->t('Creditor identifier'), $this->e($debit->value('BT-90')), 'BT-90'];
+                $rows[] = [$this->t('Debited account'), '<span class="mono">' . $this->e($debit->value('BT-91')) . '</span>', 'BT-91'];
             }
             $html .= $this->dl($rows);
         }
@@ -397,7 +402,7 @@ final class HtmlRenderer {
         foreach ($this->values($m->root, 'BT-20') as $terms) {
             $html .= $this->dl($this->paymentTerms($terms));
         }
-        return $html === '' ? '' : '<h3>' . $this->e($this->t('Payment')) . '</h3>' . $html;
+        return $html === '' ? '' : $this->h3($this->t('Payment'), 'BG-16') . $html;
     }
 
     /** Two letters, two digits, then 11 to 30 letters or digits (spaces ignored). */
@@ -437,17 +442,17 @@ final class HtmlRenderer {
                 $value = $base === ''
                     ? $this->t('%1$s if paid within %2$s days', [$percent, $days])
                     : $this->t('%1$s if paid within %2$s days, on %3$s', [$percent, $days, $this->format->amount($base, $this->currency)]);
-                $rows[] = [$this->t('Early payment discount'), $this->e($value)];
+                $rows[] = [$this->t('Early payment discount'), $this->e($value), 'BT-20'];
             } else {
                 $value = $base === ''
                     ? $this->t('%1$s after %2$s days', [$percent, $days])
                     : $this->t('%1$s after %2$s days, on %3$s', [$percent, $days, $this->format->amount($base, $this->currency)]);
-                $rows[] = [$this->t('Late payment interest'), $this->e($value)];
+                $rows[] = [$this->t('Late payment interest'), $this->e($value), 'BT-20'];
             }
         }
         $remaining = trim(implode("\n", $text));
         if ($remaining !== '') {
-            array_unshift($rows, [$this->t('Payment terms'), '<span class="ml">' . $this->e($remaining) . '</span>']);
+            array_unshift($rows, [$this->t('Payment terms'), '<span class="ml">' . $this->e($remaining) . '</span>', 'BT-20']);
         }
         return $rows;
     }
@@ -466,7 +471,7 @@ final class HtmlRenderer {
         if ($notes === []) {
             return '';
         }
-        $html = '<h3>' . $this->e($this->t('Notes')) . '</h3>';
+        $html = $this->h3($this->t('Notes'), 'BG-1');
         foreach ($notes as $note) {
             $subject = $note->value('BT-21');
             $texts = $this->values($note, 'BT-22');
@@ -493,7 +498,7 @@ final class HtmlRenderer {
 
     private function lines(InvoiceModel $m): string {
         $lines = $m->all('BG-25');
-        $html = '<section id="lines"><h2>' . $this->e($this->t('Lines')) . '</h2>';
+        $html = '<section id="lines"><h2>' . $this->e($this->t('Lines')) . $this->bt('BG-25') . '</h2>';
         if ($lines === []) {
             // The profiles MINIMUM and BASIC WL carry no lines by design; "the
             // invoice has no lines" would be wrong about the invoice itself.
@@ -504,9 +509,10 @@ final class HtmlRenderer {
             return $html . '<p class="empty">' . $this->e($text) . '</p></section>';
         }
         $this->lineLabels = [$this->t('Line'), $this->t('Item'), $this->t('Quantity'), $this->t('Unit price (net)'), $this->t('VAT'), $this->t('Net amount')];
+        $lineIds = ['BT-126', 'BT-153', 'BT-129', 'BT-146', 'BT-151, BT-152', 'BT-131'];
         $html .= '<div class="scroll"><table class="lines"><thead><tr>';
         foreach ($this->lineLabels as $i => $label) {
-            $html .= '<th scope="col"' . ($i >= 2 ? ' class="num"' : '') . '>' . $this->e($label) . '</th>';
+            $html .= '<th scope="col"' . ($i >= 2 ? ' class="num"' : '') . '>' . $this->e($label) . $this->bt($lineIds[$i]) . '</th>';
         }
         $html .= '</tr></thead><tbody>';
         $count = 0;
@@ -578,31 +584,31 @@ final class HtmlRenderer {
     private function lineDetails(Node $line, ?Node $item, ?Node $price, bool $sub): string {
         $rows = [];
         if ($item !== null) {
-            $rows[] = [$this->t('Description'), '<span class="ml">' . $this->e($item->value('BT-154')) . '</span>'];
-            $rows[] = [$this->t("Seller's item number"), $this->e($item->value('BT-155'))];
-            $rows[] = [$this->t("Buyer's item number"), $this->e($item->value('BT-156'))];
-            $rows[] = [$this->t('Standard identifier'), $this->e($this->withScheme($item->child('BT-157')))];
+            $rows[] = [$this->t('Description'), '<span class="ml">' . $this->e($item->value('BT-154')) . '</span>', 'BT-154'];
+            $rows[] = [$this->t("Seller's item number"), $this->e($item->value('BT-155')), 'BT-155'];
+            $rows[] = [$this->t("Buyer's item number"), $this->e($item->value('BT-156')), 'BT-156'];
+            $rows[] = [$this->t('Standard identifier'), $this->e($this->withScheme($item->child('BT-157'))), 'BT-157'];
             $classes = array_map(fn (Node $c): string => $this->withScheme($c), $item->childrenOf('BT-158'));
             $rows[] = [$this->t('Classification'), $this->e(implode(', ', $classes))];
-            $rows[] = [$this->t('Country of origin'), $this->e($this->country($item->value('BT-159')))];
+            $rows[] = [$this->t('Country of origin'), $this->e($this->country($item->value('BT-159'))), 'BT-159'];
             foreach ($item->childrenOf($sub ? 'BG-DEX-08' : 'BG-32') as $attr) {
                 $rows[] = [(string)$attr->value('BT-160'), $this->e($attr->value('BT-161'))];
             }
         }
-        $rows[] = [$this->t('Note'), '<span class="ml">' . $this->e(implode("\n", $this->values($line, 'BT-127'))) . '</span>'];
-        $rows[] = [$this->t('Object identifier'), $this->e($line->value('BT-128'))];
-        $rows[] = [$this->t('Order line reference'), $this->e($line->value('BT-132'))];
-        $rows[] = [$this->t('Buyer accounting reference'), $this->e($line->value('BT-133'))];
-        $rows[] = [$this->t('Period'), $this->e($this->period($line->child($sub ? 'BG-DEX-05' : 'BG-26'), 'BT-134', 'BT-135'))];
+        $rows[] = [$this->t('Note'), '<span class="ml">' . $this->e(implode("\n", $this->values($line, 'BT-127'))) . '</span>', 'BT-127'];
+        $rows[] = [$this->t('Object identifier'), $this->e($line->value('BT-128')), 'BT-128'];
+        $rows[] = [$this->t('Order line reference'), $this->e($line->value('BT-132')), 'BT-132'];
+        $rows[] = [$this->t('Buyer accounting reference'), $this->e($line->value('BT-133')), 'BT-133'];
+        $rows[] = [$this->t('Period'), $this->e($this->period($line->child($sub ? 'BG-DEX-05' : 'BG-26'), 'BT-134', 'BT-135')), 'BT-134, BT-135'];
         if ($price !== null && $price->value('BT-148') !== null) {
-            $rows[] = [$this->t('Gross price'), $this->e($this->format->amount($price->value('BT-148'), $this->currency))];
-            $rows[] = [$this->t('Price discount'), $this->e($this->format->amount($price->value('BT-147'), $this->currency))];
+            $rows[] = [$this->t('Gross price'), $this->e($this->format->amount($price->value('BT-148'), $this->currency)), 'BT-148'];
+            $rows[] = [$this->t('Price discount'), $this->e($this->format->amount($price->value('BT-147'), $this->currency)), 'BT-147'];
         }
         foreach ($line->childrenOf($sub ? 'BG-DEX-03' : 'BG-27') as $a) {
-            $rows[] = [$this->t('Allowance'), $this->e($this->allowanceText($a, ['BT-136', 'BT-137', 'BT-138', 'BT-139', 'BT-140']))];
+            $rows[] = [$this->t('Allowance'), $this->e($this->allowanceText($a, ['BT-136', 'BT-137', 'BT-138', 'BT-139', 'BT-140'])), $sub ? 'BG-DEX-03' : 'BG-27'];
         }
         foreach ($line->childrenOf($sub ? 'BG-DEX-04' : 'BG-28') as $c) {
-            $rows[] = [$this->t('Charge'), $this->e($this->allowanceText($c, ['BT-141', 'BT-142', 'BT-143', 'BT-144', 'BT-145']))];
+            $rows[] = [$this->t('Charge'), $this->e($this->allowanceText($c, ['BT-141', 'BT-142', 'BT-143', 'BT-144', 'BT-145'])), $sub ? 'BG-DEX-04' : 'BG-28'];
         }
         return $this->dl($rows, 'details');
     }
@@ -627,69 +633,69 @@ final class HtmlRenderer {
         $seller = $m->find('BG-4');
         if ($seller !== null) {
             $blocks .= $this->block($this->t('Seller'), [
-                [$this->t('Seller identifier'), $this->e(implode(', ', array_map(fn (Node $n): string => $this->withScheme($n), $seller->childrenOf('BT-29'))))],
-                [$this->t('Legal registration identifier'), $this->e($this->withScheme($seller->child('BT-30')))],
-                [$this->t('Additional legal information'), '<span class="ml">' . $this->e($seller->value('BT-33')) . '</span>'],
-                [$this->t('Electronic address'), $this->e($this->withScheme($seller->child('BT-34')))],
-            ]);
+                [$this->t('Seller identifier'), $this->e(implode(', ', array_map(fn (Node $n): string => $this->withScheme($n), $seller->childrenOf('BT-29')))), 'BT-29'],
+                [$this->t('Legal registration identifier'), $this->e($this->withScheme($seller->child('BT-30'))), 'BT-30'],
+                [$this->t('Additional legal information'), '<span class="ml">' . $this->e($seller->value('BT-33')) . '</span>', 'BT-33'],
+                [$this->t('Electronic address'), $this->e($this->withScheme($seller->child('BT-34'))), 'BT-34'],
+            ], 'BG-4');
         }
 
         $rep = $m->find('BG-11');
         if ($rep !== null) {
-            $blocks .= '<div class="block"><h3>' . $this->e($this->t('Seller tax representative')) . '</h3>'
+            $blocks .= '<div class="block">' . $this->h3($this->t('Seller tax representative'), 'BG-11')
                 . '<p class="name">' . $this->e($rep->value('BT-62')) . '</p>'
                 . $this->address($rep->child('BG-12'))
-                . $this->dl([[$this->t('VAT identifier'), $this->e($rep->value('BT-63'))]]) . '</div>';
+                . $this->dl([[$this->t('VAT identifier'), $this->e($rep->value('BT-63')), 'BT-63']]) . '</div>';
         }
 
         $buyer = $m->find('BG-7');
         if ($buyer !== null) {
             $blocks .= $this->block($this->t('Buyer'), [
-                [$this->t('Buyer identifier'), $this->e($this->withScheme($buyer->child('BT-46')))],
-                [$this->t('Legal registration identifier'), $this->e($this->withScheme($buyer->child('BT-47')))],
-                [$this->t('Electronic address'), $this->e($this->withScheme($buyer->child('BT-49')))],
-            ]);
+                [$this->t('Buyer identifier'), $this->e($this->withScheme($buyer->child('BT-46'))), 'BT-46'],
+                [$this->t('Legal registration identifier'), $this->e($this->withScheme($buyer->child('BT-47'))), 'BT-47'],
+                [$this->t('Electronic address'), $this->e($this->withScheme($buyer->child('BT-49'))), 'BT-49'],
+            ], 'BG-7');
         }
 
         $payee = $m->find('BG-10');
         if ($payee !== null) {
             $blocks .= $this->block($this->t('Payee (different from the seller)'), [
-                [$this->t('Name'), $this->e($payee->value('BT-59'))],
-                [$this->t('Payee identifier'), $this->e($this->withScheme($payee->child('BT-60')))],
-                [$this->t('Legal registration identifier'), $this->e($this->withScheme($payee->child('BT-61')))],
-            ]);
+                [$this->t('Name'), $this->e($payee->value('BT-59')), 'BT-59'],
+                [$this->t('Payee identifier'), $this->e($this->withScheme($payee->child('BT-60'))), 'BT-60'],
+                [$this->t('Legal registration identifier'), $this->e($this->withScheme($payee->child('BT-61'))), 'BT-61'],
+            ], 'BG-10');
         }
 
         $delivery = $m->find('BG-13');
         if ($delivery !== null) {
-            $blocks .= '<div class="block"><h3>' . $this->e($this->t('Delivery')) . '</h3>'
+            $blocks .= '<div class="block">' . $this->h3($this->t('Delivery'), 'BG-13')
                 . ($delivery->value('BT-70') !== null ? '<p class="name">' . $this->e($delivery->value('BT-70')) . '</p>' : '')
                 . $this->address($delivery->child('BG-15'))
                 . $this->dl([
-                    [$this->t('Delivery location identifier'), $this->e($this->withScheme($delivery->child('BT-71')))],
-                    [$this->t('Delivery date'), $this->e($this->format->date($delivery->value('BT-72')))],
+                    [$this->t('Delivery location identifier'), $this->e($this->withScheme($delivery->child('BT-71'))), 'BT-71'],
+                    [$this->t('Delivery date'), $this->e($this->format->date($delivery->value('BT-72'))), 'BT-72'],
                 ]) . '</div>';
         }
 
         $blocks .= $this->block($this->t('References'), [
-            [$this->t('Receiving advice reference'), $this->e($m->value('BT-15'))],
-            [$this->t('Despatch advice reference'), $this->e($m->value('BT-16'))],
-            [$this->t('Tender or lot reference'), $this->e($m->value('BT-17'))],
-            [$this->t('Invoiced object identifier'), $this->e($this->withScheme($m->find('BT-18')))],
-            [$this->t('Buyer accounting reference'), $this->e($m->value('BT-19'))],
-            [$this->t('VAT accounting currency'), $this->e($m->value('BT-6'))],
-            [$this->t('VAT point date code'), $this->e($m->value('BT-8'))],
-            [$this->t('Business process'), $this->e($m->value('BG-2/BT-23'))],
-            [$this->t('Specification identifier'), $this->e($m->value('BG-2/BT-24'))],
+            [$this->t('Receiving advice reference'), $this->e($m->value('BT-15')), 'BT-15'],
+            [$this->t('Despatch advice reference'), $this->e($m->value('BT-16')), 'BT-16'],
+            [$this->t('Tender or lot reference'), $this->e($m->value('BT-17')), 'BT-17'],
+            [$this->t('Invoiced object identifier'), $this->e($this->withScheme($m->find('BT-18'))), 'BT-18'],
+            [$this->t('Buyer accounting reference'), $this->e($m->value('BT-19')), 'BT-19'],
+            [$this->t('VAT accounting currency'), $this->e($m->value('BT-6')), 'BT-6'],
+            [$this->t('VAT point date code'), $this->e($m->value('BT-8')), 'BT-8'],
+            [$this->t('Business process'), $this->e($m->value('BG-2/BT-23')), 'BT-23'],
+            [$this->t('Specification identifier'), $this->e($m->value('BG-2/BT-24')), 'BT-24'],
         ]);
 
         return $html . ($blocks === '' ? '<p class="empty">' . $this->e($this->t('No supplements.')) . '</p>' : '<div class="blocks">' . $blocks . '</div>') . '</section>';
     }
 
-    /** @param list<array{0: string, 1: string}> $rows */
-    private function block(string $heading, array $rows): string {
+    /** @param list<array{0: string, 1: string, 2?: string}> $rows */
+    private function block(string $heading, array $rows, string $ids = ''): string {
         $dl = $this->dl($rows);
-        return $dl === '' ? '' : '<div class="block"><h3>' . $this->e($heading) . '</h3>' . $dl . '</div>';
+        return $dl === '' ? '' : '<div class="block">' . $this->h3($heading, $ids) . $dl . '</div>';
     }
 
     // -------------------------------------------------------------- attachments
@@ -704,7 +710,7 @@ final class HtmlRenderer {
             $objectId !== null && $doc->value('BT-122') === $objectId
             && $doc->child('BT-123') === null && $doc->child('BT-124') === null && $doc->child('BT-125') === null
         )));
-        $html = '<section id="attachments"><h2>' . $this->e($this->t('Attachments')) . '</h2>';
+        $html = '<section id="attachments"><h2>' . $this->e($this->t('Attachments')) . $this->bt('BG-24') . '</h2>';
         if ($docs === []) {
             return $html . '<p class="empty">' . $this->e($this->t('The invoice lists no supporting documents.')) . '</p></section>';
         }
@@ -728,7 +734,7 @@ final class HtmlRenderer {
             ];
         }
         return $html . $this->table(
-            [$this->t('Reference'), $this->t('Description'), $this->t('Embedded file'), $this->t('External location')],
+            [[$this->t('Reference'), 'BT-122'], [$this->t('Description'), 'BT-123'], [$this->t('Embedded file'), 'BT-125'], [$this->t('External location'), 'BT-124']],
             $rows,
         ) . '<p class="notice">' . $this->e($this->t('Embedded files are listed, not opened.')) . '</p></section>';
     }
@@ -755,6 +761,19 @@ final class HtmlRenderer {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /**
+     * The ids of the terms behind a label, when they were asked for: "BT-1",
+     * or several ("BT-73, BT-74"). Empty otherwise.
+     */
+    private function bt(string $ids): string {
+        return $this->showIds && $ids !== '' ? ' <span class="bt">' . $this->e($ids) . '</span>' : '';
+    }
+
+    /** A heading with the id of the group it shows. */
+    private function h3(string $text, string $ids = ''): string {
+        return '<h3>' . $this->e($text) . $this->bt($ids) . '</h3>';
+    }
 
     private function t(string $text, array $params = []): string {
         return $this->tr->t($text, $params);
@@ -841,21 +860,24 @@ final class HtmlRenderer {
      * A definition list; rows whose value is empty are left out, and an
      * all-empty list renders as nothing.
      *
-     * @param list<array{0: string, 1: string}> $rows label (plain), value (HTML)
+     * @param list<array{0: string, 1: string, 2?: string}> $rows label (plain),
+     *        value (HTML), ids of the terms (plain, optional)
      */
     private function dl(array $rows, string $class = 'fields'): string {
         $html = '';
-        foreach ($rows as [$label, $value]) {
+        foreach ($rows as $row) {
+            [$label, $value] = $row;
             if (trim(strip_tags($value)) === '') {
                 continue;
             }
-            $html .= '<dt>' . $this->e($label) . '</dt><dd>' . $value . '</dd>';
+            $html .= '<dt>' . $this->e($label) . $this->bt($row[2] ?? '') . '</dt><dd>' . $value . '</dd>';
         }
         return $html === '' ? '' : '<dl class="' . $class . '">' . $html . '</dl>';
     }
 
     /**
-     * @param list<string> $head plain labels
+     * @param list<string|array{0: string, 1: string}> $head plain labels, or
+     *        label and ids of the terms
      * @param list<list<string>> $rows HTML cells
      * @param list<int> $numeric column indexes aligned right
      */
@@ -865,7 +887,8 @@ final class HtmlRenderer {
         $html = '<div class="scroll"><table><thead><tr>';
         foreach ($head as $i => $label) {
             $class = in_array($i, $numeric, true) ? ' class="num"' : '';
-            $html .= "<th scope=\"col\"{$class}>" . $this->e($label) . '</th>';
+            [$text, $ids] = is_array($label) ? $label : [$label, ''];
+            $html .= "<th scope=\"col\"{$class}>" . $this->e($text) . $this->bt($ids) . '</th>';
         }
         $html .= '</tr></thead><tbody>';
         foreach ($rows as $row) {

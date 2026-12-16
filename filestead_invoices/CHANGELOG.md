@@ -13,6 +13,9 @@ All notable changes to this app are documented here. The format follows
 - A "Print" button below the invoice. It prints the invoice page in the light
   palette with all sections one after the other, from a hidden frame in which
   no script can run.
+- A "Field numbers" button below the invoice. It shows the ids of the
+  EN 16931 terms (BT-1, BG-4, ...) next to labels, headings and columns, also
+  in print; the choice is kept in the browser.
 
 ## 1.1.0 - 2026-11-13
 
