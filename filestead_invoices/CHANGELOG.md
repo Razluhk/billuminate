@@ -10,6 +10,9 @@ All notable changes to this app are documented here. The format follows
 - A line of key facts under the title: invoice date, due date, seller and the
   amount due. On a wide screen it stays in view while the page scrolls; on a
   phone the header scrolls away with the page.
+- A "Print" button below the invoice. It prints the invoice page in the light
+  palette with all sections one after the other, from a hidden frame in which
+  no script can run.
 
 ## 1.1.0 - 2026-11-13
 

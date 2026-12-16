@@ -6,6 +6,7 @@
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
+import { printInvoice } from './print.js'
 import { THEME_LIGHT, detectTheme, watchSystemTheme } from './theme.js'
 
 const APP_ID = 'filestead_invoices'
@@ -59,6 +60,10 @@ export default {
 			// The framed page cannot see Nextcloud's theme variables and gets
 			// the answer baked into its URL.
 			theme: THEME_LIGHT,
+			// The print button: busy while the page is fetched, and a short
+			// notice when that failed.
+			printing: false,
+			printFailed: false,
 		}
 	},
 
@@ -167,6 +172,23 @@ export default {
 		onFrameError(event) {
 			this.$emit('error', event)
 		},
+
+		/** Prints the invoice page; print always uses the light palette. */
+		async onPrint() {
+			if (this.printing) {
+				return
+			}
+			this.printing = true
+			this.printFailed = false
+			try {
+				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT)))
+			} catch (error) {
+				this.printFailed = true
+				console.error('filestead_invoices: printing failed', error)
+			} finally {
+				this.printing = false
+			}
+		},
 	},
 
 	render(h) {
@@ -193,6 +215,18 @@ export default {
 					error: this.onFrameError,
 				},
 			}),
+			// Actions below the invoice, like the buttons of a dialog: the
+			// keyboard reaches them after the frame, in the order they are seen.
+			h('div', { class: 'erechnung-viewer__bar' }, [
+				this.printFailed
+					? h('span', { class: 'erechnung-viewer__bar-notice', attrs: { role: 'status' } }, t(APP_ID, 'Printing did not work. Please try again.'))
+					: null,
+				h('button', {
+					class: 'erechnung-viewer__print',
+					attrs: { type: 'button', disabled: this.printing },
+					on: { click: this.onPrint },
+				}, t(APP_ID, 'Print')),
+			]),
 		])
 	},
 }

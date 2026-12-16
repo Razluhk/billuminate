@@ -266,6 +266,8 @@ OC.L10N.register(
         "South Africa": "Südafrika",
         "Israel": "Israel",
         "United Arab Emirates": "Vereinigte Arabische Emirate",
-        "Singapore": "Singapur"
+        "Singapore": "Singapur",
+        "Print": "Drucken",
+        "Printing did not work. Please try again.": "Drucken hat nicht geklappt. Bitte noch einmal versuchen."
     },
 "nplurals=2; plural=(n != 1);");
