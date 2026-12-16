@@ -3,12 +3,14 @@
 [![CI](https://github.com/Razluhk/billuminate/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/billuminate/actions/workflows/ci.yml)
 
 Shows received e-invoices in readable form, right in Nextcloud Files:
-XRechnung (UBL 2.1 and UN/CEFACT CII D16B) and hybrid PDFs with an embedded
-ZUGFeRD 2 / Factur-X invoice. App id: `billuminate`.
+XRechnung and Peppol BIS (UBL 2.1 and UN/CEFACT CII D16B), hybrid PDFs with an
+embedded ZUGFeRD 2 / Factur-X invoice, and the Italian FatturaPA, also signed
+as `.xml.p7m`. App id: `billuminate`.
 
 Zeigt empfangene E-Rechnungen direkt in Nextcloud Dateien lesbar an: XRechnung
-(UBL 2.1 und UN/CEFACT CII D16B) und hybride PDFs mit eingebetteter
-ZUGFeRD-2- bzw. Factur-X-Rechnung. Nur Anzeige, keine Prüfung. Die Oberfläche
+und Peppol BIS (UBL 2.1 und UN/CEFACT CII D16B), hybride PDFs mit eingebetteter
+ZUGFeRD-2- bzw. Factur-X-Rechnung und die italienische FatturaPA, auch signiert
+als `.xml.p7m`. Nur Anzeige, keine Prüfung. Die Oberfläche
 gibt es auf Deutsch, Englisch, Französisch, Niederländisch, Spanisch und
 Italienisch.
 

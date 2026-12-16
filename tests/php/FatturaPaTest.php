@@ -66,7 +66,7 @@ check($fpa01->value('BG-13/BT-72') === '2017-01-10', 'the delivery date is the d
 // The page: both invoices, the second with its own anchors, Italian details.
 $fpPage = (new HtmlRenderer($fpEnglish))->renderAll($fpr03, ['name' => 'IT01234567890_FPR03.xml'], 'light');
 check(substr_count($fpPage, '<div class="invoice">') === 2 && str_contains($fpPage, 'id="overview-2"') && str_contains($fpPage, 'href="#lines-2"'), 'two invoices on one page, each with its own anchors');
-check(str_contains($fpPage, 'Invoice 2 of 2 in this file') && str_contains($fpPage, 'FatturaPA FPR12'), 'the page says which invoice of the file it is and names the format');
+check(str_contains($fpPage, 'Invoice 2 of 2 in this file') && str_contains($fpPage, 'FatturaPA, FPR12'), 'the page says which invoice of the file it is and names the format');
 check(str_contains($fpPage, '<dt>RegimeFiscale</dt><dd>RF01</dd>') && str_contains($fpPage, '<dt>TipoDocumento</dt><dd>TD01</dd>'), 'Italian details under their element names');
 
 // Mapped codes, sums and the GiroCode, on a small hand-made invoice.

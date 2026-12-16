@@ -3,6 +3,26 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.3.0 - 2026-12-16
+
+### Added
+
+- The Italian FatturaPA (ordinary invoice, schema 1.2.x, to businesses and to
+  public administrations). Its fields are shown under the terms of EN 16931,
+  following the official table of the Agenzia delle Entrate, so key facts,
+  GiroCode, print and field numbers work as for XRechnung. Fields without an
+  EN 16931 term are listed under their Italian names in a FatturaPA block.
+- A FatturaPA with several invoices shows them one after the other on one
+  page, up to 50 per file.
+- Signed invoices (.xml.p7m, CAdES) open as well. The app takes the invoice
+  out of the envelope; it does not check the signature.
+
+### Changed
+
+- Peppol BIS Billing 3.0 is named in the description; the app has read it
+  all along, as it is UBL under EN 16931.
+- The limit of 5000 lines now applies to a page, across all its invoices.
+
 ## 1.2.0 - 2026-12-16
 
 ### Changed

@@ -107,7 +107,7 @@ final class FatturaPaReader {
             $out[] = new Node('BG-1', 'INVOICE_NOTE', null, [], [new Node('BT-22', 'Invoice_note', trim($note->textContent))]);
         }
         $out[] = new Node('BG-2', 'PROCESS_CONTROL', null, [], [
-            new Node('BT-24', 'Specification_identifier', 'FatturaPA ' . ($root->getAttribute('versione') ?: '1.2')),
+            new Node('BT-24', 'Specification_identifier', $root->getAttribute('versione') ?: '1.2'),
         ]);
         foreach ($this->all('DatiFattureCollegate', $general) as $preceding) {
             $children = [];

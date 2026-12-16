@@ -8,17 +8,18 @@
     <id>billuminate</id>
     <name>Billuminate</name>
     <name lang="de">Billuminate</name>
-    <summary>Read XRechnung, ZUGFeRD and Factur-X e-invoices right in Nextcloud Files</summary>
-    <summary lang="de">XRechnung, ZUGFeRD und Factur-X direkt in Nextcloud Dateien lesen</summary>
-    <summary lang="fr">Lisez vos factures électroniques XRechnung, ZUGFeRD et Factur-X directement dans Nextcloud Fichiers</summary>
-    <summary lang="nl">E-facturen in XRechnung, ZUGFeRD en Factur-X direct lezen in Nextcloud Bestanden</summary>
-    <summary lang="es">Lea facturas electrónicas XRechnung, ZUGFeRD y Factur-X directamente en Nextcloud Archivos</summary>
-    <summary lang="it">Legga fatture elettroniche XRechnung, ZUGFeRD e Factur-X direttamente in Nextcloud File</summary>
+    <summary>Read XRechnung, ZUGFeRD, Factur-X, Peppol and FatturaPA e-invoices right in Nextcloud Files</summary>
+    <summary lang="de">XRechnung, ZUGFeRD, Factur-X, Peppol und FatturaPA direkt in Nextcloud Dateien lesen</summary>
+    <summary lang="fr">Lisez vos factures électroniques XRechnung, ZUGFeRD, Factur-X, Peppol et FatturaPA directement dans Nextcloud Fichiers</summary>
+    <summary lang="nl">E-facturen in XRechnung, ZUGFeRD, Factur-X, Peppol en FatturaPA direct lezen in Nextcloud Bestanden</summary>
+    <summary lang="es">Lea facturas electrónicas XRechnung, ZUGFeRD, Factur-X, Peppol y FatturaPA directamente en Nextcloud Archivos</summary>
+    <summary lang="it">Legga fatture elettroniche XRechnung, ZUGFeRD, Factur-X, Peppol e FatturaPA direttamente in Nextcloud File</summary>
     <description><![CDATA[
 An e-invoice is XML, written for machines. Billuminate shows it the way people
 read an invoice: who sends it, what it is for, how much to pay, by when and to
-which account. It reads XRechnung (UBL and CII) and PDFs with an embedded
-ZUGFeRD 2 or Factur-X invoice.
+which account. It reads XRechnung and Peppol BIS (UBL and CII), PDFs with an
+embedded ZUGFeRD 2 or Factur-X invoice, and the Italian FatturaPA, also
+signed as .xml.p7m.
 
 * **The essentials at the top:** invoice date, due date, seller and the
   amount due stay in view while you scroll.
@@ -49,8 +50,9 @@ with Nextcloud, has to be enabled.
     <description lang="de"><![CDATA[
 Eine E-Rechnung ist XML, geschrieben für Maschinen. Billuminate zeigt sie so,
 wie Menschen eine Rechnung lesen: wer sie schickt, wofür, wie viel bis wann auf
-welches Konto zu zahlen ist. Die App liest XRechnung (UBL und CII) und PDFs
-mit eingebetteter ZUGFeRD-2- oder Factur-X-Rechnung.
+welches Konto zu zahlen ist. Die App liest XRechnung und Peppol BIS (UBL und
+CII), PDFs mit eingebetteter ZUGFeRD-2- oder Factur-X-Rechnung und die
+italienische FatturaPA, auch signiert als .xml.p7m.
 
 * **Das Wichtigste oben:** Rechnungsdatum, Fälligkeit, Verkäufer und
   Zahlbetrag bleiben beim Scrollen im Blick.
@@ -83,8 +85,9 @@ Viewer-App, die zu Nextcloud gehört, muss aktiviert sein.
 Une facture électronique est un fichier XML conçu pour les machines.
 Billuminate l'affiche comme on lit une facture : qui l'envoie, pour quoi,
 combien payer, avant quelle date et sur quel compte. L'application lit
-XRechnung (UBL et CII) ainsi que les PDF contenant une facture ZUGFeRD 2 ou
-Factur-X intégrée.
+XRechnung et Peppol BIS (UBL et CII), les PDF contenant une facture ZUGFeRD 2
+ou Factur-X intégrée, ainsi que la FatturaPA italienne, y compris signée en
+.xml.p7m.
 
 * **L'essentiel en haut :** date de facture, échéance, vendeur et montant à
   payer restent visibles pendant que vous faites défiler la page.
@@ -117,8 +120,9 @@ ouvertes. L'application Viewer, fournie avec Nextcloud, doit être activée.
     <description lang="nl"><![CDATA[
 Een e-factuur is XML, geschreven voor machines. Billuminate toont haar zoals
 mensen een factuur lezen: wie haar stuurt, waarvoor, hoeveel er tot wanneer
-op welke rekening betaald moet worden. De app leest XRechnung (UBL en CII) en
-PDF's met een ingesloten ZUGFeRD 2- of Factur-X-factuur.
+op welke rekening betaald moet worden. De app leest XRechnung en Peppol BIS
+(UBL en CII), PDF's met een ingesloten ZUGFeRD 2- of Factur-X-factuur en de
+Italiaanse FatturaPA, ook ondertekend als .xml.p7m.
 
 * **Het belangrijkste bovenaan:** factuurdatum, vervaldatum, verkoper en het
   te betalen bedrag blijven in beeld terwijl u scrolt.
@@ -151,8 +155,9 @@ Viewer-app, die bij Nextcloud hoort, moet ingeschakeld zijn.
     <description lang="es"><![CDATA[
 Una factura electrónica es XML, escrito para máquinas. Billuminate la muestra
 como las personas leen una factura: quién la envía, por qué concepto, cuánto
-hay que pagar, hasta cuándo y en qué cuenta. Lee XRechnung (UBL y CII) y PDF
-con una factura ZUGFeRD 2 o Factur-X incrustada.
+hay que pagar, hasta cuándo y en qué cuenta. Lee XRechnung y Peppol BIS (UBL
+y CII), PDF con una factura ZUGFeRD 2 o Factur-X incrustada y la FatturaPA
+italiana, también firmada como .xml.p7m.
 
 * **Lo esencial arriba:** la fecha de la factura, el vencimiento, el vendedor
   y el importe a pagar quedan a la vista mientras se desplaza por la página.
@@ -185,8 +190,9 @@ La aplicación Viewer, incluida en Nextcloud, debe estar activada.
     <description lang="it"><![CDATA[
 Una fattura elettronica è XML, scritto per le macchine. Billuminate la mostra
 come le persone leggono una fattura: chi la invia, per che cosa, quanto pagare,
-entro quando e su quale conto. Legge XRechnung (UBL e CII) e PDF con una
-fattura ZUGFeRD 2 o Factur-X incorporata.
+entro quando e su quale conto. Legge XRechnung e Peppol BIS (UBL e CII), PDF
+con una fattura ZUGFeRD 2 o Factur-X incorporata e la FatturaPA, anche
+firmata come .xml.p7m.
 
 * **L'essenziale in alto:** data della fattura, scadenza, venditore e importo
   da pagare restano in vista mentre scorre la pagina.
@@ -216,7 +222,7 @@ XRechnung, non modifica alcun file e non archivia nulla. ZUGFeRD 1.0 viene
 riconosciuto e indicato, ma non visualizzato. Gli allegati vengono elencati,
 non aperti. L'app Viewer, inclusa in Nextcloud, deve essere attivata.
 ]]></description>
-    <version>1.2.0</version>
+    <version>1.3.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Razluhk</author>
     <namespace>Billuminate</namespace>
