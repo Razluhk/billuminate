@@ -8,60 +8,72 @@
     <id>billuminate</id>
     <name>Billuminate</name>
     <name lang="de">Billuminate</name>
-    <summary>Shows received e-invoices (XRechnung, ZUGFeRD, Factur-X) in readable form</summary>
-    <summary lang="de">Zeigt empfangene E-Rechnungen (XRechnung, ZUGFeRD, Factur-X) lesbar an</summary>
+    <summary>Read XRechnung, ZUGFeRD and Factur-X e-invoices right in Nextcloud Files</summary>
+    <summary lang="de">XRechnung, ZUGFeRD und Factur-X direkt in Nextcloud Dateien lesen</summary>
     <description><![CDATA[
-Open an e-invoice in Nextcloud Files and see at once what it says: seller and
-buyer, invoice number and due date, lines, VAT, the amount due and the bank
-details. The app reads XRechnung (XML) and PDFs with an embedded ZUGFeRD 2 or
-Factur-X invoice.
+An e-invoice is XML, written for machines. Billuminate shows it the way people
+read an invoice: who sends it, what it is for, how much to pay, by when and to
+which account. It reads XRechnung (UBL and CII) and PDFs with an embedded
+ZUGFeRD 2 or Factur-X invoice.
 
-* "Show e-invoice" appears only on files that really contain an invoice;
-  every other XML file opens as before. An XML invoice opens with a click. A
-  PDF keeps opening as a PDF and offers the invoice view in its menu.
-* Display only: the app does not check an invoice against the XRechnung
-  rules, changes no file and archives nothing.
-* Everything happens on your own server. No Java, no external service.
-* An invoice comes from outside, so it is treated with care: the page is built
-  on the server without any script and shown in a sealed frame that has no
-  access to your Nextcloud session.
+* **The essentials at the top:** invoice date, due date, seller and the
+  amount due stay in view while you scroll.
+* **Pay in a few seconds:** for a credit transfer in euro the payment section
+  shows a GiroCode. Scan it with your banking app and payee, IBAN, amount and
+  reference are filled in.
+* **Print** the readable invoice, and show the **field numbers** of the
+  standard (BT-1, BG-4, ...) when you need to talk about a field.
+* **Opens where it should:** a click on an XML invoice opens the invoice view,
+  and "Show e-invoice" appears only on files that really contain an invoice.
+  A PDF keeps opening as a PDF and offers the invoice view in its menu.
+* **Nothing to install, nothing leaves your server:** no Java, no helper
+  programs, no external service, no subscription.
+* **Reads correctly:** the fields follow the official KoSIT visualization and
+  are tested against its output for the example invoices of the official
+  XRechnung test suite. A PDF changed after it was created shows its latest version.
+* **Careful with what comes from outside:** the page is built on the server
+  without any script and shown in a sealed frame without access to your
+  Nextcloud session.
 * Readable on a phone, in the light and the dark theme, in English and German.
 
-Limits: ZUGFeRD 1.0 is recognised and named, but not displayed. Attachments
-of an invoice are listed, not opened. The page shows up to 5000 lines. The
-Viewer app, which is part of Nextcloud, has to be enabled.
-
-For those who know the formats: UBL 2.1 invoice and credit note, UN/CEFACT CII
-D16B; the fields follow the mapping of the official KoSIT visualization.
+Display only: the app does not check an invoice against the XRechnung rules,
+changes no file and archives nothing. ZUGFeRD 1.0 is recognised and named, but
+not displayed. Attachments are listed, not opened. The Viewer app, which comes
+with Nextcloud, has to be enabled.
 ]]></description>
     <description lang="de"><![CDATA[
-Öffnen Sie eine E-Rechnung in Nextcloud Dateien und sehen Sie sofort, was
-darin steht: Verkäufer und Käufer, Rechnungsnummer und Fälligkeit, Positionen,
-Umsatzsteuer, Zahlbetrag und Bankverbindung. Die App liest XRechnung (XML)
-und PDFs mit eingebetteter ZUGFeRD-2- oder Factur-X-Rechnung.
+Eine E-Rechnung ist XML, geschrieben für Maschinen. Billuminate zeigt sie so,
+wie Menschen eine Rechnung lesen: wer sie schickt, wofür, wie viel bis wann auf
+welches Konto zu zahlen ist. Die App liest XRechnung (UBL und CII) und PDFs
+mit eingebetteter ZUGFeRD-2- oder Factur-X-Rechnung.
 
-* „E-Rechnung anzeigen“ erscheint nur bei Dateien, die wirklich eine Rechnung
-  enthalten; jede andere XML-Datei öffnet wie bisher. Eine XML-Rechnung öffnet
-  mit einem Klick. Eine PDF öffnet weiter als PDF und bietet die
-  Rechnungsansicht in ihrem Menü an.
-* Nur Anzeige: Die App prüft eine Rechnung nicht gegen die XRechnung-Regeln,
-  verändert keine Datei und archiviert nichts.
-* Alles geschieht auf Ihrem eigenen Server. Kein Java, kein externer Dienst.
-* Eine Rechnung kommt von außen und wird deshalb vorsichtig behandelt: Die
-  Seite entsteht auf dem Server ganz ohne Skripte und wird in einem
-  abgeschotteten Rahmen gezeigt, der keinen Zugriff auf Ihre
-  Nextcloud-Sitzung hat.
+* **Das Wichtigste oben:** Rechnungsdatum, Fälligkeit, Verkäufer und
+  Zahlbetrag bleiben beim Scrollen im Blick.
+* **In Sekunden bezahlt:** Bei einer Überweisung in Euro zeigt der
+  Zahlungsabschnitt einen GiroCode. Mit der Banking-App scannen, und
+  Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt.
+* **Drucken** der lesbaren Rechnung, und auf Wunsch die **Feldnummern** der
+  Norm (BT-1, BG-4, ...), wenn über ein Feld gesprochen werden muss.
+* **Öffnet, wo es soll:** Ein Klick auf eine XML-Rechnung öffnet die
+  Rechnungsansicht, und „E-Rechnung anzeigen“ erscheint nur bei Dateien, die
+  wirklich eine Rechnung enthalten. Eine PDF öffnet weiter als PDF und bietet
+  die Rechnungsansicht in ihrem Menü an.
+* **Nichts zu installieren, nichts verlässt den Server:** kein Java, keine
+  Hilfsprogramme, kein externer Dienst, kein Abo.
+* **Liest richtig:** Die Felder folgen der offiziellen KoSIT-Visualisierung
+  und sind für die Beispielrechnungen der offiziellen XRechnung-Testsuite
+  gegen deren Ausgabe geprüft. Eine nachträglich geänderte PDF zeigt ihre neueste Fassung.
+* **Vorsichtig mit dem, was von außen kommt:** Die Seite entsteht auf dem
+  Server ganz ohne Skripte und wird in einem abgeschotteten Rahmen gezeigt,
+  der keinen Zugriff auf Ihre Nextcloud-Sitzung hat.
 * Lesbar am Handy, im hellen und im dunklen Design, auf Deutsch und Englisch.
 
-Grenzen: ZUGFeRD 1.0 wird erkannt und benannt, aber nicht angezeigt. Anlagen
-einer Rechnung werden aufgelistet, nicht geöffnet. Die Seite zeigt bis zu
-5000 Positionen. Die Viewer-App, die zu Nextcloud gehört, muss aktiviert sein.
-
-Für alle, die die Formate kennen: UBL 2.1 Rechnung und Gutschrift, UN/CEFACT
-CII D16B; die Felder folgen der Zuordnung der offiziellen
-KoSIT-Visualisierung.
+Nur Anzeige: Die App prüft eine Rechnung nicht gegen die XRechnung-Regeln,
+verändert keine Datei und archiviert nichts. ZUGFeRD 1.0 wird erkannt und
+benannt, aber nicht angezeigt. Anlagen werden aufgelistet, nicht geöffnet. Die
+Viewer-App, die zu Nextcloud gehört, muss aktiviert sein.
 ]]></description>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Razluhk</author>
     <namespace>Billuminate</namespace>
@@ -70,8 +82,9 @@ KoSIT-Visualisierung.
     <website>https://github.com/Razluhk/billuminate</website>
     <bugs>https://github.com/Razluhk/billuminate/issues</bugs>
     <repository type="git">https://github.com/Razluhk/billuminate.git</repository>
-    <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/viewer-hell.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/viewer-dunkel.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/invoice-light.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/invoice-payment.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/invoice-dark.png</screenshot>
     <dependencies>
         <php min-version="8.2"/>
         <nextcloud min-version="33" max-version="35"/>

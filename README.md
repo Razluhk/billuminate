@@ -11,9 +11,11 @@ Zeigt empfangene E-Rechnungen direkt in Nextcloud Dateien lesbar an: XRechnung
 ZUGFeRD-2- bzw. Factur-X-Rechnung. Nur Anzeige, keine Prüfung. Die Oberfläche
 gibt es auf Deutsch und Englisch.
 
-![Invoice view, light theme](docs/screenshots/viewer-hell.png)
+![Invoice view with the key facts at the top](docs/screenshots/invoice-light.png)
 
-![Invoice view, dark theme](docs/screenshots/viewer-dunkel.png)
+![Payment details with a GiroCode](docs/screenshots/invoice-payment.png)
+
+![Invoice lines, dark theme](docs/screenshots/invoice-dark.png)
 
 ## What it does
 
