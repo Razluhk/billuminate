@@ -18,12 +18,37 @@ namespace OCA\Billuminate\Service;
  * plain decimal is shown unchanged rather than guessed at.
  */
 final class Format {
-    public function __construct(
-        private readonly bool $german,
-    ) {
+    /**
+     * Per language: digit group separator, decimal separator, and the date
+     * pattern for d, m and Y (null keeps the ISO date of the invoice).
+     * French groups with a narrow no-break space, as its typography wants.
+     */
+    private const STYLES = [
+        'de' => ['.', ',', 'd.m.Y'],
+        'fr' => ["\u{202F}", ',', 'd/m/Y'],
+        'nl' => ['.', ',', 'd-m-Y'],
+        'en' => [',', '.', null],
+    ];
+
+    /** @var array{0: string, 1: string, 2: ?string} */
+    private array $style;
+
+    /** German or English formatting; forLanguage() knows more languages. */
+    public function __construct(bool $german) {
+        $this->style = self::STYLES[$german ? 'de' : 'en'];
     }
 
-    /** "1234.5" + "EUR" => "1.234,50 EUR" (German) or "1,234.50 EUR". */
+    /**
+     * The formatting of a Nextcloud language code ("fr", "nl_BE", "de_DE");
+     * a language without its own style is formatted the English way.
+     */
+    public static function forLanguage(string $language): self {
+        $format = new self(false);
+        $format->style = self::STYLES[strtolower(substr($language, 0, 2))] ?? self::STYLES['en'];
+        return $format;
+    }
+
+    /** "1234.5" + "EUR" => "1.234,50 EUR" (German), "1,234.50 EUR" (English). */
     public function amount(?string $raw, ?string $currency = null): string {
         if ($raw === null || trim($raw) === '') {
             return '';
@@ -48,13 +73,14 @@ final class Format {
         return $this->decimal($raw, 2) . ' %';
     }
 
-    /** "2026-10-06" => "06.10.2026" in German; anything else unchanged. */
+    /** "2026-10-06" => "06.10.2026" in German, "06/10/2026" in French; English keeps ISO. */
     public function date(?string $iso): string {
         if ($iso === null) {
             return '';
         }
-        if ($this->german && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $iso, $m)) {
-            return "{$m[3]}.{$m[2]}.{$m[1]}";
+        $pattern = $this->style[2];
+        if ($pattern !== null && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $iso, $m)) {
+            return strtr($pattern, ['d' => $m[3], 'm' => $m[2], 'Y' => $m[1]]);
         }
         return $iso;
     }
@@ -70,8 +96,10 @@ final class Format {
         if (strlen($frac) < $minDecimals) {
             $frac = str_pad($frac, $minDecimals, '0');
         }
-        [$group, $point] = $this->german ? ['.', ','] : [',', '.'];
-        $grouped = ltrim(strrev(implode($group, str_split(strrev($int), 3))), $group);
+        [$group, $point] = $this->style;
+        // A separator before every full group of three digits from the right;
+        // the separator is inserted as it is, so a multibyte one stays whole.
+        $grouped = preg_replace('/\B(?=(\d{3})+(?!\d))/', $group, $int) ?? $int;
         return $sign . $grouped . ($frac !== '' ? $point . $frac : '');
     }
 }

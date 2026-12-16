@@ -48,7 +48,7 @@ final class HtmlRenderer {
     public function __construct(
         private readonly Translator $tr,
     ) {
-        $this->format = new Format($tr->isGerman());
+        $this->format = Format::forLanguage($tr->language);
     }
 
     public static function isKnownTheme(string $theme): bool {
@@ -926,7 +926,8 @@ final class HtmlRenderer {
     }
 
     private function page(string $title, string $body, string $theme): string {
-        $lang = $this->tr->isGerman() ? 'de' : 'en';
+        $primary = strtolower(substr($this->tr->language, 0, 2));
+        $lang = in_array($primary, ['de', 'fr', 'nl'], true) ? $primary : 'en';
         $theme = self::isKnownTheme($theme) ? $theme : self::THEME_LIGHT;
         return '<!DOCTYPE html><html lang="' . $lang . '" class="' . $theme . '"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'

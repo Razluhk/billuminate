@@ -195,6 +195,25 @@ check($de->number('45.0') === '45,0', 'quantity keeps its decimals');
 check($de->date('2026-10-06') === '06.10.2026' && $en->date('2026-10-06') === '2026-10-06', 'date per language');
 check($de->date('ILLEGAL DATE FORMAT of "x".') === 'ILLEGAL DATE FORMAT of "x".', 'reported bad date passes through');
 
+// French and Dutch: their own separators and dates; unknown languages go English.
+$fr = Format::forLanguage('fr');
+$nl = Format::forLanguage('nl_BE');
+check($fr->amount('1234567.5', 'EUR') === "1\u{202F}234\u{202F}567,50 EUR", 'French amount with narrow spaces and decimal comma');
+check($fr->date('2026-10-06') === '06/10/2026', 'French date');
+check($nl->amount('1234.5', 'EUR') === '1.234,50 EUR' && $nl->date('2026-10-06') === '06-10-2026', 'Dutch amount and date, also for nl_BE');
+check(Format::forLanguage('de_DE')->date('2026-10-06') === '06.10.2026', 'de_DE formats as German');
+check(Format::forLanguage('sv')->amount('1234.5') === '1,234.50' && Format::forLanguage('sv')->date('2026-10-06') === '2026-10-06', 'a language without its own style is formatted the English way');
+
+// The French and Dutch pages: translated labels, their formats, their lang attribute.
+foreach (['fr' => ['<html lang="fr"', 'Montant à payer', '336,90 EUR', '04/04/2016'], 'nl' => ['<html lang="nl"', 'Te betalen bedrag', '336,90 EUR', '04-04-2016']] as $language => $needles) {
+    $page = (new HtmlRenderer(Translator::fromJsonFile(APP_ROOT . "/l10n/{$language}.json", $language)))
+        ->render($reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml')), ['name' => 'x.xml'], 'light');
+    $guard->check($page);
+    foreach ($needles as $needle) {
+        check(str_contains($page, $needle), "{$language} page contains {$needle}");
+    }
+}
+
 // Error page.
 $html = (new HtmlRenderer($german))->renderError('Keine E-Rechnung', 'Die Datei <x> enthält nichts.', 'light');
 check(str_contains($html, 'Die Datei &lt;x&gt; enthält nichts.'), 'error message is escaped');

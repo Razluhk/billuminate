@@ -10,6 +10,8 @@
     <name lang="de">Billuminate</name>
     <summary>Read XRechnung, ZUGFeRD and Factur-X e-invoices right in Nextcloud Files</summary>
     <summary lang="de">XRechnung, ZUGFeRD und Factur-X direkt in Nextcloud Dateien lesen</summary>
+    <summary lang="fr">Lisez vos factures électroniques XRechnung, ZUGFeRD et Factur-X directement dans Nextcloud Fichiers</summary>
+    <summary lang="nl">E-facturen in XRechnung, ZUGFeRD en Factur-X direct lezen in Nextcloud Bestanden</summary>
     <description><![CDATA[
 An e-invoice is XML, written for machines. Billuminate shows it the way people
 read an invoice: who sends it, what it is for, how much to pay, by when and to
@@ -34,7 +36,8 @@ ZUGFeRD 2 or Factur-X invoice.
 * **Careful with what comes from outside:** the page is built on the server
   without any script and shown in a sealed frame without access to your
   Nextcloud session.
-* Readable on a phone, in the light and the dark theme, in English and German.
+* Readable on a phone, in the light and the dark theme, in English, German,
+  French and Dutch.
 
 Display only: the app does not check an invoice against the XRechnung rules,
 changes no file and archives nothing. ZUGFeRD 1.0 is recognised and named, but
@@ -66,12 +69,82 @@ mit eingebetteter ZUGFeRD-2- oder Factur-X-Rechnung.
 * **Vorsichtig mit dem, was von außen kommt:** Die Seite entsteht auf dem
   Server ganz ohne Skripte und wird in einem abgeschotteten Rahmen gezeigt,
   der keinen Zugriff auf Ihre Nextcloud-Sitzung hat.
-* Lesbar am Handy, im hellen und im dunklen Design, auf Deutsch und Englisch.
+* Lesbar am Handy, im hellen und im dunklen Design, auf Deutsch, Englisch,
+  Französisch und Niederländisch.
 
 Nur Anzeige: Die App prüft eine Rechnung nicht gegen die XRechnung-Regeln,
 verändert keine Datei und archiviert nichts. ZUGFeRD 1.0 wird erkannt und
 benannt, aber nicht angezeigt. Anlagen werden aufgelistet, nicht geöffnet. Die
 Viewer-App, die zu Nextcloud gehört, muss aktiviert sein.
+]]></description>
+    <description lang="fr"><![CDATA[
+Une facture électronique est un fichier XML conçu pour les machines.
+Billuminate l'affiche comme on lit une facture : qui l'envoie, pour quoi,
+combien payer, avant quelle date et sur quel compte. L'application lit
+XRechnung (UBL et CII) ainsi que les PDF contenant une facture ZUGFeRD 2 ou
+Factur-X intégrée.
+
+* **L'essentiel en haut :** date de facture, échéance, vendeur et montant à
+  payer restent visibles pendant que vous faites défiler la page.
+* **Payer en quelques secondes :** pour un virement en euros, la section de
+  paiement affiche un GiroCode. Scannez-le avec votre application bancaire :
+  bénéficiaire, IBAN, montant et référence sont préremplis.
+* **Imprimez** la facture lisible et affichez les **numéros de champ** de la
+  norme (BT-1, BG-4, ...) lorsque vous devez parler d'un champ précis.
+* **S'ouvre au bon endroit :** un clic sur une facture XML ouvre la vue de la
+  facture, et « Afficher la facture électronique » n'apparaît que sur les
+  fichiers qui contiennent réellement une facture. Un PDF s'ouvre toujours
+  comme un PDF et propose la vue de la facture dans son menu.
+* **Rien à installer, rien ne quitte votre serveur :** pas de Java, pas de
+  programme auxiliaire, pas de service externe, pas d'abonnement.
+* **Une lecture exacte :** les champs suivent la visualisation officielle
+  KoSIT et sont testés par rapport à sa sortie pour les factures d'exemple de
+  la suite de tests officielle XRechnung. Un PDF modifié après sa création
+  affiche sa dernière version.
+* **Prudence avec ce qui vient de l'extérieur :** la page est construite sur
+  le serveur sans aucun script et affichée dans un cadre isolé, sans accès à
+  votre session Nextcloud.
+* Lisible sur téléphone, en thème clair et sombre, en français, anglais,
+  allemand et néerlandais.
+
+Affichage seul : l'application ne vérifie pas une facture selon les règles
+XRechnung, ne modifie aucun fichier et n'archive rien. ZUGFeRD 1.0 est
+reconnu et nommé, mais pas affiché. Les pièces jointes sont listées, pas
+ouvertes. L'application Viewer, fournie avec Nextcloud, doit être activée.
+]]></description>
+    <description lang="nl"><![CDATA[
+Een e-factuur is XML, geschreven voor machines. Billuminate toont haar zoals
+mensen een factuur lezen: wie haar stuurt, waarvoor, hoeveel er tot wanneer
+op welke rekening betaald moet worden. De app leest XRechnung (UBL en CII) en
+PDF's met een ingesloten ZUGFeRD 2- of Factur-X-factuur.
+
+* **Het belangrijkste bovenaan:** factuurdatum, vervaldatum, verkoper en het
+  te betalen bedrag blijven in beeld terwijl u scrolt.
+* **In enkele seconden betaald:** bij een overschrijving in euro toont het
+  betalingsgedeelte een GiroCode. Scan hem met uw bank-app en begunstigde,
+  IBAN, bedrag en betalingskenmerk zijn ingevuld.
+* **Druk** de leesbare factuur **af** en toon de **veldnummers** van de norm
+  (BT-1, BG-4, ...) wanneer u over een veld moet praten.
+* **Opent waar het hoort:** een klik op een XML-factuur opent de
+  factuurweergave, en "E-factuur weergeven" verschijnt alleen bij bestanden
+  die echt een factuur bevatten. Een PDF opent nog steeds als PDF en biedt de
+  factuurweergave in het menu aan.
+* **Niets te installeren, niets verlaat uw server:** geen Java, geen
+  hulpprogramma's, geen externe dienst, geen abonnement.
+* **Leest correct:** de velden volgen de officiële KoSIT-visualisatie en zijn
+  getest tegen de uitvoer daarvan voor de voorbeeldfacturen van de officiële
+  XRechnung-testsuite. Een PDF die na het aanmaken is gewijzigd, toont de
+  nieuwste versie.
+* **Voorzichtig met wat van buiten komt:** de pagina wordt op de server
+  opgebouwd zonder enig script en getoond in een afgeschermd kader zonder
+  toegang tot uw Nextcloud-sessie.
+* Leesbaar op een telefoon, in het lichte en het donkere thema, in het
+  Nederlands, Engels, Duits en Frans.
+
+Alleen weergave: de app controleert een factuur niet aan de XRechnung-regels,
+wijzigt geen bestand en archiveert niets. ZUGFeRD 1.0 wordt herkend en
+benoemd, maar niet weergegeven. Bijlagen worden vermeld, niet geopend. De
+Viewer-app, die bij Nextcloud hoort, moet ingeschakeld zijn.
 ]]></description>
     <version>1.2.0</version>
     <licence>AGPL-3.0-or-later</licence>

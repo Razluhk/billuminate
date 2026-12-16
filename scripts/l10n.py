@@ -2,12 +2,14 @@
 # SPDX-FileCopyrightText: 2026 Razluhk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Translation upkeep for the app. The German translation lives in ONE file,
-# billuminate/l10n/de.json (English source string => German); this script
+# Translation upkeep for the app. Each translation lives in ONE file,
+# billuminate/l10n/<lang>.json for each of LANGUAGES (English source string =>
+# translation); this script
 #
-#   check  lists every source string used in lib/ and src/ that de.json lacks
-#          (exit 1 if any), and every de.json entry no code uses any more
-#   sync   writes de.js, de_DE.json and de_DE.js from de.json
+#   check  lists, per language, every source string used in lib/ and src/ that
+#          the file lacks (exit 1 if any), and every entry no code uses any more
+#   sync   writes <lang>.js for each language, and de_DE.json and de_DE.js
+#          (formal German) from de.json
 #
 # Source strings are found as t('...') / t("...") calls in PHP and
 # t(APP_ID, '...') calls in JavaScript, plus the names in CodeLists.php.
@@ -49,38 +51,49 @@ def source_strings():
     return unique
 
 
-def load():
-    with open(os.path.join(L10N, 'de.json'), encoding='utf-8') as f:
+LANGUAGES = ['de', 'fr', 'nl']
+
+
+def load(language='de'):
+    with open(os.path.join(L10N, language + '.json'), encoding='utf-8') as f:
         return json.load(f)
 
 
 def check():
-    data = load()['translations']
     used = source_strings()
-    missing = [s for s in used if s not in data]
-    unused = [s for s in data if s not in used]
-    for s in missing:
-        print('MISSING', json.dumps(s, ensure_ascii=False))
-    for s in unused:
-        print('unused ', json.dumps(s, ensure_ascii=False))
-    print(f'{len(used)} source strings, {len(missing)} missing, {len(unused)} unused')
-    return 1 if missing else 0
+    failed = 0
+    for language in LANGUAGES:
+        data = load(language)['translations']
+        missing = [s for s in used if s not in data]
+        unused = [s for s in data if s not in used]
+        for s in missing:
+            print(language, 'MISSING', json.dumps(s, ensure_ascii=False))
+        for s in unused:
+            print(language, 'unused ', json.dumps(s, ensure_ascii=False))
+        print(f'{language}: {len(used)} source strings, {len(missing)} missing, {len(unused)} unused')
+        failed = failed or bool(missing)
+    return 1 if failed else 0
+
+
+def javascript(data):
+    plural = data.get('pluralForm', 'nplurals=2; plural=(n != 1);')
+    body = json.dumps(data['translations'], ensure_ascii=False, indent=4)
+    return 'OC.L10N.register(\n    "billuminate",\n    ' + body.replace('\n', '\n    ') + ',\n"' + plural + '");\n'
 
 
 def sync():
-    data = load()
-    translations = data['translations']
-    plural = data.get('pluralForm', 'nplurals=2; plural=(n != 1);')
-    body = json.dumps(translations, ensure_ascii=False, indent=4)
-    js = 'OC.L10N.register(\n    "billuminate",\n    ' + body.replace('\n', '\n    ') + ',\n"' + plural + '");\n'
-    with open(os.path.join(L10N, 'de.js'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(js)
+    for language in LANGUAGES:
+        data = load(language)
+        with open(os.path.join(L10N, language + '.js'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(javascript(data))
+        print(f'{len(data["translations"])} translations written to {language}.js')
+    data = load('de')
     with open(os.path.join(L10N, 'de_DE.js'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(js)
+        f.write(javascript(data))
     with open(os.path.join(L10N, 'de_DE.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, ensure_ascii=False, indent=4)
         f.write('\n')
-    print(f'{len(translations)} translations written to de.js, de_DE.json, de_DE.js')
+    print('de_DE.json and de_DE.js written from de.json')
     return 0
 
 

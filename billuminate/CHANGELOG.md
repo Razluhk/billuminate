@@ -25,6 +25,8 @@ All notable changes to this app are documented here. The format follows
   credit transfer in euro to an IBAN: a banking app scans it and fills in
   payee, IBAN, amount and reference. Encoded by the app itself, no library and
   no image; black on white in either theme and in print.
+- French and Dutch, with their number and date formats (1 402,72 EUR and
+  03/11/2026 in French, 1.402,72 EUR and 03-11-2026 in Dutch).
 
 ## 1.1.0 - 2026-11-13
 
