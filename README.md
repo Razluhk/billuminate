@@ -16,6 +16,10 @@ Italienisch.
 
 ![Invoice view with the key facts at the top](docs/screenshots/invoice-light.png)
 
+![Rechnung auf Deutsch, Übersicht](docs/screenshots/invoice-de.png)
+
+![Facture en français, aperçu](docs/screenshots/invoice-fr.png)
+
 ![Payment details with a GiroCode](docs/screenshots/invoice-payment.png)
 
 ![Invoice lines, dark theme](docs/screenshots/invoice-dark.png)

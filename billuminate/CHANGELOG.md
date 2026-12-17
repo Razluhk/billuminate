@@ -24,6 +24,7 @@ All notable changes to this app are documented here. The format follows
 - French: clearer terms for the standard VAT rate, the legal identifier, the
   tax number, the SEPA creditor identifier, the invoice type 380, the delivery
   date and the cash discount base.
+- Store screenshots in German and French (invented sample invoices).
 - README: sections on privacy and record keeping (with German and French
   notes), on validation (KoSIT validator, INValidator) and on support.
 

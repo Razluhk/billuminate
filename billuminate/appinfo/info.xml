@@ -232,6 +232,8 @@ non aperti. L'app Viewer, inclusa in Nextcloud, deve essere attivata.
     <bugs>https://github.com/Razluhk/billuminate/issues</bugs>
     <repository type="git">https://github.com/Razluhk/billuminate.git</repository>
     <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/invoice-light.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/invoice-de.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/invoice-fr.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/invoice-payment.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/Razluhk/billuminate/main/docs/screenshots/invoice-dark.png</screenshot>
     <dependencies>
