@@ -1,0 +1,170 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Billuminate\Rendering;
+
+use OCA\Billuminate\Model\InvoiceModel;
+use OCA\Billuminate\Payment\PaymentSummary;
+use OCA\Billuminate\Service\Detector;
+
+/**
+ * The header of an invoice: title line, key facts, the marked amount due with its hints, the source line.
+ * Part of HtmlRenderer, which holds the state these methods share (language,
+ * format, currency, field ids, anchors); split by topic to keep each file to
+ * one part of the page.
+ */
+trait HeaderPart {
+    /**
+     * What a reader looks for first, in one line under the title: invoice
+     * date, due date and seller. The amount due stands beside them (see
+     * amountDue). The same values stay in the overview below; a value the
+     * invoice does not carry is left out.
+     */
+    private function keyFacts(InvoiceModel $m): string {
+        $rows = [
+            [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), 'BT-2'],
+            [$this->t('Due date'), $this->dates($m->value('BT-9')), 'BT-9'],
+            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), 'BT-27'],
+        ];
+        // Each label and value form a group (a div inside dl is valid HTML),
+        // so the groups can sit side by side and wrap as a whole.
+        $html = '';
+        foreach ($rows as [$label, $value, $ids]) {
+            if (trim($value) === '') {
+                continue;
+            }
+            $html .= '<div><dt>' . $this->e($label) . $this->bt($ids) . '</dt><dd>' . $this->e($value) . '</dd></div>';
+        }
+        return $html === '' ? '' : '<dl class="keyfacts">' . $html . '</dl>';
+    }
+
+    /**
+     * The amount due, marked like a highlighter, in the corner of the header.
+     * It links to the totals, where the same mark shows how the amount comes
+     * about; below it, when they apply, when it is due and until when an
+     * early payment discount runs. A credit note gets its own colour and word.
+     */
+    private function amountDue(PaymentSummary $payment): string {
+        $amount = $this->format->amount($payment->amountDue, $this->currency);
+        if (trim($amount) === '') {
+            return '';
+        }
+        $hints = '';
+        foreach ($this->dueHints($payment) as [$class, $text]) {
+            $hints .= '<span class="pay-hint ' . $class . '">' . $this->e($text) . '</span>';
+        }
+        return '<a class="pay' . ($payment->credit ? ' credit' : '') . '" href="#totals' . $this->anchor . '">'
+            . '<span class="pay-label">' . $this->e($this->t($payment->credit ? 'Credit amount' : 'Amount due for payment')) . $this->bt('BT-115') . '</span>'
+            . '<mark class="amount">' . $this->e($amount) . '</mark>' . $hints . '</a>';
+    }
+
+    /**
+     * Short hints under the amount due: how far off the due date is (only
+     * with a date of today, and only within two weeks or when it has passed)
+     * and the last day of the early payment discount step still running.
+     * Nothing when nothing is to be paid.
+     *
+     * @return list<array{0: string, 1: string}> class, text
+     */
+    private function dueHints(PaymentSummary $payment): array {
+        if (!$payment->somethingDue()) {
+            return [];
+        }
+        $hints = [];
+        $days = $payment->daysUntilDue($this->today);
+        if ($days !== null) {
+            $text = match (true) {
+                $days < 0 => $this->t('Overdue since %s', [$this->format->date($payment->dueDates[0])]),
+                $days === 0 => $this->t('Due today'),
+                $days === 1 => $this->t('Due tomorrow'),
+                $days <= 14 => $this->t('Due in %s days', [(string)$days]),
+                default => '',
+            };
+            if ($text !== '') {
+                $hints[] = [$days < 0 ? 'overdue' : 'soon', $text];
+            }
+        }
+        $step = $payment->runningDiscount($this->today);
+        if ($step !== null) {
+            $hints[] = ['discount', $this->t('%1$s early payment discount until %2$s', [$this->format->percent($step['percent']), $this->format->date($step['until']->format('Y-m-d'))])];
+        }
+        return $hints;
+    }
+
+    /**
+     * A short name of the format and its version for the title line, such
+     * as "XRechnung 3.0", "Factur-X EN 16931" or "KSeF FA (3)". Empty when
+     * the specification identifier names nothing known.
+     */
+    private function formatLabel(InvoiceModel $model, array $source): string {
+        $spec = trim((string)$model->value('BG-2/BT-24'));
+        $lower = strtolower($spec);
+        switch ($model->format) {
+            case Detector::FATTURAPA:
+                return preg_match('/^FP[AR](\d)(\d)$/D', $spec, $v) === 1 ? "FatturaPA {$v[1]}.{$v[2]}" : 'FatturaPA';
+            case Detector::KSEF:
+                return preg_match('/^(FA\s*\(\d+\))/', $spec, $v) === 1 ? 'KSeF ' . $v[1] : 'KSeF';
+            case Detector::EBINTERFACE:
+            case Detector::FACTURAE:
+                return $spec;
+        }
+        if (preg_match('/xrechnung_(\d+\.\d+)/', $lower, $v) === 1) {
+            return 'XRechnung ' . $v[1];
+        }
+        if (str_contains($lower, 'peppol.eu:2017:poacc:billing:3.0')) {
+            return 'Peppol BIS 3.0';
+        }
+        $profile = match (true) {
+            str_ends_with($lower, ':minimum') => 'MINIMUM',
+            str_ends_with($lower, ':basicwl') => 'BASIC WL',
+            str_ends_with($lower, ':basic') => 'BASIC',
+            str_ends_with($lower, ':extended') => 'EXTENDED',
+            $lower === 'urn:cen.eu:en16931:2017' => 'EN 16931',
+            default => '',
+        };
+        if ($profile === '') {
+            return '';
+        }
+        $embedded = strtolower((string)($source['embedded'] ?? ''));
+        $family = match (true) {
+            str_starts_with($embedded, 'zugferd') => 'ZUGFeRD',
+            $embedded !== '' || str_contains($lower, 'factur-x') => 'Factur-X',
+            default => '',
+        };
+        return trim($family . ' ' . $profile);
+    }
+
+    private function notice(InvoiceModel $model, array $source): string {
+        $syntax = match ($model->format) {
+            Detector::UBL_INVOICE => 'UBL Invoice',
+            Detector::UBL_CREDITNOTE => 'UBL CreditNote',
+            Detector::FATTURAPA => 'FatturaPA',
+            Detector::KSEF => 'KSeF',
+            Detector::EBINTERFACE => 'ebInterface',
+            Detector::FACTURAE => 'Facturae',
+            default => 'UN/CEFACT CII',
+        };
+        $file = ($source['embedded'] ?? null) !== null
+            ? $this->t('%1$s embedded in %2$s', [(string)$source['embedded'], $source['name']])
+            : $source['name'];
+        $spec = (string)$model->value('BG-2/BT-24');
+        return $this->t('Source: %1$s, %2$s, %3$s', [$file, $syntax, $spec]);
+    }
+
+    /**
+     * The ZUGFeRD / Factur-X profile when it is one the page has to say
+     * something about: "minimum" and "basicwl" carry no lines at all, and
+     * "extended" carries fields beyond EN 16931 that the KoSIT mapping, and
+     * with it this page, does not know. Empty for every other document.
+     */
+    private function profile(InvoiceModel $model): string {
+        $spec = strtolower(trim((string)$model->value('BG-2/BT-24')));
+        return preg_match('/:(?:1p0|2p0):(minimum|basicwl|extended)$/D', $spec, $m) === 1 ? $m[1] : '';
+    }
+}
