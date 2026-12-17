@@ -174,9 +174,13 @@ trait HeaderPart {
             // What the discount saves, on the stated base or else on the amount due.
             $base = $step['base'] ?? $payment->amountDue;
             $saving = $base !== null && is_numeric($base) ? number_format(abs((float)$base) * (float)$step['percent'] / 100, 2, '.', '') : null;
+            // A number never parts from its unit at a line break ("55,85 EUR", "2,00 %").
+            $keep = static fn (string $text): string => str_replace(' ', "\u{00A0}", $text);
+            $percent = $keep($this->format->percent($step['percent']));
+            $until = $this->format->date($step['until']->format('Y-m-d'));
             $hints[] = ['discount', $saving !== null && (float)$saving > 0
-                ? $this->t('%1$s early payment discount until %2$s, saves %3$s', [$this->format->percent($step['percent']), $this->format->date($step['until']->format('Y-m-d')), $this->format->amount($saving, $this->currency)])
-                : $this->t('%1$s early payment discount until %2$s', [$this->format->percent($step['percent']), $this->format->date($step['until']->format('Y-m-d'))])];
+                ? $this->t('%1$s early payment discount until %2$s, saves %3$s', [$percent, $until, $keep($this->format->amount($saving, $this->currency))])
+                : $this->t('%1$s early payment discount until %2$s', [$percent, $until])];
         }
         return $hints;
     }

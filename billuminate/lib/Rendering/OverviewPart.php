@@ -11,6 +11,7 @@ namespace OCA\Billuminate\Rendering;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Payment\PaymentSummary;
 use OCA\Billuminate\Service\CodeLists;
 
 /**
@@ -163,7 +164,8 @@ trait OverviewPart {
             ['BT-112', $this->t('Total with VAT'), $this->currency],
             ['BT-113', $this->t('Paid amount'), $this->currency],
             ['BT-114', $this->t('Rounding amount'), $this->currency],
-            ['BT-115', $this->t('Amount due for payment'), $this->currency],
+            // A credit note ends in the credit amount, as its header says.
+            ['BT-115', PaymentSummary::of($m)->credit ? $this->t('Credit amount') : $this->t('Amount due for payment'), $this->currency],
         ];
         $html = $this->h3($this->t('Totals'), 'BG-22') . '<table class="totals"><tbody>';
         foreach ($rows as [$id, $label, $currency]) {

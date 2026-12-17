@@ -472,7 +472,9 @@ check($label((new HtmlRenderer($german))->render($reader->read(str_replace('#com
 
 $hints = static function (string $page): string {
     return preg_match_all('#<span class="pay-hint ([a-z]+)">([^<]*)</span>#', $page, $h, PREG_SET_ORDER) > 0
-        ? implode(' | ', array_map(static fn (array $x): string => $x[1] . ':' . $x[2], $h)) : '';
+        // Spec change 2026-12-18 (print study): numbers and units in the hints are
+        // joined by no-break spaces; the wording is compared with plain spaces.
+        ? str_replace("\u{00A0}", ' ', implode(' | ', array_map(static fn (array $x): string => $x[1] . ':' . $x[2], $h))) : '';
 };
 $maxModel = $reader->read($maxUbl);
 check($hints((new HtmlRenderer($german))->render($maxModel, ['name' => 'x.xml'], 'light')) === '', 'without a date of today no relative hint');
@@ -526,3 +528,9 @@ foreach (glob(TESTS_ROOT . '/fixtures/*/*.xml') ?: [] as $fixture) {
     }
 }
 check($emptyToggles === [], 'the calculation toggle stands only where there is a calculation' . ($emptyToggles === [] ? '' : ': ' . implode(', ', $emptyToggles)));
+
+// Print study 2026-12-18: a number never parts from its unit in the discount hint; a credit note ends in the credit amount.
+$skontoPage = (new HtmlRenderer($german, '2018-10-20'))->render($skonto, ['name' => 'x.xml'], 'light');
+check(str_contains($skontoPage, "2,00\u{00A0}% Skonto bis 25.10.2018, spart 166,40\u{00A0}EUR"), 'percent and amount stay with their unit at a line break');
+check(str_contains($creditPage, '<tr class="due"><th scope="row">Gutschriftbetrag</th>'), 'the totals of a credit note end in the credit amount');
+check(str_contains($html, '@bottom-right { content: counter(page)') && str_contains($html, '.head .calcs { display: none; }') && !str_contains($html, 'billuminate-print-source'), 'print: page numbers in the footer, no second calculation in the head, no file name in the style sheet');

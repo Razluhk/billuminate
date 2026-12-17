@@ -26,6 +26,8 @@ All notable changes to this app are documented here. The format follows
 
 ### Fixed
 
+- The totals of a credit note end in "Credit amount", as its header says.
+- In the discount hint a number never parts from its unit at a line break.
 - KSeF: a part payment written with a plus sign ("+500.00") is taken off
   like one without; a part that cannot be read leaves the rest unknown, so no
   payment code over the full sum is offered. An invoice paid in full after
@@ -112,8 +114,11 @@ All notable changes to this app are documented here. The format follows
   item and net amount; quantity, unit price and VAT open under the item, as do
   a line's description and further details. All four lines of a typical
   invoice fit on the first phone screen.
-- Printing opens every folded part and lays the page out for A4: amount card
-  beside the title, seller and buyer side by side, rows never split.
+- Printing has its own A4 layout: title and amount due on one line, seller
+  and buyer side by side without cards, the totals right under the lines,
+  payment details and GiroCode kept together, page numbers in the footer;
+  every folded part is printed. Over all 114 test invoices this takes 276
+  pages instead of 460.
 - One click selects the whole IBAN, remittance information or amount due.
 - Italian invoices list split payment and deferred VAT (EsigibilitaIVA S or
   D) among their Italian details, which explains an amount due below the
