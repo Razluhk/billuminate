@@ -37,6 +37,19 @@ final class GiroCode {
         if (strtoupper(trim((string)$m->value('BT-5'))) !== 'EUR') {
             return null;
         }
+        // A credit note moves the money the other way, and a self-billed
+        // invoice is issued by the buyer itself: a code that fills in a
+        // transfer to the seller would invite exactly the wrong payment.
+        $type = trim((string)$m->value('BT-3'));
+        if ($m->format === Detector::UBL_CREDITNOTE || in_array($type, CodeLists::CREDIT_TYPES, true) || $type === '389') {
+            return null;
+        }
+        // FatturaPA instalments (one DettaglioPagamento each) are summed into
+        // the amount due; one code over the sum would pay all of them at
+        // once, on the first date. The instalments stay listed as text.
+        if ($m->format === Detector::FATTURAPA && count($m->all('BG-16')) > 1) {
+            return null;
+        }
         $amount = self::amount($m->find('BG-22')?->value('BT-115'));
         if ($amount === null) {
             return null;
@@ -110,7 +123,7 @@ final class GiroCode {
             foreach ($means->childrenOf('BG-17') as $account) {
                 foreach (self::values($account, 'BT-84') as $id) {
                     $iban = strtoupper(preg_replace('/\s+/', '', $id) ?? '');
-                    if (preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/D', $iban) !== 1) {
+                    if (preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/D', $iban) !== 1 || !self::ibanChecksumValid($iban)) {
                         continue;
                     }
                     $bic = strtoupper(preg_replace('/\s+/', '', (string)$account->value('BT-86')) ?? '');
@@ -123,6 +136,23 @@ final class GiroCode {
             }
         }
         return null;
+    }
+
+    /**
+     * The ISO 13616 check digits (mod 97): an IBAN with a typing error is
+     * not put into a code that a banking app would take as it is. A valid
+     * checksum says nothing about whom the account belongs to.
+     */
+    public static function ibanChecksumValid(string $iban): bool {
+        $rearranged = substr($iban, 4) . substr($iban, 0, 4);
+        $remainder = 0;
+        foreach (str_split($rearranged) as $char) {
+            $digits = ctype_digit($char) ? $char : (string)(ord($char) - 55);
+            foreach (str_split($digits) as $digit) {
+                $remainder = ($remainder * 10 + (int)$digit) % 97;
+            }
+        }
+        return $remainder === 1;
     }
 
     /** @return list<string> */

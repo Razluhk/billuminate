@@ -92,7 +92,17 @@ check($fpCredit->value('BG-22/BT-115') === '100.00', 'the amount due is the exac
 check($fpCredit->value('BG-16/BT-81') === '30' && count($fpCredit->all('BG-16')) === 2, 'MP05 is a credit transfer, one payment instruction per instalment');
 check($fpCredit->value('BG-7/BT-49') === null, 'the placeholder recipient code 0000000 is no electronic address');
 $fpGiro = GiroCode::fromInvoice($fpCredit);
-check(($fpGiro['iban'] ?? null) === 'IT60X0542811101000000123456' && ($fpGiro['amount'] ?? null) === '100.00', 'the GiroCode pays the sum to the IBAN of the invoice');
+// Spec change 2026-12-17: a credit note asks for no transfer, and a code over
+// the sum of several instalments would pay them all at once on the first date.
+check($fpGiro === null, 'no GiroCode for a credit note with instalments');
+$fpOrdinary = static fn (string $payments): string => $fpXml('<DatiGenerali><DatiGeneraliDocumento><TipoDocumento>TD01</TipoDocumento><Divisa>EUR</Divisa><Data>2026-12-01</Data><Numero>FT-8</Numero></DatiGeneraliDocumento></DatiGenerali>'
+    . '<DatiBeniServizi><DettaglioLinee><NumeroLinea>1</NumeroLinea><Descrizione>Servizio</Descrizione><PrezzoUnitario>100.00</PrezzoUnitario><PrezzoTotale>100.00</PrezzoTotale><AliquotaIVA>0.00</AliquotaIVA><Natura>N3.2</Natura></DettaglioLinee>'
+    . '<DatiRiepilogo><AliquotaIVA>0.00</AliquotaIVA><Natura>N3.2</Natura><ImponibileImporto>100.00</ImponibileImporto><Imposta>0.00</Imposta><RiferimentoNormativo>Art. 41</RiferimentoNormativo></DatiRiepilogo></DatiBeniServizi>'
+    . '<DatiPagamento><CondizioniPagamento>TP01</CondizioniPagamento>' . $payments . '</DatiPagamento>');
+$instalment = static fn (string $amount, string $date): string => '<DettaglioPagamento><ModalitaPagamento>MP05</ModalitaPagamento><DataScadenzaPagamento>' . $date . '</DataScadenzaPagamento><ImportoPagamento>' . $amount . '</ImportoPagamento><IBAN>IT60X0542811101000000123456</IBAN></DettaglioPagamento>';
+check(GiroCode::fromInvoice($fpReader->read($fpOrdinary($instalment('60.10', '2027-01-15') . $instalment('39.90', '2027-02-15')))) === null, 'no GiroCode over the sum of two instalments');
+$single = GiroCode::fromInvoice($fpReader->read($fpOrdinary($instalment('100.00', '2027-01-15'))));
+check(($single['iban'] ?? null) === 'IT60X0542811101000000123456' && ($single['amount'] ?? null) === '100.00', 'one instalment keeps its GiroCode');
 check(str_contains((new HtmlRenderer($fpEnglish))->render($fpCredit, ['name' => 'x.xml'], 'light'), '<title>Credit note NC-7</title>'), 'the page calls a TD04 a credit note');
 
 // Exact decimal sums, without floating point.

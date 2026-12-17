@@ -16,6 +16,11 @@ All notable changes to this app are documented here. The format follows
 
 ### Fixed
 
+- No GiroCode on a credit note or a self-billed invoice: the code filled in a
+  transfer to the seller where no payment, or one in the other direction, is
+  due. Same for an Italian invoice with several instalments, where the code
+  covered the sum of all of them; the instalments stay listed.
+- No GiroCode for an IBAN whose check digits are wrong.
 - A file below a view-only share that is mounted inside another shared folder
   was shown; now every share on the file's path is checked.
 

@@ -42,6 +42,14 @@ check($code(str_replace('<cbc:DocumentCurrencyCode>EUR<', '<cbc:DocumentCurrency
 check($code(str_replace('<cbc:PaymentMeansCode>58<', '<cbc:PaymentMeansCode>49<', $standard)) === null, 'no GiroCode for a direct debit');
 check($code(preg_replace('#<cbc:PayableAmount([^>]*)>[^<]*<#', '<cbc:PayableAmount$1>0.00<', $standard, 1)) === null, 'no GiroCode for nothing to pay');
 
+// No code for documents that ask for no transfer to the seller.
+check($code(str_replace('<cbc:InvoiceTypeCode>380<', '<cbc:InvoiceTypeCode>381<', $standard)) === null, 'no GiroCode for a credit note (381) in an Invoice document');
+check($code(str_replace('<cbc:InvoiceTypeCode>380<', '<cbc:InvoiceTypeCode>389<', $standard)) === null, 'no GiroCode for a self-billed invoice (389)');
+check($code(str_replace('<cbc:InvoiceTypeCode>380<', '<cbc:InvoiceTypeCode>384<', $standard)) !== null, 'a corrected invoice (384) keeps its GiroCode');
+// An IBAN with a wrong check digit is not put into a code.
+check($code(str_replace('DE79000000001234567890', 'DE79000000001234567891', $standard)) === null, 'no GiroCode for an IBAN with a wrong check digit');
+check(GiroCode::ibanChecksumValid('DE89370400440532013000') && GiroCode::ibanChecksumValid('FR7630006000011234567890189') && !GiroCode::ibanChecksumValid('DE89370400440532013001'), 'IBAN check digits are computed mod 97');
+
 // A line break in a name must not shift the fields after it.
 $broken = $code(preg_replace('#<cbc:RegistrationName>[^<]*</cbc:RegistrationName>#', "<cbc:RegistrationName>Erste Zeile\nZweite Zeile</cbc:RegistrationName>", $standard, 1));
 check($broken !== null && explode("\n", $broken['payload'])[5] === 'Erste Zeile Zweite Zeile', 'line breaks in a name become a space');
