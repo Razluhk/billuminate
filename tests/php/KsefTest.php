@@ -127,3 +127,8 @@ check($ksVoucher->value('BG-16/BT-81') === null && $ksVoucher->value('BG-16/BT-8
 $ksFactorIdOnly = '<Podmiot3><DaneIdentyfikacyjne><NIP>5260250995</NIP></DaneIdentyfikacyjne><Rola>1</Rola></Podmiot3>';
 $ksFactorIdAccount = $ksReader->read(str_replace(['<Fa>', '</RachunekBankowy>'], [$ksFactorIdOnly . '<Fa>', '</RachunekBankowy><RachunekBankowyFaktora><NrRB>PL27114020040000300201355387</NrRB></RachunekBankowyFaktora>'], $ksEuroXml));
 check($ksFactorIdAccount->find('BG-16/BG-17') === null && GiroCode::fromInvoice($ksFactorIdAccount) === null, 'a factor without a name: no account, no code with the seller\'s name');
+
+// Fourth release review 2026-12-18: np II is reverse charge (AE) on the line as in the header (P_13_9).
+$ksNpTwo = $ksReader->read(preg_replace('~<P_12>23</P_12>~', '<P_12>np II</P_12>', $ksXml, 1) ?? '');
+$ksNpOne = $ksReader->read(preg_replace('~<P_12>23</P_12>~', '<P_12>np I</P_12>', $ksXml, 1) ?? '');
+check($ksNpTwo->all('BG-25')[0]->value('BG-30/BT-151') === 'AE' && $ksNpOne->all('BG-25')[0]->value('BG-30/BT-151') === 'O', 'np II is AE like P_13_9, np I stays O like P_13_8');

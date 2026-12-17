@@ -59,6 +59,13 @@ All notable changes to this app are documented here. The format follows
 - KSeF: a factor named only by its tax number gets no payment code under
   the seller's name. Facturae: under factoring, the factor's single
   instalment decides, not the invoice's own instalment plan.
+- An invoice that needs no payment (ebInterface NoPayment) says so in the
+  header instead of marking its amount as due.
+- Facturae position numbers keep their value (10 and 100 no longer both
+  read as 1). KSeF "np II" is reverse charge (AE) on the line as in the VAT
+  summary. A CII discount line next to free text in the payment terms counts.
+- A file renamed to another type (.p7m to .xsig) is recognised again, and
+  the page shows its new name.
 - National payment codes without a European counterpart keep their own
   name instead of reading as a different code: Facturae 10 is a promissory
   note, not cash; 12 and 13 are no cheques; 11, 14 and 16 are now mapped.

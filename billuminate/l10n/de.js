@@ -121,6 +121,7 @@ OC.L10N.register(
         "Paid amount": "Bereits gezahlt",
         "Rounding amount": "Rundungsbetrag",
         "Amount due for payment": "Zahlbetrag",
+        "No payment required": "Keine Zahlung erforderlich",
         "Totals": "Gesamtbeträge",
         "VAT breakdown": "Aufschlüsselung der Umsatzsteuer",
         "VAT category": "Umsatzsteuerkategorie",

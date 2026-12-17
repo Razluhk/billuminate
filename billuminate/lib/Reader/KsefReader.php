@@ -71,7 +71,7 @@ final class KsefReader {
 
     /** Rate of a line (P_12) => VAT category (BT-151) for the rates that are no number. */
     private const RATE_CATEGORIES = [
-        '0 KR' => 'Z', '0 WDT' => 'K', '0 EX' => 'G', 'zw' => 'E', 'oo' => 'AE', 'np I' => 'O', 'np II' => 'O',
+        '0 KR' => 'Z', '0 WDT' => 'K', '0 EX' => 'G', 'zw' => 'E', 'oo' => 'AE', 'np I' => 'O', 'np II' => 'AE',
     ];
 
     /** Flags of Adnotacje that are shown when set (value 1), with what they mean. */

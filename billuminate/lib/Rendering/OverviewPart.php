@@ -152,11 +152,15 @@ trait OverviewPart {
                 continue;
             }
             $amount = $this->e($this->format->amount($value, $currency));
-            $html .= $id === 'BT-115'
+            $html .= $id === 'BT-115' && !$m->noPayment
                 ? '<tr class="due"><th scope="row">' . $this->e($label) . $this->bt($id) . '</th><td class="num"><mark class="amount copy">' . $amount . '</mark></td></tr>'
                 : '<tr><th scope="row">' . $this->e($label) . $this->bt($id) . '</th><td class="num">' . $amount . '</td></tr>';
         }
-        return $html . '</tbody></table><p class="back"><a href="#top' . $this->anchor . '">' . $this->e($this->t('Back to top')) . '</a></p></div>';
+        // NoPayment: the amount stays as the file states it, unmarked, and
+        // the reason stands under it.
+        return $html . '</tbody></table>'
+            . ($m->noPayment ? '<p class="notice">' . $this->e($this->t('No payment required')) . '</p>' : '')
+            . '<p class="back"><a href="#top' . $this->anchor . '">' . $this->e($this->t('Back to top')) . '</a></p></div>';
     }
 
     private function vatBreakdown(InvoiceModel $m): string {

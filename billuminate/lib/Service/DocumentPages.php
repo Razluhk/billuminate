@@ -153,6 +153,8 @@ final class DocumentPages {
                 $this->appManager->getAppVersion(Application::APP_ID),
                 $this->l->getLanguageCode(),
                 $today,
+                // The page names the file; a rename keeps the etag.
+                $file->getName(),
             ]));
             if (str_contains($this->request->getHeader('If-None-Match'), $etag)) {
                 return $this->page('', Http::STATUS_NOT_MODIFIED, $etag);
@@ -202,7 +204,10 @@ final class DocumentPages {
             }
             // The app version is part of the key: an update that recognises
             // more files must not keep answering from the old version's cache.
-            $key = $this->appManager->getAppVersion(Application::APP_ID) . ':' . $file->getId() . ':' . $file->getEtag();
+            // ... and the type the file is read as: a rename can change it
+            // (.p7m to .xsig) while Nextcloud keeps the etag.
+            $key = $this->appManager->getAppVersion(Application::APP_ID) . ':' . $file->getId() . ':' . $file->getEtag()
+                . ':' . InvoiceSource::mimeOf($file->getMimeType(), $file->getName());
             $cached = $cache->get($key);
             if (is_string($cached)) {
                 return $cached;

@@ -121,6 +121,7 @@ OC.L10N.register(
         "Paid amount": "Importo pagato",
         "Rounding amount": "Arrotondamento",
         "Amount due for payment": "Importo da pagare",
+        "No payment required": "Nessun pagamento richiesto",
         "Totals": "Totali",
         "VAT breakdown": "Riepilogo IVA",
         "VAT category": "Categoria IVA",

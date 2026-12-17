@@ -91,3 +91,8 @@ check($esTwoInstalments->instalments, 'two instalments are marked as such');
 $esSplitPlan = str_replace(['<InstallmentAmount>939.00</InstallmentAmount>', '</Installment>'], ['<InstallmentAmount>500.00</InstallmentAmount>', '</Installment><Installment><InstallmentDueDate>2027-02-09</InstallmentDueDate><InstallmentAmount>439.00</InstallmentAmount><PaymentMeans>04</PaymentMeans><AccountToBeCredited><IBAN>ES9121000418450200051332</IBAN></AccountToBeCredited></Installment>'], $esXml);
 $esFactoredPlan = $esReader->read(str_replace('</Batch>', '</Batch>' . $esFactoring, $esSplitPlan));
 check(!$esFactoredPlan->instalments && $esFactoredPlan->value('BT-9') === '2027-01-15' && (GiroCode::fromInvoice($esFactoredPlan)['name'] ?? null) === 'Factor Ejemplo S.A.', 'factoring: the factor\'s single instalment governs, not the invoice\'s own plan');
+
+// Fourth release review 2026-12-18: position numbers keep their value.
+$esNumbered = $esReader->read(preg_replace(['~<InvoiceLine>~', '~<InvoiceLine>(?!<SequenceNumber>)~'], ['<InvoiceLine><SequenceNumber>10</SequenceNumber>', '<InvoiceLine><SequenceNumber>100.00</SequenceNumber>'], $esXml, 1) ?? '');
+$esPositions = array_map(static fn ($line): ?string => $line->value('BT-126'), $esNumbered->all('BG-25'));
+check($esPositions === ['10', '100'], 'SequenceNumber 10 and 100.00 stay 10 and 100 (got ' . implode(',', array_map('strval', $esPositions)) . ')');

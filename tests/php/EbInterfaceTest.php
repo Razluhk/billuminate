@@ -74,3 +74,9 @@ $atOneWithoutCode = GiroCode::fromInvoice($atOneWithout);
 check($atOneWithout->find('BG-10') === null && ($atOneWithoutCode['name'] ?? null) === 'Musterbau Wartung GmbH', 'an account without owner is the biller\'s; another account\'s owner is no payee');
 $atNoPaymentPage = (new HtmlRenderer(Translator::english(), '2030-01-01'))->render($atNoPayment, ['name' => 'x.xml'], 'light');
 check($atNoPayment->noPayment && !str_contains($atNoPaymentPage, '<span class="pay-hint'), 'NoPayment: no due date hint for a stated amount');
+
+// Fourth release review 2026-12-18: NoPayment marks no amount as due anywhere.
+$atNoPaymentHeader = (new HtmlRenderer(Translator::english(), '2030-01-01'))->render($atNoPayment, ['name' => 'x.xml'], 'light');
+check(str_contains($atNoPaymentHeader, '<span class="pay-none">No payment required</span>') && !str_contains($atNoPaymentHeader, '<mark class="amount'), 'NoPayment: the header says so and no amount is marked as due');
+check(str_contains($atNoPaymentHeader, '<td class="num">910,40 EUR</td>') || str_contains($atNoPaymentHeader, '910.40 EUR</td>'), 'NoPayment: the totals keep the amount the file states');
+check(str_contains((new HtmlRenderer(Translator::english()))->render($at, ['name' => 'x.xml'], 'light'), '<mark class="amount">'), 'a transfer keeps its marked amount');

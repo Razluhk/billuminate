@@ -52,6 +52,7 @@ a.pay:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-ra
 a.pay.credit mark.amount{--stroke:var(--credit)}
 a.pay.credit:hover mark.amount,a.pay.credit:focus-visible mark.amount{--stroke:var(--credit-hi)}
 @media (prefers-reduced-motion:reduce){mark.amount::before{transition:none}}
+.pay-none{font-size:18px;font-weight:700;line-height:1.3}
 .pay-hint{font-size:12px;color:var(--muted)}
 .pay-hint.soon{color:var(--fg);font-weight:600}
 .pay-hint.overdue{color:var(--warn);font-weight:600}

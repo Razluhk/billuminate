@@ -121,6 +121,7 @@ OC.L10N.register(
         "Paid amount": "Kwota zapłacona",
         "Rounding amount": "Zaokrąglenie",
         "Amount due for payment": "Kwota do zapłaty",
+        "No payment required": "Płatność nie jest wymagana",
         "Totals": "Podsumowanie",
         "VAT breakdown": "Zestawienie VAT",
         "VAT category": "Kategoria VAT",

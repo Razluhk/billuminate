@@ -73,8 +73,9 @@ export function sizeIsProbable(node) {
 }
 
 /**
- * Cache key of a Files node: id plus version, so an edited file is asked
- * about again.
+ * Cache key of a Files node: id, version and the type the file is read as,
+ * so an edited file is asked about again, and so is a renamed one whose new
+ * name changes the type (.p7m to .xsig) while Nextcloud keeps its etag.
  *
  * @param {object} node a Files node
  * @return {string|null} null for nodes without an id
@@ -85,7 +86,7 @@ export function probeKey(node) {
 		return null
 	}
 	const version = node?.attributes?.etag ?? node?.mtime?.getTime?.() ?? ''
-	return `${id}:${version}`
+	return `${id}:${version}:${invoiceMime(node) ?? ''}`
 }
 
 /**

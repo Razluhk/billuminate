@@ -55,6 +55,14 @@ trait HeaderPart {
         if (trim($amount) === '') {
             return '';
         }
+        // The document says that nothing is to be paid (ebInterface
+        // NoPayment): no amount is marked as due; the totals keep the
+        // amount the file states.
+        if ($payment->noPayment) {
+            return '<a class="pay settled" href="#totals' . $this->anchor . '">'
+                . '<span class="pay-label">' . $this->e($this->t('Amount due for payment')) . $this->bt('BT-115') . '</span>'
+                . '<span class="pay-none">' . $this->e($this->t('No payment required')) . '</span></a>';
+        }
         $hints = '';
         foreach ($this->dueHints($payment) as [$class, $text]) {
             $hints .= '<span class="pay-hint ' . $class . '">' . $this->e($text) . '</span>';

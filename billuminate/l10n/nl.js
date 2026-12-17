@@ -121,6 +121,7 @@ OC.L10N.register(
         "Paid amount": "Betaald bedrag",
         "Rounding amount": "Afrondingsbedrag",
         "Amount due for payment": "Te betalen bedrag",
+        "No payment required": "Geen betaling vereist",
         "Totals": "Totalen",
         "VAT breakdown": "Btw-uitsplitsing",
         "VAT category": "Btw-categorie",

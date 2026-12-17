@@ -9,12 +9,20 @@ import { createProber, MAX_PDF_BYTES, MAX_PROBE_IDS, MAX_XML_BYTES, PROBE_LATER,
 const node = (fileid, etag = 'e1') => ({ fileid, attributes: { etag }, mime: 'application/xml', type: 'file' })
 
 describe('probeKey', () => {
-	it('combines id and version', () => {
-		expect(probeKey(node(7, 'abc'))).toBe('7:abc')
+	// Spec change 2026-12-18 (fourth review): the key carries the type the file
+	// is read as, because a rename can change it while Nextcloud keeps the etag.
+	it('combines id, version and the type the file is read as', () => {
+		expect(probeKey(node(7, 'abc'))).toBe('7:abc:application/xml')
 	})
 
 	it('falls back to the modification time', () => {
-		expect(probeKey({ fileid: 7, mtime: new Date(1000) })).toBe('7:1000')
+		expect(probeKey({ fileid: 7, mtime: new Date(1000) })).toBe('7:1000:')
+	})
+
+	it('asks again after a rename that changes the type, with the same etag', () => {
+		const signed = { fileid: 7, attributes: { etag: 'abc' }, mime: 'application/octet-stream', basename: 'factura.p7m' }
+		const renamed = { ...signed, basename: 'factura.xsig' }
+		expect(probeKey(signed)).not.toBe(probeKey(renamed))
 	})
 
 	it('has no key without an id', () => {

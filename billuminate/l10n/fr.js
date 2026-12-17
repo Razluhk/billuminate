@@ -121,6 +121,7 @@ OC.L10N.register(
         "Paid amount": "Montant payé",
         "Rounding amount": "Montant de l’arrondi",
         "Amount due for payment": "Montant à payer",
+        "No payment required": "Aucun paiement requis",
         "Totals": "Totaux",
         "VAT breakdown": "Détail de la TVA",
         "VAT category": "Catégorie de TVA",

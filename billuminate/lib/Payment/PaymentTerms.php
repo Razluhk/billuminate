@@ -33,12 +33,21 @@ final class PaymentTerms {
     public static function parse(string $terms): self {
         $lines = [];
         foreach (preg_split('/\r?\n/', $terms) ?: [] as $line) {
-            // The CII reader joins several term descriptions with ";". Such a
-            // line is taken apart only when every part is a machine line, so
-            // free text with a semicolon stays one line.
+            // The CII reader joins several term descriptions with ";". The
+            // machine lines among them are taken out; the rest stays one
+            // line of free text, joined as it was, so a semicolon inside
+            // free text survives.
             $parts = array_values(array_filter(array_map('trim', explode(';', $line)), static fn (string $p): bool => $p !== ''));
-            $allMachine = count($parts) > 1 && array_filter($parts, static fn (string $p): bool => preg_match(self::LINE, $p) !== 1) === [];
-            array_push($lines, ...($allMachine ? $parts : [$line]));
+            $machine = array_values(array_filter($parts, static fn (string $p): bool => preg_match(self::LINE, $p) === 1));
+            if ($machine === []) {
+                $lines[] = $line;
+                continue;
+            }
+            $free = array_values(array_filter($parts, static fn (string $p): bool => preg_match(self::LINE, $p) !== 1));
+            if ($free !== []) {
+                $lines[] = implode('; ', $free);
+            }
+            array_push($lines, ...$machine);
         }
         $text = [];
         $steps = [];

@@ -292,7 +292,8 @@ final class FacturaeReader {
     private function line(\DOMElement $line, int $position): array {
         $out = [];
         $sequence = $this->text('SequenceNumber', $line);
-        $this->leaf($out, 'BT-126', $sequence === null ? (string)$position : rtrim(rtrim($sequence, '0'), '.'));
+        // SequenceNumber is an xs:double: "10.00" is position 10, never 1.
+        $this->leaf($out, 'BT-126', $sequence === null ? (string)$position : (preg_match('/^(\d+)\.0+$/D', $sequence, $whole) === 1 ? $whole[1] : $sequence));
         $this->leaf($out, 'BT-129', $this->text('Quantity', $line));
         $unit = $this->text('UnitOfMeasure', $line);
         $this->leaf($out, 'BT-130', $unit === null ? null : (self::UNITS[$unit] ?? $unit));
