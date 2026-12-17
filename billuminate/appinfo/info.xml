@@ -42,7 +42,8 @@ countries that use it.
   stores no invoice content, so the original stays exactly as it was received.
 * **Reads correctly:** the fields follow the official KoSIT visualization.
   Every release is checked against 106 reference invoices, among them the
-  official XRechnung test suite, and against damaged and hostile PDFs. A PDF
+  official XRechnung test suite, against the example files of ZUGFeRD 2.6 /
+  Factur-X 1.10 and against damaged and hostile PDFs. A PDF
   changed after it was created shows its latest version.
 * **Careful with what comes from outside:** the page is built on the server
   without any script and shown in a sealed frame without access to your
@@ -89,7 +90,8 @@ sie nutzen.
   wie es empfangen wurde.
 * **Liest richtig:** Die Felder folgen der offiziellen KoSIT-Visualisierung.
   Jede Version wird gegen 106 Referenzrechnungen geprüft, darunter die
-  offizielle XRechnung-Testsuite, und gegen beschädigte und bösartige PDFs.
+  offizielle XRechnung-Testsuite, gegen die Beispiele von ZUGFeRD 2.6 /
+  Factur-X 1.10 und gegen beschädigte und bösartige PDFs.
   Eine nachträglich geänderte PDF zeigt ihre neueste Fassung.
 * **Vorsichtig mit dem, was von außen kommt:** Die Seite entsteht auf dem
   Server ganz ohne Skripte und wird in einem abgeschotteten Rahmen gezeigt,
@@ -136,7 +138,8 @@ et des autres pays qui l'utilisent.
   facture : l'original reste exactement tel qu'il a été reçu.
 * **Une lecture exacte :** les champs suivent la visualisation officielle
   KoSIT. Chaque version est vérifiée sur 106 factures de référence, dont la
-  suite de tests officielle XRechnung, ainsi que sur des PDF endommagés ou
+  suite de tests officielle XRechnung, sur les exemples de Factur-X 1.10 /
+  ZUGFeRD 2.6, ainsi que sur des PDF endommagés ou
   malveillants. Un PDF modifié après sa création affiche sa dernière version.
 * **Prudence avec ce qui vient de l'extérieur :** la page est construite sur
   le serveur sans aucun script et affichée dans un cadre isolé, sans accès à
@@ -182,7 +185,8 @@ Nederland, Italië en de andere landen die deze norm gebruiken.
   het ontvangen is.
 * **Leest correct:** de velden volgen de officiële KoSIT-visualisatie. Elke
   versie wordt getest tegen 106 referentiefacturen, waaronder de officiële
-  XRechnung-testsuite, en tegen beschadigde en kwaadaardige PDF's. Een PDF die
+  XRechnung-testsuite, tegen de voorbeelden van ZUGFeRD 2.6 / Factur-X 1.10
+  en tegen beschadigde en kwaadaardige PDF's. Een PDF die
   na het aanmaken is gewijzigd, toont de nieuwste versie.
 * **Voorzichtig met wat van buiten komt:** de pagina wordt op de server
   opgebouwd zonder enig script en getoond in een afgeschermd kader zonder
@@ -228,7 +232,8 @@ Italia y los demás países que la utilizan.
   exactamente como se recibió.
 * **Lee correctamente:** los campos siguen la visualización oficial de KoSIT.
   Cada versión se comprueba con 106 facturas de referencia, entre ellas la
-  batería de pruebas oficial de XRechnung, y con PDF dañados o maliciosos. Un
+  batería de pruebas oficial de XRechnung, con los ejemplos de ZUGFeRD 2.6 /
+  Factur-X 1.10 y con PDF dañados o maliciosos. Un
   PDF modificado después de crearse muestra su versión más reciente.
 * **Prudencia con lo que viene de fuera:** la página se genera en el servidor
   sin ningún script y se muestra en un marco aislado, sin acceso a su sesión
@@ -274,7 +279,8 @@ paesi che la adottano.
   resta esattamente come è stato ricevuto.
 * **Legge correttamente:** i campi seguono la visualizzazione ufficiale KoSIT.
   Ogni versione è verificata su 106 fatture di riferimento, tra cui la suite
-  di test ufficiale XRechnung, e su PDF danneggiati o malevoli. Un PDF
+  di test ufficiale XRechnung, sugli esempi di ZUGFeRD 2.6 / Factur-X 1.10 e
+  su PDF danneggiati o malevoli. Un PDF
   modificato dopo la creazione mostra la sua versione più recente.
 * **Prudenza con ciò che arriva dall'esterno:** la pagina viene costruita sul
   server senza alcuno script e mostrata in un riquadro isolato, senza accesso

@@ -43,6 +43,9 @@ All notable changes to this app are documented here. The format follows
 - French: clearer terms for the standard VAT rate, the legal identifier, the
   tax number, the SEPA creditor identifier, the invoice type 380, the delivery
   date and the cash discount base.
+- Tested against the 130 example files of ZUGFeRD 2.6 / Factur-X 1.10,
+  valid from 4 January 2027: all are read and displayed, PDF and XML alike
+  (scripts/check-ferd-samples.php).
 - Store screenshots in German and French (invented sample invoices).
 - A guide for accounting and administrators in English and German
   (docs/guide.md, docs/anleitung.md), linked from the App Store.

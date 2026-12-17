@@ -167,6 +167,13 @@ the library found, the reader finds too, with the same bytes apart from one
 trailing line break that the library adds. `scripts/pdf-oracle-compare.sh`
 repeats that comparison; the corpus is not part of this repository.
 
+ZUGFeRD 2.6 / Factur-X 1.10 (valid from 4 January 2027): all 130 example
+files of the official package (65 invoices, each as XML and as PDF, profiles
+MINIMUM to EXTENDED and XRechnung) are read and displayed without error, with
+the same key facts from the XML and the PDF. `scripts/check-ferd-samples.php`
+repeats the check against an unpacked package; the package is not part of
+this repository (FeRD terms of use).
+
 ## Development
 
 The app is in `billuminate/`, tests and tooling around it.
