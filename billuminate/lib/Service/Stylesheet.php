@@ -39,7 +39,7 @@ dl.keyfacts dd.amount{font-size:16px;font-weight:700;background:var(--due);paddi
 nav.jump{display:flex;gap:4px;flex-wrap:wrap}
 nav.jump a{color:var(--fg);text-decoration:none;padding:6px 12px;border-radius:6px 6px 0 0;border:1px solid var(--line);border-bottom:none;background:var(--head)}
 nav.jump a:hover,nav.jump a:focus{background:var(--accent);color:var(--bg)}
-.cards,.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+.cards,.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}.blocks{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}
 .card,.block{border:1px solid var(--line);border-radius:8px;padding:4px 14px 10px}
 .card h3,.block h3{margin-top:10px}
 .name{font-weight:600;margin:0 0 4px}

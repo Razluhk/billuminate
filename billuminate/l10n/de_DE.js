@@ -294,6 +294,21 @@ OC.L10N.register(
         "German VAT ID": "Deutsche Umsatzsteuer-ID",
         "Dutch VAT ID": "Niederländische Umsatzsteuer-ID",
         "French VAT ID": "Französische Umsatzsteuer-ID",
-        "Email address": "E-Mail-Adresse"
+        "kilograms": "kg",
+        "grams": "g",
+        "tonnes": "t",
+        "metres": "m",
+        "kilometres": "km",
+        "square metres": "m²",
+        "cubic metres": "m³",
+        "litres": "l",
+        "kilowatt hours": "kWh",
+        "General information": "Allgemeine Information",
+        "Additional information": "Zusätzliche Information",
+        "Payment details": "Zahlungsdetails",
+        "Payment information": "Zahlungsinformation",
+        "Regulatory information": "Rechtliche Angaben",
+        "Supplier remarks": "Anmerkungen des Verkäufers",
+        "Tax declaration": "Steuerliche Angaben"
     },
 "nplurals=2; plural=(n != 1);");

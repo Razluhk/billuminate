@@ -8,9 +8,15 @@ All notable changes to this app are documented here. The format follows
 ### Changed
 
 - Identifiers name their scheme: "123456789 (0002 SIREN)" instead of
-  "123456789 (0002)", for SIREN, SIRET, GLN, DUNS, GTIN, Leitweg-ID, email
-  addresses, VAT IDs and other common ISO 6523 and Peppol EAS codes. Unknown
+  "123456789 (0002)", for SIREN, SIRET, GLN, DUNS, GTIN, Leitweg-ID,
+  VAT IDs and other common ISO 6523 and Peppol EAS codes. Unknown
   codes are shown as before.
+- Note subject codes are named: "REG Regulatory information", "PMT Payment
+  information" and other common codes.
+- Supplement blocks are laid out two per row, so long values such as email
+  addresses no longer break after a few characters.
+- Quantities in metres, kilograms, litres and other measures take the plural
+  form ("150 mètres" instead of "150 mètre").
 - The messages for a damaged file and for a file with a DOCTYPE declaration
   say first what happened in plain words, then the technical reason for IT.
 - French: clearer terms for the standard VAT rate, the legal identifier, the

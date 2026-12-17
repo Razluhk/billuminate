@@ -552,7 +552,7 @@ final class HtmlRenderer {
             }
             $html .= '<div class="note">';
             if ($subject !== null) {
-                $html .= '<p class="subject">' . $this->e($subject) . '</p>';
+                $html .= '<p class="subject">' . $this->code($subject, CodeLists::NOTE_SUBJECTS) . '</p>';
             }
             foreach ($texts === [] ? [''] : $texts as $text) {
                 $html .= '<p class="ml">' . $this->e($text) . '</p>';

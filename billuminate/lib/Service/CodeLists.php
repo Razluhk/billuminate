@@ -71,7 +71,18 @@ final class CodeLists {
         '9930' => 'German VAT ID',
         '9944' => 'Dutch VAT ID',
         '9957' => 'French VAT ID',
-        'EM' => 'Email address',
+    ];
+
+    /** UNTDID 4451 subject codes of invoice notes (BT-21) met in practice. */
+    public const NOTE_SUBJECTS = [
+        'AAI' => 'General information',
+        'ACB' => 'Additional information',
+        'ADU' => 'Note',
+        'PMD' => 'Payment details',
+        'PMT' => 'Payment information',
+        'REG' => 'Regulatory information',
+        'SUR' => 'Supplier remarks',
+        'TXD' => 'Tax declaration',
     ];
 
     /** UNTDID 4461 payment means codes (BT-81). */
@@ -136,6 +147,15 @@ final class CodeLists {
         'WEE' => 'weeks',
         'MON' => 'months',
         'ANN' => 'years',
+        'KGM' => 'kilograms',
+        'GRM' => 'grams',
+        'TNE' => 'tonnes',
+        'MTR' => 'metres',
+        'KMT' => 'kilometres',
+        'MTK' => 'square metres',
+        'MTQ' => 'cubic metres',
+        'LTR' => 'litres',
+        'KWH' => 'kilowatt hours',
     ];
 
     /** ISO 3166-1 country codes (BT-40, BT-55, BT-69, BT-80, BT-159) met in European invoicing. */

@@ -294,6 +294,21 @@ OC.L10N.register(
         "German VAT ID": "Duits btw-nummer",
         "Dutch VAT ID": "Nederlands btw-nummer",
         "French VAT ID": "Frans btw-nummer",
-        "Email address": "E-mailadres"
+        "kilograms": "kilogram",
+        "grams": "gram",
+        "tonnes": "ton",
+        "metres": "meter",
+        "kilometres": "kilometer",
+        "square metres": "vierkante meter",
+        "cubic metres": "kubieke meter",
+        "litres": "liter",
+        "kilowatt hours": "kilowattuur",
+        "General information": "Algemene informatie",
+        "Additional information": "Aanvullende informatie",
+        "Payment details": "Betalingsgegevens",
+        "Payment information": "Betalingsinformatie",
+        "Regulatory information": "Wettelijke informatie",
+        "Supplier remarks": "Opmerkingen van de verkoper",
+        "Tax declaration": "Belastingverklaring"
     },
 "nplurals=2; plural=(n != 1);");

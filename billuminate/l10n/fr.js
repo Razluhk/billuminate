@@ -294,6 +294,21 @@ OC.L10N.register(
         "German VAT ID": "Numéro de TVA allemand",
         "Dutch VAT ID": "Numéro de TVA néerlandais",
         "French VAT ID": "Numéro de TVA français",
-        "Email address": "Adresse e-mail"
+        "kilograms": "kilogrammes",
+        "grams": "grammes",
+        "tonnes": "tonnes",
+        "metres": "mètres",
+        "kilometres": "kilomètres",
+        "square metres": "mètres carrés",
+        "cubic metres": "mètres cubes",
+        "litres": "litres",
+        "kilowatt hours": "kilowattheures",
+        "General information": "Informations générales",
+        "Additional information": "Informations complémentaires",
+        "Payment details": "Détails du paiement",
+        "Payment information": "Informations de paiement",
+        "Regulatory information": "Mentions légales",
+        "Supplier remarks": "Remarques du vendeur",
+        "Tax declaration": "Déclaration fiscale"
     },
 "nplurals=2; plural=(n > 1);");

@@ -341,7 +341,7 @@ check(str_contains($text($termsOf('Zahlbar sofort; ohne Abzug')), 'Zahlbar sofor
 // The subject code that XRechnung writes in front of a UBL note.
 $html = $page($ubl);
 $shown = $text($html);
-check(!str_contains($shown, '#ADU#') && str_contains($shown, "ADU\n") && str_contains($shown, 'Es gelten unsere Allgem. Geschäftsbedingungen'), 'UBL note "#ADU#text" shows the subject code and the text apart');
+check(!str_contains($shown, '#ADU#') && str_contains($shown, "ADU Hinweis\n") && str_contains($shown, 'Es gelten unsere Allgem. Geschäftsbedingungen'), 'UBL note "#ADU#text" shows the subject code and the text apart');
 
 // The object identifier (type 130) is not a supporting document.
 $comprehensive = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01_comprehensive_test_ubl.xml');
@@ -412,6 +412,14 @@ $schemes = new InvoiceModel('ubl', new Node('', 'invoice', null, [], [
 ]));
 $shown = $text((new HtmlRenderer($german))->render($schemes, ['name' => 's.xml'], 'light'));
 check(str_contains($shown, '123456789 (0002 SIREN)'), 'scheme 0002 is named SIREN');
-check(str_contains($shown, 'factures@example.fr (EM E-Mail-Adresse)'), 'scheme EM is named and translated');
+check(str_contains($shown, 'factures@example.fr (EM)'), 'scheme EM stays a bare code next to an email address');
 check(str_contains($shown, 'X-42 (9999)') && !str_contains($shown, '9999 '), 'an unknown scheme stays a bare code');
 check(str_contains($shown, '0088 (0088)') && !str_contains($shown, '0088 GLN'), 'item classification codes are not named after the identifier list');
+
+// Units with a plural form: "120 metres", not "120 metre".
+$own = $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/own/RE-2026-10-0042.xml'));
+check(str_contains($text((new HtmlRenderer($english))->render($own, ['name' => 'o.xml'], 'light')), '120 metres'), 'metres take the plural');
+
+// Note subject codes are named like other codes.
+$shown = $text($page($plant($cii, '<ram:SubjectCode>ADU</ram:SubjectCode>', '<ram:SubjectCode>REG</ram:SubjectCode>')));
+check(str_contains($shown, "REG Rechtliche Angaben\n"), 'note subject REG is named');
