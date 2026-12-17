@@ -1,11 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 import { describe, expect, it, vi } from 'vitest'
-
-import { THEME_DARK, THEME_LIGHT, detectTheme, isDarkColor, watchSystemTheme } from '../../src/theme.js'
+import { detectTheme, isDarkColor, THEME_DARK, THEME_LIGHT, watchSystemTheme } from '../../src/theme.js'
 
 /**
  * @param {object} properties the CSS properties the fake window reports

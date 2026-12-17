@@ -17,8 +17,12 @@ fields, translations and focused pull requests are all welcome.
 
   ```sh
   php tests/php/run.php
-  cd billuminate && npm ci && npm test && npm run build
+  bash scripts/phpstan-deps.sh && php -d memory_limit=1G tools/phpstan/phpstan.phar analyse
+  cd billuminate && npm ci && npm run lint && npm test && npm run build
   ```
+
+  PHPStan runs at level 9 with no findings, ESLint with the Nextcloud
+  configuration; a change keeps it that way.
 
   The CI rebuilds the bundle and fails when `billuminate/js/` does not match
   the source, so commit the rebuilt `js/main.js` together with changes in `src/`.

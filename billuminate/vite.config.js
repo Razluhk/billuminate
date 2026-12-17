@@ -1,11 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { readFileSync, readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-
 import { defineConfig } from 'vite'
 
 /** Written at the top of js/main.js; the minifier would drop a plain banner. */

@@ -1,8 +1,9 @@
 name: CI
 
 # Runs the app's own checks on every push and pull request: the PHP test
-# suite on each supported PHP version, the frontend tests, a rebuild of the
-# shipped bundle, and info.xml against the App Store schema.
+# suite on each supported PHP version, static analysis of the PHP code, lint
+# and tests of the frontend, a rebuild of the shipped bundle, and info.xml
+# against the App Store schema.
 
 on:
   push:
@@ -47,6 +48,28 @@ jobs:
       - name: QR encoder against reference symbols
         run: php tests/qr/qrcode_probe.php
 
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.2"
+          extensions: dom, mbstring, zlib
+          coverage: none
+          tools: none
+
+      # PHPStan (checksum), OCP of Nextcloud 33 and the PSR interfaces, at
+      # the versions the script names.
+      - name: Analysis tools
+        run: bash scripts/phpstan-deps.sh
+
+      - name: Static analysis (level 9)
+        run: php -d memory_limit=1G tools/phpstan/phpstan.phar analyse --no-progress
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
@@ -64,6 +87,9 @@ jobs:
           cache-dependency-path: billuminate/package-lock.json
 
       - run: npm ci
+
+      - name: Lint (Nextcloud coding style)
+        run: npm run lint
 
       - name: Tests
         run: npm test

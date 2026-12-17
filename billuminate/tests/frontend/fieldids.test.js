@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -7,11 +7,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 
-import component, { documentPath, readShowIds, storeShowIds, FIELD_IDS_KEY } from '../../src/InvoiceViewerComponent.js'
+import component, { documentPath, FIELD_IDS_KEY, readShowIds, storeShowIds } from '../../src/InvoiceViewerComponent.js'
 
 const h = (tag, data, children) => ({ tag, data, children })
 
-const fakeStorage = (initial = {}) => {
+function fakeStorage(initial = {}) {
 	const data = { ...initial }
 	return {
 		data,
@@ -89,10 +89,10 @@ describe('field ids', () => {
 		}
 		const tree = component.render.call(self, h)
 		const bar = tree.children[1]
-		const buttons = bar.children.filter(c => c !== null).filter(c => c.tag === 'button')
-		const idsButton = buttons.find(b => b.data.class === 'erechnung-viewer__ids')
+		const buttons = bar.children.filter((c) => c !== null).filter((c) => c.tag === 'button')
+		const idsButton = buttons.find((b) => b.data.class === 'erechnung-viewer__ids')
 		expect(idsButton.data.attrs['aria-pressed']).toBe('true')
-		const printButton = buttons.find(b => b.data.class === 'erechnung-viewer__print')
+		const printButton = buttons.find((b) => b.data.class === 'erechnung-viewer__print')
 		expect(buttons.indexOf(idsButton)).toBeLessThan(buttons.indexOf(printButton))
 	})
 })

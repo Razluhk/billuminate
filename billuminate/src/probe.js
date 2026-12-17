@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -102,7 +102,7 @@ export function probeKey(node) {
  * not stored as "no invoice", only the time of the failure is, and the same
  * file may be asked about again after retryAfter milliseconds.
  *
- * @param {object} options
+ * @param {object} options what to call and how long to wait
  * @param {function(string[]): Promise<object>} options.fetchFormats ids => {id: format}; must reject when the request failed
  * @param {function(object, string): void} options.onResult called per node with its format
  * @param {number} [options.delay] milliseconds to collect a batch
@@ -122,7 +122,7 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 	let timer = null
 	let chain = Promise.resolve()
 
-	const runBatch = async() => {
+	const runBatch = async () => {
 		const batch = [...pending]
 		pending.clear()
 		for (let i = 0; i < batch.length; i += MAX_PROBE_IDS) {
@@ -133,7 +133,7 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 				if (answer === null || typeof answer !== 'object') {
 					throw new Error('probe answer is not an object')
 				}
-			} catch (error) {
+			} catch {
 				// The server did not answer: remember when, but not a verdict.
 				// The rest of the batch is not sent into the same trouble.
 				const now = Date.now()
@@ -162,6 +162,7 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 					} catch (error) {
 						// A failing listener must not leave the rest of the
 						// batch in limbo.
+						// eslint-disable-next-line no-console -- the browser console is where an admin looks
 						console.error('billuminate: probe listener failed', error)
 					}
 				}
@@ -174,6 +175,7 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 		// At most one probe request in flight: the next batch waits for the
 		// previous one, whatever Files does in the meantime.
 		chain = chain.then(runBatch).catch((error) => {
+			// eslint-disable-next-line no-console -- the browser console is where an admin looks
 			console.error('billuminate: probe batch failed', error)
 		})
 	}

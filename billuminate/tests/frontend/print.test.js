@@ -1,23 +1,25 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 import { PRINT_SANDBOX, printInvoice } from '../../src/print.js'
 
 // A stand in for the document: just what printInvoice touches. appendChild
 // fires the frame's load event, as a browser does once srcdoc is parsed.
 
-const fakeFetch = (ok, status, body) =>
-	vi.fn().mockResolvedValue({ ok, status, text: async () => body })
+function fakeFetch(ok, status, body) {
+	return vi.fn().mockResolvedValue({ ok, status, text: async () => body })
+}
 
-const fakeDoc = () => {
+function fakeDoc() {
 	const frames = []
 	const doc = {
 		createElement(tag) {
-			if (tag !== 'iframe') throw new Error('unexpected tag')
+			if (tag !== 'iframe') {
+				throw new Error('unexpected tag')
+			}
 			const frame = {
 				attributes: {},
 				setAttribute(name, value) {
@@ -49,7 +51,9 @@ const fakeDoc = () => {
 			appendChild(frame) {
 				frames.push(frame)
 				const loadFn = frame.listeners.get('load')
-				if (loadFn) queueMicrotask(loadFn)
+				if (loadFn) {
+					queueMicrotask(loadFn)
+				}
 			},
 		},
 	}

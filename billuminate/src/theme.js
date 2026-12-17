@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
@@ -102,7 +102,7 @@ export function detectTheme(win = typeof window === 'undefined' ? null : window)
 				}
 			}
 		}
-	} catch (error) {
+	} catch {
 		// A window we may not read styles from is not worth failing over.
 	}
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -17,7 +17,7 @@ export function publicShareToken() {
 	try {
 		const token = isPublicShare() ? getSharingToken() : null
 		return typeof token === 'string' && token !== '' ? token : null
-	} catch (error) {
+	} catch {
 		return null
 	}
 }

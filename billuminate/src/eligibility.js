@@ -1,10 +1,9 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 import { Permission } from '@nextcloud/files'
-
 import { sizeIsProbable } from './probe.js'
 
 /**
@@ -37,7 +36,7 @@ export function downloadAllowed(node) {
 		}
 		try {
 			shareAttributes = JSON.parse(shareAttributes)
-		} catch (error) {
+		} catch {
 			return false
 		}
 	}

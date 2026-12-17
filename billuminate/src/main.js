@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -8,11 +8,10 @@ import { emit } from '@nextcloud/event-bus'
 import { DefaultType, registerFileAction } from '@nextcloud/files'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-
 import { nodeIsEligible } from './eligibility.js'
-import { endpointBase, publicShareToken } from './share.js'
 import InvoiceViewerComponent from './InvoiceViewerComponent.js'
-import { P7M_MIME, PDF_MIME, SHOWN_FORMATS, XML_MIMES, createProber, invoiceMime } from './probe.js'
+import { createProber, invoiceMime, P7M_MIME, PDF_MIME, SHOWN_FORMATS, XML_MIMES } from './probe.js'
+import { endpointBase, publicShareToken } from './share.js'
 
 const APP_ID = 'billuminate'
 
@@ -78,7 +77,8 @@ async function fetchFormats(ids) {
 // renders once for all of them.
 let redraw = []
 
-const flushRedraw = () => {
+/** Emits the collected nodes once, so Files redraws their rows together. */
+function flushRedraw() {
 	const nodes = redraw
 	redraw = []
 	for (const node of nodes) {
@@ -111,27 +111,36 @@ const prober = createProber({
  * @param {string[]} mimes mime types this action covers
  * @return {function(object): boolean} the enabled() callback
  */
-const invoiceEnabled = (mimes) => ({ nodes }) => {
-	if (nodes?.length !== 1 || nodes[0].type !== 'file' || !mimes.includes(invoiceMime(nodes[0]))) {
-		return false
+function invoiceEnabled(mimes) {
+	return ({ nodes }) => {
+		if (nodes?.length !== 1 || nodes[0].type !== 'file' || !mimes.includes(invoiceMime(nodes[0]))) {
+			return false
+		}
+		if (!window.OCA?.Viewer?.openWith) {
+			return false
+		}
+		// Without an account only on a public share link, where the share's
+		// token takes the place of the login.
+		if ((getCurrentUser() === null && publicShareToken() === null) || !nodeIsEligible(nodes[0])) {
+			return false
+		}
+		const format = prober.formatOf(nodes[0])
+		if (format === undefined) {
+			prober.request(nodes[0])
+			return false
+		}
+		return SHOWN_FORMATS.includes(format)
 	}
-	if (!window.OCA?.Viewer?.openWith) {
-		return false
-	}
-	// Without an account only on a public share link, where the share's
-	// token takes the place of the login.
-	if ((getCurrentUser() === null && publicShareToken() === null) || !nodeIsEligible(nodes[0])) {
-		return false
-	}
-	const format = prober.formatOf(nodes[0])
-	if (format === undefined) {
-		prober.request(nodes[0])
-		return false
-	}
-	return SHOWN_FORMATS.includes(format)
 }
 
-const exec = async ({ nodes }) => {
+/**
+ * Opens the invoice view for the one selected file.
+ *
+ * @param {object} context what Files hands to a file action
+ * @param {object[]} context.nodes the selected nodes, exactly one here
+ * @return {Promise<null>} null: the action reports no success or failure of its own
+ */
+async function exec({ nodes }) {
 	// The Viewer's own action pushes a history entry and closes the viewer
 	// when it is popped. Without that, the browser's back button would change
 	// the Files route behind an open invoice. Closing on popstate gives the

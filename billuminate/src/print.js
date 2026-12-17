@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -20,7 +20,7 @@ export const PRINT_SANDBOX = 'allow-modals allow-same-origin'
  *
  * @param {string} url the invoice page (the light palette, which print uses anyway)
  * @param {object} [env] for tests
- * @param {Function} [env.fetchImpl] fetch
+ * @param {function(string, object): Promise<Response>} [env.fetchImpl] fetch
  * @param {Document} [env.doc] the document the frame goes into
  * @return {Promise<void>} resolves once the dialog was asked for
  */

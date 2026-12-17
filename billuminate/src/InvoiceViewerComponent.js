@@ -1,15 +1,14 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-
 import { printInvoice } from './print.js'
 import { PDF_MIME } from './probe.js'
 import { endpointBase, publicShareToken } from './share.js'
-import { THEME_LIGHT, detectTheme, watchSystemTheme } from './theme.js'
+import { detectTheme, THEME_LIGHT, watchSystemTheme } from './theme.js'
 
 const APP_ID = 'billuminate'
 
@@ -46,7 +45,7 @@ export function documentPath(fileId, theme, showIds = false, token = publicShare
 export function readShowIds(storage = globalThis.localStorage) {
 	try {
 		return storage?.getItem(FIELD_IDS_KEY) === '1'
-	} catch (error) {
+	} catch {
 		return false
 	}
 }
@@ -58,7 +57,7 @@ export function readShowIds(storage = globalThis.localStorage) {
 export function storeShowIds(showIds, storage = globalThis.localStorage) {
 	try {
 		storage?.setItem(FIELD_IDS_KEY, showIds ? '1' : '0')
-	} catch (error) {
+	} catch {
 		// A browser without storage only forgets the choice.
 	}
 }
@@ -109,7 +108,7 @@ export default {
 		documentUrl() {
 			try {
 				return generateUrl(documentPath(this.fileid, this.theme, this.showIds))
-			} catch (error) {
+			} catch {
 				return null
 			}
 		},
@@ -214,7 +213,11 @@ export default {
 			this.reportReady()
 		},
 
-		/** Lets the Viewer show its error view instead of an endless spinner. */
+		/**
+		 * Lets the Viewer show its error view instead of an endless spinner.
+		 *
+		 * @param {Event} event the error event of the frame
+		 */
 		onFrameError(event) {
 			this.$emit('error', event)
 		},
@@ -244,6 +247,7 @@ export default {
 				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT, this.showIds)))
 			} catch (error) {
 				this.printFailed = true
+				// eslint-disable-next-line no-console -- the browser console is where an admin looks
 				console.error('billuminate: printing failed', error)
 			} finally {
 				this.printing = false
@@ -283,10 +287,10 @@ export default {
 					: null,
 				this.canShowPdf
 					? h('button', {
-						class: 'erechnung-viewer__pdf',
-						attrs: { type: 'button' },
-						on: { click: this.onShowPdf },
-					}, t(APP_ID, 'Original PDF'))
+							class: 'erechnung-viewer__pdf',
+							attrs: { type: 'button' },
+							on: { click: this.onShowPdf },
+						}, t(APP_ID, 'Original PDF'))
 					: null,
 				h('button', {
 					class: 'erechnung-viewer__ids',

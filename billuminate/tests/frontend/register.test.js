@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
@@ -25,17 +25,19 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/auth', () => ({ getRequestToken: () => 'token', getCurrentUser: () => mocks.user }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: mocks.emit }))
 
-const node = (mime, fileid = 1, extra = {}) => ({
-	type: 'file',
-	mime,
-	fileid,
-	attributes: { etag: 'e' },
-	path: '/x',
-	root: '/files/alice',
-	isDavResource: true,
-	permissions: 1,
-	...extra,
-})
+function node(mime, fileid = 1, extra = {}) {
+	return {
+		type: 'file',
+		mime,
+		fileid,
+		attributes: { etag: 'e' },
+		path: '/x',
+		root: '/files/alice',
+		isDavResource: true,
+		permissions: 1,
+		...extra,
+	}
+}
 
 const listeners = new Map()
 const handlers = []

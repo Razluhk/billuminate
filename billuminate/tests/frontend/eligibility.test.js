@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -9,16 +9,18 @@ vi.mock('@nextcloud/files', () => ({ Permission: { READ: 1 } }))
 
 import { downloadAllowed, nodeIsEligible } from '../../src/eligibility.js'
 
-const file = (extra = {}) => ({
-	type: 'file',
-	mime: 'application/xml',
-	fileid: 1,
-	root: '/files/alice',
-	isDavResource: true,
-	permissions: 1,
-	attributes: {},
-	...extra,
-})
+function file(extra = {}) {
+	return {
+		type: 'file',
+		mime: 'application/xml',
+		fileid: 1,
+		root: '/files/alice',
+		isDavResource: true,
+		permissions: 1,
+		attributes: {},
+		...extra,
+	}
+}
 
 describe('downloadAllowed (the Viewer canDownload rule)', () => {
 	it('allows nodes without share information', () => {

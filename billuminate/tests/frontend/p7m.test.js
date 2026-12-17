@@ -1,11 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 import { describe, expect, it } from 'vitest'
-
-import { MAX_XML_BYTES, P7M_MIME, PROBED_MIMES, invoiceMime, sizeIsProbable } from '../../src/probe.js'
+import { invoiceMime, MAX_XML_BYTES, P7M_MIME, PROBED_MIMES, sizeIsProbable } from '../../src/probe.js'
 
 describe('P7M_MIME and PROBED_MIMES', () => {
 	it('P7M_MIME is application/pkcs7-mime and contained in PROBED_MIMES', () => {

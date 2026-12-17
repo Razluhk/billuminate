@@ -211,6 +211,15 @@ The PHP tests need PHP with `ext-dom` and run without a Nextcloud instance:
 php tests/php/run.php
 ```
 
+Static analysis (PHPStan level 9, against the Nextcloud 33 API) and lint
+(ESLint with the Nextcloud configuration):
+
+```
+bash scripts/phpstan-deps.sh
+php -d memory_limit=1G tools/phpstan/phpstan.phar analyse
+cd billuminate && npm run lint
+```
+
 The shell scripts in `scripts/` are the author's own tooling. They expect a
 Nextcloud Docker container named `nextcloud-test-app` (override with
 `CONTAINER=...`) and run the PHP tests, a deployment and a smoke test inside

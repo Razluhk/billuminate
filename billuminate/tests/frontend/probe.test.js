@@ -1,11 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { MAX_PDF_BYTES, MAX_PROBE_IDS, MAX_XML_BYTES, PROBE_LATER, PROBE_RETRY_MS, createProber, probeKey, sizeIsProbable } from '../../src/probe.js'
+import { createProber, MAX_PDF_BYTES, MAX_PROBE_IDS, MAX_XML_BYTES, PROBE_LATER, PROBE_RETRY_MS, probeKey, sizeIsProbable } from '../../src/probe.js'
 
 const node = (fileid, etag = 'e1') => ({ fileid, attributes: { etag }, mime: 'application/xml', type: 'file' })
 

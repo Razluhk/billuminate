@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
@@ -10,17 +10,15 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
 import { describe, expect, it } from 'vitest'
-
-import { IFRAME_SANDBOX, documentPath } from '../../src/InvoiceViewerComponent.js'
-import { MAX_PDF_BYTES, MAX_PROBE_IDS, MAX_XML_BYTES, PROBED_MIMES, PROBE_LATER, SHOWN_FORMATS } from '../../src/probe.js'
+import { documentPath, IFRAME_SANDBOX } from '../../src/InvoiceViewerComponent.js'
+import { MAX_PDF_BYTES, MAX_PROBE_IDS, MAX_XML_BYTES, PROBE_LATER, PROBED_MIMES, SHOWN_FORMATS } from '../../src/probe.js'
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(appRoot, path), 'utf8')
 
 const stringIn = (source, name) => source.match(new RegExp(`${name}\\s*=\\s*'([^']*)'`))?.[1] ?? null
-const listIn = (source, name) => {
+function listIn(source, name) {
 	const match = source.match(new RegExp(`${name}\\s*=\\s*\\[([^\\]]*)\\]`, 's'))
 	return match ? [...match[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : null
 }

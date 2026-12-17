@@ -1,15 +1,15 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Razluhk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/sharing/public', () => ({ isPublicShare: vi.fn(), getSharingToken: vi.fn() }))
 
-import { isPublicShare, getSharingToken } from '@nextcloud/sharing/public'
-import { endpointBase, publicShareToken } from '../../src/share.js'
+import { getSharingToken, isPublicShare } from '@nextcloud/sharing/public'
 import { documentPath } from '../../src/InvoiceViewerComponent.js'
+import { endpointBase, publicShareToken } from '../../src/share.js'
 
 describe('share', () => {
 	beforeEach(() => {
@@ -38,7 +38,9 @@ describe('share', () => {
 	})
 
 	it('publicShareToken() is null when isPublicShare throws an Error', () => {
-		isPublicShare.mockImplementation(() => { throw new Error('fail') })
+		isPublicShare.mockImplementation(() => {
+			throw new Error('fail')
+		})
 		expect(publicShareToken()).toBe(null)
 	})
 
