@@ -77,7 +77,12 @@ final class PublicDocumentController extends PublicShareController {
         if ($file === null) {
             return $this->pages->error($this->l->t('File not found.'), Http::STATUS_NOT_FOUND, $theme);
         }
-        return $this->pages->show($file, $theme, $fields === '1', self::downloadAllowed($share));
+        try {
+            $allowed = self::downloadAllowed($share, $file);
+        } catch (Throwable) {
+            return $this->pages->error($this->l->t('The file could not be read.'), Http::STATUS_NOT_FOUND, $theme);
+        }
+        return $this->pages->show($file, $theme, $fields === '1', $allowed);
     }
 
     /**
@@ -90,13 +95,19 @@ final class PublicDocumentController extends PublicShareController {
         $share = $this->share();
         $formats = [];
         if ($share !== null) {
-            $allowed = self::downloadAllowed($share);
             $list = array_slice(array_unique(array_filter(explode(',', $ids), static fn (string $id): bool => DocumentPages::validId($id))), 0, DocumentController::MAX_PROBE_IDS);
             foreach ($list as $id) {
                 $file = $this->resolve($share, $id);
-                if ($file !== null) {
-                    $formats[$id] = $this->pages->probe($file, $allowed);
+                if ($file === null) {
+                    continue;
                 }
+                try {
+                    $allowed = self::downloadAllowed($share, $file);
+                } catch (Throwable) {
+                    $formats[$id] = DocumentPages::PROBE_LATER;
+                    continue;
+                }
+                $formats[$id] = $this->pages->probe($file, $allowed);
             }
         }
         return new JSONResponse(['formats' => (object)$formats]);
@@ -120,13 +131,16 @@ final class PublicDocumentController extends PublicShareController {
 
     /**
      * A share link with "hide download" (in older versions) or without the
-     * "download" permission is view only. The page shows every field of the
-     * invoice as text that can be copied, so it would hand out exactly what
-     * the sharer withheld.
+     * "download" permission is view only, and so is a file below it that
+     * reaches the sharer through a view-only share of someone else
+     * (DocumentPages::sharesAllowDownload()). The page shows every field of
+     * the invoice as text that can be copied, so it would hand out exactly
+     * what was withheld.
      */
-    private static function downloadAllowed(IShare $share): bool {
+    private static function downloadAllowed(IShare $share, File $file): bool {
         return !$share->getHideDownload()
-            && $share->getAttributes()?->getAttribute('permissions', 'download') !== false;
+            && $share->getAttributes()?->getAttribute('permissions', 'download') !== false
+            && DocumentPages::sharesAllowDownload($file);
     }
 
     /** The file behind an id, if it lies inside the shared node and is an XML or PDF. */

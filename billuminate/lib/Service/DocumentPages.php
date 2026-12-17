@@ -18,6 +18,7 @@ use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
 use OCP\Files\File;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
+use OCP\Files\Storage\ISharedStorage;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IL10N;
@@ -65,6 +66,41 @@ final class DocumentPages {
     /** The theme as asked for, or light for anything unknown. */
     public static function theme(string $theme): string {
         return HtmlRenderer::isKnownTheme($theme) ? $theme : HtmlRenderer::THEME_LIGHT;
+    }
+
+    /**
+     * The core's view-only rule (ViewOnly in files_sharing), for the file and
+     * every folder above it: a share on the way whose "download" permission
+     * was denied makes the file view only. Checking the file's own storage
+     * alone would miss a view-only share mounted inside another shared
+     * folder, for example in a folder that is then shared by link.
+     *
+     * The page shows every field of the invoice as text that can be copied,
+     * so it would hand out exactly what the sharer withheld.
+     */
+    public static function sharesAllowDownload(File $file): bool {
+        $node = $file;
+        // A path has at most a few dozen levels; the bound only guards
+        // against a storage that reports itself as its own parent.
+        for ($depth = 0; $depth < 256; $depth++) {
+            $storage = $node->getStorage();
+            if ($storage->instanceOfStorage(ISharedStorage::class)) {
+                /** @var ISharedStorage $storage */
+                if ($storage->getShare()->getAttributes()?->getAttribute('permissions', 'download') === false) {
+                    return false;
+                }
+            }
+            try {
+                $parent = $node->getParent();
+            } catch (NotFoundException) {
+                return true;
+            }
+            if ($parent->getPath() === $node->getPath() || $parent->getPath() === '/') {
+                return true;
+            }
+            $node = $parent;
+        }
+        return false;
     }
 
     /** Whether a file of this name and type can hold an invoice at all. */

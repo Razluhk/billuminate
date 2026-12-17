@@ -22,7 +22,6 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
-use OCP\Files\Storage\ISharedStorage;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -69,19 +68,9 @@ final class DocumentController extends Controller {
         return $this->pages->show($file, $theme, $fields === '1', $allowed);
     }
 
-    /**
-     * The core's own view-only rule (ViewOnly in files_sharing): a file that
-     * reaches this user through a share whose "download" permission was denied.
-     * The page shows every field of the invoice as text that can be copied, so
-     * it would hand out exactly what the sharer withheld.
-     */
+    /** See DocumentPages::sharesAllowDownload(). */
     private function downloadAllowed(File $file): bool {
-        $storage = $file->getStorage();
-        if (!$storage->instanceOfStorage(ISharedStorage::class)) {
-            return true;
-        }
-        /** @var ISharedStorage $storage */
-        return $storage->getShare()->getAttributes()?->getAttribute('permissions', 'download') !== false;
+        return DocumentPages::sharesAllowDownload($file);
     }
 
     /**
