@@ -11,6 +11,7 @@ namespace OCA\Billuminate\Service;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Reader\CiiReader;
+use OCA\Billuminate\Reader\EbInterfaceReader;
 use OCA\Billuminate\Reader\FatturaPaReader;
 use OCA\Billuminate\Reader\KsefReader;
 use OCA\Billuminate\Reader\UblReader;
@@ -50,6 +51,7 @@ final class InvoiceReader {
             Detector::UBL_CREDITNOTE => new UblReader(true),
             Detector::CII => new CiiReader(),
             Detector::KSEF => new KsefReader(),
+            Detector::EBINTERFACE => new EbInterfaceReader(),
             Detector::ZUGFERD1 => throw new ReaderException(ReaderException::OLD_FORMAT),
             default => throw new ReaderException(ReaderException::NOT_INVOICE),
         };

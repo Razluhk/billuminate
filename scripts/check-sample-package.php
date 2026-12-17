@@ -39,7 +39,7 @@ foreach ($it as $f) {
     $p = $f->getPathname();
     // KSeF invoices are XML only; the PDF in that folder describes the examples.
     $isKsef = preg_match('#/przyklady/#i', $p) === 1;
-    if (preg_match('#/(Beispiele|Exemples|Examples|przyklady)/#i', $p) === 1 && !str_contains($p, '/attachments/') && preg_match($isKsef ? '/\.xml$/i' : '/\.(xml|pdf)$/i', $p)) {
+    if (preg_match('#/(Beispiele|Exemples|Examples|przyklady|samples|ebinterface)/#i', $p) === 1 && !str_contains($p, '/attachments/') && preg_match($isKsef ? '/\.xml$/i' : '/\.(xml|pdf)$/i', $p)) {
         $files[] = $p;
     }
 }

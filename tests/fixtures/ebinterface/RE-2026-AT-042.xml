@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented sample invoice for the tests of Billuminate (ebInterface 6.1). All names, numbers and accounts are made up; the IBAN is the documentation example of the Austrian banks. -->
+<Invoice xmlns="http://www.ebinterface.at/schema/6p1/" GeneratingSystem="Billuminate test" DocumentType="Invoice" InvoiceCurrency="EUR" DocumentTitle="Rechnung Wartung Dezember" Language="de">
+	<InvoiceNumber>AT-2026-042</InvoiceNumber>
+	<InvoiceDate>2026-12-10</InvoiceDate>
+	<Delivery>
+		<Date>2026-12-08</Date>
+	</Delivery>
+	<Biller>
+		<VATIdentificationNumber>ATU99999999</VATIdentificationNumber>
+		<FurtherIdentification IdentificationType="FN">123456a</FurtherIdentification>
+		<Address>
+			<Name>Musterbau Wartung GmbH</Name>
+			<Street>Beispielgasse 7</Street>
+			<Town>Wien</Town>
+			<ZIP>1010</ZIP>
+			<Country CountryCode="AT">Österreich</Country>
+			<Phone>+43 1 0000000</Phone>
+			<Email>rechnung@musterbau.example</Email>
+		</Address>
+		<Contact>
+			<Salutation>Frau</Salutation>
+			<Name>Erika Beispiel</Name>
+		</Contact>
+		<InvoiceRecipientsBillerID>L-4711</InvoiceRecipientsBillerID>
+	</Biller>
+	<InvoiceRecipient>
+		<VATIdentificationNumber>ATU88888888</VATIdentificationNumber>
+		<OrderReference>
+			<OrderID>B-2026-77</OrderID>
+		</OrderReference>
+		<Address>
+			<Name>Beispiel Handels GmbH</Name>
+			<Street>Testplatz 3</Street>
+			<Town>Graz</Town>
+			<ZIP>8010</ZIP>
+			<Country CountryCode="AT">Österreich</Country>
+		</Address>
+		<BillersInvoiceRecipientID>K-0815</BillersInvoiceRecipientID>
+	</InvoiceRecipient>
+	<Details>
+		<HeaderDescription>Wartung laut Rahmenvertrag 2026</HeaderDescription>
+		<ItemList>
+			<ListLineItem>
+				<PositionNumber>1</PositionNumber>
+				<Description>Wartung Heizungsanlage</Description>
+				<ArticleNumber ArticleNumberType="BillersArticleNumber">W-100</ArticleNumber>
+				<Quantity Unit="HUR">8</Quantity>
+				<UnitPrice BaseQuantity="1">95.00</UnitPrice>
+				<TaxItem>
+					<TaxableAmount>760.00</TaxableAmount>
+					<TaxPercent TaxCategoryCode="S">20</TaxPercent>
+				</TaxItem>
+				<LineItemAmount>760.00</LineItemAmount>
+			</ListLineItem>
+			<ListLineItem>
+				<PositionNumber>2</PositionNumber>
+				<Description>Fachbuch Heiztechnik</Description>
+				<ArticleNumber ArticleNumberType="GTIN">4006381333931</ArticleNumber>
+				<Quantity Unit="C62">2</Quantity>
+				<UnitPrice BaseQuantity="1">20.00</UnitPrice>
+				<TaxItem>
+					<TaxableAmount>40.00</TaxableAmount>
+					<TaxPercent TaxCategoryCode="AA">10</TaxPercent>
+				</TaxItem>
+				<LineItemAmount>40.00</LineItemAmount>
+			</ListLineItem>
+		</ItemList>
+	</Details>
+	<ReductionAndSurchargeDetails>
+		<Reduction>
+			<BaseAmount>760.00</BaseAmount>
+			<Percentage>5</Percentage>
+			<Amount>38.00</Amount>
+			<Comment>Stammkundenrabatt</Comment>
+			<TaxItem>
+				<TaxableAmount>38.00</TaxableAmount>
+				<TaxPercent TaxCategoryCode="S">20</TaxPercent>
+			</TaxItem>
+		</Reduction>
+	</ReductionAndSurchargeDetails>
+	<Tax>
+		<TaxItem>
+			<TaxableAmount>722.00</TaxableAmount>
+			<TaxPercent TaxCategoryCode="S">20</TaxPercent>
+			<TaxAmount>144.40</TaxAmount>
+		</TaxItem>
+		<TaxItem>
+			<TaxableAmount>40.00</TaxableAmount>
+			<TaxPercent TaxCategoryCode="AA">10</TaxPercent>
+			<TaxAmount>4.00</TaxAmount>
+			<Comment>ermäßigter Steuersatz</Comment>
+		</TaxItem>
+	</Tax>
+	<TotalGrossAmount>910.40</TotalGrossAmount>
+	<PayableAmount>910.40</PayableAmount>
+	<PaymentMethod>
+		<Comment>Zahlbar per Überweisung</Comment>
+		<UniversalBankTransaction>
+			<BeneficiaryAccount>
+				<IBAN>AT611904300234573201</IBAN>
+				<BankAccountOwner>Musterbau Wartung GmbH</BankAccountOwner>
+			</BeneficiaryAccount>
+			<PaymentReference>AT-2026-042</PaymentReference>
+		</UniversalBankTransaction>
+	</PaymentMethod>
+	<PaymentConditions>
+		<DueDate>2027-01-09</DueDate>
+		<Discount>
+			<PaymentDate>2026-12-20</PaymentDate>
+			<Percentage>2</Percentage>
+		</Discount>
+	</PaymentConditions>
+</Invoice>

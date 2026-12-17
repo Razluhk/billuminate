@@ -1,0 +1,57 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+use OCA\Billuminate\Service\Detector;
+use OCA\Billuminate\Service\GiroCode;
+use OCA\Billuminate\Service\HtmlRenderer;
+use OCA\Billuminate\Service\InvoiceReader;
+use OCA\Billuminate\Service\OutputGuard;
+use OCA\Billuminate\Service\Translator;
+
+// Austrian ebInterface 6.1. The fixture is invented and valid against the
+// official schema; the variants below change one part of it each.
+$atReader = new InvoiceReader();
+$atXml = (string)file_get_contents(TESTS_ROOT . '/fixtures/ebinterface/RE-2026-AT-042.xml');
+$at = $atReader->read($atXml);
+
+check((new Detector())->detect($atXml) === Detector::EBINTERFACE && $at->format === Detector::EBINTERFACE, 'ebInterface 6.1 is recognised');
+check((new Detector())->detect(str_replace('ebinterface.at/schema/6p1/', 'ebinterface.at/schema/9p9/', $atXml)) === Detector::NONE, 'an unknown ebInterface version is not taken for 6.1');
+check($at->value('BT-1') === 'AT-2026-042' && $at->value('BT-2') === '2026-12-10' && $at->value('BT-3') === '380' && $at->value('BT-5') === 'EUR', 'number, date, type and currency');
+check($at->value('BG-4/BT-27') === 'Musterbau Wartung GmbH' && $at->value('BG-4/BT-31') === 'ATU99999999' && $at->value('BG-4/BT-30') === 'FN 123456a', 'seller with VAT number and company register number');
+check($at->value('BG-7/BT-44') === 'Beispiel Handels GmbH' && $at->value('BT-13') === 'B-2026-77' && $at->value('BG-7/BT-46') === 'K-0815', 'buyer, order number and the customer number');
+check($at->value('BT-9') === '2027-01-09' && str_contains((string)$at->value('BT-20'), 'Skonto 2 % bis 2026-12-20') && $at->value('BG-13/BT-72') === '2026-12-08', 'due date, discount and delivery date');
+
+// VAT: AA (lower rate) is a standard rate in EN 16931; totals are added up.
+$atGroups = [];
+foreach ($at->all('BG-23') as $group) {
+    $atGroups[] = $group->value('BT-118') . '/' . $group->value('BT-119') . ':' . $group->value('BT-116') . '+' . $group->value('BT-117');
+}
+check($atGroups === ['S/20:722.00+144.40', 'S/10:40.00+4.00'], 'VAT items 20 % and 10 %');
+check($at->value('BG-22/BT-109') === '762.00' && $at->value('BG-22/BT-110') === '148.40' && $at->value('BG-22/BT-112') === '910.40' && $at->value('BG-22/BT-115') === '910.40', 'totals');
+check($at->value('BG-20/BT-92') === '38.00' && $at->value('BG-20/BT-94') === '5' && $at->value('BG-20/BT-97') === 'Stammkundenrabatt', 'a document level allowance');
+
+// Lines.
+$atLines = $at->all('BG-25');
+check(count($atLines) === 2 && $atLines[0]->value('BT-129') === '8' && $atLines[0]->value('BT-130') === 'HUR' && $atLines[0]->value('BG-31/BT-155') === 'W-100', 'lines with quantity, unit and article number');
+check($atLines[1]->value('BG-31/BT-157') === '4006381333931' && $atLines[1]->value('BG-30/BT-151') === 'S' && $atLines[1]->value('BG-30/BT-152') === '10', 'GTIN and the reduced rate of a line');
+
+// Payment: SEPA transfer with IBAN; a GiroCode in euro.
+check($at->value('BG-16/BT-81') === '58' && $at->value('BG-16/BT-83') === 'AT-2026-042' && $at->value('BG-16/BG-17/BT-84') === 'AT611904300234573201', 'SEPA transfer with reference and IBAN');
+check((GiroCode::fromInvoice($at)['amount'] ?? null) === '910.40', 'GiroCode over the amount due');
+
+// Credit memo and self billing: other types, no GiroCode.
+$atCredit = $atReader->read(str_replace('DocumentType="Invoice"', 'DocumentType="CreditMemo"', $atXml));
+check($atCredit->value('BT-3') === '381' && GiroCode::fromInvoice($atCredit) === null, 'a credit memo is a credit note without GiroCode');
+check($atReader->read(str_replace('DocumentType="Invoice"', 'DocumentType="SelfBilling"', $atXml))->value('BT-3') === '389', 'self billing is 389');
+
+// The page.
+$atPage = (new HtmlRenderer(Translator::english()))->render($at, ['name' => 'RE-2026-AT-042.xml'], 'light');
+(new OutputGuard())->check($atPage);
+check(str_contains($atPage, '<title>Invoice AT-2026-042</title>') && str_contains($atPage, 'ebInterface, ebInterface 6.1'), 'the page names the invoice and the format');
+check(str_contains($atPage, 'Wartung laut Rahmenvertrag 2026') && str_contains($atPage, 'Rechnung Wartung Dezember'), 'header description and document title are notes');

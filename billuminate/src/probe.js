@@ -23,7 +23,7 @@ export const PROBED_MIMES = [...XML_MIMES, PDF_MIME, P7M_MIME]
  * them on purpose: the page then says plainly that the format is not
  * supported, instead of the file silently opening as plain XML or PDF.
  */
-export const SHOWN_FORMATS = ['ubl-invoice', 'ubl-creditnote', 'cii', 'zugferd1', 'fatturapa', 'ksef']
+export const SHOWN_FORMATS = ['ubl-invoice', 'ubl-creditnote', 'cii', 'zugferd1', 'fatturapa', 'ksef', 'ebinterface']
 
 /**
  * The server's answer for a file it could not look into right now

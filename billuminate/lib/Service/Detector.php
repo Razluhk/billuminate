@@ -28,6 +28,8 @@ final class Detector {
     public const FATTURAPA = 'fatturapa';
     /** Polish KSeF structured invoice, logical structure FA(3). */
     public const KSEF = 'ksef';
+    /** Austrian ebInterface 6.1. */
+    public const EBINTERFACE = 'ebinterface';
     public const NONE = 'none';
 
     /** namespace URI => [local name, format] */
@@ -38,6 +40,7 @@ final class Detector {
         'urn:ferd:CrossIndustryDocument:invoice:1p0' => ['CrossIndustryDocument', self::ZUGFERD1],
         'http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2' => ['FatturaElettronica', self::FATTURAPA],
         'http://crd.gov.pl/wzor/2025/06/25/13775/' => ['Faktura', self::KSEF],
+        'http://www.ebinterface.at/schema/6p1/' => ['Invoice', self::EBINTERFACE],
     ];
 
     /**
@@ -72,6 +75,6 @@ final class Detector {
 
     /** Whether the format is one the readers turn into a model. */
     public static function isReadable(string $format): bool {
-        return in_array($format, [self::UBL_INVOICE, self::UBL_CREDITNOTE, self::CII, self::FATTURAPA, self::KSEF], true);
+        return in_array($format, [self::UBL_INVOICE, self::UBL_CREDITNOTE, self::CII, self::FATTURAPA, self::KSEF, self::EBINTERFACE], true);
     }
 }
