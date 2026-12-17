@@ -7,7 +7,7 @@
 # composer/ once it exists) into the container and runs tests/php/run.php there.
 #
 # Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/billuminate/scripts/test-in-container.sh [filter]
+#   wsl -d Ubuntu -- bash /mnt/f/Programme/billuminate/scripts/station/test-in-container.sh [filter]
 #
 # The last line of the output is the verdict ("all N checks passed" or
 # "N of M check(s) failed"); read that, since exit codes that travel back
@@ -15,7 +15,7 @@
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CONTAINER="${CONTAINER:-nextcloud-test-app}"
 # Two runs at the same time need separate directories: set ERL_TEST_DIR to
 # give this run its own (used for the copy in WSL and inside the container).

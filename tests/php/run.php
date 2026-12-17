@@ -6,7 +6,7 @@
  *
  * Plain PHP test runner, no PHPUnit needed. Runs every tests/php/*Test.php
  * file in name order. Needs ext-dom, so it runs inside the Nextcloud
- * container (scripts/test-in-container.sh), not in the WSL PHP.
+ * container (scripts/station/test-in-container.sh), not in the WSL PHP.
  *
  *   php tests/php/run.php            all test files
  *   php tests/php/run.php Golden     only files whose name contains "Golden"

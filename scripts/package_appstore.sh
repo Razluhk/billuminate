@@ -42,15 +42,15 @@ fi
 # written here, so a hand edit stays in place for inspection.
 if [ -d "$ROOT/tools/vis/xsl" ]; then
     TMP=$(mktemp -d)
-    (cd "$ROOT" && ${PYTHON:-py -3.11} scripts/gen-mapping.py "$TMP" > /dev/null)
+    (cd "$ROOT" && ${PYTHON:-py -3.11} scripts/mapping/gen-mapping.py "$TMP" > /dev/null)
     if ! diff -r "$TMP" "$ROOT/$APP/lib/Reader/Mapping"; then
-        echo "ERROR: lib/Reader/Mapping differs from scripts/gen-mapping.py output (diff above)" >&2
+        echo "ERROR: lib/Reader/Mapping differs from scripts/mapping/gen-mapping.py output (diff above)" >&2
         rm -rf "$TMP"
         exit 1
     fi
     rm -rf "$TMP"
 else
-    echo "WARNING: tools/ missing, mapping tables not re-checked (scripts/fetch-sources.sh)" >&2
+    echo "WARNING: tools/ missing, mapping tables not re-checked (scripts/mapping/fetch-sources.sh)" >&2
 fi
 
 # The store refuses a listing without these. Comments are stripped before

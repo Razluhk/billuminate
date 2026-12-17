@@ -5,9 +5,9 @@
 # Download the development-time sources (not part of the app): KoSIT visualization
 # and test suite, Saxon-HE, and the Mustangproject sample PDF the tests keep.
 # Idempotent. The other sample PDFs in tests/fixtures/pdf are generated, not
-# downloaded: scripts/make-sample-pdfs.py.
+# downloaded: scripts/mapping/make-sample-pdfs.py.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 T="$ROOT/tools"; mkdir -p "$T"
 VIS_VER="2026-08-31"; XR_VER="3.0.2"
 curl -fsSL -o "$T/vis.zip" "https://github.com/itplr-kosit/xrechnung-visualization/releases/download/v$VIS_VER/xrechnung-$XR_VER-visualization-$VIS_VER.zip"

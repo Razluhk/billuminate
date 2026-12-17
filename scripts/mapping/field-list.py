@@ -7,11 +7,11 @@
 # xr:id and xr:src on every element, so this is the mapping the KoSIT
 # stylesheets implement, without reading the stylesheets.
 #
-# Usage: py -3.11 scripts/field-list.py
+# Usage: py -3.11 scripts/mapping/field-list.py
 import glob, os, re, collections
 import xml.etree.ElementTree as ET
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 XR = '{urn:ce.eu:en16931:2017:xoev-de:kosit:standard:xrechnung-1}'
 
 def norm(src):
@@ -46,7 +46,7 @@ def key(i):
     return (m.group(2) or '', 0 if m.group(1) == 'BG' else 1, int(m.group(3))) if m else ('z', 9, 0)
 
 out = ['# Felder (abgeleitet aus tests/golden, nicht von Hand ändern)', '',
-       'Erzeugt mit `py -3.11 scripts/field-list.py`. Je Feld: XR-Elementname, Elterngruppe(n), Attribute, Anzahl Golden Files mit dem Feld, Quellpfade je Syntax (Positionsprädikate entfernt).', '']
+       'Erzeugt mit `py -3.11 scripts/mapping/field-list.py`. Je Feld: XR-Elementname, Elterngruppe(n), Attribute, Anzahl Golden Files mit dem Feld, Quellpfade je Syntax (Positionsprädikate entfernt).', '']
 for fid in sorted(fields, key=key):
     f = fields[fid]
     out.append(f"## {fid} {f['name']}")

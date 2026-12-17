@@ -3,12 +3,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Second, independent oracle for the PDF reader: pypdf.
 
-scripts/pdf-oracle-compare.sh compares the app's reader with the library it
+scripts/pdf-oracle/pdf-oracle-compare.sh compares the app's reader with the library it
 replaced; that library is not always right (it keeps the line break before
 "endstream" as data). This script reads the result file of that run and checks
 the new reader's attachments against what pypdf extracts from the same file.
 
-Usage:  py -3.11 scripts/pdf-oracle-pypdf.py <result.txt> <corpus-dir>
+Usage:  py -3.11 scripts/pdf-oracle/pdf-oracle-pypdf.py <result.txt> <corpus-dir>
 
 Prints one line per file whose attachments differ from pypdf's, and the counts.
 """

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Smoke test of the billuminate app, run INSIDE the Nextcloud container by
-# scripts/smoke_teststation.sh, which copies this file and the fixtures to
+# scripts/station/smoke_teststation.sh, which copies this file and the fixtures to
 # /tmp/erl-smoke first.
 #
 # Uploads invoices and non-invoices, requests the invoice page and the probe,

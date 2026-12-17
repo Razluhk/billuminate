@@ -6,11 +6,11 @@
 # stylesheets. The PHP reader is tested field by field against these files.
 #
 # Requires: java 11+ on PATH, Python 3.11 with pypdf and lxml (set PYTHON to
-# the interpreter command, default "py -3.11"), and scripts/fetch-sources.sh
+# the interpreter command, default "py -3.11"), and scripts/mapping/fetch-sources.sh
 # run before (it fills tools/ with Saxon and the KoSIT stylesheets).
 set -euo pipefail
 PYTHON="${PYTHON:-py -3.11}"
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 T="$ROOT/tools"; F="$ROOT/tests/fixtures"; G="$ROOT/tests/golden"; mkdir -p "$G"
 SAXON="$T/saxon.jar"; XSL="$T/vis/xsl"
 ok=0; fail=0

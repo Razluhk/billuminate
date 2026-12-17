@@ -6,7 +6,7 @@
  *
  * Development-time comparison of the app's PDF reader with the library it
  * replaced (smalot/pdfparser 2.12.5, wrapped exactly as the app used it).
- * Run by scripts/pdf-oracle-compare.sh inside the Nextcloud test container,
+ * Run by scripts/pdf-oracle/pdf-oracle-compare.sh inside the Nextcloud test container,
  * one PDF per process so that a fatal error in the library cannot hide the
  * result for the other files.
  *
@@ -116,5 +116,5 @@ if ($old['state'] === 'ok' && $new['state'] === 'ok') {
 } else {
     $status = 'NEW-REFUSED';
 }
-// The last column lists the new reader's attachments, for scripts/pdf-oracle-pypdf.py.
+// The last column lists the new reader's attachments, for scripts/pdf-oracle/pdf-oracle-pypdf.py.
 echo $status, "\t", $name, "\t", $detail, "\t", json_encode($new['files']), "\n";

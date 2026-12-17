@@ -24,7 +24,7 @@ Needs: drafthorse, pypdf, reportlab, pikepdf, lxml (central Python 3.11:
 `py -3.11 -m pip install drafthorse pypdf reportlab pikepdf lxml`).
 
 The generated PDFs and the XML extracted from them (tests/fixtures/cii/pdf_*.xml)
-and its golden files belong together: after regenerating run scripts/make-golden.sh.
+and its golden files belong together: after regenerating run scripts/mapping/make-golden.sh.
 The documents are checked against the Factur-X EN 16931 schema while they are
 serialised (drafthorse does that); the KoSIT validator is not part of this
 repository, so no business-rule validation happens here.
@@ -54,7 +54,7 @@ from drafthorse.models.references import AdditionalReferencedDocument
 from drafthorse.models.tradelines import LineItem, TradeAllowanceCharge as LineAllowanceCharge
 from drafthorse.pdf import attach_xml
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "tests" / "fixtures" / "pdf"
 
 GUIDELINE_EN16931 = "urn:cen.eu:en16931:2017"

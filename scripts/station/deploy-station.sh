@@ -5,7 +5,7 @@
 # Deploys the billuminate app to the local test station (:8082).
 #
 # Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/billuminate/scripts/deploy-station.sh
+#   wsl -d Ubuntu -- bash /mnt/f/Programme/billuminate/scripts/station/deploy-station.sh
 #
 # Copies the runtime parts of the app (include list, as in the store package)
 # to custom_apps, enables it, runs the upgrade when the version changed and
@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP=billuminate
 CONTAINER="${CONTAINER:-nextcloud-test-app}"
 STAGE=/tmp/erl-deploy

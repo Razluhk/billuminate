@@ -6,18 +6,18 @@
 # (the library the app used before it got its own bounded reader) into
 # tools/pdf-oracle/vendor, with Composer run inside the Nextcloud test
 # container (neither Windows nor WSL have a PHP with the needed extensions).
-# The library is never part of the app; scripts/pdf-oracle-compare.sh runs it
+# The library is never part of the app; scripts/pdf-oracle/pdf-oracle-compare.sh runs it
 # next to the app's reader over the corpus in tools/pdf-corpus.
 #
 # Usage:
-#   wsl -d Ubuntu -- bash scripts/pdf-oracle-setup.sh
+#   wsl -d Ubuntu -- bash scripts/pdf-oracle/pdf-oracle-setup.sh
 #
 # The directory tools/pdf-oracle/old/ holds the app's former PdfExtractor
 # (renamed namespace) and is kept as it is; this script only fills vendor/.
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ORACLE="$ROOT/tools/pdf-oracle"
 CONTAINER="${CONTAINER:-nextcloud-test-app}"
 # Own directories, so that this does not collide with scripts/composer-in-container.sh

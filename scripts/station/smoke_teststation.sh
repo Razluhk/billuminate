@@ -6,20 +6,20 @@
 # the fixtures it needs into the container and runs it there.
 #
 # Usage (from Windows; never run two smokes at the same time):
-#   wsl -d Ubuntu -- bash scripts/smoke_teststation.sh   (from the repository root)
+#   wsl -d Ubuntu -- bash scripts/station/smoke_teststation.sh   (from the repository root)
 #
 # The last line is the verdict ("smoke: all checks passed"); read that, exit
 # codes that travel back through wsl.exe are not reliable.
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CONTAINER="${CONTAINER:-nextcloud-test-app}"
 STAGE=/tmp/erl-smoke
 
 rm -rf "$STAGE"
 mkdir -p "$STAGE/fixtures"
-cp "$ROOT/scripts/smoke-inner.sh" "$STAGE/smoke-inner.sh"
+cp "$ROOT/scripts/station/smoke-inner.sh" "$STAGE/smoke-inner.sh"
 cp "$ROOT/tests/fixtures/ubl/01.01a-INVOICE_ubl.xml" \
    "$ROOT/tests/fixtures/ubl/maxRechnung_creditnote.xml" \
    "$ROOT/tests/fixtures/cii/01.01a-INVOICE_uncefact.xml" \
