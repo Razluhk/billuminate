@@ -218,7 +218,7 @@ check(Format::forLanguage('de_DE')->date('2026-10-06') === '06.10.2026', 'de_DE 
 check(Format::forLanguage('sv')->amount('1234.5') === '1,234.50' && Format::forLanguage('sv')->date('2026-10-06') === '2026-10-06', 'a language without its own style is formatted the English way');
 
 // The French and Dutch pages: translated labels, their formats, their lang attribute.
-foreach (['fr' => ['<html lang="fr"', 'Montant à payer', '336,90 EUR', '04/04/2016'], 'nl' => ['<html lang="nl"', 'Te betalen bedrag', '336,90 EUR', '04-04-2016'], 'es' => ['<html lang="es"', 'Importe a pagar', '336,90 EUR', '04/04/2016'], 'it' => ['<html lang="it"', 'Importo da pagare', '336,90 EUR', '04/04/2016']] as $language => $needles) {
+foreach (['fr' => ['<html lang="fr"', 'Montant à payer', '336,90 EUR', '04/04/2016'], 'nl' => ['<html lang="nl"', 'Te betalen bedrag', '336,90 EUR', '04-04-2016'], 'es' => ['<html lang="es"', 'Importe a pagar', '336,90 EUR', '04/04/2016'], 'it' => ['<html lang="it"', 'Importo da pagare', '336,90 EUR', '04/04/2016'], 'pl' => ['<html lang="pl"', 'Kwota do zapłaty', '336,90 EUR', '04.04.2016']] as $language => $needles) {
     $page = (new HtmlRenderer(Translator::fromJsonFile(APP_ROOT . "/l10n/{$language}.json", $language)))
         ->render($reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml')), ['name' => 'x.xml'], 'light');
     $guard->check($page);

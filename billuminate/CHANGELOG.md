@@ -11,6 +11,8 @@ All notable changes to this app are documented here. The format follows
   2026) are read and shown like the other formats. Polish fields without an
   EN 16931 term are listed under their Polish names in a KSeF block. All 26
   official examples of the Polish Ministry of Finance are read.
+- Polish user interface, with Polish number and date formats, and a Polish
+  summary in the App Store.
 - The invoice view works on public share links: people without an account
   open a shared invoice the same way. The link's password, expiry and "hide
   download" setting are respected, and only files inside the shared folder

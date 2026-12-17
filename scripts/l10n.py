@@ -51,7 +51,7 @@ def source_strings():
     return unique
 
 
-LANGUAGES = ['de', 'fr', 'nl', 'es', 'it']
+LANGUAGES = ['de', 'fr', 'nl', 'es', 'it', 'pl']
 
 
 def load(language='de'):

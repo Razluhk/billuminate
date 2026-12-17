@@ -13,6 +13,7 @@
     <summary lang="fr">Lisez vos factures électroniques XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA et KSeF directement dans Nextcloud Fichiers</summary>
     <summary lang="nl">E-facturen in XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA en KSeF direct lezen in Nextcloud Bestanden</summary>
     <summary lang="es">Lea facturas electrónicas XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA y KSeF directamente en Nextcloud Archivos</summary>
+    <summary lang="pl">Odczytuj e-faktury KSeF, XRechnung, ZUGFeRD, Factur-X, Peppol i FatturaPA bezpośrednio w Plikach Nextcloud</summary>
     <summary lang="it">Legga fatture elettroniche XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA e KSeF direttamente in Nextcloud File</summary>
     <description><![CDATA[
 An e-invoice is XML, written for machines. Billuminate shows it the way people
@@ -51,7 +52,8 @@ the national formats of Italy and Poland.
   Nextcloud session. XML is read without external references, PDFs within
   fixed size limits.
 * Readable on a phone, in the light and the dark theme, in English, German,
-  French, Dutch, Spanish and Italian. Open source (AGPL), with a reproducible
+  French, Dutch, Spanish, Italian and Polish. Open source (AGPL), with a
+  reproducible
   release archive.
 
 Display only: the app does not check an invoice against the rules (for that,
@@ -100,7 +102,8 @@ und Polens.
   der keinen Zugriff auf Ihre Nextcloud-Sitzung hat. XML wird ohne externe
   Verweise gelesen, PDFs innerhalb fester Größengrenzen.
 * Lesbar am Handy, im hellen und im dunklen Design, auf Deutsch, Englisch,
-  Französisch, Niederländisch, Spanisch und Italienisch. Open Source (AGPL),
+  Französisch, Niederländisch, Spanisch, Italienisch und Polnisch. Open Source
+  (AGPL),
   mit reproduzierbarem Release-Archiv.
 
 Nur Anzeige: Die App prüft eine Rechnung nicht gegen die Regeln (dafür gibt
@@ -149,7 +152,8 @@ l'utilisent, ainsi que les formats nationaux de l'Italie et de la Pologne.
   votre session Nextcloud. Le XML est lu sans références externes, les PDF
   dans des limites de taille fixes.
 * Lisible sur téléphone, en thème clair et sombre, en français, anglais,
-  allemand, néerlandais, espagnol et italien. Open source (AGPL), avec une
+  allemand, néerlandais, espagnol, italien et polonais. Open source (AGPL),
+  avec une
   archive de publication reproductible.
 
 Affichage seul : l'application ne vérifie pas une facture selon les règles
@@ -197,7 +201,8 @@ landen die deze norm gebruiken, en de nationale formaten van Italië en Polen.
   toegang tot uw Nextcloud-sessie. XML wordt gelezen zonder externe
   verwijzingen, PDF's binnen vaste groottegrenzen.
 * Leesbaar op een telefoon, in het lichte en het donkere thema, in het
-  Nederlands, Engels, Duits, Frans, Spaans en Italiaans. Open source (AGPL),
+  Nederlands, Engels, Duits, Frans, Spaans, Italiaans en Pools. Open source
+  (AGPL),
   met een reproduceerbaar release-archief.
 
 Alleen weergave: de app controleert een factuur niet aan de regels (gebruik
@@ -245,7 +250,8 @@ utilizan, y los formatos nacionales de Italia y Polonia.
   de Nextcloud. El XML se lee sin referencias externas y los PDF dentro de
   límites de tamaño fijos.
 * Legible en el móvil, con tema claro y oscuro, en español, inglés, alemán,
-  francés, neerlandés e italiano. Código abierto (AGPL), con un archivo de
+  francés, neerlandés, italiano y polaco. Código abierto (AGPL), con un
+  archivo de
   publicación reproducible.
 
 Solo visualización: la aplicación no comprueba una factura según las reglas
@@ -293,7 +299,8 @@ nazionali di Italia e Polonia.
   alla Sua sessione Nextcloud. L'XML viene letto senza riferimenti esterni,
   i PDF entro limiti di dimensione fissi.
 * Leggibile sul telefono, con tema chiaro e scuro, in italiano, inglese,
-  tedesco, francese, olandese e spagnolo. Open source (AGPL), con un archivio
+  tedesco, francese, olandese, spagnolo e polacco. Open source (AGPL), con un
+  archivio
   di rilascio riproducibile.
 
 Solo visualizzazione: l'app non verifica una fattura secondo le regole (per

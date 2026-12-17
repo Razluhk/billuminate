@@ -11,8 +11,8 @@ Zeigt empfangene E-Rechnungen direkt in Nextcloud Dateien lesbar an: XRechnung
 und Peppol BIS (UBL 2.1 und UN/CEFACT CII D16B), hybride PDFs mit eingebetteter
 ZUGFeRD-2- bzw. Factur-X-Rechnung, die italienische FatturaPA, auch signiert
 als `.xml.p7m`, und die polnische KSeF-Rechnung (FA(3)). Nur Anzeige, keine Prüfung. Die Oberfläche
-gibt es auf Deutsch, Englisch, Französisch, Niederländisch, Spanisch und
-Italienisch.
+gibt es auf Deutsch, Englisch, Französisch, Niederländisch, Spanisch,
+Italienisch und Polnisch.
 
 ![Invoice view with the key facts at the top](docs/screenshots/invoice-light.png)
 
@@ -50,7 +50,7 @@ keep the original file.
   (`#SKONTO#TAGE=7#PROZENT=2.00#`) are shown as a readable line.
 - Usable on a phone: below 700 px the line table turns into stacked cards.
 - Light and dark theme follow Nextcloud.
-- In English, German, French, Dutch, Spanish and Italian, with the number and
+- In English, German, French, Dutch, Spanish, Italian and Polish, with the number and
   date formats of each language.
 
 ## What it does not do

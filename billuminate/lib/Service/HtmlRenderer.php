@@ -1007,7 +1007,7 @@ final class HtmlRenderer {
 
     private function page(string $title, string $body, string $theme): string {
         $primary = strtolower(substr($this->tr->language, 0, 2));
-        $lang = in_array($primary, ['de', 'fr', 'nl', 'es', 'it'], true) ? $primary : 'en';
+        $lang = in_array($primary, ['de', 'fr', 'nl', 'es', 'it', 'pl'], true) ? $primary : 'en';
         $theme = self::isKnownTheme($theme) ? $theme : self::THEME_LIGHT;
         return '<!DOCTYPE html><html lang="' . $lang . '" class="' . $theme . '"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
