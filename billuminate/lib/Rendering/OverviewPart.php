@@ -67,7 +67,7 @@ trait OverviewPart {
     }
 
     /**
-     * @param list<?string> $ids name, trading name, VAT id, tax number
+     * @param array{0: string, 1: string, 2: string, 3: ?string} $ids name, trading name, VAT id, tax number (none for the buyer)
      * @param list<string> $contactIds contact point, phone, email
      */
     private function partyCard(string $heading, ?Node $party, string $addressId, string $contactId, array $ids, array $contactIds): string {

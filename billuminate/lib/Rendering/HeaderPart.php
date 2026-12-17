@@ -101,6 +101,8 @@ trait HeaderPart {
      * A short name of the format and its version for the title line, such
      * as "XRechnung 3.0", "Factur-X EN 16931" or "KSeF FA (3)". Empty when
      * the specification identifier names nothing known.
+     *
+     * @param array{name: string, embedded?: ?string} $source
      */
     private function formatLabel(InvoiceModel $model, array $source): string {
         $spec = trim((string)$model->value('BG-2/BT-24'));
@@ -140,6 +142,9 @@ trait HeaderPart {
         return trim($family . ' ' . $profile);
     }
 
+    /**
+     * @param array{name: string, embedded?: ?string} $source
+     */
     private function notice(InvoiceModel $model, array $source): string {
         $syntax = match ($model->format) {
             Detector::UBL_INVOICE => 'UBL Invoice',

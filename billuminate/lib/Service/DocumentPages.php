@@ -115,6 +115,8 @@ final class DocumentPages {
      *
      * @param bool $downloadAllowed false for a file shared without the right
      *        to download it: the page would hand out exactly what was withheld
+     *
+     * @return DataDisplayResponse<Http::STATUS_*, array{Content-Type: string}>
      */
     public function show(File $file, string $theme, bool $showIds, bool $downloadAllowed): DataDisplayResponse {
         // The header says how far off the due date is, so the page depends
@@ -173,7 +175,11 @@ final class DocumentPages {
         return $this->page($html, Http::STATUS_OK, $etag);
     }
 
-    /** An error page with the sandbox headers. */
+    /**
+     * An error page with the sandbox headers.
+     *
+     * @return DataDisplayResponse<Http::STATUS_*, array{Content-Type: string}>
+     */
     public function error(string $message, int $status, string $theme): DataDisplayResponse {
         $renderer = new HtmlRenderer($this->translator());
         return $this->page($renderer->renderError($this->l->t('E-invoice'), $message, self::theme($theme)), $status);
@@ -233,6 +239,9 @@ final class DocumentPages {
         $asError ? $this->logger->error($message, $context) : $this->logger->info($message, $context);
     }
 
+    /**
+     * @return DataDisplayResponse<Http::STATUS_*, array{Content-Type: string}>
+     */
     private function refusal(HtmlRenderer $renderer, string $reason, string $theme): DataDisplayResponse {
         // A refusal is a regular answer of this page, not a failed request:
         // 200, with the reason in a header for scripts and the smoke test.
@@ -272,7 +281,11 @@ final class DocumentPages {
         );
     }
 
+    /**
+     * @return DataDisplayResponse<Http::STATUS_*, array{Content-Type: string}>
+     */
     private function page(string $body, int $statusCode, ?string $etag = null): DataDisplayResponse {
+        // @phpstan-ignore argument.type (OCP types the status as a list of every HTTP code; ours are Http::STATUS_* constants)
         $response = new DataDisplayResponse($body, $statusCode, ['Content-Type' => 'text/html; charset=utf-8']);
         // The exact EmptyContentSecurityPolicy makes CSPMiddleware leave the
         // response alone; the explicit header then wins in Response::getHeaders().

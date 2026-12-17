@@ -121,6 +121,7 @@ final class HtmlRenderer {
      * Header and main part of one invoice.
      *
      * @return array{0: string, 1: string} title, HTML
+     * @param array{name: string, embedded?: ?string} $source
      */
     private function invoice(InvoiceModel $model, array $source, int $position, int $count): array {
         $this->currency = (string)$model->value('BT-5');

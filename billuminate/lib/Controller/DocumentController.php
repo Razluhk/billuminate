@@ -51,6 +51,9 @@ final class DocumentController extends Controller {
         parent::__construct($appName, $request);
     }
 
+    /**
+     * @return DataDisplayResponse<Http::STATUS_*, array{Content-Type: string}>
+     */
     #[NoAdminRequired]
     #[NoCSRFRequired]
     public function show(string $fileId, string $theme = '', string $fields = ''): DataDisplayResponse {
@@ -80,6 +83,8 @@ final class DocumentController extends Controller {
      *
      * The limit is far above what the file list asks for (one request at a
      * time, up to 100 files each); it only stops a client that loops.
+     *
+     * @return JSONResponse<Http::STATUS_OK, array{formats: \stdClass}, array{}>
      */
     #[NoAdminRequired]
     #[UserRateLimit(limit: 120, period: 60)]
@@ -123,6 +128,7 @@ final class DocumentController extends Controller {
      *
      * @param ?Folder $folder the user's folder, null when nobody is logged in
      * @param mixed $error set to [message, status] when null is returned
+     * @param-out array{0: string, 1: int} $error
      */
     private function resolve(string $fileId, ?Folder $folder, mixed &$error): ?File {
         if (!DocumentPages::validId($fileId)) {

@@ -1,0 +1,14 @@
+# Static analysis of the app code. The Nextcloud public API (OCP, branch
+# stable33, the oldest supported Nextcloud) and the PSR interfaces it uses
+# are only scanned, not analysed; scripts/phpstan-deps.sh fetches them.
+parameters:
+    level: 9
+    phpVersion: 80200
+    paths:
+        - billuminate/lib
+    scanFiles:
+        - tests/phpstan/stubs.php
+    scanDirectories:
+        - tools/phpstan/ocp-stable33
+        - tools/phpstan/psr
+    tmpDir: tools/phpstan/cache

@@ -86,7 +86,7 @@ trait LinesPart {
         $base = $price?->value('BT-149');
         // A base quantity of one says nothing, however it is written ("1", "1.0000").
         if ($base !== null && $base !== '' && preg_match('/^\s*\+?0*1(?:\.0*)?\s*$/D', $base) !== 1) {
-            $unitPrice .= ' / ' . $this->format->number($base) . ' ' . $this->unit((string)$price?->value('BT-150'), $base);
+            $unitPrice .= ' / ' . $this->format->number($base) . ' ' . $this->unit((string)$price->value('BT-150'), $base);
         }
 
         $details = $this->lineDetails($line, $item, $price, $sub);

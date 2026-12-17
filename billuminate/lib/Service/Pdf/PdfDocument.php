@@ -186,10 +186,14 @@ final class PdfDocument {
         return $value instanceof PdfStream ? $value : null;
     }
 
-    /** The array a value resolves to, or null. @return ?list<mixed> */
+    /**
+     * The array a value resolves to, or null.
+     *
+     * @return ?list<mixed>
+     */
     public function list(mixed $value): ?array {
         $value = $this->resolve($value);
-        return is_array($value) ? $value : null;
+        return is_array($value) && array_is_list($value) ? $value : null;
     }
 
     public function int(mixed $value): ?int {
@@ -240,8 +244,8 @@ final class PdfDocument {
         $parmValue = $this->resolve($stream->dict->get('DecodeParms'));
         $parmList = $parmValue instanceof PdfDict ? [$parmValue] : (is_array($parmValue) ? $parmValue : []);
         $params = [];
-        foreach ($filters as $i => $_) {
-            $params[$i] = $this->predictorParams($this->dict($parmList[$i] ?? null));
+        foreach (array_keys($filters) as $i) {
+            $params[] = $this->predictorParams($this->dict($parmList[$i] ?? null));
         }
         return $this->filters->decode($this->pdf, $off, $len, $filters, $params, $limit, $truncate);
     }

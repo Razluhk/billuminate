@@ -24,11 +24,9 @@ trait XmlHelpers {
     private \DOMXPath $xpath;
 
     private function path(string $path): string {
-        if (self::PREFIX === '') {
-            return $path;
-        }
+        $prefix = self::PREFIX;
         return implode('/', array_map(
-            static fn (string $step): string => ($step === '' || $step === '.' || $step === '..' || str_contains($step, ':')) ? $step : self::PREFIX . ':' . $step,
+            static fn (string $step): string => ($prefix === '' || $step === '' || $step === '.' || $step === '..' || str_contains($step, ':')) ? $step : $prefix . ':' . $step,
             explode('/', $path),
         ));
     }
@@ -37,7 +35,8 @@ trait XmlHelpers {
         if ($context === null) {
             return null;
         }
-        $node = $this->xpath->query($this->path($path), $context)?->item(0);
+        $nodes = $this->xpath->query($this->path($path), $context);
+        $node = $nodes === false ? null : $nodes->item(0);
         return $node instanceof \DOMElement ? $node : null;
     }
 

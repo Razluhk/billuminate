@@ -160,7 +160,8 @@ final class InvoiceSource {
         $bytes = '';
         $checked = !$pdfHeader;
         while (strlen($bytes) < $want) {
-            $chunk = fread($stream, min(self::PDF_CHUNK_BYTES, $want - strlen($bytes)));
+            // At least one byte: the loop runs only while bytes are missing.
+            $chunk = fread($stream, max(1, min(self::PDF_CHUNK_BYTES, $want - strlen($bytes))));
             if ($chunk === false || $chunk === '') {
                 break;
             }

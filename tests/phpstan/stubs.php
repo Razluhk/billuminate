@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+// Events of the Files and Viewer apps, which are not part of OCP. Only read
+// by PHPStan (phpstan.neon, scanFiles); never loaded by the app.
+
+namespace OCA\Files\Event {
+    class LoadAdditionalScriptsEvent extends \OCP\EventDispatcher\Event {
+    }
+}
+
+namespace OCA\Viewer\Event {
+    class LoadViewer extends \OCP\EventDispatcher\Event {
+    }
+}

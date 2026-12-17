@@ -65,6 +65,9 @@ final class FatturaPaReader {
     public function readAll(\DOMDocument $doc): array {
         $this->xpath = new \DOMXPath($doc);
         $root = $doc->documentElement;
+        if ($root === null) {
+            return [];
+        }
         $header = $this->first('FatturaElettronicaHeader', $root);
         $bodies = $this->all('FatturaElettronicaBody', $root);
         if (count($bodies) > self::MAX_BODIES) {

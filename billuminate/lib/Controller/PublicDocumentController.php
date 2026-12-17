@@ -19,7 +19,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\PublicShareController;
 use OCP\Constants;
 use OCP\Files\File;
-use OCP\Files\Folder;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\ISession;
@@ -68,6 +67,9 @@ final class PublicDocumentController extends PublicShareController {
         return $this->share()?->getPassword() !== null;
     }
 
+    /**
+     * @return DataDisplayResponse<Http::STATUS_*, array{Content-Type: string}>
+     */
     #[PublicPage]
     #[NoCSRFRequired]
     #[AnonRateLimit(limit: 60, period: 60)]
@@ -88,6 +90,8 @@ final class PublicDocumentController extends PublicShareController {
     /**
      * Same answer as DocumentController::probe(), for files of this share.
      * The request token of the share page is required (no NoCSRFRequired).
+     *
+     * @return JSONResponse<Http::STATUS_OK, array{formats: \stdClass}, array{}>
      */
     #[PublicPage]
     #[AnonRateLimit(limit: 120, period: 60)]
@@ -152,13 +156,12 @@ final class PublicDocumentController extends PublicShareController {
             $node = $share->getNode();
             if ($node instanceof File) {
                 $file = $node->getId() === (int)$fileId ? $node : null;
-            } elseif ($node instanceof Folder) {
-                // Searching below the shared folder is what keeps the lookup
-                // inside the share: an id from elsewhere is not found here.
+            } else {
+                // A share is a file or a folder (IShare::getNode). Searching
+                // below the shared folder is what keeps the lookup inside the
+                // share: an id from elsewhere is not found here.
                 $found = $node->getFirstNodeById((int)$fileId);
                 $file = $found instanceof File ? $found : null;
-            } else {
-                $file = null;
             }
         } catch (Throwable) {
             return null;

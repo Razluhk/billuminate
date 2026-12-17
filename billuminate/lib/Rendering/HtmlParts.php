@@ -49,6 +49,9 @@ trait HtmlParts {
         return '<h3>' . $this->e($text) . $this->bt($ids) . '</h3>';
     }
 
+    /**
+     * @param list<string> $params
+     */
     private function t(string $text, array $params = []): string {
         return $this->tr->t($text, $params);
     }
@@ -57,7 +60,11 @@ trait HtmlParts {
         return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
     }
 
-    /** "S (Standard rate)" when the code is known, the bare code otherwise. */
+    /**
+     * "S (Standard rate)" when the code is known, the bare code otherwise.
+     *
+     * @param array<array-key, string> $names
+     */
     private function code(string $code, array $names): string {
         if ($code === '') {
             return '';

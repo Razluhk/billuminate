@@ -29,6 +29,9 @@ final class CiiReader extends XrMapper {
         parent::__construct(CiiMap::NAMESPACES, CiiMap::ROOT, CiiMap::TEMPLATES);
     }
 
+    /**
+     * @return list<Node>
+     */
     protected function manual(string $key, \DOMNode $context): array {
         return match ($key) {
             'root:BT-7' => $this->taxPointDate($context),

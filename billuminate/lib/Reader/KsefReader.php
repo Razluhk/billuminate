@@ -219,7 +219,11 @@ final class KsefReader {
         return $out;
     }
 
-    /** A factor (Podmiot3 with Rola 1) is paid instead of the seller. */
+    /**
+     * A factor (Podmiot3 with Rola 1) is paid instead of the seller.
+     *
+     * @return list<Node>
+     */
     private function payee(?\DOMElement $root): array {
         foreach ($this->all('Podmiot3', $root) as $third) {
             if ($this->text('Rola', $third) !== '1') {

@@ -38,7 +38,7 @@ final class Translator {
      */
     public static function fromJsonFile(string $path, string $language): self {
         $data = json_decode((string)file_get_contents($path), true);
-        $map = is_array($data['translations'] ?? null) ? $data['translations'] : [];
+        $map = is_array($data) && is_array($data['translations'] ?? null) ? $data['translations'] : [];
         return new self(
             static fn (string $text, array $params): string => vsprintf(
                 is_string($map[$text] ?? null) ? $map[$text] : $text,

@@ -96,7 +96,7 @@ final class Pkcs7 {
      * The bytes of an OCTET STRING, primitive (0x04) or constructed (0x24)
      * from chunks.
      *
-     * @param array{tag: int, start: int, length: ?int, end: int} $node
+     * @param array{tag: int, start: int, length: ?int, end: int, contentEnd: int} $node
      */
     private function octets(array $node, int $depth, int $maxBytes): string {
         if ($node['tag'] === 0x04) {
@@ -118,9 +118,9 @@ final class Pkcs7 {
 
     /**
      * The element at an offset: tag, start of its content, length (null when
-     * indefinite) and the offset after it.
+     * indefinite), the offset after it and the end of its content.
      *
-     * @return array{tag: int, start: int, length: ?int, end: int}
+     * @return array{tag: int, start: int, length: ?int, end: int, contentEnd: int}
      */
     private function element(int $offset, int $depth): array {
         if ($depth > self::MAX_DEPTH || ++$this->elements > self::MAX_ELEMENTS) {

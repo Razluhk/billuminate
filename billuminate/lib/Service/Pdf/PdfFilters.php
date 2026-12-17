@@ -309,10 +309,6 @@ final class PdfFilters {
         return $out;
     }
 
-    private static function asciiWhitespace(): string {
-        return "\0\t\n\f\r ";
-    }
-
     private function runLength(string $src, int $off, int $len, int $limit): string {
         if ($len > self::MAX_TEXT_FILTER_INPUT_BYTES) {
             throw new ReaderException(ReaderException::TOO_LARGE, 'RunLength stream is too large');

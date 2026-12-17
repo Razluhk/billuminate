@@ -349,6 +349,9 @@ final class FacturaeReader {
             || $this->text('InvoiceHeader/InvoiceDocumentType', $invoice) === 'AF';
     }
 
+    /**
+     * @return list<Node>
+     */
     private function national(?\DOMElement $root, \DOMElement $invoice, ?\DOMElement $issue, ?string $kind, ?string $class): array {
         $rows = [
             ['InvoiceDocumentType', $kind],

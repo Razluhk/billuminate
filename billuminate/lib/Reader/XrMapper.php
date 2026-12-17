@@ -11,6 +11,7 @@ namespace OCA\Billuminate\Reader;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Service\ReaderException;
 
 /**
  * Walks a syntax document along a generated mapping table (lib/Reader/Mapping)
@@ -22,14 +23,16 @@ use OCA\Billuminate\Model\Node;
  * value rule (text, identifier, date, ...). Where several entries share a
  * mode, the entry whose match pattern contains the node wins. Instructions
  * marked "manual" are implemented by the concrete reader.
+ *
+ * @phpstan-type Entry array{match: ?string, inline: string}|array{match: ?string, id: string, name: string, children?: list<array{0: string, 1: string}>, call?: string, param?: string}
  */
 abstract class XrMapper {
     protected \DOMXPath $xpath;
 
-    /** @var array<string, array<string, true>> match pattern => set of node paths */
+    /** @var array<string, array<int, \DOMNode>> match pattern => the matching nodes by object id */
     private array $matchCache = [];
 
-    /** @var array<string, list<array<string, mixed>>> */
+    /** @var array<string, list<Entry>> */
     private array $templates;
 
     /** @var list<array{0: string, 1: string}> */
@@ -41,7 +44,7 @@ abstract class XrMapper {
     /**
      * @param array<string, string> $namespaces
      * @param list<array{0: string, 1: string}> $root
-     * @param array<string, list<array<string, mixed>>> $templates
+     * @param array<string, list<Entry>> $templates
      */
     protected function __construct(array $namespaces, array $root, array $templates) {
         $this->root = $root;
@@ -49,7 +52,11 @@ abstract class XrMapper {
         $this->namespaces = $namespaces;
     }
 
-    /** Handles one "manual" instruction; returns the nodes it produces. */
+    /**
+     * Handles one "manual" instruction; returns the nodes it produces.
+     *
+     * @return list<Node>
+     */
     abstract protected function manual(string $key, \DOMNode $context): array;
 
     public function read(\DOMDocument $doc, string $format): InvoiceModel {
@@ -58,7 +65,11 @@ abstract class XrMapper {
             $this->xpath->registerNamespace($prefix, $uri);
         }
         $this->matchCache = [];
-        $children = $this->run($this->root, $doc->documentElement);
+        $root = $doc->documentElement;
+        if ($root === null) {
+            throw new ReaderException(ReaderException::MALFORMED, 'document without root element');
+        }
+        $children = $this->run($this->root, $root);
         return new InvoiceModel($format, new Node('invoice', 'invoice', null, [], $children));
     }
 
@@ -94,11 +105,14 @@ abstract class XrMapper {
             $children = $this->run($entry['children'], $node);
             return $children === [] ? [] : [new Node($entry['id'], $entry['name'], null, [], $children)];
         }
+        if (!isset($entry['call'])) {
+            throw new \LogicException("mapping entry {$entry['id']} has neither children nor a value rule");
+        }
         [$value, $attrs] = $this->value($entry['call'], $node, $entry['param'] ?? null);
         return [new Node($entry['id'], $entry['name'], $value, $attrs)];
     }
 
-    /** @return array<string, mixed>|null the entry of $mode whose match pattern contains $node */
+    /** @return Entry|null the entry of $mode whose match pattern contains $node */
     private function pick(string $mode, \DOMNode $node): ?array {
         foreach ($this->templates[$mode] ?? [] as $entry) {
             if ($entry['match'] === null || $this->matches($entry['match'], $node)) {
@@ -120,7 +134,9 @@ abstract class XrMapper {
             // made reading an invoice quadratic in its number of lines.
             $set = [];
             foreach ($this->xpath->query($expr) ?: [] as $hit) {
-                $set[spl_object_id($hit)] = $hit;
+                if ($hit instanceof \DOMNode) {
+                    $set[spl_object_id($hit)] = $hit;
+                }
             }
             $this->matchCache[$pattern] = $set;
         }
@@ -133,7 +149,9 @@ abstract class XrMapper {
         if ($result === false) {
             throw new \LogicException("invalid XPath in mapping: {$expr}");
         }
-        return iterator_to_array($result, false);
+        // The mappings select elements, attributes and text; a namespace
+        // node (namespace::*) is no DOMNode and never part of the model.
+        return array_values(array_filter(iterator_to_array($result, false), static fn ($n): bool => $n instanceof \DOMNode));
     }
 
     /**
@@ -163,9 +181,12 @@ abstract class XrMapper {
             case 'identifier-with-scheme':
                 if ($node->hasAttribute('schemeID')) {
                     $fromParam = $param !== null ? ($this->select($param, $node)[0] ?? null) : null;
-                    $attrs['scheme_identifier'] = $fromParam !== null
+                    $scheme = $fromParam !== null
                         ? $fromParam->textContent
                         : self::firstAttr($node, ['listID', 'schemeID']);
+                    if ($scheme !== null) {
+                        $attrs['scheme_identifier'] = $scheme;
+                    }
                 }
                 return [$text, $attrs];
             case 'binary_object':
@@ -217,7 +238,13 @@ abstract class XrMapper {
         return 'ILLEGAL DATE FORMAT of "' . $raw . '".';
     }
 
-    /** Removes duplicates (same source node) and keeps document order of first appearance. */
+    /**
+     * Removes duplicates (same source node) and keeps document order of first appearance.
+     *
+     * @template T of object
+     * @param list<T> $nodes
+     * @return list<T>
+     */
     protected static function unique(array $nodes): array {
         $seen = [];
         $out = [];

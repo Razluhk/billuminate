@@ -30,6 +30,9 @@ final class UblReader extends XrMapper {
         }
     }
 
+    /**
+     * @return list<Node>
+     */
     protected function manual(string $key, \DOMNode $context): array {
         return match ($key) {
             'root:BG-1' => $this->notes($context),

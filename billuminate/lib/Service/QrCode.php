@@ -81,6 +81,7 @@ final class QrCode {
         self::placeData($modules, $isFunction, self::codewords($data, $version), $size);
 
         if ($mask === null) {
+            $mask = 0;
             $best = PHP_INT_MAX;
             for ($m = 0; $m < 8; $m++) {
                 $trial = $modules;
@@ -140,7 +141,8 @@ final class QrCode {
         for ($pad = 0; strlen($bits) < $capacity; $pad ^= 1) {
             $bits .= $pad === 0 ? '11101100' : '00010001';
         }
-        $bytes = array_map('bindec', str_split($bits, 8));
+        // Eight bits each: bindec() gives an int for every one of them.
+        $bytes = array_map(static fn (string $byte): int => (int)bindec($byte), str_split($bits, 8));
 
         [$ecLength, $groups] = self::BLOCKS[$version];
         $divisor = self::divisor($ecLength);
@@ -187,7 +189,7 @@ final class QrCode {
      * Coefficients of the generator polynomial of the given degree, highest
      * first and without the leading 1.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     private static function divisor(int $degree): array {
         $result = array_fill(0, $degree, 0);
@@ -209,8 +211,8 @@ final class QrCode {
      * The error correction codewords of one block.
      *
      * @param list<int> $data
-     * @param list<int> $divisor
-     * @return list<int>
+     * @param array<int, int> $divisor
+     * @return array<int, int>
      */
     private static function remainder(array $data, array $divisor): array {
         $result = array_fill(0, count($divisor), 0);
@@ -228,7 +230,7 @@ final class QrCode {
      * Finder, timing and alignment patterns, version information, and the
      * reserved format areas.
      *
-     * @return array{0: list<list<bool>>, 1: list<list<bool>>} modules, and
+     * @return array{0: array<int, array<int, bool>>, 1: array<int, array<int, bool>>} modules, and
      *         which of them belong to a function pattern
      */
     private static function functionPatterns(int $version, int $size): array {
@@ -294,8 +296,8 @@ final class QrCode {
      * Format information (level M and the mask) in both copies, and the dark
      * module next to the lower one.
      *
-     * @param list<list<bool>> $modules
-     * @param list<list<bool>> $isFunction
+     * @param array<int, array<int, bool>> $modules
+     * @param array<int, array<int, bool>> $isFunction
      */
     private static function drawFormat(array &$modules, array &$isFunction, int $mask, int $size): void {
         $data = $mask; // the level bits of M are 00
@@ -332,8 +334,8 @@ final class QrCode {
      * The codeword bits in the zigzag order: column pairs from the right,
      * up and down in turn, column 6 left out. Modules left over stay light.
      *
-     * @param list<list<bool>> $modules
-     * @param list<list<bool>> $isFunction
+     * @param array<int, array<int, bool>> $modules
+     * @param array<int, array<int, bool>> $isFunction
      * @param list<int> $codewords
      */
     private static function placeData(array &$modules, array $isFunction, array $codewords, int $size): void {
@@ -358,8 +360,8 @@ final class QrCode {
     }
 
     /**
-     * @param list<list<bool>> $modules
-     * @param list<list<bool>> $isFunction
+     * @param array<int, array<int, bool>> $modules
+     * @param array<int, array<int, bool>> $isFunction
      */
     private static function applyMask(array &$modules, array $isFunction, int $mask, int $size): void {
         for ($y = 0; $y < $size; $y++) {
@@ -388,7 +390,7 @@ final class QrCode {
      * The penalty of a masked symbol (ISO/IEC 18004, 7.8.3): runs, 2x2
      * blocks, finder-like patterns and the balance of dark and light.
      *
-     * @param list<list<bool>> $modules
+     * @param array<int, array<int, bool>> $modules
      */
     private static function penalty(array $modules, int $size): int {
         $result = 0;
