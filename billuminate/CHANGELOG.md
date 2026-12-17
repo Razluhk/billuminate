@@ -81,22 +81,25 @@ All notable changes to this app are documented here. The format follows
 
 ### Changed
 
-- New header of the invoice page: the amount due is marked with a
-  highlighter stroke; a click opens the calculation right under it (line
-  amounts, allowances, charges, VAT, paid amount, and a row for anything the
-  totals leave out, such as a withholding), ending in the same stroke;
-  the title line names the format in short ("XRechnung 3.0", "Factur-X
-  EXTENDED", "KSeF FA (3)"); hints say when the amount is due and until when
-  an early payment discount runs; credit notes get a green stroke and the word
-  "Credit amount". The source line opens from "Display only, not a
-  validation". Section tabs are underlined, the active one marked; calmer
-  headings and more white space.
-- Seller and buyer fold to name and place, so the lines come right after
-  them; a click opens address, identifiers and contact. On narrow screens each
-  line is a compact card (item and net amount, then quantity, unit price and
-  VAT), and a line's description and further details fold under the item.
-  Printing opens every folded part.
-- The early payment discount hint says what it saves.
+- New invoice page. The amount due stands as a card beside the title,
+  marked with a highlighter stroke; a click opens the calculation right under
+  it (line amounts, allowances, charges, VAT, paid amount, and a row for
+  anything the totals leave out, such as a withholding), ending in the same
+  stroke; the card also says when the amount is due and what an early payment
+  discount saves. Seller and buyer stand under the key facts as cards folded
+  to their names; the tab bar stays in view while scrolling and names the
+  file. The overview is a list of folds (totals, VAT, payment and notes
+  open). A caption line above the title names the format in short
+  ("XRechnung 3.0", "Factur-X EXTENDED", "KSeF FA (3)") and opens the source
+  from "Display only, not a validation". Credit notes get a green card and
+  the word "Credit amount". Section tabs are underlined, the active one
+  marked; calmer headings and more white space.
+- The lines come right after the head. On narrow screens they show number,
+  item and net amount; quantity, unit price and VAT open under the item, as do
+  a line's description and further details. All four lines of a typical
+  invoice fit on the first phone screen.
+- Printing opens every folded part and lays the page out for A4: amount card
+  beside the title, seller and buyer side by side, rows never split.
 - One click selects the whole IBAN, remittance information or amount due.
 - Italian invoices list split payment and deferred VAT (EsigibilitaIVA S or
   D) among their Italian details, which explains an amount due below the

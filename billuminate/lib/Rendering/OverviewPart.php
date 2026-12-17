@@ -49,24 +49,26 @@ trait OverviewPart {
             [$this->t('Delivery date'), $this->e($this->format->date($m->value('BG-13/BT-72'))), 'BT-72'],
             [$this->t('Invoicing period'), $this->e($this->period($m->find('BG-14'), 'BT-73', 'BT-74')), 'BT-73, BT-74'],
         ];
-        $html .= '<h3>' . $this->e($this->t('Invoice data')) . '</h3>' . $this->dl($rows);
+        $data = '<h3>' . $this->e($this->t('Invoice data')) . '</h3>' . $this->dl($rows);
 
         $preceding = $m->all('BG-3');
         if ($preceding !== []) {
-            $html .= $this->h3($this->t('Preceding invoices'), 'BG-3')
+            $data .= $this->h3($this->t('Preceding invoices'), 'BG-3')
                 . $this->table(
                     [[$this->t('Invoice number'), 'BT-25'], [$this->t('Invoice date'), 'BT-26']],
                     array_map(fn (Node $p): array => [$this->e($p->value('BT-25')), $this->e($this->format->date($p->value('BT-26')))], $preceding),
                 );
         }
 
+        // Totals, VAT, payment and notes start open; the rest is a click away.
         $html .= $this->totals($m);
-        $html .= $this->vatBreakdown($m);
-        $html .= $this->allowancesCharges($m->all('BG-20'), $this->t('Allowances on document level'), ['BT-92', 'BT-93', 'BT-94', 'BT-95', 'BT-96', 'BT-97', 'BT-98']);
-        $html .= $this->allowancesCharges($m->all('BG-21'), $this->t('Charges on document level'), ['BT-99', 'BT-100', 'BT-101', 'BT-102', 'BT-103', 'BT-104', 'BT-105']);
-        $html .= $this->thirdParty($m);
-        $html .= $this->payment($m);
-        $html .= $this->notes($m);
+        $html .= $this->foldPart($this->vatBreakdown($m), true);
+        $html .= $this->foldPart($this->payment($m), true);
+        $html .= $this->foldPart($this->notes($m), true);
+        $html .= $this->foldPart($data, false);
+        $html .= $this->foldPart($this->allowancesCharges($m->all('BG-20'), $this->t('Allowances on document level'), ['BT-92', 'BT-93', 'BT-94', 'BT-95', 'BT-96', 'BT-97', 'BT-98']), false);
+        $html .= $this->foldPart($this->allowancesCharges($m->all('BG-21'), $this->t('Charges on document level'), ['BT-99', 'BT-100', 'BT-101', 'BT-102', 'BT-103', 'BT-104', 'BT-105']), false);
+        $html .= $this->foldPart($this->thirdParty($m), false);
 
         return $html . '</section>';
     }
@@ -80,11 +82,8 @@ trait OverviewPart {
             return '';
         }
         [$name, $trading, $vat, $tax] = $ids;
-        $place = $this->place($party->child($addressId));
         $html = '<details class="card party"><summary>' . $this->h3($heading, $party->id)
-            . '<span class="name">' . $this->e($party->value($name)) . '</span>'
-            . ($place !== '' ? '<span class="place">' . $this->e($place) . '</span>' : '')
-            . '</summary>';
+            . '<span class="name">' . $this->e($party->value($name)) . '</span></summary>';
         if ($party->value($trading) !== null && $party->value($trading) !== $party->value($name)) {
             $html .= '<p>' . $this->e($party->value($trading)) . '</p>';
         }
@@ -104,25 +103,17 @@ trait OverviewPart {
         return $html . $this->dl($rows) . '</details>';
     }
 
-    /** Post code, city and country in one line, for a folded party. */
-    private function place(?Node $address): string {
-        if ($address === null) {
-            return '';
+    /**
+     * One part of the overview as a fold: its heading opens and closes it.
+     * Folds that a reader checks first start open; print opens all of them.
+     */
+    private function foldPart(string $block, bool $open): string {
+        $end = strpos($block, '</h3>');
+        if (!str_starts_with($block, '<h3>') || $end === false) {
+            return $block;
         }
-        $town = trim(($this->firstOf($address, ['BT-38', 'BT-53', 'BT-67', 'BT-78']) ?? '') . ' ' . ($this->firstOf($address, ['BT-37', 'BT-52', 'BT-66', 'BT-77']) ?? ''));
-        $country = $this->country($this->firstOf($address, ['BT-40', 'BT-55', 'BT-69', 'BT-80']));
-        return implode(' · ', array_filter([$town, $country], static fn ($l) => $l !== null && $l !== ''));
-    }
-
-    /** @param list<string> $ids the same address term for each kind of party */
-    private function firstOf(Node $address, array $ids): ?string {
-        foreach ($ids as $id) {
-            $v = $address->value($id);
-            if ($v !== null) {
-                return $v;
-            }
-        }
-        return null;
+        return '<details class="fold"' . ($open ? ' open' : '') . '><summary>' . substr($block, 0, $end + 5) . '</summary>'
+            . substr($block, $end + 5) . '</details>';
     }
 
     /** Address group: lines, post code and city, subdivision, country. */
@@ -174,7 +165,7 @@ trait OverviewPart {
             ['BT-114', $this->t('Rounding amount'), $this->currency],
             ['BT-115', $this->t('Amount due for payment'), $this->currency],
         ];
-        $html = '<div class="sum" id="totals' . $this->anchor . '">' . $this->h3($this->t('Totals'), 'BG-22') . '<table class="totals"><tbody>';
+        $html = $this->h3($this->t('Totals'), 'BG-22') . '<table class="totals"><tbody>';
         foreach ($rows as [$id, $label, $currency]) {
             $value = $t->value($id);
             if ($value === null) {
@@ -187,9 +178,10 @@ trait OverviewPart {
         }
         // NoPayment: the amount stays as the file states it, unmarked, and
         // the reason stands under it.
-        return $html . '</tbody></table>'
+        $html .= '</tbody></table>'
             . ($m->noPayment ? '<p class="notice">' . $this->e($this->t('No payment required')) . '</p>' : '')
-            . '<p class="back"><a href="#top' . $this->anchor . '">' . $this->e($this->t('Back to top')) . '</a></p></div>';
+            . '<p class="back"><a href="#top' . $this->anchor . '">' . $this->e($this->t('Back to top')) . '</a></p>';
+        return '<div class="sum" id="totals' . $this->anchor . '">' . $this->foldPart($html, true) . '</div>';
     }
 
     private function vatBreakdown(InvoiceModel $m): string {

@@ -130,26 +130,32 @@ final class HtmlRenderer {
         $title = $this->t($isCredit ? 'Credit note %s' : 'Invoice %s', [(string)$model->value('BT-1')]);
 
         $label = $this->formatLabel($model, $source);
+        // The head: one caption line (format, and the source behind "display
+        // only"), the title, the key facts; beside them the amount due as a
+        // card, under them seller and buyer. The tab bar follows and stays
+        // in view while the page scrolls.
         $body = '<header class="top" id="top' . $this->anchor . '">'
             . '<div class="head"><div class="ident">'
-            . '<div class="titleline"><h1>' . $this->e($title) . '</h1>'
-            . ($label !== '' ? '<span class="format">' . $this->e($label) . '</span>' : '') . '</div>'
-            . $this->keyFacts($model)
-            . '</div>' . $this->amountDue($payment, $model->find('BG-22')) . '</div>'
-            . ($count > 1 ? '<p class="notice">' . $this->e($this->t('Invoice %1$s of %2$s in this file', [(string)$position, (string)$count])) . '</p>' : '')
-            . '<details class="source"><summary>' . $this->e($this->t('Display only, not a validation')) . '</summary>'
+            . '<details class="source"><summary>'
+            . ($label !== '' ? '<span class="format">' . $this->e($label) . '</span>' : '')
+            . '<span class="srcnote">' . $this->e($this->t('Display only, not a validation')) . '</span></summary>'
             . '<p class="notice">' . $this->e($this->notice($model, $source)) . '</p></details>'
+            . '<h1>' . $this->e($title) . '</h1>'
+            . $this->keyFacts($model)
+            . '</div>' . $this->amountDue($payment, $model->find('BG-22')) . $this->parties($model) . '</div>'
+            . ($count > 1 ? '<p class="notice">' . $this->e($this->t('Invoice %1$s of %2$s in this file', [(string)$position, (string)$count])) . '</p>' : '')
             . ($this->profile($model) === 'extended'
                 ? '<p class="notice">' . $this->e($this->t('Profile EXTENDED: details beyond the European standard EN 16931 are not shown.')) . '</p>'
                 : '')
+            . '</header>'
             . '<nav class="jump" aria-label="' . $this->e($this->t('Sections')) . '">'
             . '<a href="#lines' . $this->anchor . '">' . $this->e($this->t('Lines')) . '</a>'
             . '<a href="#overview' . $this->anchor . '">' . $this->e($this->t('Overview')) . '</a>'
             . '<a href="#supplements' . $this->anchor . '">' . $this->e($this->t('Supplements')) . '</a>'
             . '<a href="#attachments' . $this->anchor . '">' . $this->e($this->t('Attachments')) . '</a>'
-            . '</nav></header>'
+            . '<span class="meta">' . $this->e($source['name']) . '</span>'
+            . '</nav>'
             . '<main>'
-            . $this->parties($model)
             . $this->lines($model)
             . $this->overview($model)
             . $this->supplements($model)

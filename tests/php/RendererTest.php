@@ -47,11 +47,12 @@ check($slowest[0] < 200, sprintf('slowest render %s took %.0f ms', $slowest[1], 
 $source = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml');
 $model = $reader->read($source);
 $html = (new HtmlRenderer($german))->render($model, ['name' => '01.01a-INVOICE_ubl.xml'], 'light');
-// Spec change 2026-12-18 (new header): "display only" is the visible line, the
-// source opens below it.
-check(str_contains($html, '<details class="source"><summary>Anzeige, keine Prüfung</summary><p class="notice">Quelle: 01.01a-INVOICE_ubl.xml, UBL Invoice, urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</p></details>'),
+// Spec change 2026-12-18 (launch design): one caption line above the title holds
+// the format and "display only"; the source opens below it. Before that (new
+// header): "display only" was the visible line, the source opened below it.
+check(str_contains($html, '<details class="source"><summary><span class="format">XRechnung 3.0</span><span class="srcnote">Anzeige, keine Prüfung</span></summary><p class="notice">Quelle: 01.01a-INVOICE_ubl.xml, UBL Invoice, urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</p></details>'),
     'banner names display-only, file, syntax and specification');
-check(str_contains($html, '<h1>Rechnung 123456XX</h1><span class="format">XRechnung 3.0</span>'), 'the title line names the format in short');
+check(strpos($html, '<span class="format">XRechnung 3.0</span>') < strpos($html, '<h1>Rechnung 123456XX</h1>'), 'the caption line above the title names the format in short');
 foreach (['id="overview"', 'id="lines"', 'id="supplements"', 'id="attachments"', 'href="#lines"'] as $needle) {
     check(str_contains($html, $needle), "page has {$needle}");
 }
@@ -63,7 +64,9 @@ check(preg_match('/<style>/', $html) === 1, 'exactly the one embedded style shee
 // Key facts under the title: invoice date, due date, seller, amount due.
 $keyFacts = static fn (string $page): string => preg_match('#<dl class="keyfacts">.*?</dl>#s', $page, $kf) === 1 ? $kf[0] : '';
 $facts = $keyFacts($html);
-check($facts !== '' && strpos($html, $facts) < strpos($html, '<p class="notice">'), 'key facts stand in the header, above the banner');
+// Spec change 2026-12-18 (launch design): the source line moved above the title,
+// so the key facts are checked against the tab bar instead of the banner.
+check($facts !== '' && strpos($html, '<h1>') < strpos($html, $facts) && strpos($html, $facts) < strpos($html, '<nav class="jump"'), 'key facts stand in the header, under the title');
 check(str_contains($facts, '<dt>Rechnungsdatum</dt><dd>04.04.2016</dd>'), 'key facts give the invoice date');
 // Spec change 2026-12-18 (design for the launch): the amount due opens its
 // calculation in place (details) instead of jumping to the totals; before that,
@@ -72,13 +75,16 @@ check(str_contains($facts, '<dt>Rechnungsdatum</dt><dd>04.04.2016</dd>'), 'key f
 check(!str_contains($facts, 'Zahlbetrag') && str_contains($html, '<details class="pay"><summary><span class="pay-label">Zahlbetrag</span><mark class="amount">336,90 EUR</mark>'), 'the header marks the amount due with its currency and links to the totals');
 check(str_contains($html, '<div class="sum" id="totals">') && str_contains($html, '<td class="num"><mark class="amount copy">336,90 EUR</mark></td>') && str_contains($html, '<a href="#top">Nach oben</a>'), 'the totals carry the same mark and a way back');
 check(!str_contains($facts, 'Fälligkeitsdatum'), 'an invoice without due date shows no due date in the key facts');
-$maxFacts = $keyFacts((new HtmlRenderer($english))->render(
+$maxPage = (new HtmlRenderer($english))->render(
     $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_ubl.xml')),
     ['name' => 'maxRechnung_ubl.xml'],
     'dark',
-));
+);
+$maxFacts = $keyFacts($maxPage);
 check(str_contains($maxFacts, '<dt>Due date</dt><dd>2018-10-29</dd>'), 'key facts give the due date when there is one');
-check(str_contains($maxFacts, '<dt>Seller</dt><dd>EntServ Deutschland GmbH</dd>'), 'key facts give the seller name');
+// Spec change 2026-12-18 (launch design): the seller stands as a card right under
+// the key facts, which give the purchase order instead.
+check(!str_contains($maxFacts, '<dt>Seller</dt>') && preg_match('#<details class="card party"><summary><h3>Seller</h3><span class="name">EntServ Deutschland GmbH</span></summary>#', $maxPage) === 1, 'the seller stands as a card under the key facts');
 check(!str_contains($maxFacts, 'Amount due'), 'the amount due is not repeated in the key facts');
 
 // Peppol BIS Billing 3.0 is UBL under EN 16931: read and shown like XRechnung.
@@ -259,10 +265,10 @@ check(str_contains($html, '<dt>Zahlungsbedingungen</dt><dd><span class="ml">Zahl
 check(str_contains($html, '<td data-label="Pos.">1</td>'), 'line cell carries its column label');
 check(str_contains($html, '<td class="num" data-label="Menge">12,5 Stunden</td>'), 'numeric line cell carries its column label');
 check(substr_count($html, 'data-label="Gesamt (netto)"') === 4, 'every line has the net amount label');
-// Spec change 2026-12-18 (design for the launch): narrow screens show each line as a
-// compact card, number, item and net amount first, quantity x price and VAT below,
-// instead of one labelled row per cell.
-check(str_contains($html, '@media (max-width:700px)') && str_contains($html, 'table.lines tr::after{content:"";order:3;flex-basis:100%}'), 'narrow layout turns line rows into compact cards');
+// Spec change 2026-12-18 (launch design, as in the mockup): narrow screens keep the
+// table with number, item and net amount; quantity, price and VAT open under the
+// item. Before that: one labelled row per cell.
+check(str_contains($html, '@media screen and (max-width:700px)') && str_contains($html, 'details.narrow:not([open])~*{display:none}'), 'narrow layout keeps number, item and net amount, the rest opens under the item');
 
 $html = (new HtmlRenderer($english))->render($own, ['name' => 'RE-2026-10-0042.xml'], 'light');
 check(str_contains($html, '38100 Braunschweig<br>Germany'), 'English page names the country in English');
@@ -499,5 +505,7 @@ check(preg_match('#<div class="calcs">.*?<div class="calc final"><span>Zahlbetra
 check(str_contains($calcPage, '<span class="pay-show">Berechnung anzeigen</span>') && !str_contains($calcPage, 'Weitere Anpassungen'), 'a calculation that adds up needs no adjustment row');
 
 // Design for the launch (2026-12-18): parties fold to name and place, lines come before the overview.
-check(str_contains($html, '<details class="card party"><summary><h3>Verkäufer</h3><span class="name">') && str_contains($html, '<span class="place">'), 'a party folds to name and place');
-check(strpos($html, 'class="cards parties"') < strpos($html, 'id="lines"') && strpos($html, 'id="lines"') < strpos($html, 'id="overview"'), 'parties, then lines, then the overview');
+check(str_contains($html, '<details class="card party"><summary><h3>Verkäufer</h3><span class="name">'), 'a party folds to its name');
+check(strpos($html, 'class="cards parties"') < strpos($html, '<nav class="jump"') && strpos($html, 'id="lines"') < strpos($html, 'id="overview"'), 'parties in the head, then lines, then the overview');
+check(preg_match('#<details class="fold"><summary><h3>Rechnungsdaten</h3></summary>#', $html) === 1 && preg_match('#<div class="sum" id="totals"><details class="fold" open><summary><h3>Gesamtbeträge#', $html) === 1, 'invoice data starts folded, the totals start open');
+check(str_contains($html, '<details class="narrow"><summary><span class="item">') && preg_match('#<span class="mini">[^<]+ × [^<]+ · <span class="nw">USt\. #u', $html) === 1, 'on narrow screens the item opens to quantity, price and VAT');

@@ -24,15 +24,15 @@ use OCA\Billuminate\Service\Detector;
 trait HeaderPart {
     /**
      * What a reader looks for first, in one line under the title: invoice
-     * date, due date and seller. The amount due stands beside them (see
-     * amountDue). The same values stay in the overview below; a value the
-     * invoice does not carry is left out.
+     * date, due date and purchase order. Seller and buyer follow as cards,
+     * the amount due stands beside them (see amountDue). The same values stay
+     * in the overview below; a value the invoice does not carry is left out.
      */
     private function keyFacts(InvoiceModel $m): string {
         $rows = [
             [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), 'BT-2'],
             [$this->t('Due date'), $this->dates($m->value('BT-9')), 'BT-9'],
-            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), 'BT-27', 'seller'],
+            [$this->t('Purchase order reference'), (string)$m->value('BT-13'), 'BT-13', 'order'],
         ];
         // Each label and value form a group (a div inside dl is valid HTML),
         // so the groups can sit side by side and wrap as a whole.
@@ -42,17 +42,17 @@ trait HeaderPart {
             if (trim($value) === '') {
                 continue;
             }
-            // The seller class lets narrow screens drop the name the party card right below repeats.
+            // The order class lets narrow screens drop the least needed fact.
             $html .= (isset($row[3]) ? '<div class="' . $row[3] . '">' : '<div>') . '<dt>' . $this->e($label) . $this->bt($ids) . '</dt><dd>' . $this->e($value) . '</dd></div>';
         }
         return $html === '' ? '' : '<dl class="keyfacts">' . $html . '</dl>';
     }
 
     /**
-     * The amount due, marked like a highlighter, in the corner of the header.
-     * It links to the totals, where the same mark shows how the amount comes
-     * about; below it, when they apply, when it is due and until when an
-     * early payment discount runs. A credit note gets its own colour and word.
+     * The amount due, marked like a highlighter, as a card in the corner of
+     * the header. A click opens how it comes about, right under it; below it,
+     * when they apply, when it is due and what an early payment discount
+     * saves until when. A credit note gets its own colour and word.
      */
     private function amountDue(PaymentSummary $payment, ?Node $totals = null): string {
         $amount = $this->format->amount($payment->amountDue, $this->currency);
@@ -75,9 +75,10 @@ trait HeaderPart {
         // with the same mark on the result; a second click closes it.
         return '<details class="pay' . ($payment->credit ? ' credit' : '') . '"><summary>'
             . '<span class="pay-label">' . $this->e($payment->credit ? $this->t('Credit amount') : $this->t('Amount due for payment')) . $this->bt('BT-115') . '</span>'
-            . '<mark class="amount">' . $this->e($amount) . '</mark>' . $hints
+            . '<mark class="amount">' . $this->e($amount) . '</mark>'
             . '<span class="pay-toggle"><span class="pay-show">' . $this->e($this->t('Show calculation')) . '</span>'
             . '<span class="pay-hide">' . $this->e($this->t('Hide calculation')) . '</span></span>'
+            . ($hints !== '' ? '<span class="pay-hints">' . $hints . '</span>' : '')
             . '</summary>' . $this->calculation($payment, $totals) . '</details>';
     }
 
