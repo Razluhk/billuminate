@@ -243,11 +243,11 @@ final class DocumentPages {
             ],
             ReaderException::OLD_FORMAT => [
                 $this->l->t('Old ZUGFeRD format'),
-                $this->l->t('This is a ZUGFeRD 1.0 invoice. Only XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X, FatturaPA and KSeF are displayed.'),
+                $this->l->t('This is a ZUGFeRD 1.0 invoice, an old format that is recognised but not displayed.'),
             ],
             ReaderException::NOT_INVOICE => [
                 $this->l->t('No e-invoice'),
-                $this->l->t('The file contains no XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X, FatturaPA or KSeF invoice.'),
+                $this->l->t('The file contains no e-invoice in a format the app reads (XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X, FatturaPA, KSeF, ebInterface, Facturae).'),
             ],
             default => [
                 $this->l->t('File not readable'),

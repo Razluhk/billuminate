@@ -5,12 +5,14 @@
 Shows received e-invoices in readable form, right in Nextcloud Files:
 XRechnung and Peppol BIS (UBL 2.1 and UN/CEFACT CII D16B), hybrid PDFs with an
 embedded ZUGFeRD 2 / Factur-X invoice, the Italian FatturaPA, also signed
-as `.xml.p7m`, and the Polish KSeF invoice (FA(3)). App id: `billuminate`.
+as `.xml.p7m`, the Polish KSeF invoice (FA(3)), the Austrian ebInterface 6.1
+and the Spanish Facturae, also signed as `.xsig`. App id: `billuminate`.
 
 Zeigt empfangene E-Rechnungen direkt in Nextcloud Dateien lesbar an: XRechnung
 und Peppol BIS (UBL 2.1 und UN/CEFACT CII D16B), hybride PDFs mit eingebetteter
 ZUGFeRD-2- bzw. Factur-X-Rechnung, die italienische FatturaPA, auch signiert
-als `.xml.p7m`, und die polnische KSeF-Rechnung (FA(3)). Nur Anzeige, keine Prüfung. Die Oberfläche
+als `.xml.p7m`, die polnische KSeF-Rechnung (FA(3)), das österreichische
+ebInterface 6.1 und die spanische Facturae, auch signiert als `.xsig`. Nur Anzeige, keine Prüfung. Die Oberfläche
 gibt es auf Deutsch, Englisch, Französisch, Niederländisch, Spanisch,
 Italienisch und Polnisch.
 
@@ -182,6 +184,15 @@ named `przyklady`. FA(3) is no syntax of EN 16931 and there is no official
 table between the two: the assignment of fields is described in
 `billuminate/lib/Reader/KsefReader.php`, the tests use an invented invoice
 that is valid against the official schema (`tests/fixtures/ksef/`).
+
+ebInterface 6.1 (Austria) and Facturae 3.2.2 (Spain): no official binding to
+EN 16931 exists either; the assignment is described in
+`billuminate/lib/Reader/EbInterfaceReader.php` and `FacturaeReader.php`. The
+five ebInterface examples of the official repository are read and displayed
+(they carry no licence and are not part of this repository); for Facturae no
+official examples are published. The tests use invented invoices that are
+valid against the official schemas (`tests/fixtures/ebinterface/`,
+`tests/fixtures/facturae/`).
 
 ## Development
 

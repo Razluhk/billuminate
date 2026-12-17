@@ -9,7 +9,7 @@ purchasing), one for the people who run the Nextcloud.
 
 ### Opening an invoice
 
-- **XML invoice** (XRechnung, Peppol, FatturaPA, also signed as `.p7m`, KSeF):
+- **XML invoice** (XRechnung, Peppol, FatturaPA, also signed as `.p7m`, KSeF, ebInterface, Facturae, also signed as `.xsig`):
   click the file in Files. The invoice opens in readable form.
 - **PDF with an embedded invoice** (ZUGFeRD 2, Factur-X): a click still opens
   the PDF. For the invoice view, open the file's menu (the three dots) and
@@ -63,8 +63,8 @@ says; it cannot tell whether the invoice is genuine.
 
 | Message | What it means |
 |---|---|
-| The file contains no XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X, FatturaPA or KSeF invoice. | The file is not an e-invoice, or a format the app does not read. |
-| This is a ZUGFeRD 1.0 invoice. | The old format from 2014. Ask the supplier for ZUGFeRD 2 or Factur-X. |
+| The file contains no e-invoice in a format the app reads. | The file is not an e-invoice, or a format the app does not read. |
+| This is a ZUGFeRD 1.0 invoice, an old format that is recognised but not displayed. | The old format from 2014. Ask the supplier for ZUGFeRD 2 or Factur-X. |
 | The file is damaged or incomplete and cannot be read. | The file is broken. Ask the supplier to send it again. |
 | For safety reasons this file is not displayed. | The file contains something e-invoices never need. Give it to your IT. |
 | The file exceeds the size limit for display. | XML over 20 MB or PDF over 50 MB. |
