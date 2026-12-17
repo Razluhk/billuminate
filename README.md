@@ -24,6 +24,9 @@ Italienisch.
 
 ![Invoice lines, dark theme](docs/screenshots/invoice-dark.png)
 
+Guide for accounting and administrators: [English](docs/guide.md),
+[Deutsch](docs/anleitung.md).
+
 ## What it does
 
 Since 1 January 2025, businesses in Germany must be able to receive e-invoices

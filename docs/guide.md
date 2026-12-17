@@ -1,0 +1,132 @@
+# Billuminate guide
+
+Deutsch: [Anleitung](anleitung.md)
+
+This guide has two parts: one for the people who read invoices (accounting,
+purchasing), one for the people who run the Nextcloud.
+
+## For accounting and purchasing
+
+### Opening an invoice
+
+- **XML invoice** (XRechnung, Peppol, FatturaPA, also signed as `.p7m`):
+  click the file in Files. The invoice opens in readable form.
+- **PDF with an embedded invoice** (ZUGFeRD 2, Factur-X): a click still opens
+  the PDF. For the invoice view, open the file's menu (the three dots) and
+  choose **Show e-invoice**.
+- The entry appears only on files that really contain an e-invoice. If it is
+  missing, the file holds none, or the format is not supported (see
+  "When something looks wrong").
+
+### What you see
+
+- **At the top:** invoice number, invoice date, due date, seller and the
+  amount due. This line stays in view while you scroll.
+- **Overview:** seller and buyer, invoice data, totals, VAT breakdown,
+  allowances and charges, payment details and notes.
+- **Lines:** every invoice line with quantity, unit price, VAT and net amount;
+  descriptions, allowances and notes of a line appear under it.
+- **Supplements:** identifiers such as VAT ID, SIREN or Leitweg-ID, electronic
+  addresses, delivery details and references.
+- **Attachments:** documents the invoice refers to or carries. They are
+  listed, not opened.
+
+Codes appear with their meaning: "380 Commercial invoice", "S Standard rate",
+"0002 SIREN". Dates and amounts appear the way your language writes them.
+
+### Paying with the GiroCode
+
+For a credit transfer in euro with an IBAN, the payment section shows a
+GiroCode (a QR code for SEPA transfers). Scan it with your banking app:
+payee, IBAN, amount and reference are filled in. **Always compare payee, IBAN
+and amount with the invoice before you pay.** The app shows what the invoice
+says; it cannot tell whether the invoice is genuine.
+
+### Printing and field numbers
+
+- **Print** prints the readable invoice.
+- **Field numbers** adds the numbers of the European standard to every field
+  (BT-1 for the invoice number, BG-4 for the seller, ...). Useful when you
+  talk to a supplier or to IT about one particular field.
+
+### What the app does not do
+
+- It does not check an invoice against the rules. For that, use the
+  INValidator app in Nextcloud or the KoSIT validator.
+- It does not change, move or archive any file. Keep your archive as before.
+- It does not open attachments.
+
+### When something looks wrong
+
+| Message | What it means |
+|---|---|
+| The file contains no XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X or FatturaPA invoice. | The file is not an e-invoice, or a format the app does not read. |
+| This is a ZUGFeRD 1.0 invoice. | The old format from 2014. Ask the supplier for ZUGFeRD 2 or Factur-X. |
+| The file is damaged or incomplete and cannot be read. | The file is broken. Ask the supplier to send it again. |
+| For safety reasons this file is not displayed. | The file contains something e-invoices never need. Give it to your IT. |
+| The file exceeds the size limit for display. | XML over 20 MB or PDF over 50 MB. |
+| This file was shared without permission to download it. | Whoever shared it did not allow downloads, so the content is not shown. |
+
+If an invoice is displayed wrongly, please report it in the
+[issue tracker](https://github.com/Razluhk/billuminate/issues). **Do not
+attach a real invoice:** describe which field is affected, or remove names,
+addresses and bank details first.
+
+## For administrators
+
+### Requirements and installation
+
+- Nextcloud 33 to 35, PHP 8.2 or newer, the Viewer app enabled (it comes with
+  Nextcloud and is on by default).
+- Install from the App Store, or unpack the release archive into
+  `custom_apps` and run `occ app:enable billuminate`.
+- No Java, no helper programs, no cron job, no settings page. There is
+  nothing to configure.
+
+### What the app stores
+
+- No database tables, no app settings, no copies of invoices.
+- A cache entry per file version that says which format the file has (for
+  the "Show e-invoice" entry), kept for 7 days. It holds no invoice content.
+- Log entries on errors carry the file ID and the kind of error, never the
+  invoice content.
+- Uninstalling leaves nothing behind but cache entries, which expire.
+
+### Access and limits
+
+- The app reads files only through the user's own Files, with the user's
+  permissions. A file shared without permission to download it is not shown.
+- The action is offered on the user's own files, not in the trash bin and not
+  on public share pages.
+- Limits: XML up to 20 MB and 250 000 elements, PDF up to 50 MB; the page
+  shows up to 5000 lines.
+- The format check behind the menu entry is rate limited (120 requests per
+  minute per user).
+
+### Security
+
+- The invoice page is built on the server, contains no script and is shown
+  in a sandboxed frame with a strict Content Security Policy. It has no
+  access to the Nextcloud session.
+- XML is parsed without external entities; a DOCTYPE is refused.
+- PDFs are read by the app's own parser with fixed limits; no external tools
+  are called.
+- Signed FatturaPA files (`.p7m`) are unpacked; the signature itself is not
+  verified.
+- Report security problems privately, see [SECURITY.md](../SECURITY.md).
+
+### Record keeping and privacy
+
+The app only reads. It changes no file, stores no invoice content and sends
+nothing to anyone. Record keeping rules (such as the German GoBD) stay with
+your archive; the app is a reading aid, not an archive and not a validator.
+
+### Troubleshooting
+
+- **"Show e-invoice" is missing on a PDF:** the PDF carries no embedded
+  invoice, or an old ZUGFeRD 1.0 one.
+- **A click on an XML file opens the text editor:** the file is no e-invoice
+  in a supported format, or the Viewer app is disabled.
+- **Escape does not close the viewer after clicking into the invoice:** the
+  sandboxed frame cannot pass the key on. Press Tab to leave the frame, or
+  click outside the invoice.

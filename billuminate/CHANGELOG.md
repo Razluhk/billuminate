@@ -25,6 +25,10 @@ All notable changes to this app are documented here. The format follows
   tax number, the SEPA creditor identifier, the invoice type 380, the delivery
   date and the cash discount base.
 - Store screenshots in German and French (invented sample invoices).
+- A guide for accounting and administrators in English and German
+  (docs/guide.md, docs/anleitung.md), linked from the App Store.
+- The App Store description names the tests behind the app, what it stores
+  and the codes it explains, in all six languages.
 - README: sections on privacy and record keeping (with German and French
   notes), on validation (KoSIT validator, INValidator) and on support.
 
