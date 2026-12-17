@@ -27,12 +27,15 @@ final class InvoiceModel {
      * @param bool $instalments the amount due is paid in several parts, as the
      *        reader of the format knows it (several instalments or payment
      *        terms, also terms without a date)
+     * @param bool $noPayment the document says that no payment is required
+     *        (ebInterface NoPayment), whatever amount it states
      */
     public function __construct(
         public readonly string $format,
         public readonly Node $root,
         public readonly bool $selfBilled = false,
         public readonly bool $instalments = false,
+        public readonly bool $noPayment = false,
     ) {
     }
 

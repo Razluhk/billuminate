@@ -122,3 +122,8 @@ $ksRelative = $ksReader->read(str_replace('</TerminPlatnosci>', '</TerminPlatnos
 check($ksRelative->instalments && GiroCode::fromInvoice($ksRelative) === null, 'one dated and one described term are instalments: no code over the full sum');
 $ksVoucher = $ksReader->read(str_replace('<FormaPlatnosci>6</FormaPlatnosci>', '<FormaPlatnosci>3</FormaPlatnosci>', $ksEuroXml));
 check($ksVoucher->value('BG-16/BT-81') === null && $ksVoucher->value('BG-16/BT-82') === '3 bon', 'a payment form without counterpart keeps its own name (3 is no UNTDID code here)');
+
+// Third release review 2026-12-18: a factor named only by its tax number.
+$ksFactorIdOnly = '<Podmiot3><DaneIdentyfikacyjne><NIP>5260250995</NIP></DaneIdentyfikacyjne><Rola>1</Rola></Podmiot3>';
+$ksFactorIdAccount = $ksReader->read(str_replace(['<Fa>', '</RachunekBankowy>'], [$ksFactorIdOnly . '<Fa>', '</RachunekBankowy><RachunekBankowyFaktora><NrRB>PL27114020040000300201355387</NrRB></RachunekBankowyFaktora>'], $ksEuroXml));
+check($ksFactorIdAccount->find('BG-16/BG-17') === null && GiroCode::fromInvoice($ksFactorIdAccount) === null, 'a factor without a name: no account, no code with the seller\'s name');

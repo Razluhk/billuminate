@@ -59,6 +59,31 @@ def load(language='de'):
         return json.load(f)
 
 
+# A placeholder as vsprintf reads it: %s, %d, %1$s; %% is a literal percent sign.
+PLACEHOLDER = re.compile(r'%(?:%|(\d+)\$[sd]|[sd])')
+LONE_PERCENT = re.compile(r'%(?!%|\d+\$[sd]|[sd])')
+
+
+def arguments(text):
+    """How many arguments vsprintf needs for the text."""
+    count = 0
+    for match in PLACEHOLDER.finditer(text):
+        if match.group(0) == '%%':
+            continue
+        count = max(count, int(match.group(1))) if match.group(1) else count + 1
+    return count
+
+
+def format_errors(source, translation):
+    """What makes vsprintf fail on a translation, as Nextcloud's IL10N::t() runs every one through it."""
+    errors = []
+    if LONE_PERCENT.search(translation.replace('%%', '')):
+        errors.append('unescaped % (write %%)')
+    if arguments(translation) > arguments(source):
+        errors.append(f'needs {arguments(translation)} arguments, the source gives {arguments(source)}')
+    return errors
+
+
 def check():
     used = source_strings()
     failed = 0
@@ -66,12 +91,15 @@ def check():
         data = load(language)['translations']
         missing = [s for s in used if s not in data]
         unused = [s for s in data if s not in used]
+        broken = [(s, e) for s in used if s in data for e in format_errors(s, data[s] if isinstance(data[s], str) else ' '.join(data[s]))]
         for s in missing:
             print(language, 'MISSING', json.dumps(s, ensure_ascii=False))
         for s in unused:
             print(language, 'unused ', json.dumps(s, ensure_ascii=False))
-        print(f'{language}: {len(used)} source strings, {len(missing)} missing, {len(unused)} unused')
-        failed = failed or bool(missing)
+        for s, error in broken:
+            print(language, 'BROKEN ', json.dumps(s, ensure_ascii=False), error)
+        print(f'{language}: {len(used)} source strings, {len(missing)} missing, {len(unused)} unused, {len(broken)} broken')
+        failed = failed or bool(missing) or bool(broken)
     return 1 if failed else 0
 
 

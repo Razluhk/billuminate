@@ -11,6 +11,7 @@ namespace OCA\Billuminate\Payment;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Service\Detector;
 use OCA\Billuminate\Service\QrCode;
 
 /**
@@ -25,6 +26,9 @@ use OCA\Billuminate\Service\QrCode;
 final class GiroCode {
     /** Payment means codes that are credit transfers: 30 credit transfer, 58 SEPA credit transfer. */
     private const TRANSFER_CODES = ['30', '58'];
+
+    /** Formats whose BT-85 is the owner of the account, not just its name. */
+    private const OWNER_FORMATS = [Detector::EBINTERFACE, Detector::FATTURAPA];
 
     /** The largest amount the EPC guideline allows. */
     private const MAX_CENTS = 99999999999;
@@ -52,12 +56,19 @@ final class GiroCode {
         if ($account === null) {
             return null;
         }
-        // The payee, when the invoice names one other than the seller.
-        $name = self::clean((string)($m->find('BG-10')?->value('BT-59') ?? $m->find('BG-4')?->value('BT-27')), 70);
+        [$iban, $bic, $remittanceInfo, $holder] = $account;
+        // Who is paid: the payee the invoice names (BG-10), else, where the
+        // format makes BT-85 the owner of the account (ebInterface
+        // BankAccountOwner, FatturaPA Beneficiario), the owner of exactly this
+        // account, else the seller. Banks compare the name with the account
+        // (verification of payee), so the name of one account never travels
+        // with the IBAN of another. In UBL and CII, BT-85 is only the name of
+        // the account and may be a label ("business account").
+        $owner = in_array($m->format, self::OWNER_FORMATS, true) ? $holder : null;
+        $name = self::clean((string)($m->find('BG-10')?->value('BT-59') ?? $owner ?? $m->find('BG-4')?->value('BT-27')), 70);
         if ($name === '') {
             return null;
         }
-        [$iban, $bic, $remittanceInfo] = $account;
 
         // The remittance information as the invoice gives it (BT-83): a
         // creditor reference (ISO 11649, "RF..") goes into its own field, any
@@ -104,10 +115,10 @@ final class GiroCode {
     }
 
     /**
-     * IBAN, BIC and remittance information of the first credit transfer
-     * that names an IBAN.
+     * IBAN, BIC, remittance information and named holder (BT-85) of the
+     * first credit transfer that names an IBAN.
      *
-     * @return array{0: string, 1: string, 2: ?string}|null
+     * @return array{0: string, 1: string, 2: ?string, 3: ?string}|null
      */
     private static function account(InvoiceModel $m): ?array {
         foreach ($m->all('BG-16') as $means) {
@@ -125,7 +136,8 @@ final class GiroCode {
                     if (preg_match('/^[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?$/D', $bic) !== 1) {
                         $bic = '';
                     }
-                    return [$iban, $bic, $means->value('BT-83')];
+                    $holder = trim((string)$account->value('BT-85'));
+                    return [$iban, $bic, $means->value('BT-83'), $holder === '' ? null : $holder];
                 }
             }
         }

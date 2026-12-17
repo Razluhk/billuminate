@@ -81,6 +81,18 @@ jobs:
       - name: Static analysis (level 9)
         run: php -d memory_limit=1G tools/phpstan/phpstan.phar analyse --no-progress
 
+  l10n:
+    name: Translations
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Every source string translated, nothing left over, and every
+      # translation formats under vsprintf as Nextcloud's IL10N::t() runs it.
+      - name: Complete and well-formed
+        run: python3 scripts/l10n.py check
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

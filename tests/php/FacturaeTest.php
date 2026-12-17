@@ -86,3 +86,8 @@ check($esMeans('11')->value('BG-16/BT-81') === '20' && $esMeans('02')->value('BG
 check(GiroCode::fromInvoice($esMeans('10')) === null, 'no GiroCode for a promissory note');
 $esTwoInstalments = $esReader->read(str_replace('</Installment>', '</Installment><Installment><InstallmentDueDate>2027-02-09</InstallmentDueDate><InstallmentAmount>100.00</InstallmentAmount><PaymentMeans>04</PaymentMeans></Installment>', $esXml));
 check($esTwoInstalments->instalments, 'two instalments are marked as such');
+
+// Third release review 2026-12-18: the factor's single instalment decides, not the invoice's own plan.
+$esSplitPlan = str_replace(['<InstallmentAmount>939.00</InstallmentAmount>', '</Installment>'], ['<InstallmentAmount>500.00</InstallmentAmount>', '</Installment><Installment><InstallmentDueDate>2027-02-09</InstallmentDueDate><InstallmentAmount>439.00</InstallmentAmount><PaymentMeans>04</PaymentMeans><AccountToBeCredited><IBAN>ES9121000418450200051332</IBAN></AccountToBeCredited></Installment>'], $esXml);
+$esFactoredPlan = $esReader->read(str_replace('</Batch>', '</Batch>' . $esFactoring, $esSplitPlan));
+check(!$esFactoredPlan->instalments && $esFactoredPlan->value('BT-9') === '2027-01-15' && (GiroCode::fromInvoice($esFactoredPlan)['name'] ?? null) === 'Factor Ejemplo S.A.', 'factoring: the factor\'s single instalment governs, not the invoice\'s own plan');

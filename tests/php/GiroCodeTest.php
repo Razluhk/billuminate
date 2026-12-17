@@ -61,3 +61,8 @@ check(str_contains($page, '<div class="girocode"><div class="qr" aria-hidden="tr
 check(str_contains($page, 'Überweisung von 336,90 EUR an'), 'the text below the code names amount and payee');
 $usd = (new HtmlRenderer($german))->render($reader->read(str_replace('<cbc:DocumentCurrencyCode>EUR<', '<cbc:DocumentCurrencyCode>USD<', $standard)), ['name' => 'x.xml'], 'light');
 check(!str_contains($usd, '<div class="girocode">'), 'no code on a page without one');
+
+// In UBL and CII, BT-85 is the name of the account, which may be a label; the
+// code names the seller there, not the account name (KoSIT 03.06a names the
+// buyer as account name).
+check(($code($fixture('cii/03.06a-INVOICE_uncefact.xml'))['name'] ?? null) === 'Testverkäufer', 'CII: the payment account name is no payee');

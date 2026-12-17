@@ -60,7 +60,7 @@ trait HeaderPart {
             $hints .= '<span class="pay-hint ' . $class . '">' . $this->e($text) . '</span>';
         }
         return '<a class="pay' . ($payment->credit ? ' credit' : '') . '" href="#totals' . $this->anchor . '">'
-            . '<span class="pay-label">' . $this->e($this->t($payment->credit ? 'Credit amount' : 'Amount due for payment')) . $this->bt('BT-115') . '</span>'
+            . '<span class="pay-label">' . $this->e($payment->credit ? $this->t('Credit amount') : $this->t('Amount due for payment')) . $this->bt('BT-115') . '</span>'
             . '<mark class="amount">' . $this->e($amount) . '</mark>' . $hints . '</a>';
     }
 

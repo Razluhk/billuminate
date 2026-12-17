@@ -62,3 +62,15 @@ check($atOwner->value('BG-10/BT-59') === 'Factoring Beispiel AG' && (GiroCode::f
 check($at->find('BG-10') === null, 'the biller as account owner names no extra payee');
 $atNoPayment = $atReader->read(preg_replace('~<PaymentMethod>.*?</PaymentMethod>~s', '<PaymentMethod><NoPayment/></PaymentMethod>', $atXml) ?? '');
 check($atNoPayment->value('BG-16/BT-82') === 'NoPayment' && GiroCode::fromInvoice($atNoPayment) === null, 'NoPayment is named and gets no GiroCode');
+
+// Third release review 2026-12-18: the holder of the account the code uses, NoPayment.
+$atAccount = static fn (string $iban, ?string $owner): string => '<BeneficiaryAccount><IBAN>' . $iban . '</IBAN>' . ($owner === null ? '' : '<BankAccountOwner>' . $owner . '</BankAccountOwner>') . '</BeneficiaryAccount>';
+$atAccounts = static fn (string $accounts) => $atReader->read(preg_replace('~<BeneficiaryAccount>.*?</BeneficiaryAccount>~s', $accounts, $atXml, 1) ?? '');
+$atTwoOwners = $atAccounts($atAccount('AT611904300234573201', 'Erste Inhaber GmbH') . $atAccount('DE02120300000000202051', 'Zweite Inhaber AG'));
+$atTwoCode = GiroCode::fromInvoice($atTwoOwners);
+check($atTwoOwners->find('BG-10') === null && ($atTwoCode['iban'] ?? null) === 'AT611904300234573201' && ($atTwoCode['name'] ?? null) === 'Erste Inhaber GmbH', 'two owners: the code names the holder of the account it uses');
+$atOneWithout = $atAccounts($atAccount('AT611904300234573201', null) . $atAccount('DE02120300000000202051', 'Zweite Inhaber AG'));
+$atOneWithoutCode = GiroCode::fromInvoice($atOneWithout);
+check($atOneWithout->find('BG-10') === null && ($atOneWithoutCode['name'] ?? null) === 'Musterbau Wartung GmbH', 'an account without owner is the biller\'s; another account\'s owner is no payee');
+$atNoPaymentPage = (new HtmlRenderer(Translator::english(), '2030-01-01'))->render($atNoPayment, ['name' => 'x.xml'], 'light');
+check($atNoPayment->noPayment && !str_contains($atNoPaymentPage, '<span class="pay-hint'), 'NoPayment: no due date hint for a stated amount');

@@ -232,16 +232,24 @@ final class KsefReader {
      * @return list<Node>
      */
     private function payee(?\DOMElement $root): array {
-        foreach ($this->all('Podmiot3', $root) as $third) {
-            if ($this->text('Rola', $third) !== '1') {
-                continue;
-            }
+        $third = $this->factor($root);
+        if ($third !== null) {
             $out = [];
             $this->leaf($out, 'BT-59', $this->text('DaneIdentyfikacyjne/Nazwa', $third));
             $this->leaf($out, 'BT-60', $this->text('DaneIdentyfikacyjne/NIP', $third));
             return $out;
         }
         return [];
+    }
+
+    /** The factor: the first third party with Rola 1, named or not. */
+    private function factor(?\DOMElement $root): ?\DOMElement {
+        foreach ($this->all('Podmiot3', $root) as $third) {
+            if ($this->text('Rola', $third) === '1') {
+                return $third;
+            }
+        }
+        return null;
     }
 
     /** @return list<Node> */
@@ -276,9 +284,14 @@ final class KsefReader {
             $means !== null && !isset(self::PAYMENT_MEANS[$means]) ? $this->join([$means, self::PAYMENT_MEANS_NAMES[$means] ?? null], ' ') : null,
             $this->text('OpisPlatnosci', $pay),
         ], ', '));
-        $factorNamed = $this->payee($root) !== [];
+        // A factor named only by its tax number or not at all leaves the
+        // payment code without the name of whom it pays: no account then.
+        $factor = $this->factor($root);
         $factorAccounts = $this->all('RachunekBankowyFaktora', $pay);
-        $accounts = $factorNamed ? $factorAccounts : ($factorAccounts === [] ? $this->all('RachunekBankowy', $pay) : []);
+        $accounts = match (true) {
+            $factor !== null => $this->text('DaneIdentyfikacyjne/Nazwa', $factor) !== null ? $factorAccounts : [],
+            default => $factorAccounts === [] ? $this->all('RachunekBankowy', $pay) : [],
+        };
         foreach ($accounts as $account) {
             $children = [];
             $this->leaf($children, 'BT-84', $this->text('NrRB', $account));

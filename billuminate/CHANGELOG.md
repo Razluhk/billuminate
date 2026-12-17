@@ -50,6 +50,15 @@ All notable changes to this app are documented here. The format follows
   the seller's account is never offered under the factor's name.
 - An account owner or beneficiary other than the seller (ebInterface,
   FatturaPA) is the payee the payment code names.
+- Polish: two translations with a percent sign broke the page for every
+  invoice with a zero rate or a percent unit; every translation is now
+  checked the way Nextcloud formats it.
+- ebInterface and FatturaPA: with several accounts, the payment code names
+  the owner of the account it fills in; an invoice that says no payment is
+  required (ebInterface NoPayment) shows no due date hint.
+- KSeF: a factor named only by its tax number gets no payment code under
+  the seller's name. Facturae: under factoring, the factor's single
+  instalment decides, not the invoice's own instalment plan.
 - National payment codes without a European counterpart keep their own
   name instead of reading as a different code: Facturae 10 is a promissory
   note, not cash; 12 and 13 are no cheques; 11, 14 and 16 are now mapped.

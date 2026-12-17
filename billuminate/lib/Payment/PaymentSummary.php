@@ -30,6 +30,7 @@ final class PaymentSummary {
      * @param bool $instalments paid in several parts without one amount per
      *        date: what the reader says (InvoiceModel::$instalments), or
      *        several due dates
+     * @param bool $noPayment the document says no payment is required
      * @param list<array{until: \DateTimeImmutable, percent: string}> $discounts
      *        the early payment discount steps with their last day, in the
      *        order the terms give them
@@ -41,6 +42,7 @@ final class PaymentSummary {
         public readonly string $currency,
         public readonly array $dueDates,
         public readonly bool $instalments,
+        public readonly bool $noPayment,
         public readonly array $discounts,
     ) {
     }
@@ -64,13 +66,14 @@ final class PaymentSummary {
             currency: strtoupper(trim((string)$m->value('BT-5'))),
             dueDates: $dueDates,
             instalments: $m->instalments || count($dueDates) > 1,
+            noPayment: $m->noPayment,
             discounts: $discounts,
         );
     }
 
-    /** Whether a positive amount is due. */
+    /** Whether a positive amount is due, and the document asks for it. */
     public function somethingDue(): bool {
-        return $this->amountDue !== null && is_numeric($this->amountDue) && (float)$this->amountDue > 0;
+        return !$this->noPayment && $this->amountDue !== null && is_numeric($this->amountDue) && (float)$this->amountDue > 0;
     }
 
     /**
@@ -81,7 +84,7 @@ final class PaymentSummary {
      * also needs euro and an account; it checks those itself.
      */
     public function transferRuledOut(): bool {
-        return $this->credit || $this->selfBilled || $this->instalments;
+        return $this->credit || $this->selfBilled || $this->instalments || $this->noPayment;
     }
 
     /**

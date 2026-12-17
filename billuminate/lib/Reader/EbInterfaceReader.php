@@ -46,7 +46,9 @@ final class EbInterfaceReader {
         $root = $doc->documentElement;
         $this->xpath = new \DOMXPath($doc);
         $this->xpath->registerNamespace(self::PREFIX, (string)$root?->namespaceURI);
-        return new InvoiceModel(Detector::EBINTERFACE, new Node('invoice', 'invoice', null, [], $this->invoice($root)));
+        // NoPayment: the document says that nothing is to be paid.
+        $noPayment = $this->first('PaymentMethod/NoPayment', $root) !== null;
+        return new InvoiceModel(Detector::EBINTERFACE, new Node('invoice', 'invoice', null, [], $this->invoice($root)), noPayment: $noPayment);
     }
 
     /** @return list<Node> */
@@ -85,12 +87,13 @@ final class EbInterfaceReader {
 
         $this->group($out, 'BG-4', $this->party($this->first('Biller', $root), 'seller'));
         // An account owner other than the biller (an assignee, a factor) is
-        // the payee: the payment code names who owns the account it fills in.
-        $owners = array_values(array_unique(array_filter(array_map(
-            fn (\DOMElement $e): string => trim($e->textContent),
-            $this->all('PaymentMethod/UniversalBankTransaction/BeneficiaryAccount/BankAccountOwner', $root),
-        ))));
-        if (count($owners) === 1 && $owners[0] !== $this->text('Biller/Address/Name', $root)) {
+        // the payee, when every account names that same owner; with several
+        // owners the payment code takes the holder of the account it uses.
+        $owners = array_values(array_unique(array_map(
+            fn (\DOMElement $account): string => (string)$this->text('BankAccountOwner', $account),
+            $this->all('PaymentMethod/UniversalBankTransaction/BeneficiaryAccount', $root),
+        )));
+        if (count($owners) === 1 && $owners[0] !== '' && $owners[0] !== $this->text('Biller/Address/Name', $root)) {
             $this->group($out, 'BG-10', [new Node('BT-59', 'BT-59', $owners[0])]);
         }
         $this->group($out, 'BG-7', $this->party($this->first('InvoiceRecipient', $root), 'buyer'));

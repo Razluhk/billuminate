@@ -73,7 +73,7 @@ final class FacturaeReader {
                 Detector::FACTURAE,
                 new Node('invoice', 'invoice', null, [], $this->invoice($root, $invoice)),
                 $this->selfBilled($root, $invoice),
-                count($this->all('PaymentDetails/Installment', $invoice)) > 1,
+                count($this->installments($root, $invoice)[0]) > 1,
             );
         }
         return $models;
@@ -105,12 +105,7 @@ final class FacturaeReader {
         // so its own instalments are kept without an account (the factor's
         // accounts stay listed in the national block) and no payment code
         // pairs the factor with an account of the seller.
-        $factoring = $this->first('FileHeader/FactoringAssignmentData', $root);
-        $single = count($this->all('Invoices/Invoice', $root)) === 1;
-        $installments = $factoring !== null && $single
-            ? $this->all('PaymentDetails/Installment', $factoring)
-            : $this->all('PaymentDetails/Installment', $invoice);
-        $withAccount = $factoring === null || $single;
+        [$installments, $withAccount] = $this->installments($root, $invoice);
         $dates = array_values(array_filter(array_map(fn (\DOMElement $i): ?string => $this->text('InstallmentDueDate', $i), $installments)));
         $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
         $this->leaf($out, 'BT-12', $this->text('ReceiverContractReference', $issue));
@@ -358,6 +353,22 @@ final class FacturaeReader {
      *
      * @return list<Node>
      */
+    /**
+     * The instalments that say how this invoice is paid, and whether their
+     * accounts apply: the factor's when the file is assigned to one and holds
+     * only this invoice, else the invoice's own, without accounts when a
+     * factor's terms cover several invoices.
+     *
+     * @return array{0: list<\DOMElement>, 1: bool}
+     */
+    private function installments(?\DOMElement $root, \DOMElement $invoice): array {
+        $factoring = $this->first('FileHeader/FactoringAssignmentData', $root);
+        $single = count($this->all('Invoices/Invoice', $root)) === 1;
+        return $factoring !== null && $single
+            ? [$this->all('PaymentDetails/Installment', $factoring), true]
+            : [$this->all('PaymentDetails/Installment', $invoice), $factoring === null];
+    }
+
     /** Issued by the buyer: issuer type RE (receptor), or the document type AF (autofactura). */
     private function selfBilled(?\DOMElement $root, \DOMElement $invoice): bool {
         return $this->text('FileHeader/InvoiceIssuerType', $root) === 'RE'
