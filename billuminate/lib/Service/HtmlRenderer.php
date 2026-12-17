@@ -11,6 +11,9 @@ namespace OCA\Billuminate\Service;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Payment\GiroCode;
+use OCA\Billuminate\Payment\PaymentSummary;
+use OCA\Billuminate\Payment\PaymentTerms;
 
 /**
  * Turns the EN 16931 model into one self-contained HTML document: overview,
@@ -56,9 +59,6 @@ final class HtmlRenderer {
      * @var list<string>
      */
     private array $lineLabels = [];
-
-    /** One line of BT-20 in the machine form XRechnung prescribes (BR-DE-18). */
-    private const TERMS_LINE = '/^#(SKONTO|VERZUG)#TAGE=(\d+)#PROZENT=(\d+\.\d{2})(?:#BASISBETRAG=(-?\d+\.\d{2}))?#\s*$/D';
 
     /**
      * @param ?string $today the reader's date (YYYY-MM-DD) for the due date
@@ -114,8 +114,8 @@ final class HtmlRenderer {
      */
     private function invoice(InvoiceModel $model, array $source, int $position, int $count): array {
         $this->currency = (string)$model->value('BT-5');
-        $isCredit = $model->format === Detector::UBL_CREDITNOTE
-            || in_array((string)$model->value('BT-3'), CodeLists::CREDIT_TYPES, true);
+        $payment = PaymentSummary::of($model);
+        $isCredit = $payment->credit;
         $title = $this->t($isCredit ? 'Credit note %s' : 'Invoice %s', [(string)$model->value('BT-1')]);
 
         $label = $this->formatLabel($model, $source);
@@ -124,7 +124,7 @@ final class HtmlRenderer {
             . '<div class="titleline"><h1>' . $this->e($title) . '</h1>'
             . ($label !== '' ? '<span class="format">' . $this->e($label) . '</span>' : '') . '</div>'
             . $this->keyFacts($model)
-            . '</div>' . $this->amountDue($model, $isCredit) . '</div>'
+            . '</div>' . $this->amountDue($payment) . '</div>'
             . ($count > 1 ? '<p class="notice">' . $this->e($this->t('Invoice %1$s of %2$s in this file', [(string)$position, (string)$count])) . '</p>' : '')
             . '<details class="source"><summary>' . $this->e($this->t('Display only, not a validation')) . '</summary>'
             . '<p class="notice">' . $this->e($this->notice($model, $source)) . '</p></details>'
@@ -177,40 +177,37 @@ final class HtmlRenderer {
      * about; below it, when they apply, when it is due and until when an
      * early payment discount runs. A credit note gets its own colour and word.
      */
-    private function amountDue(InvoiceModel $m, bool $isCredit): string {
-        $raw = $m->find('BG-22')?->value('BT-115');
-        $amount = $this->format->amount($raw, $this->currency);
+    private function amountDue(PaymentSummary $payment): string {
+        $amount = $this->format->amount($payment->amountDue, $this->currency);
         if (trim($amount) === '') {
             return '';
         }
         $hints = '';
-        foreach ($this->dueHints($m, (string)$raw) as [$class, $text]) {
+        foreach ($this->dueHints($payment) as [$class, $text]) {
             $hints .= '<span class="pay-hint ' . $class . '">' . $this->e($text) . '</span>';
         }
-        return '<a class="pay' . ($isCredit ? ' credit' : '') . '" href="#totals' . $this->anchor . '">'
-            . '<span class="pay-label">' . $this->e($this->t($isCredit ? 'Credit amount' : 'Amount due for payment')) . $this->bt('BT-115') . '</span>'
+        return '<a class="pay' . ($payment->credit ? ' credit' : '') . '" href="#totals' . $this->anchor . '">'
+            . '<span class="pay-label">' . $this->e($this->t($payment->credit ? 'Credit amount' : 'Amount due for payment')) . $this->bt('BT-115') . '</span>'
             . '<mark class="amount">' . $this->e($amount) . '</mark>' . $hints . '</a>';
     }
 
     /**
      * Short hints under the amount due: how far off the due date is (only
      * with a date of today, and only within two weeks or when it has passed)
-     * and the last day of an early payment discount from the XRechnung terms
-     * while it still runs. Nothing when nothing is to be paid.
+     * and the last day of the early payment discount step still running.
+     * Nothing when nothing is to be paid.
      *
      * @return list<array{0: string, 1: string}> class, text
      */
-    private function dueHints(InvoiceModel $m, string $raw): array {
-        if (!is_numeric($raw) || (float)$raw <= 0) {
+    private function dueHints(PaymentSummary $payment): array {
+        if (!$payment->somethingDue()) {
             return [];
         }
         $hints = [];
-        $today = $this->day($this->today);
-        $due = $this->day((string)$m->value('BT-9'));
-        if ($today !== null && $due !== null) {
-            $days = (int)$today->diff($due)->format('%r%a');
+        $days = $payment->daysUntilDue($this->today);
+        if ($days !== null) {
             $text = match (true) {
-                $days < 0 => $this->t('Overdue since %s', [$this->format->date($due->format('Y-m-d'))]),
+                $days < 0 => $this->t('Overdue since %s', [$this->format->date($payment->dueDates[0])]),
                 $days === 0 => $this->t('Due today'),
                 $days === 1 => $this->t('Due tomorrow'),
                 $days <= 14 => $this->t('Due in %s days', [(string)$days]),
@@ -220,36 +217,11 @@ final class HtmlRenderer {
                 $hints[] = [$days < 0 ? 'overdue' : 'soon', $text];
             }
         }
-        // XRechnung may stagger the discount (2 % for 7 days, 1 % for 14);
-        // the header names the step that runs out first among those still
-        // running, in whatever order the lines stand.
-        $issued = $this->day((string)$m->value('BT-2'));
-        $steps = [];
-        foreach ($this->values($m->root, 'BT-20') as $terms) {
-            foreach (preg_split('/\r?\n|;/', $terms) ?: [] as $line) {
-                if ($issued !== null && preg_match(self::TERMS_LINE, trim($line), $t) === 1 && $t[1] === 'SKONTO') {
-                    $until = $issued->modify('+' . (int)$t[2] . ' days');
-                    if ($today === null || $today <= $until) {
-                        $steps[] = [$until, $t[3]];
-                    }
-                }
-            }
-        }
-        usort($steps, static fn (array $a, array $b): int => $a[0] <=> $b[0] ?: (float)$b[1] <=> (float)$a[1]);
-        if ($steps !== []) {
-            [$until, $percent] = $steps[0];
-            $hints[] = ['discount', $this->t('%1$s early payment discount until %2$s', [$this->format->percent($percent), $this->format->date($until->format('Y-m-d'))])];
+        $step = $payment->runningDiscount($this->today);
+        if ($step !== null) {
+            $hints[] = ['discount', $this->t('%1$s early payment discount until %2$s', [$this->format->percent($step['percent']), $this->format->date($step['until']->format('Y-m-d'))])];
         }
         return $hints;
-    }
-
-    /** A plain date (YYYY-MM-DD) as a day, or null for anything else. */
-    private function day(?string $iso): ?\DateTimeImmutable {
-        if ($iso === null || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $iso) !== 1) {
-            return null;
-        }
-        $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $iso, new \DateTimeZone('UTC'));
-        return $day !== false && $day->format('Y-m-d') === $iso ? $day : null;
     }
 
     /**
@@ -628,40 +600,26 @@ final class HtmlRenderer {
      * @return list<array{0: string, 1: string}>
      */
     private function paymentTerms(string $terms): array {
-        $text = [];
+        $parsed = PaymentTerms::parse($terms);
         $rows = [];
-        $lines = [];
-        foreach (preg_split('/\r?\n/', $terms) ?: [] as $line) {
-            // The CII reader joins several term descriptions with ";". Such a
-            // line is taken apart only when every part is a machine line, so
-            // free text with a semicolon stays one line.
-            $parts = array_values(array_filter(array_map('trim', explode(';', $line)), static fn (string $p): bool => $p !== ''));
-            $allMachine = count($parts) > 1 && array_filter($parts, static fn (string $p): bool => preg_match(self::TERMS_LINE, $p) !== 1) === [];
-            array_push($lines, ...($allMachine ? $parts : [$line]));
+        if ($parsed->text !== '') {
+            $rows[] = [$this->t('Payment terms'), '<span class="ml">' . $this->e($parsed->text) . '</span>', 'BT-20'];
         }
-        foreach ($lines as $line) {
-            if (!preg_match(self::TERMS_LINE, $line, $m)) {
-                $text[] = $line;
-                continue;
-            }
-            [, $kind, $days, $percent] = $m;
-            $base = $m[4] ?? '';
-            $percent = $this->format->percent($percent);
-            if ($kind === 'SKONTO') {
-                $value = $base === ''
+        foreach ($parsed->steps as $step) {
+            $percent = $this->format->percent($step['percent']);
+            $days = (string)$step['days'];
+            $base = $step['base'] === null ? null : $this->format->amount($step['base'], $this->currency);
+            if ($step['kind'] === 'SKONTO') {
+                $value = $base === null
                     ? $this->t('%1$s if paid within %2$s days', [$percent, $days])
-                    : $this->t('%1$s if paid within %2$s days, on %3$s', [$percent, $days, $this->format->amount($base, $this->currency)]);
+                    : $this->t('%1$s if paid within %2$s days, on %3$s', [$percent, $days, $base]);
                 $rows[] = [$this->t('Early payment discount'), $this->e($value), 'BT-20'];
             } else {
-                $value = $base === ''
+                $value = $base === null
                     ? $this->t('%1$s after %2$s days', [$percent, $days])
-                    : $this->t('%1$s after %2$s days, on %3$s', [$percent, $days, $this->format->amount($base, $this->currency)]);
+                    : $this->t('%1$s after %2$s days, on %3$s', [$percent, $days, $base]);
                 $rows[] = [$this->t('Late payment interest'), $this->e($value), 'BT-20'];
             }
-        }
-        $remaining = trim(implode("\n", $text));
-        if ($remaining !== '') {
-            array_unshift($rows, [$this->t('Payment terms'), '<span class="ml">' . $this->e($remaining) . '</span>', 'BT-20']);
         }
         return $rows;
     }

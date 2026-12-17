@@ -8,7 +8,7 @@
 declare(strict_types=1);
 
 use OCA\Billuminate\Service\Detector;
-use OCA\Billuminate\Service\GiroCode;
+use OCA\Billuminate\Payment\GiroCode;
 use OCA\Billuminate\Service\HtmlRenderer;
 use OCA\Billuminate\Service\InvoiceReader;
 use OCA\Billuminate\Service\OutputGuard;

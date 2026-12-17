@@ -1,0 +1,40 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+use OCA\Billuminate\Model\InvoiceModel;
+use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Payment\PaymentSummary;
+use OCA\Billuminate\Payment\PaymentTerms;
+use OCA\Billuminate\Service\Detector;
+
+// The payment decisions in one place: terms, credit, self-billing,
+// instalments, due date and discount steps.
+$terms = PaymentTerms::parse("Zahlbar ohne Abzug\n#SKONTO#TAGE=14#PROZENT=1.00#\n#SKONTO#TAGE=7#PROZENT=2.00#BASISBETRAG=100.00#\n#VERZUG#TAGE=30#PROZENT=5.00#");
+check($terms->text === 'Zahlbar ohne Abzug' && count($terms->steps) === 3 && count($terms->discounts()) === 2 && $terms->steps[1]['base'] === '100.00' && $terms->steps[2]['kind'] === 'VERZUG', 'terms: free text, two discount steps with base, late interest');
+check(count(PaymentTerms::parse('#SKONTO#TAGE=7#PROZENT=2.00#;#SKONTO#TAGE=14#PROZENT=1.00#')->discounts()) === 2, 'terms: machine lines joined by ";" are taken apart');
+check(PaymentTerms::parse('Skonto; siehe #SKONTO#TAGE=7#PROZENT=2.00#')->steps === [], 'terms: free text with a semicolon stays text');
+
+$model = static function (array $leaves, string $format = Detector::CII, bool $selfBilled = false, array $groups = []): InvoiceModel {
+    $children = [];
+    foreach ($leaves as $id => $value) {
+        $children[] = new Node($id, $id, $value);
+    }
+    return new InvoiceModel($format, new Node('invoice', 'invoice', null, [], [...$children, ...$groups]), $selfBilled);
+};
+$due = static fn (string $amount): Node => new Node('BG-22', 'BG-22', null, [], [new Node('BT-115', 'BT-115', $amount)]);
+
+$plain = PaymentSummary::of($model(['BT-2' => '2026-10-20', 'BT-3' => '380', 'BT-5' => 'eur', 'BT-9' => '2026-11-03', 'BT-20' => "#SKONTO#TAGE=14#PROZENT=1.00#\n#SKONTO#TAGE=7#PROZENT=2.00#"], groups: [$due('100.00')]));
+check(!$plain->transferRuledOut() && $plain->somethingDue() && $plain->currency === 'EUR', 'an ordinary invoice: transfer possible, something due, currency normalised');
+check($plain->daysUntilDue('2026-10-24') === 10 && $plain->daysUntilDue('2026-11-05') === -2 && $plain->daysUntilDue(null) === null, 'days until the due date, negative when passed');
+check($plain->runningDiscount('2026-10-24')['percent'] === '2.00' && $plain->runningDiscount('2026-10-29')['percent'] === '1.00' && $plain->runningDiscount('2026-11-04') === null, 'the discount step still running, in any order');
+
+check(PaymentSummary::of($model(['BT-3' => '381'], groups: [$due('10.00')]))->transferRuledOut(), 'a credit note rules a transfer out');
+check(PaymentSummary::of($model(['BT-3' => '384'], selfBilled: true, groups: [$due('10.00')]))->transferRuledOut(), 'a self-billed correction rules a transfer out');
+check(PaymentSummary::of($model(['BT-3' => '380', 'BT-9' => '2026-11-03;2026-12-03'], groups: [$due('10.00')]))->transferRuledOut(), 'several due dates rule a transfer out');
+check(!PaymentSummary::of($model(['BT-3' => '380'], groups: [$due('0.00')]))->somethingDue() && !PaymentSummary::of($model(['BT-3' => '380']))->somethingDue(), 'nothing due at zero or without an amount');

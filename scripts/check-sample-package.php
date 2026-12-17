@@ -26,7 +26,7 @@ spl_autoload_register(static function (string $class) use ($appRoot): void {
     }
 });
 
-use OCA\Billuminate\Service\GiroCode;
+use OCA\Billuminate\Payment\GiroCode;
 use OCA\Billuminate\Service\HtmlRenderer;
 use OCA\Billuminate\Service\InvoiceSource;
 use OCA\Billuminate\Service\OutputGuard;

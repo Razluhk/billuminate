@@ -7,10 +7,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Billuminate\Service;
+namespace OCA\Billuminate\Payment;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Service\QrCode;
 
 /**
  * The payload of a GiroCode (EPC QR code, EPC069-12 version 002): what a
@@ -34,28 +35,16 @@ final class GiroCode {
      *         does not ask for a credit transfer in euro
      */
     public static function fromInvoice(InvoiceModel $m): ?array {
-        if (strtoupper(trim((string)$m->value('BT-5'))) !== 'EUR') {
+        // Credit notes, self-billed invoices and instalments (FatturaPA
+        // instalments summed into the amount due, or several due dates) get
+        // no code: one that fills in a transfer to the seller over the whole
+        // amount would invite exactly the wrong payment. PaymentSummary
+        // decides this for the whole page.
+        $summary = PaymentSummary::of($m);
+        if ($summary->currency !== 'EUR' || $summary->transferRuledOut()) {
             return null;
         }
-        // A credit note moves the money the other way, and a self-billed
-        // invoice is issued by the buyer itself: a code that fills in a
-        // transfer to the seller would invite exactly the wrong payment.
-        $type = trim((string)$m->value('BT-3'));
-        if ($m->format === Detector::UBL_CREDITNOTE || in_array($type, CodeLists::CREDIT_TYPES, true) || $type === '389' || $m->selfBilled) {
-            return null;
-        }
-        // FatturaPA instalments (one DettaglioPagamento each) are summed into
-        // the amount due; one code over the sum would pay all of them at
-        // once, on the first date. The instalments stay listed as text.
-        if ($m->format === Detector::FATTURAPA && count($m->all('BG-16')) > 1) {
-            return null;
-        }
-        // Several due dates (CII and KSeF keep them together, joined by ";")
-        // are instalments as well, with no amount per date.
-        if (str_contains((string)$m->value('BT-9'), ';')) {
-            return null;
-        }
-        $amount = self::amount($m->find('BG-22')?->value('BT-115'));
+        $amount = self::amount($summary->amountDue);
         if ($amount === null) {
             return null;
         }

@@ -12,7 +12,7 @@ use OCA\Billuminate\Model\Node;
 use OCA\Billuminate\Reader\DecimalAmount;
 use OCA\Billuminate\Reader\FatturaPaReader;
 use OCA\Billuminate\Service\Detector;
-use OCA\Billuminate\Service\GiroCode;
+use OCA\Billuminate\Payment\GiroCode;
 use OCA\Billuminate\Service\HtmlRenderer;
 use OCA\Billuminate\Service\InvoiceReader;
 use OCA\Billuminate\Service\InvoiceSource;
