@@ -24,51 +24,55 @@ $fpReader = new InvoiceReader();
 $fpGuard = new OutputGuard();
 $fpEnglish = Translator::english();
 
-// Every value the reader takes from an official example also appears in the
-// text the official stylesheet of the Agenzia delle Entrate makes of it.
-$fpMissing = [];
+// The repository's own FatturaPA invoices (tests/fixtures/fatturapa/), valid
+// against the official schemas. The official examples and stylesheets of the
+// Agenzia delle Entrate stay outside the repository: their publisher reserves
+// all rights. scripts/check-fatturapa-stylesheet.php compares the reader with
+// the official stylesheets on both, locally.
+$fpFile = static fn (string $name): string => (string)file_get_contents(TESTS_ROOT . "/fixtures/fatturapa/{$name}.xml");
 $fpCount = 0;
-foreach (glob(TESTS_ROOT . '/fixtures/fatturapa/*.xml') as $file) {
-    $name = basename($file, '.xml');
-    $golden = (string)file_get_contents(TESTS_ROOT . "/golden/fatturapa/{$name}.txt");
+foreach (glob(TESTS_ROOT . '/fixtures/fatturapa/*.xml') ?: [] as $file) {
     $models = $fpReader->readAll((string)file_get_contents($file));
+    $fpCount += count($models);
     $fpGuard->check((new HtmlRenderer($fpEnglish))->renderAll($models, ['name' => basename($file)], 'light'));
-    foreach ($models as $model) {
-        $fpCount++;
-        $walk = static function (Node $node) use (&$walk, &$fpMissing, $golden, $name): void {
-            foreach ($node->children as $child) {
-                $walk($child);
-            }
-            // Leaves the reader takes over unchanged; mapped codes, joined
-            // values and the computed sum are checked by the cases below.
-            $copied = !in_array($node->id, ['invoice', 'BT-3', 'BT-20', 'BT-24', 'BT-72', 'BT-31', 'BT-48', 'BT-81', 'BT-115', 'BT-118', 'BT-151', 'BT-125', 'BT-160'], true)
-                && !str_starts_with($node->id, 'BG') && $node->id !== 'NAT';
-            if ($copied && $node->value !== null && !str_contains($golden, $node->value)) {
-                $fpMissing[] = "{$name} {$node->id}={$node->value}";
-            }
-        };
-        $walk($model->root);
-    }
 }
-check($fpCount === 8, "the six official examples hold eight invoices (got {$fpCount})");
-check($fpMissing === [], 'every copied value appears in the official stylesheet output' . ($fpMissing === [] ? '' : ': ' . implode('; ', array_slice($fpMissing, 0, 6))));
+check($fpCount === 4, "the three example files hold four invoices (got {$fpCount})");
 
-// A business invoice with two bodies: two models, the same parties.
-$fpr03 = $fpReader->readAll((string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/IT01234567890_FPR03.xml'));
-check(count($fpr03) === 2 && $fpr03[0]->value('BT-1') === '123' && $fpr03[1]->value('BT-1') === '456', 'FPR03 holds invoices 123 and 456');
-check($fpr03[1]->value('BG-4/BT-27') === "SOCIETA' ALPHA SRL" && $fpr03[1]->value('BG-7/BT-44') === 'BETA GAMMA', 'every body carries the seller and buyer of the header');
-check($fpr03[0]->format === Detector::FATTURAPA && $fpr03[0]->value('BT-3') === '380' && $fpr03[0]->value('BT-5') === 'EUR', 'format, document type TD01 as 380, currency');
-check($fpr03[0]->value('BG-22/BT-115') === '32.95', 'the amount due is the instalment amount');
-check($fpr03[0]->value('BG-4/BT-31') === 'IT01234567890', 'seller VAT id is country plus code');
-$fpa01 = $fpReader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/IT01234567890_FPA01.xml'));
-// The official stylesheet does not show DataOraConsegna (2017-01-10T16:46:12.000+02:00 in the file).
-check($fpa01->value('BG-13/BT-72') === '2017-01-10', 'the delivery date is the date part of DataOraConsegna');
+// Between businesses (FPR12): parties, references, two VAT rates, transfer.
+$fpr = $fpReader->read($fpFile('IT-FPR-2026-0042'));
+check($fpr->format === Detector::FATTURAPA && $fpr->value('BT-1') === 'FT-2026-0042' && $fpr->value('BT-2') === '2026-12-10' && $fpr->value('BT-3') === '380' && $fpr->value('BT-5') === 'EUR', 'number, date, TD01 as 380, currency');
+check($fpr->value('BG-4/BT-27') === 'Officina Esempio Srl' && $fpr->value('BG-4/BT-31') === 'IT01234567897' && $fpr->value('BG-7/BT-44') === 'Bottega Prova Snc', 'seller with its VAT id as country plus code, buyer');
+check($fpr->value('BT-13') === 'ORD-77' && $fpr->value('BT-16') === 'DDT-15' && $fpr->value('BT-9') === '2027-01-09', 'order, delivery note, due date');
+check($fpr->value('BG-13/BT-72') === '2026-12-08', 'the delivery date is the date part of DataOraConsegna');
+$fprGroups = array_map(static fn (Node $g): string => $g->value('BT-118') . '/' . $g->value('BT-119') . ':' . $g->value('BT-116') . '+' . $g->value('BT-117'), $fpr->all('BG-23'));
+check($fprGroups === ['S/22.00:240.00+52.80', 'S/10.00:50.00+5.00'], 'VAT at 22 % and 10 %');
+check($fpr->value('BG-22/BT-112') === '347.80' && $fpr->value('BG-22/BT-115') === '347.80' && count($fpr->all('BG-25')) === 2, 'total, amount due, two lines');
+$fprCode = GiroCode::fromInvoice($fpr);
+check(($fprCode['amount'] ?? null) === '347.80' && ($fprCode['iban'] ?? null) === 'IT60X0542811101000000123456' && ($fprCode['name'] ?? null) === 'Officina Esempio Srl', 'transfer (MP05) with a GiroCode to the seller');
+
+// To a public administration (FPA12): tender and project codes, split payment.
+$fpa = $fpReader->read($fpFile('IT-FPA-2026-0043'));
+check($fpa->value('BT-10') === 'COMM-9' && $fpa->value('BT-11') === 'B11B26000010001' && $fpa->value('BT-17') === 'Z0A1B2C3D4', 'commessa, CUP and CIG');
+check($fpa->value('BG-7/BT-44') === 'Comune di Esempio' && $fpa->value('BG-7/BT-49') === 'UFXY12', 'the office code of the administration is its electronic address');
+check($fpa->value('BG-22/BT-112') === '1220.00' && $fpa->value('BG-22/BT-115') === '1000.00', 'split payment: the administration pays the net amount, the VAT goes to the treasury');
+$fpaNational = array_map(static fn (Node $row): string => $row->name . '=' . $row->value, $fpa->find('NAT')->childrenOf('NAT-ROW'));
+check(in_array('EsigibilitaIVA=S', $fpaNational, true) && in_array('FormatoTrasmissione=FPA12', $fpaNational, true), 'split payment and format are listed as Italian details');
+check(!in_array('EsigibilitaIVA=I', array_map(static fn (Node $row): string => $row->name . '=' . $row->value, $fpr->find('NAT')->childrenOf('NAT-ROW')), true), 'immediate VAT, the default, is not listed');
+
+// Two invoices in one file, a person under the flat-rate scheme as seller.
+$fpPair = $fpReader->readAll($fpFile('IT-FPR-2026-0044'));
+check(count($fpPair) === 2 && $fpPair[0]->value('BT-1') === '2026/44' && $fpPair[1]->value('BT-1') === '2026/45', 'two invoices, in file order');
+check($fpPair[1]->value('BG-4/BT-27') === 'Mario Esempio' && $fpPair[1]->value('BG-7/BT-44') === 'Lucia Prova' && $fpPair[1]->value('BG-7/BT-47') === 'PRVLCU80A01H501X', 'every body carries the parties of the header; persons by first and last name, the buyer tax code as legal id');
+check($fpPair[0]->value('BG-23/BT-118') === 'E' && $fpPair[0]->value('BG-23/BT-120') === 'N2.2 Regime forfettario', 'Natura N2.2 is category E after the official technical rules, with its legal reference');
+check($fpPair[0]->value('BG-16/BT-81') === '10' && GiroCode::fromInvoice($fpPair[0]) === null, 'cash (MP01): no GiroCode');
+check($fpPair[1]->instalments && $fpPair[1]->value('BT-9') === '2027-01-15;2027-02-15' && $fpPair[1]->value('BG-22/BT-115') === '400.00' && GiroCode::fromInvoice($fpPair[1]) === null, 'two instalments: both dates, the sum due, no GiroCode');
+check($fpPair[1]->all('BG-16')[1]->value('BT-82') === 'MP12 RIBA', 'the second instalment by RIBA keeps its Italian name');
 
 // The page: both invoices, the second with its own anchors, Italian details.
-$fpPage = (new HtmlRenderer($fpEnglish))->renderAll($fpr03, ['name' => 'IT01234567890_FPR03.xml'], 'light');
+$fpPage = (new HtmlRenderer($fpEnglish))->renderAll($fpPair, ['name' => 'IT-FPR-2026-0044.xml'], 'light');
 check(substr_count($fpPage, '<div class="invoice">') === 2 && str_contains($fpPage, 'id="overview-2"') && str_contains($fpPage, 'href="#lines-2"'), 'two invoices on one page, each with its own anchors');
 check(str_contains($fpPage, 'Invoice 2 of 2 in this file') && str_contains($fpPage, 'FatturaPA, FPR12'), 'the page says which invoice of the file it is and names the format');
-check(str_contains($fpPage, '<dt>RegimeFiscale</dt><dd>RF01</dd>') && str_contains($fpPage, '<dt>TipoDocumento</dt><dd>TD01</dd>'), 'Italian details under their element names');
+check(str_contains($fpPage, '<dt>RegimeFiscale</dt><dd>RF19</dd>') && str_contains($fpPage, '<dt>TipoDocumento</dt><dd>TD01</dd>'), 'Italian details under their element names');
 
 // Mapped codes, sums and the GiroCode, on a small hand-made invoice.
 $fpXml = static fn (string $body): string => '<?xml version="1.0" encoding="UTF-8"?>'
@@ -125,16 +129,17 @@ $fpBig = (new HtmlRenderer($fpEnglish))->renderAll($fpFifty, ['name' => 'x.xml']
 check(count($fpFifty) === 50 && substr_count($fpBig, '<tr class="line') === HtmlRenderer::MAX_LINES, 'fifty invoices of 120 lines show MAX_LINES lines in total');
 
 // Signed invoices (.p7m): the content comes out of DER, BER (indefinite
-// lengths, chunks), PEM and plain base64, byte for byte.
-$fpPlain = (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/IT01234567890_FPR01.xml');
+// lengths, chunks), PEM and plain base64, byte for byte. Signed with a
+// throwaway certificate whose key was deleted; the app checks no signatures.
+$fpPlain = $fpFile('IT-FPR-2026-0042');
 foreach (['', '-ber', '-pem', '-base64'] as $variant) {
-    $signed = (string)file_get_contents(TESTS_ROOT . "/fixtures/fatturapa/signed/IT01234567890_FPR01{$variant}.xml.p7m");
+    $signed = (string)file_get_contents(TESTS_ROOT . "/fixtures/fatturapa/signed/IT-FPR-2026-0042{$variant}.xml.p7m");
     check(Pkcs7::content($signed, 1 << 20) === $fpPlain, "the signed content comes out of the {$variant} envelope unchanged");
 }
 $fpSource = new InvoiceSource();
-$fpSigned = (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/signed/IT01234567890_FPR01-ber.xml.p7m');
+$fpSigned = (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/signed/IT-FPR-2026-0042-ber.xml.p7m');
 $fpLoaded = $fpSource->load(InvoiceSource::P7M_MIME, $fpSigned);
-check($fpLoaded['model']->value('BT-1') === '123' && $fpLoaded['model']->format === Detector::FATTURAPA, 'a signed FatturaPA is shown like the plain one');
+check($fpLoaded['model']->value('BT-1') === 'FT-2026-0042' && $fpLoaded['model']->format === Detector::FATTURAPA, 'a signed FatturaPA is shown like the plain one');
 $fpStream = fopen('php://memory', 'r+');
 fwrite($fpStream, $fpSigned);
 rewind($fpStream);
@@ -144,7 +149,7 @@ check(InvoiceSource::mimeOf('application/octet-stream', 'IT0123_FPR01.XML.P7M') 
     && InvoiceSource::mimeOf('application/pdf', 'x.p7m') === 'application/pdf', 'a .p7m name makes an octet-stream file a signed invoice, nothing else does');
 
 // Hostile envelopes: refused, never an exception or a hang.
-$fpDer = (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/signed/IT01234567890_FPR01.xml.p7m');
+$fpDer = (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/signed/IT-FPR-2026-0042.xml.p7m');
 check(Pkcs7::content(substr($fpDer, 0, 200), 1 << 20) === null, 'a truncated envelope gives no content');
 check(Pkcs7::content('not an envelope at all', 1 << 20) === null && Pkcs7::content('', 1 << 20) === null, 'other bytes give no content');
 check(Pkcs7::content(str_repeat("\x30\x80", 5000) . str_repeat("\x00\x00", 5000), 1 << 20) === null, 'deep nesting is refused');

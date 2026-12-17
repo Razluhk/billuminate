@@ -1,17 +1,28 @@
+<!--
+SPDX-FileCopyrightText: 2026 Razluhk
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # FatturaPA examples
 
-The six example invoices published by the Agenzia delle Entrate on
-fatturapa.gov.it (page "Formato FatturaPA", files `v1.2/IT01234567890_FPA01.xml`
-to `FPA03.xml` and `FPR01.xml` to `FPR03.xml`), unchanged. FPA = invoice to a
-public administration, FPR = invoice between businesses; the files ending in
-03 bundle two invoices.
+Invented invoices, written for this repository and valid against the official
+schemas (`Schema_VFPR12_v1.2.4.xsd`, `Schema_VFPA12_v1.2.4.xsd`). All names,
+numbers and addresses are made up; the IBAN is the documentation example for
+Italy.
 
-`../../golden/fatturapa/*.txt` holds the text of each invoice as the official
-stylesheets of the same page show it (`Foglio_di_stile_fatturaPA_v1.2.4.xsl`,
-`Foglio_di_stile_fattura_ordinaria_ver1.2.4.xsl`, XSLT 1.0, run with lxml).
-The tests check that every value the reader shows also appears there.
+| File | What it covers |
+|---|---|
+| `IT-FPR-2026-0042.xml` | Between businesses (FPR12): order, delivery note and time, VAT at 22 % and 10 %, credit transfer (MP05) |
+| `IT-FPA-2026-0043.xml` | To a public administration (FPA12): office code, commessa, CUP and CIG, split payment (EsigibilitaIVA S) |
+| `IT-FPR-2026-0044.xml` | Two invoices in one file, a person under the flat-rate scheme (RF19, Natura N2.2) as seller, cash (MP01), two instalments (MP05 and MP12) |
 
-`signed/` holds `IT01234567890_FPR01.xml` signed with a throwaway certificate
+`signed/` holds `IT-FPR-2026-0042.xml` signed with a throwaway certificate
 (`openssl cms -sign -binary -nodetach`): DER, DER with `-stream` (BER with
 indefinite lengths, `-ber`), PEM (`-pem`) and plain base64 (`-base64`). The
 key was deleted after signing; the app does not check signatures.
+
+The six official examples and the stylesheets of the Agenzia delle Entrate
+(fatturapa.gov.it) are not part of this repository: their publisher reserves
+all rights. Keep them in a local folder and compare the reader with them:
+
+    php scripts/check-fatturapa-stylesheet.php billuminate <folder>

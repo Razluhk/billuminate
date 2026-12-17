@@ -39,7 +39,7 @@ SPDX-License-Identifier = "Apache-2.0"
 # and what the KoSIT stylesheets make of the generated ones.
 [[annotations]]
 path = [
-    "tests/fixtures/own/**", "tests/fixtures/ksef/**", "tests/fixtures/ebinterface/**", "tests/fixtures/facturae/**",
+    "tests/fixtures/own/**", "tests/fixtures/fatturapa/**", "tests/fixtures/ksef/**", "tests/fixtures/ebinterface/**", "tests/fixtures/facturae/**",
     "tests/fixtures/pdf/factur-x-*.pdf", "tests/fixtures/pdf/zugferd1.pdf",
     "tests/fixtures/cii/pdf_factur-x-*.xml",
     "tests/golden/pdf_factur-x-*.xr.xml",

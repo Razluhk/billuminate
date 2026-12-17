@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented sample invoice for the tests of Billuminate (FatturaPA 1.2, FPA12, to a public administration, with split payment). All names, numbers and addresses are made up; the IBAN is the documentation example for Italy. -->
+<p:FatturaElettronica versione="FPA12" xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+	<FatturaElettronicaHeader>
+		<DatiTrasmissione>
+			<IdTrasmittente>
+				<IdPaese>IT</IdPaese>
+				<IdCodice>01234567897</IdCodice>
+			</IdTrasmittente>
+			<ProgressivoInvio>00043</ProgressivoInvio>
+			<FormatoTrasmissione>FPA12</FormatoTrasmissione>
+			<CodiceDestinatario>UFXY12</CodiceDestinatario>
+		</DatiTrasmissione>
+		<CedentePrestatore>
+			<DatiAnagrafici>
+				<IdFiscaleIVA>
+					<IdPaese>IT</IdPaese>
+					<IdCodice>01234567897</IdCodice>
+				</IdFiscaleIVA>
+				<Anagrafica>
+					<Denominazione>Officina Esempio Srl</Denominazione>
+				</Anagrafica>
+				<RegimeFiscale>RF01</RegimeFiscale>
+			</DatiAnagrafici>
+			<Sede>
+				<Indirizzo>Via dell'Esempio</Indirizzo>
+				<NumeroCivico>12</NumeroCivico>
+				<CAP>00184</CAP>
+				<Comune>Roma</Comune>
+				<Provincia>RM</Provincia>
+				<Nazione>IT</Nazione>
+			</Sede>
+		</CedentePrestatore>
+		<CessionarioCommittente>
+			<DatiAnagrafici>
+				<CodiceFiscale>80012345670</CodiceFiscale>
+				<Anagrafica>
+					<Denominazione>Comune di Esempio</Denominazione>
+				</Anagrafica>
+			</DatiAnagrafici>
+			<Sede>
+				<Indirizzo>Piazza del Municipio</Indirizzo>
+				<NumeroCivico>1</NumeroCivico>
+				<CAP>01100</CAP>
+				<Comune>Esempio</Comune>
+				<Provincia>VT</Provincia>
+				<Nazione>IT</Nazione>
+			</Sede>
+		</CessionarioCommittente>
+	</FatturaElettronicaHeader>
+	<FatturaElettronicaBody>
+		<DatiGenerali>
+			<DatiGeneraliDocumento>
+				<TipoDocumento>TD01</TipoDocumento>
+				<Divisa>EUR</Divisa>
+				<Data>2026-12-11</Data>
+				<Numero>FT-2026-0043</Numero>
+				<ImportoTotaleDocumento>1220.00</ImportoTotaleDocumento>
+				<Causale>Fornitura arredi ufficio anagrafe</Causale>
+			</DatiGeneraliDocumento>
+			<DatiOrdineAcquisto>
+				<IdDocumento>DET-2026-118</IdDocumento>
+				<CodiceCommessaConvenzione>COMM-9</CodiceCommessaConvenzione>
+			</DatiOrdineAcquisto>
+			<DatiContratto>
+				<IdDocumento>CTR-2026-05</IdDocumento>
+				<CodiceCUP>B11B26000010001</CodiceCUP>
+				<CodiceCIG>Z0A1B2C3D4</CodiceCIG>
+			</DatiContratto>
+		</DatiGenerali>
+		<DatiBeniServizi>
+			<DettaglioLinee>
+				<NumeroLinea>1</NumeroLinea>
+				<Descrizione>Scrivania con cassettiera</Descrizione>
+				<Quantita>4.00</Quantita>
+				<PrezzoUnitario>250.00</PrezzoUnitario>
+				<PrezzoTotale>1000.00</PrezzoTotale>
+				<AliquotaIVA>22.00</AliquotaIVA>
+			</DettaglioLinee>
+			<DatiRiepilogo>
+				<AliquotaIVA>22.00</AliquotaIVA>
+				<ImponibileImporto>1000.00</ImponibileImporto>
+				<Imposta>220.00</Imposta>
+				<EsigibilitaIVA>S</EsigibilitaIVA>
+				<RiferimentoNormativo>Scissione dei pagamenti, art. 17-ter DPR 633/72</RiferimentoNormativo>
+			</DatiRiepilogo>
+		</DatiBeniServizi>
+		<DatiPagamento>
+			<CondizioniPagamento>TP02</CondizioniPagamento>
+			<DettaglioPagamento>
+				<ModalitaPagamento>MP05</ModalitaPagamento>
+				<DataScadenzaPagamento>2027-02-09</DataScadenzaPagamento>
+				<ImportoPagamento>1000.00</ImportoPagamento>
+				<IBAN>IT60X0542811101000000123456</IBAN>
+			</DettaglioPagamento>
+		</DatiPagamento>
+	</FatturaElettronicaBody>
+</p:FatturaElettronica>

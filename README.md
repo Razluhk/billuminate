@@ -199,6 +199,15 @@ the PDF. `scripts/check-sample-package.php` repeats the check against an
 unpacked package; the packages are not part of this repository (terms of use
 of FeRD and FNFE-MPE).
 
+FatturaPA (Italy): the assignment follows the official table of the Agenzia
+delle Entrate (Technical Rules for European Invoicing). The six official
+example files and the official stylesheets are read and compared locally:
+every value the reader takes over appears in the text the official
+stylesheet makes of the same file (`scripts/check-fatturapa-stylesheet.php`).
+Their publisher reserves all rights, so they are not part of this
+repository; the tests use invented invoices that are valid against the
+official schemas, signed copies included (`tests/fixtures/fatturapa/`).
+
 KSeF (Poland, FA(3)): all 26 example invoices of the Polish Ministry of
 Finance are read and displayed; the same script checks them from a folder
 named `przyklady`. FA(3) is no syntax of EN 16931 and there is no official

@@ -183,7 +183,7 @@ final class FatturaPaReader {
         foreach ($this->all('DatiBeniServizi/DettaglioLinee', $body) as $line) {
             $this->group($out, 'BG-25', $this->line($line));
         }
-        $this->group($out, 'NAT', $this->national($header, $doc, $root, $type));
+        $this->group($out, 'NAT', $this->national($header, $doc, $root, $type, $body));
         return $out;
     }
 
@@ -430,7 +430,7 @@ final class FatturaPaReader {
      *
      * @return list<Node>
      */
-    private function national(?\DOMElement $header, ?\DOMElement $doc, \DOMElement $root, ?string $type): array {
+    private function national(?\DOMElement $header, ?\DOMElement $doc, \DOMElement $root, ?string $type, \DOMElement $body): array {
         $rows = [
             ['FormatoTrasmissione', $this->text('DatiTrasmissione/FormatoTrasmissione', $header)],
             ['TipoDocumento', $type],
@@ -447,6 +447,14 @@ final class FatturaPaReader {
             ], ' ')];
         }
         $rows[] = ['BolloVirtuale', $this->text('DatiBollo/BolloVirtuale', $doc)];
+        // When the VAT is due: D deferred, S split payment (scissione dei
+        // pagamenti: a public buyer pays the VAT to the treasury, so the
+        // amount to pay is the net amount). I, immediate, is the default.
+        $due = array_values(array_unique(array_filter(
+            array_map(fn (\DOMElement $e): string => trim($e->textContent), $this->all('DatiBeniServizi/DatiRiepilogo/EsigibilitaIVA', $body)),
+            static fn (string $v): bool => $v !== '' && $v !== 'I',
+        )));
+        $rows[] = ['EsigibilitaIVA', implode(', ', $due)];
         $out = [];
         foreach ($rows as [$name, $value]) {
             if ($value !== null && $value !== '') {

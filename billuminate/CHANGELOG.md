@@ -74,6 +74,9 @@ All notable changes to this app are documented here. The format follows
   validation". Section tabs are underlined, the active one marked; calmer
   headings and more white space.
 - One click selects the whole IBAN, remittance information or amount due.
+- Italian invoices list split payment and deferred VAT (EsigibilitaIVA S or
+  D) among their Italian details, which explains an amount due below the
+  total.
 - A hybrid PDF can be switched to the original PDF from the invoice view.
 - Identifiers name their scheme: "123456789 (0002 SIREN)" instead of
   "123456789 (0002)", for SIREN, SIRET, GLN, DUNS, GTIN, Leitweg-ID,

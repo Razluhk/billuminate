@@ -14,6 +14,7 @@ Run them from the repository root.
 | `package_appstore.sh` | Builds the App Store archive into `dist/` from an include list, reproducibly. |
 | `l10n.py` | `check` lists missing or unused translations, `sync` writes the `.js` files. |
 | `phpstan-deps.sh` | Fetches PHPStan, the Nextcloud API (OCP) and the PSR interfaces into `tools/phpstan`. |
+| `check-fatturapa-stylesheet.php` | Compares the FatturaPA reader with the official stylesheets of the Agenzia delle Entrate on a local folder (needs ext-xsl; the stylesheets are not in the repository). |
 | `check-sample-package.php` | Reads every invoice of an official sample package (ZUGFeRD, Factur-X, KSeF, ...) and reports type, amounts, lines and GiroCode. |
 
 ## `mapping/`: the reference of the KoSIT

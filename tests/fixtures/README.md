@@ -13,6 +13,7 @@ generated for this app from invented data.
 | `own/` | An invoice and a credit note with invented parties, generated with [drafthorse](https://github.com/pretix/python-drafthorse) as a second producer | this repository | AGPL-3.0-or-later |
 | `ebinterface/` | An Austrian ebInterface 6.1 invoice with invented parties and the documentation example IBAN of the Austrian banks; valid against the official schema `Invoice.xsd` 6.1 | written by hand for this repository | AGPL-3.0-or-later |
 | `facturae/` | A Spanish Facturae 3.2.2 invoice with invented parties and the documentation example IBAN of the Spanish banks; valid against the official schema of facturae.gob.es | written by hand for this repository | AGPL-3.0-or-later |
+| `fatturapa/` | Three Italian FatturaPA files (to businesses and to a public administration, split payment, two invoices in one file, instalments) with invented parties, valid against the official schemas, and one of them signed with a throwaway certificate; see `fatturapa/README.md` | written by hand for this repository | AGPL-3.0-or-later |
 | `ksef/` | A Polish KSeF invoice (logical structure FA(3)) with invented parties, NIP numbers with valid check digits and the documentation example of a Polish account number; valid against the official schema FA(3) 1-0E | written by hand for this repository | AGPL-3.0-or-later |
 
 The text of the Apache License 2.0 is in `LICENSE-Apache-2.0.txt`.

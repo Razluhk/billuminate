@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented sample invoice for the tests of Billuminate (FatturaPA 1.2, FPR12, between businesses). All names, numbers and addresses are made up; the IBAN is the documentation example for Italy. -->
+<p:FatturaElettronica versione="FPR12" xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+	<FatturaElettronicaHeader>
+		<DatiTrasmissione>
+			<IdTrasmittente>
+				<IdPaese>IT</IdPaese>
+				<IdCodice>01234567897</IdCodice>
+			</IdTrasmittente>
+			<ProgressivoInvio>00042</ProgressivoInvio>
+			<FormatoTrasmissione>FPR12</FormatoTrasmissione>
+			<CodiceDestinatario>ABC1234</CodiceDestinatario>
+		</DatiTrasmissione>
+		<CedentePrestatore>
+			<DatiAnagrafici>
+				<IdFiscaleIVA>
+					<IdPaese>IT</IdPaese>
+					<IdCodice>01234567897</IdCodice>
+				</IdFiscaleIVA>
+				<Anagrafica>
+					<Denominazione>Officina Esempio Srl</Denominazione>
+				</Anagrafica>
+				<RegimeFiscale>RF01</RegimeFiscale>
+			</DatiAnagrafici>
+			<Sede>
+				<Indirizzo>Via dell'Esempio</Indirizzo>
+				<NumeroCivico>12</NumeroCivico>
+				<CAP>00184</CAP>
+				<Comune>Roma</Comune>
+				<Provincia>RM</Provincia>
+				<Nazione>IT</Nazione>
+			</Sede>
+			<Contatti>
+				<Telefono>0600000000</Telefono>
+				<Email>fatture@officina-esempio.example</Email>
+			</Contatti>
+		</CedentePrestatore>
+		<CessionarioCommittente>
+			<DatiAnagrafici>
+				<IdFiscaleIVA>
+					<IdPaese>IT</IdPaese>
+					<IdCodice>09876543217</IdCodice>
+				</IdFiscaleIVA>
+				<Anagrafica>
+					<Denominazione>Bottega Prova Snc</Denominazione>
+				</Anagrafica>
+			</DatiAnagrafici>
+			<Sede>
+				<Indirizzo>Corso Prova</Indirizzo>
+				<NumeroCivico>5</NumeroCivico>
+				<CAP>20121</CAP>
+				<Comune>Milano</Comune>
+				<Provincia>MI</Provincia>
+				<Nazione>IT</Nazione>
+			</Sede>
+		</CessionarioCommittente>
+	</FatturaElettronicaHeader>
+	<FatturaElettronicaBody>
+		<DatiGenerali>
+			<DatiGeneraliDocumento>
+				<TipoDocumento>TD01</TipoDocumento>
+				<Divisa>EUR</Divisa>
+				<Data>2026-12-10</Data>
+				<Numero>FT-2026-0042</Numero>
+				<ImportoTotaleDocumento>347.80</ImportoTotaleDocumento>
+				<Causale>Manutenzione dicembre</Causale>
+			</DatiGeneraliDocumento>
+			<DatiOrdineAcquisto>
+				<IdDocumento>ORD-77</IdDocumento>
+			</DatiOrdineAcquisto>
+			<DatiDDT>
+				<NumeroDDT>DDT-15</NumeroDDT>
+				<DataDDT>2026-12-08</DataDDT>
+			</DatiDDT>
+			<DatiTrasporto>
+				<DataOraConsegna>2026-12-08T10:30:00.000+01:00</DataOraConsegna>
+			</DatiTrasporto>
+		</DatiGenerali>
+		<DatiBeniServizi>
+			<DettaglioLinee>
+				<NumeroLinea>1</NumeroLinea>
+				<CodiceArticolo>
+					<CodiceTipo>INTERNO</CodiceTipo>
+					<CodiceValore>MAN-01</CodiceValore>
+				</CodiceArticolo>
+				<Descrizione>Manutenzione impianto</Descrizione>
+				<Quantita>2.00</Quantita>
+				<UnitaMisura>ore</UnitaMisura>
+				<PrezzoUnitario>120.00</PrezzoUnitario>
+				<PrezzoTotale>240.00</PrezzoTotale>
+				<AliquotaIVA>22.00</AliquotaIVA>
+			</DettaglioLinee>
+			<DettaglioLinee>
+				<NumeroLinea>2</NumeroLinea>
+				<Descrizione>Pranzo di lavoro</Descrizione>
+				<Quantita>1.00</Quantita>
+				<PrezzoUnitario>50.00</PrezzoUnitario>
+				<PrezzoTotale>50.00</PrezzoTotale>
+				<AliquotaIVA>10.00</AliquotaIVA>
+			</DettaglioLinee>
+			<DatiRiepilogo>
+				<AliquotaIVA>22.00</AliquotaIVA>
+				<ImponibileImporto>240.00</ImponibileImporto>
+				<Imposta>52.80</Imposta>
+				<EsigibilitaIVA>I</EsigibilitaIVA>
+			</DatiRiepilogo>
+			<DatiRiepilogo>
+				<AliquotaIVA>10.00</AliquotaIVA>
+				<ImponibileImporto>50.00</ImponibileImporto>
+				<Imposta>5.00</Imposta>
+				<EsigibilitaIVA>I</EsigibilitaIVA>
+			</DatiRiepilogo>
+		</DatiBeniServizi>
+		<DatiPagamento>
+			<CondizioniPagamento>TP02</CondizioniPagamento>
+			<DettaglioPagamento>
+				<ModalitaPagamento>MP05</ModalitaPagamento>
+				<DataScadenzaPagamento>2027-01-09</DataScadenzaPagamento>
+				<ImportoPagamento>347.80</ImportoPagamento>
+				<IBAN>IT60X0542811101000000123456</IBAN>
+			</DettaglioPagamento>
+		</DatiPagamento>
+	</FatturaElettronicaBody>
+</p:FatturaElettronica>
