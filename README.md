@@ -167,12 +167,14 @@ the library found, the reader finds too, with the same bytes apart from one
 trailing line break that the library adds. `scripts/pdf-oracle-compare.sh`
 repeats that comparison; the corpus is not part of this repository.
 
-ZUGFeRD 2.6 / Factur-X 1.10 (valid from 4 January 2027): all 130 example
-files of the official package (65 invoices, each as XML and as PDF, profiles
-MINIMUM to EXTENDED and XRechnung) are read and displayed without error, with
-the same key facts from the XML and the PDF. `scripts/check-ferd-samples.php`
-repeats the check against an unpacked package; the package is not part of
-this repository (FeRD terms of use).
+ZUGFeRD 2.6 / Factur-X 1.10 (valid from 4 January 2027): all example files
+of the German package (130 files: 65 invoices as XML and PDF, profiles
+MINIMUM to EXTENDED and XRechnung) and of the French package (90 files:
+EN 16931 and EXTENDED, including sub-lines, several sellers and netting) are
+read and displayed without error, with the same key facts from the XML and
+the PDF. `scripts/check-ferd-samples.php` repeats the check against an
+unpacked package; the packages are not part of this repository (terms of use
+of FeRD and FNFE-MPE).
 
 ## Development
 

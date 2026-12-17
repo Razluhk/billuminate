@@ -7,7 +7,9 @@
 // and PDF) through the reader and the renderer and prints one line per file:
 // profile, type, amount due, total, lines, GiroCode amount, render time.
 // The package itself is not part of this repository (FeRD terms of use):
-// download it from ferd-net.de and pass the unpacked folder.
+// download it from ferd-net.de (German) or fnfe-mpe.org (French) and pass
+// the unpacked folder; examples are taken from a Beispiele, Exemples or
+// Examples folder.
 // Usage: php scripts/check-ferd-samples.php billuminate <unpacked package>
 // Exit code 1 when any file fails.
 declare(strict_types=1);
@@ -34,7 +36,7 @@ $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, Filesys
 $files = [];
 foreach ($it as $f) {
     $p = $f->getPathname();
-    if (str_contains($p, '/Beispiele/') && !str_contains($p, '/attachments/') && preg_match('/\.(xml|pdf)$/i', $p)) {
+    if (preg_match('#/(Beispiele|Exemples|Examples)/#', $p) === 1 && !str_contains($p, '/attachments/') && preg_match('/\.(xml|pdf)$/i', $p)) {
         $files[] = $p;
     }
 }
