@@ -55,12 +55,19 @@ describe('InvoiceViewerComponent', () => {
 		expect(canShowPdf.call({ mime: 'application/pdf' })).toBe(false)
 	})
 
-	it('opens the same file without a handler id, so the Viewer picks its PDF viewer', () => {
-		const open = vi.fn()
-		globalThis.OCA = { Viewer: { open } }
+	// Spec change 2026-12-18 (live check in Nextcloud 35): open() on the path the
+	// Viewer already shows does nothing, so the Viewer is closed first and the
+	// file opened afresh, without a handler id, for its PDF viewer.
+	it('closes the invoice view, then opens the same file without a handler id', () => {
+		vi.useFakeTimers()
+		const calls = []
+		globalThis.OCA = { Viewer: { close: vi.fn(() => calls.push('close')), open: vi.fn((options) => calls.push(options)) } }
 		component.methods.onShowPdf.call({ filename: '/Rechnungen/RE-42.pdf' })
-		expect(open).toHaveBeenCalledWith({ path: '/Rechnungen/RE-42.pdf' })
+		expect(calls).toEqual(['close'])
+		vi.runAllTimers()
+		expect(calls).toEqual(['close', { path: '/Rechnungen/RE-42.pdf' }])
 		delete globalThis.OCA
+		vi.useRealTimers()
 	})
 
 	it('puts the PDF button first in the bar when it applies', () => {

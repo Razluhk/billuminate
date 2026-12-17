@@ -11,7 +11,7 @@ only, no validation, and the invoice never leaves your server.
 **E-Rechnungen aus ganz Europa direkt in Nextcloud Dateien lesen.** Nur
 Anzeige, keine Prüfung, und die Rechnung verlässt den eigenen Server nicht.
 
-![An XRechnung in German: amount due marked, seller and buyer, invoice data](docs/screenshots/invoice-de.png)
+![An XRechnung in German: the amount due as a marked card with due date and discount, seller and buyer as cards, then the lines](docs/screenshots/invoice-de.png)
 
 | Country | Format | Read |
 |---|---|---|
@@ -35,7 +35,7 @@ Guide for accounting and administrators: [English](docs/guide.md),
 | | |
 |---|---|
 | ![Facture en français](docs/screenshots/invoice-fr.png) | ![Payment details with a GiroCode](docs/screenshots/invoice-payment.png) |
-| ![Invoice lines, dark theme](docs/screenshots/invoice-dark.png) | ![Invoice view, English](docs/screenshots/invoice-light.png) |
+| ![The same invoice in Nextcloud's dark theme](docs/screenshots/invoice-dark.png) | ![The calculation under the amount due, opened, in English](docs/screenshots/invoice-light.png) |
 
 </details>
 
@@ -293,7 +293,9 @@ yourself.
 ## Licence and sources
 
 Copyright 2026 Razluhk. Licensed under the GNU Affero General Public
-License v3.0 or later, see [COPYING](COPYING).
+License v3.0 or later, see [COPYING](COPYING). Contributions come with a
+licence grant that also lets the maintainer offer the app under other terms;
+see [CONTRIBUTING.md](CONTRIBUTING.md#licence).
 
 Third-party material is listed in [billuminate/NOTICE](billuminate/NOTICE):
 the field mapping is derived from the KoSIT

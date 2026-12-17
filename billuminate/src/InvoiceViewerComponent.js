@@ -229,11 +229,20 @@ export default {
 		},
 
 		/**
-		 * Opens the same file again without naming a handler, so the Viewer
-		 * takes its PDF handler and shows the original document.
+		 * Shows the original document: the same file opened again without
+		 * naming a handler, so the Viewer takes its PDF handler. The Viewer
+		 * does not react to the path it already shows, so it is closed first
+		 * and the file opened afresh once the close has gone through
+		 * (measured in Nextcloud 35: open() alone leaves the invoice view).
 		 */
 		onShowPdf() {
-			globalThis.OCA?.Viewer?.open({ path: this.filename })
+			const viewer = globalThis.OCA?.Viewer
+			if (!viewer) {
+				return
+			}
+			const path = this.filename
+			viewer.close()
+			setTimeout(() => viewer.open({ path }), 0)
 		},
 
 		/** Prints the invoice page; print always uses the light palette. */
