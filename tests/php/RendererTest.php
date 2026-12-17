@@ -47,8 +47,11 @@ check($slowest[0] < 200, sprintf('slowest render %s took %.0f ms', $slowest[1], 
 $source = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml');
 $model = $reader->read($source);
 $html = (new HtmlRenderer($german))->render($model, ['name' => '01.01a-INVOICE_ubl.xml'], 'light');
-check(str_contains($html, 'Anzeige, keine Prüfung. Quelle: 01.01a-INVOICE_ubl.xml, UBL Invoice, urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0'),
+// Spec change 2026-12-18 (new header): "display only" is the visible line, the
+// source opens below it.
+check(str_contains($html, '<details class="source"><summary>Anzeige, keine Prüfung</summary><p class="notice">Quelle: 01.01a-INVOICE_ubl.xml, UBL Invoice, urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</p></details>'),
     'banner names display-only, file, syntax and specification');
+check(str_contains($html, '<h1>Rechnung 123456XX</h1><span class="format">XRechnung 3.0</span>'), 'the title line names the format in short');
 foreach (['id="overview"', 'id="lines"', 'id="supplements"', 'id="attachments"', 'href="#lines"'] as $needle) {
     check(str_contains($html, $needle), "page has {$needle}");
 }
@@ -62,7 +65,10 @@ $keyFacts = static fn (string $page): string => preg_match('#<dl class="keyfacts
 $facts = $keyFacts($html);
 check($facts !== '' && strpos($html, $facts) < strpos($html, '<p class="notice">'), 'key facts stand in the header, above the banner');
 check(str_contains($facts, '<dt>Rechnungsdatum</dt><dd>04.04.2016</dd>'), 'key facts give the invoice date');
-check(str_contains($facts, '<dt>Zahlbetrag</dt><dd class="amount">336,90 EUR</dd>'), 'key facts give the amount due with its currency');
+// Spec change 2026-12-18 (new header): the amount due left the key facts; it
+// stands marked beside them and links to the totals, where the same mark is.
+check(!str_contains($facts, 'Zahlbetrag') && str_contains($html, '<a class="pay" href="#totals"><span class="pay-label">Zahlbetrag</span><mark class="amount">336,90 EUR</mark>'), 'the header marks the amount due with its currency and links to the totals');
+check(str_contains($html, '<div class="sum" id="totals">') && str_contains($html, '<td class="num"><mark class="amount copy">336,90 EUR</mark></td>') && str_contains($html, '<a href="#top">Nach oben</a>'), 'the totals carry the same mark and a way back');
 check(!str_contains($facts, 'Fälligkeitsdatum'), 'an invoice without due date shows no due date in the key facts');
 $maxFacts = $keyFacts((new HtmlRenderer($english))->render(
     $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_ubl.xml')),
@@ -71,7 +77,7 @@ $maxFacts = $keyFacts((new HtmlRenderer($english))->render(
 ));
 check(str_contains($maxFacts, '<dt>Due date</dt><dd>2018-10-29</dd>'), 'key facts give the due date when there is one');
 check(str_contains($maxFacts, '<dt>Seller</dt><dd>EntServ Deutschland GmbH</dd>'), 'key facts give the seller name');
-check(str_contains($maxFacts, '<dt>Amount due for payment</dt><dd class="amount">8,320.00 EUR</dd>'), 'key facts give the amount due in English');
+check(!str_contains($maxFacts, 'Amount due'), 'the amount due is not repeated in the key facts');
 
 // Peppol BIS Billing 3.0 is UBL under EN 16931: read and shown like XRechnung.
 $peppol = preg_replace(
@@ -83,7 +89,7 @@ $peppol = preg_replace(
 );
 $peppolPage = (new HtmlRenderer($english))->render($reader->read($peppol), ['name' => 'peppol.xml'], 'light');
 $guard->check($peppolPage);
-check($peppolReplaced === 1 && str_contains($peppolPage, 'urn:fdc:peppol.eu:2017:poacc:billing:3.0') && str_contains($peppolPage, '<dd class="amount">8,320.00 EUR</dd>'),
+check($peppolReplaced === 1 && str_contains($peppolPage, 'urn:fdc:peppol.eu:2017:poacc:billing:3.0') && str_contains($peppolPage, '<mark class="amount">8,320.00 EUR</mark>'),
     'a Peppol BIS Billing 3.0 invoice is read and shown');
 
 // Field numbers: off unless asked for, then next to labels, headings and columns.
@@ -440,3 +446,37 @@ check(isset($allowances[0]) && str_contains($allowances[0], 'Grundbetrag') && st
 check(HtmlRenderer::isKnownTheme('light-contrast') && HtmlRenderer::isKnownTheme('dark-contrast') && !HtmlRenderer::isKnownTheme('contrast'), 'both high contrast themes are known, nothing else');
 $html = (new HtmlRenderer($german))->render($reader->read($cii), ['name' => 'c.xml'], 'dark-contrast');
 check(str_contains($html, '<html lang="de" class="dark-contrast">') && str_contains($html, 'html.dark-contrast{'), 'dark-contrast page carries its class and palette');
+
+// The new header (2026-12-18): format names, due date hints, early payment
+// discount, credit notes, copy on click.
+$label = static function (string $page): string {
+    return preg_match('#<span class="format">([^<]*)</span>#', $page, $f) === 1 ? $f[1] : '';
+};
+$maxUbl = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_ubl.xml');
+check($label($peppolPage) === 'Peppol BIS 3.0', 'Peppol BIS is named');
+check($label((new HtmlRenderer($german))->render($reader->read(str_replace('#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0', '', $maxUbl)), ['name' => 'x.xml'], 'light')) === 'EN 16931', 'plain EN 16931 is named');
+$facturX = (new HtmlRenderer($german))->render($reader->read(str_replace('#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0', '#conformant#urn:factur-x.eu:1p0:extended', $maxUbl)), ['name' => 'r.pdf', 'embedded' => 'factur-x.xml'], 'light');
+check($label($facturX) === 'Factur-X EXTENDED', 'Factur-X with its profile, from the attachment name');
+check($label((new HtmlRenderer($german))->render($reader->read(str_replace('#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0', '#conformant#urn:factur-x.eu:1p0:extended', $maxUbl)), ['name' => 'r.pdf', 'embedded' => 'zugferd-invoice.xml'], 'light')) === 'ZUGFeRD EXTENDED', 'ZUGFeRD with its profile, from the attachment name');
+
+$hints = static function (string $page): string {
+    return preg_match_all('#<span class="pay-hint ([a-z]+)">([^<]*)</span>#', $page, $h, PREG_SET_ORDER) > 0
+        ? implode(' | ', array_map(static fn (array $x): string => $x[1] . ':' . $x[2], $h)) : '';
+};
+$maxModel = $reader->read($maxUbl);
+check($hints((new HtmlRenderer($german))->render($maxModel, ['name' => 'x.xml'], 'light')) === '', 'without a date of today no relative hint');
+check($hints((new HtmlRenderer($german, '2018-10-25'))->render($maxModel, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 4 Tagen', 'due in four days');
+check($hints((new HtmlRenderer($german, '2018-10-28'))->render($maxModel, ['name' => 'x.xml'], 'light')) === 'soon:Morgen fällig', 'due tomorrow');
+check($hints((new HtmlRenderer($german, '2018-10-29'))->render($maxModel, ['name' => 'x.xml'], 'light')) === 'soon:Heute fällig', 'due today');
+check($hints((new HtmlRenderer($german, '2018-11-02'))->render($maxModel, ['name' => 'x.xml'], 'light')) === 'overdue:Überfällig seit 29.10.2018', 'overdue');
+check($hints((new HtmlRenderer($german, '2018-09-01'))->render($maxModel, ['name' => 'x.xml'], 'light')) === '', 'no hint more than two weeks ahead');
+
+$skonto = $reader->read(str_replace('<cbc:Note>Zahlungsbedingungen gibt es nicht', "<cbc:Note>#SKONTO#TAGE=10#PROZENT=2.00#\nZahlungsbedingungen gibt es nicht", $maxUbl));
+check($hints((new HtmlRenderer($german, '2018-10-20'))->render($skonto, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 9 Tagen | discount:2,00 % Skonto bis 25.10.2018', 'the early payment discount runs until the issue date plus its days');
+check($hints((new HtmlRenderer($german, '2018-10-26'))->render($skonto, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 3 Tagen', 'a discount that has run out is not shown');
+
+$creditPage = (new HtmlRenderer($german, '2018-10-25'))->render($reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_creditnote.xml')), ['name' => 'gs.xml'], 'light');
+check(str_contains($creditPage, '<a class="pay credit" href="#totals"><span class="pay-label">Gutschriftbetrag</span>'), 'a credit note has its own mark and word');
+
+$copyPage = (new HtmlRenderer($german))->render($maxModel, ['name' => 'x.xml'], 'light');
+check(str_contains($copyPage, '<span class="mono copy">DE') && str_contains($copyPage, '<span class="copy">'), 'IBAN and remittance information are selected with one click');

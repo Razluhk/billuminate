@@ -21,6 +21,7 @@ use OCP\Files\NotPermittedException;
 use OCP\Files\Storage\ISharedStorage;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\IDateTimeZone;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\Lock\LockedException;
@@ -56,6 +57,7 @@ final class DocumentPages {
         private readonly IAppManager $appManager,
         private readonly ICacheFactory $cacheFactory,
         private readonly LoggerInterface $logger,
+        private readonly IDateTimeZone $timeZone,
     ) {
     }
 
@@ -115,7 +117,10 @@ final class DocumentPages {
      *        to download it: the page would hand out exactly what was withheld
      */
     public function show(File $file, string $theme, bool $showIds, bool $downloadAllowed): DataDisplayResponse {
-        $renderer = new HtmlRenderer($this->translator());
+        // The header says how far off the due date is, so the page depends
+        // on the reader's date as well.
+        $today = (new \DateTimeImmutable('now', $this->timeZone->getTimeZone()))->format('Y-m-d');
+        $renderer = new HtmlRenderer($this->translator(), $today);
         $theme = self::theme($theme);
 
         // Whatever the storage or the readers throw from here on, this
@@ -136,8 +141,8 @@ final class DocumentPages {
             }
 
             // The page is a pure function of the file version, the app version,
-            // the language, the theme and the field ids; an unchanged file is
-            // answered with 304.
+            // the language, the theme, the field ids and the reader's date; an
+            // unchanged file is answered with 304 on the same day.
             $etag = sha1(implode("\0", [
                 $file->getEtag(),
                 (string)$file->getId(),
@@ -145,6 +150,7 @@ final class DocumentPages {
                 $showIds ? 'ids' : '',
                 $this->appManager->getAppVersion(Application::APP_ID),
                 $this->l->getLanguageCode(),
+                $today,
             ]));
             if (str_contains($this->request->getHeader('If-None-Match'), $etag)) {
                 return $this->page('', Http::STATUS_NOT_MODIFIED, $etag);

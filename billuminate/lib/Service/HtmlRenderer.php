@@ -60,8 +60,13 @@ final class HtmlRenderer {
     /** One line of BT-20 in the machine form XRechnung prescribes (BR-DE-18). */
     private const TERMS_LINE = '/^#(SKONTO|VERZUG)#TAGE=(\d+)#PROZENT=(\d+\.\d{2})(?:#BASISBETRAG=(-?\d+\.\d{2}))?#\s*$/D';
 
+    /**
+     * @param ?string $today the reader's date (YYYY-MM-DD) for the due date
+     *        hint ("due in 3 days"); null leaves relative hints out
+     */
     public function __construct(
         private readonly Translator $tr,
+        private readonly ?string $today = null,
     ) {
         $this->format = Format::forLanguage($tr->language);
     }
@@ -113,11 +118,16 @@ final class HtmlRenderer {
             || in_array((string)$model->value('BT-3'), CodeLists::CREDIT_TYPES, true);
         $title = $this->t($isCredit ? 'Credit note %s' : 'Invoice %s', [(string)$model->value('BT-1')]);
 
-        $body = '<header class="top">'
-            . '<h1>' . $this->e($title) . '</h1>'
+        $label = $this->formatLabel($model, $source);
+        $body = '<header class="top" id="top' . $this->anchor . '">'
+            . '<div class="head"><div class="ident">'
+            . '<div class="titleline"><h1>' . $this->e($title) . '</h1>'
+            . ($label !== '' ? '<span class="format">' . $this->e($label) . '</span>' : '') . '</div>'
             . $this->keyFacts($model)
+            . '</div>' . $this->amountDue($model, $isCredit) . '</div>'
             . ($count > 1 ? '<p class="notice">' . $this->e($this->t('Invoice %1$s of %2$s in this file', [(string)$position, (string)$count])) . '</p>' : '')
-            . '<p class="notice">' . $this->e($this->notice($model, $source)) . '</p>'
+            . '<details class="source"><summary>' . $this->e($this->t('Display only, not a validation')) . '</summary>'
+            . '<p class="notice">' . $this->e($this->notice($model, $source)) . '</p></details>'
             . ($this->profile($model) === 'extended'
                 ? '<p class="notice">' . $this->e($this->t('Profile EXTENDED: details beyond the European standard EN 16931 are not shown.')) . '</p>'
                 : '')
@@ -139,26 +149,143 @@ final class HtmlRenderer {
 
     /**
      * What a reader looks for first, in one line under the title: invoice
-     * date, due date, seller and the amount due. The same values stay in the
-     * overview below; a value the invoice does not carry is left out.
+     * date, due date and seller. The amount due stands beside them (see
+     * amountDue). The same values stay in the overview below; a value the
+     * invoice does not carry is left out.
      */
     private function keyFacts(InvoiceModel $m): string {
         $rows = [
-            [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), '', 'BT-2'],
-            [$this->t('Due date'), $this->dates($m->value('BT-9')), '', 'BT-9'],
-            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), '', 'BT-27'],
-            [$this->t('Amount due for payment'), $this->format->amount($m->find('BG-22')?->value('BT-115'), $this->currency), ' class="amount"', 'BT-115'],
+            [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), 'BT-2'],
+            [$this->t('Due date'), $this->dates($m->value('BT-9')), 'BT-9'],
+            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), 'BT-27'],
         ];
         // Each label and value form a group (a div inside dl is valid HTML),
         // so the groups can sit side by side and wrap as a whole.
         $html = '';
-        foreach ($rows as [$label, $value, $class, $ids]) {
+        foreach ($rows as [$label, $value, $ids]) {
             if (trim($value) === '') {
                 continue;
             }
-            $html .= '<div><dt>' . $this->e($label) . $this->bt($ids) . "</dt><dd{$class}>" . $this->e($value) . '</dd></div>';
+            $html .= '<div><dt>' . $this->e($label) . $this->bt($ids) . '</dt><dd>' . $this->e($value) . '</dd></div>';
         }
         return $html === '' ? '' : '<dl class="keyfacts">' . $html . '</dl>';
+    }
+
+    /**
+     * The amount due, marked like a highlighter, in the corner of the header.
+     * It links to the totals, where the same mark shows how the amount comes
+     * about; below it, when they apply, when it is due and until when an
+     * early payment discount runs. A credit note gets its own colour and word.
+     */
+    private function amountDue(InvoiceModel $m, bool $isCredit): string {
+        $raw = $m->find('BG-22')?->value('BT-115');
+        $amount = $this->format->amount($raw, $this->currency);
+        if (trim($amount) === '') {
+            return '';
+        }
+        $hints = '';
+        foreach ($this->dueHints($m, (string)$raw) as [$class, $text]) {
+            $hints .= '<span class="pay-hint ' . $class . '">' . $this->e($text) . '</span>';
+        }
+        return '<a class="pay' . ($isCredit ? ' credit' : '') . '" href="#totals' . $this->anchor . '">'
+            . '<span class="pay-label">' . $this->e($this->t($isCredit ? 'Credit amount' : 'Amount due for payment')) . $this->bt('BT-115') . '</span>'
+            . '<mark class="amount">' . $this->e($amount) . '</mark>' . $hints . '</a>';
+    }
+
+    /**
+     * Short hints under the amount due: how far off the due date is (only
+     * with a date of today, and only within two weeks or when it has passed)
+     * and the last day of an early payment discount from the XRechnung terms
+     * while it still runs. Nothing when nothing is to be paid.
+     *
+     * @return list<array{0: string, 1: string}> class, text
+     */
+    private function dueHints(InvoiceModel $m, string $raw): array {
+        if (!is_numeric($raw) || (float)$raw <= 0) {
+            return [];
+        }
+        $hints = [];
+        $today = $this->day($this->today);
+        $due = $this->day((string)$m->value('BT-9'));
+        if ($today !== null && $due !== null) {
+            $days = (int)$today->diff($due)->format('%r%a');
+            $text = match (true) {
+                $days < 0 => $this->t('Overdue since %s', [$this->format->date($due->format('Y-m-d'))]),
+                $days === 0 => $this->t('Due today'),
+                $days === 1 => $this->t('Due tomorrow'),
+                $days <= 14 => $this->t('Due in %s days', [(string)$days]),
+                default => '',
+            };
+            if ($text !== '') {
+                $hints[] = [$days < 0 ? 'overdue' : 'soon', $text];
+            }
+        }
+        $issued = $this->day((string)$m->value('BT-2'));
+        foreach ($this->values($m->root, 'BT-20') as $terms) {
+            foreach (preg_split('/\r?\n|;/', $terms) ?: [] as $line) {
+                if ($issued === null || preg_match(self::TERMS_LINE, trim($line), $t) !== 1 || $t[1] !== 'SKONTO') {
+                    continue;
+                }
+                $until = $issued->modify('+' . (int)$t[2] . ' days');
+                if ($today === null || $today <= $until) {
+                    $hints[] = ['discount', $this->t('%1$s early payment discount until %2$s', [$this->format->percent($t[3]), $this->format->date($until->format('Y-m-d'))])];
+                }
+                break 2;
+            }
+        }
+        return $hints;
+    }
+
+    /** A plain date (YYYY-MM-DD) as a day, or null for anything else. */
+    private function day(?string $iso): ?\DateTimeImmutable {
+        if ($iso === null || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $iso) !== 1) {
+            return null;
+        }
+        $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $iso, new \DateTimeZone('UTC'));
+        return $day !== false && $day->format('Y-m-d') === $iso ? $day : null;
+    }
+
+    /**
+     * A short name of the format and its version for the title line, such
+     * as "XRechnung 3.0", "Factur-X EN 16931" or "KSeF FA (3)". Empty when
+     * the specification identifier names nothing known.
+     */
+    private function formatLabel(InvoiceModel $model, array $source): string {
+        $spec = trim((string)$model->value('BG-2/BT-24'));
+        $lower = strtolower($spec);
+        switch ($model->format) {
+            case Detector::FATTURAPA:
+                return preg_match('/^FP[AR](\d)(\d)$/D', $spec, $v) === 1 ? "FatturaPA {$v[1]}.{$v[2]}" : 'FatturaPA';
+            case Detector::KSEF:
+                return preg_match('/^(FA\s*\(\d+\))/', $spec, $v) === 1 ? 'KSeF ' . $v[1] : 'KSeF';
+            case Detector::EBINTERFACE:
+            case Detector::FACTURAE:
+                return $spec;
+        }
+        if (preg_match('/xrechnung_(\d+\.\d+)/', $lower, $v) === 1) {
+            return 'XRechnung ' . $v[1];
+        }
+        if (str_contains($lower, 'peppol.eu:2017:poacc:billing:3.0')) {
+            return 'Peppol BIS 3.0';
+        }
+        $profile = match (true) {
+            str_ends_with($lower, ':minimum') => 'MINIMUM',
+            str_ends_with($lower, ':basicwl') => 'BASIC WL',
+            str_ends_with($lower, ':basic') => 'BASIC',
+            str_ends_with($lower, ':extended') => 'EXTENDED',
+            $lower === 'urn:cen.eu:en16931:2017' => 'EN 16931',
+            default => '',
+        };
+        if ($profile === '') {
+            return '';
+        }
+        $embedded = strtolower((string)($source['embedded'] ?? ''));
+        $family = match (true) {
+            str_starts_with($embedded, 'zugferd') => 'ZUGFeRD',
+            $embedded !== '' || str_contains($lower, 'factur-x') => 'Factur-X',
+            default => '',
+        };
+        return trim($family . ' ' . $profile);
     }
 
     /** An error page in the same frame and style, for refusals and failures. */
@@ -182,7 +309,7 @@ final class HtmlRenderer {
             ? $this->t('%1$s embedded in %2$s', [(string)$source['embedded'], $source['name']])
             : $source['name'];
         $spec = (string)$model->value('BG-2/BT-24');
-        return $this->t('Display only, not a validation. Source: %1$s, %2$s, %3$s', [$file, $syntax, $spec]);
+        return $this->t('Source: %1$s, %2$s, %3$s', [$file, $syntax, $spec]);
     }
 
     /**
@@ -340,17 +467,18 @@ final class HtmlRenderer {
             ['BT-114', $this->t('Rounding amount'), $this->currency],
             ['BT-115', $this->t('Amount due for payment'), $this->currency],
         ];
-        $html = $this->h3($this->t('Totals'), 'BG-22') . '<table class="totals"><tbody>';
+        $html = '<div class="sum" id="totals' . $this->anchor . '">' . $this->h3($this->t('Totals'), 'BG-22') . '<table class="totals"><tbody>';
         foreach ($rows as [$id, $label, $currency]) {
             $value = $t->value($id);
             if ($value === null) {
                 continue;
             }
-            $class = $id === 'BT-115' ? ' class="due"' : '';
-            $html .= "<tr{$class}><th scope=\"row\">" . $this->e($label) . $this->bt($id) . '</th><td class="num">'
-                . $this->e($this->format->amount($value, $currency)) . '</td></tr>';
+            $amount = $this->e($this->format->amount($value, $currency));
+            $html .= $id === 'BT-115'
+                ? '<tr class="due"><th scope="row">' . $this->e($label) . $this->bt($id) . '</th><td class="num"><mark class="amount copy">' . $amount . '</mark></td></tr>'
+                : '<tr><th scope="row">' . $this->e($label) . $this->bt($id) . '</th><td class="num">' . $amount . '</td></tr>';
         }
-        return $html . '</tbody></table>';
+        return $html . '</tbody></table><p class="back"><a href="#top' . $this->anchor . '">' . $this->e($this->t('Back to top')) . '</a></p></div>';
     }
 
     private function vatBreakdown(InvoiceModel $m): string {
@@ -425,7 +553,7 @@ final class HtmlRenderer {
             $rows = [
                 [$this->t('Payment means'), $this->code($code, CodeLists::PAYMENT_MEANS)
                     . ($text !== null && !$repeats ? ' ' . $this->e('(' . $text . ')') : ''), 'BT-81, BT-82'],
-                [$this->t('Remittance information'), $this->e($means->value('BT-83')), 'BT-83'],
+                [$this->t('Remittance information'), '<span class="copy">' . $this->e($means->value('BT-83')) . '</span>', 'BT-83'],
             ];
             foreach ($means->childrenOf('BG-17') as $account) {
                 // CII can name the same account twice, as IBAN and as a
@@ -433,7 +561,7 @@ final class HtmlRenderer {
                 $ids = $this->values($account, 'BT-84');
                 usort($ids, fn (string $a, string $b): int => (int)$this->looksLikeIban($b) <=> (int)$this->looksLikeIban($a));
                 foreach ($ids as $id) {
-                    $rows[] = [$this->t('IBAN / account'), '<span class="mono">' . $this->e($id) . '</span>', 'BT-84'];
+                    $rows[] = [$this->t('IBAN / account'), '<span class="mono copy">' . $this->e($id) . '</span>', 'BT-84'];
                 }
                 $rows[] = [$this->t('Account name'), $this->e($account->value('BT-85')), 'BT-85'];
                 $rows[] = [$this->t('BIC'), '<span class="mono">' . $this->e($account->value('BT-86')) . '</span>', 'BT-86'];

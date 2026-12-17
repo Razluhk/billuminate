@@ -39,6 +39,7 @@
 	color: var(--color-error-text, #c9302c);
 }
 
+.erechnung-viewer__pdf,
 .erechnung-viewer__ids,
 .erechnung-viewer__print {
 	margin: 0;
@@ -52,6 +53,8 @@
 	cursor: pointer;
 }
 
+.erechnung-viewer__pdf:hover,
+.erechnung-viewer__pdf:focus-visible,
 .erechnung-viewer__ids:hover,
 .erechnung-viewer__ids:focus-visible,
 .erechnung-viewer__print:hover:not(:disabled),
@@ -59,6 +62,7 @@
 	background: var(--color-background-hover, #f2f2f2);
 }
 
+.erechnung-viewer__pdf:focus-visible,
 .erechnung-viewer__ids:focus-visible,
 .erechnung-viewer__print:focus-visible {
 	outline: 2px solid var(--color-primary-element, #00679e);

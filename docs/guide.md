@@ -23,8 +23,19 @@ purchasing), one for the people who run the Nextcloud.
 
 ### What you see
 
-- **At the top:** invoice number, invoice date, due date, seller and the
-  amount due. This line stays in view while you scroll.
+- **At the top:** invoice number with a short name of the format (such as
+  "XRechnung 3.0"), invoice date, due date and seller. On the right, the
+  amount due is marked like a highlighter; a click on it jumps to the totals,
+  where the same mark shows how it comes about. Below the amount you see
+  when it is due ("Due in 4 days", "Overdue since ...") and until when an
+  early payment discount runs. A credit note gets a green mark. This part
+  stays in view while you scroll.
+- **"Display only, not a validation":** click it to see the file, syntax and
+  specification the page was read from.
+- **Copying:** one click selects the whole IBAN, the remittance information or
+  the amount due, ready to copy into your banking app.
+- **Original PDF:** for a PDF with an embedded invoice, the button below the
+  invoice opens the PDF itself in the PDF viewer.
 - **Overview:** seller and buyer, invoice data, totals, VAT breakdown,
   allowances and charges, payment details and notes.
 - **Lines:** every invoice line with quantity, unit price, VAT and net amount;

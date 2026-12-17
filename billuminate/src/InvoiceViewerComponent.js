@@ -7,6 +7,7 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
 import { printInvoice } from './print.js'
+import { PDF_MIME } from './probe.js'
 import { endpointBase, publicShareToken } from './share.js'
 import { THEME_LIGHT, detectTheme, watchSystemTheme } from './theme.js'
 
@@ -83,6 +84,10 @@ export default {
 			type: String,
 			default: '',
 		},
+		mime: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {
@@ -107,6 +112,14 @@ export default {
 			} catch (error) {
 				return null
 			}
+		},
+
+		/**
+		 * A hybrid PDF (ZUGFeRD, Factur-X) can be switched to the PDF it is,
+		 * when the Viewer has a handler for PDFs (the PDF viewer app).
+		 */
+		canShowPdf() {
+			return this.mime === PDF_MIME && (globalThis.OCA?.Viewer?.mimetypes ?? []).includes(PDF_MIME)
 		},
 
 		frameTitle() {
@@ -212,6 +225,14 @@ export default {
 			storeShowIds(this.showIds)
 		},
 
+		/**
+		 * Opens the same file again without naming a handler, so the Viewer
+		 * takes its PDF handler and shows the original document.
+		 */
+		onShowPdf() {
+			globalThis.OCA?.Viewer?.open({ path: this.filename })
+		},
+
 		/** Prints the invoice page; print always uses the light palette. */
 		async onPrint() {
 			if (this.printing) {
@@ -259,6 +280,13 @@ export default {
 			h('div', { class: 'erechnung-viewer__bar' }, [
 				this.printFailed
 					? h('span', { class: 'erechnung-viewer__bar-notice', attrs: { role: 'status' } }, t(APP_ID, 'Printing did not work. Please try again.'))
+					: null,
+				this.canShowPdf
+					? h('button', {
+						class: 'erechnung-viewer__pdf',
+						attrs: { type: 'button' },
+						on: { click: this.onShowPdf },
+					}, t(APP_ID, 'Original PDF'))
 					: null,
 				h('button', {
 					class: 'erechnung-viewer__ids',

@@ -22,7 +22,7 @@ namespace OCA\Billuminate\Service;
 final class OutputGuard {
     private const ELEMENTS = [
         'html', 'head', 'meta', 'title', 'style', 'body', 'header', 'nav', 'main', 'section',
-        'h1', 'h2', 'h3', 'p', 'div', 'span', 'a', 'br', 'dl', 'dt', 'dd',
+        'h1', 'h2', 'h3', 'p', 'div', 'span', 'a', 'br', 'dl', 'dt', 'dd', 'mark', 'details', 'summary',
         'table', 'thead', 'tbody', 'tr', 'th', 'td',
     ];
 

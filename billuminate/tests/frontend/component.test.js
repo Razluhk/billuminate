@@ -44,6 +44,32 @@ describe('InvoiceViewerComponent', () => {
 		expect(doneLoading).toHaveBeenCalledTimes(1)
 	})
 
+	it('offers the original PDF only for a PDF and only with a PDF handler in the Viewer', () => {
+		const canShowPdf = component.computed.canShowPdf
+		globalThis.OCA = { Viewer: { mimetypes: ['application/pdf'] } }
+		expect(canShowPdf.call({ mime: 'application/pdf' })).toBe(true)
+		expect(canShowPdf.call({ mime: 'application/xml' })).toBe(false)
+		globalThis.OCA = { Viewer: { mimetypes: ['image/png'] } }
+		expect(canShowPdf.call({ mime: 'application/pdf' })).toBe(false)
+		delete globalThis.OCA
+		expect(canShowPdf.call({ mime: 'application/pdf' })).toBe(false)
+	})
+
+	it('opens the same file without a handler id, so the Viewer picks its PDF viewer', () => {
+		const open = vi.fn()
+		globalThis.OCA = { Viewer: { open } }
+		component.methods.onShowPdf.call({ filename: '/Rechnungen/RE-42.pdf' })
+		expect(open).toHaveBeenCalledWith({ path: '/Rechnungen/RE-42.pdf' })
+		delete globalThis.OCA
+	})
+
+	it('puts the PDF button first in the bar when it applies', () => {
+		const self = { documentUrl: '/x', frameTitle: 't', canShowPdf: true, showIds: false, printing: false, onFrameLoad() {}, onFrameError() {}, onShowPdf() {}, onToggleIds() {}, onPrint() {} }
+		const bar = rendered(self).children[1].children.filter(Boolean)
+		expect(bar[0].data.class).toBe('erechnung-viewer__pdf')
+		expect(rendered({ ...self, canShowPdf: false }).children[1].children.filter(Boolean)[0].data.class).toBe('erechnung-viewer__ids')
+	})
+
 	it('passes an error of the frame on to the Viewer', () => {
 		const $emit = vi.fn()
 		const event = new Error('boom')

@@ -23,8 +23,19 @@ Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
 
 ### Was Sie sehen
 
-- **Oben:** Rechnungsnummer, Rechnungsdatum, Fälligkeit, Verkäufer und
-  Zahlbetrag. Diese Zeile bleibt beim Scrollen stehen.
+- **Oben:** Rechnungsnummer mit einem Kurznamen des Formats (etwa
+  „XRechnung 3.0“), Rechnungsdatum, Fälligkeit und Verkäufer. Rechts steht der
+  Zahlbetrag, markiert wie mit einem Textmarker; ein Klick darauf springt zu
+  den Gesamtbeträgen, wo dieselbe Markierung zeigt, wie er zustande kommt.
+  Unter dem Betrag steht, wann er fällig ist („Fällig in 4 Tagen“,
+  „Überfällig seit ...“) und bis wann Skonto gilt. Eine Gutschrift bekommt
+  eine grüne Markierung. Dieser Teil bleibt beim Scrollen stehen.
+- **„Anzeige, keine Prüfung“:** ein Klick zeigt Datei, Syntax und
+  Spezifikation, aus denen die Seite gelesen wurde.
+- **Kopieren:** ein Klick markiert die ganze IBAN, den Verwendungszweck oder
+  den Zahlbetrag, fertig zum Einfügen ins Banking.
+- **Original-PDF:** bei einem PDF mit eingebetteter Rechnung öffnet der Knopf
+  unter der Rechnung das PDF selbst im PDF-Betrachter.
 - **Übersicht:** Verkäufer und Käufer, Rechnungsdaten, Gesamtbeträge,
   Aufschlüsselung der Umsatzsteuer, Nachlässe und Zuschläge, Zahlung und
   Bemerkungen.

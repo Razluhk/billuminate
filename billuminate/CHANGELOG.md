@@ -36,6 +36,16 @@ All notable changes to this app are documented here. The format follows
 
 ### Changed
 
+- New header of the invoice page: the amount due is marked like a
+  highlighter and links to the totals, where the same mark stands (and back);
+  the title line names the format in short ("XRechnung 3.0", "Factur-X
+  EXTENDED", "KSeF FA (3)"); hints say when the amount is due and until when
+  an early payment discount runs; credit notes get a green mark and the word
+  "Credit amount". The source line opens from "Display only, not a
+  validation". Section tabs are underlined, the active one marked; calmer
+  headings and more white space.
+- One click selects the whole IBAN, remittance information or amount due.
+- A hybrid PDF can be switched to the original PDF from the invoice view.
 - Identifiers name their scheme: "123456789 (0002 SIREN)" instead of
   "123456789 (0002)", for SIREN, SIRET, GLN, DUNS, GTIN, Leitweg-ID,
   VAT IDs and other common ISO 6523 and Peppol EAS codes. Unknown
