@@ -30,6 +30,8 @@ final class Detector {
     public const KSEF = 'ksef';
     /** Austrian ebInterface 6.1. */
     public const EBINTERFACE = 'ebinterface';
+    /** Spanish Facturae 3.2, 3.2.1 and 3.2.2. */
+    public const FACTURAE = 'facturae';
     public const NONE = 'none';
 
     /** namespace URI => [local name, format] */
@@ -41,6 +43,9 @@ final class Detector {
         'http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2' => ['FatturaElettronica', self::FATTURAPA],
         'http://crd.gov.pl/wzor/2025/06/25/13775/' => ['Faktura', self::KSEF],
         'http://www.ebinterface.at/schema/6p1/' => ['Invoice', self::EBINTERFACE],
+        'http://www.facturae.gob.es/formato/Versiones/Facturaev3_2_2.xml' => ['Facturae', self::FACTURAE],
+        'http://www.facturae.gob.es/formato/Versiones/Facturaev3_2_1.xml' => ['Facturae', self::FACTURAE],
+        'http://www.facturae.es/Facturae/2009/v3.2/Facturae' => ['Facturae', self::FACTURAE],
     ];
 
     /**
@@ -75,6 +80,6 @@ final class Detector {
 
     /** Whether the format is one the readers turn into a model. */
     public static function isReadable(string $format): bool {
-        return in_array($format, [self::UBL_INVOICE, self::UBL_CREDITNOTE, self::CII, self::FATTURAPA, self::KSEF, self::EBINTERFACE], true);
+        return in_array($format, [self::UBL_INVOICE, self::UBL_CREDITNOTE, self::CII, self::FATTURAPA, self::KSEF, self::EBINTERFACE, self::FACTURAE], true);
     }
 }

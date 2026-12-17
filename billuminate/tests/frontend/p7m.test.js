@@ -36,6 +36,11 @@ describe('invoiceMime', () => {
 		expect(invoiceMime({ basename: 'a.xml', mime: 'application/xml' })).toBe('application/xml')
 	})
 
+	it('takes a signed Facturae (.xsig) stored as octet-stream for XML', () => {
+		expect(invoiceMime({ basename: 'factura.XSIG', mime: 'application/octet-stream' })).toBe('application/xml')
+		expect(invoiceMime({ basename: 'factura.xsig', mime: 'application/pdf' })).toBe('application/pdf')
+	})
+
 	it('returns undefined for undefined input', () => {
 		expect(invoiceMime(undefined)).toBeUndefined()
 	})

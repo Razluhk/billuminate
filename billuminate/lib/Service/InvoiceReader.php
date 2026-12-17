@@ -12,6 +12,7 @@ namespace OCA\Billuminate\Service;
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Reader\CiiReader;
 use OCA\Billuminate\Reader\EbInterfaceReader;
+use OCA\Billuminate\Reader\FacturaeReader;
 use OCA\Billuminate\Reader\FatturaPaReader;
 use OCA\Billuminate\Reader\KsefReader;
 use OCA\Billuminate\Reader\UblReader;
@@ -43,6 +44,13 @@ final class InvoiceReader {
             $models = (new FatturaPaReader())->readAll($doc);
             if ($models === []) {
                 throw new ReaderException(ReaderException::NOT_INVOICE, 'FatturaPA without invoice body');
+            }
+            return $models;
+        }
+        if ($format === Detector::FACTURAE) {
+            $models = (new FacturaeReader())->readAll($doc);
+            if ($models === []) {
+                throw new ReaderException(ReaderException::NOT_INVOICE, 'Facturae without invoice');
             }
             return $models;
         }

@@ -23,7 +23,7 @@ export const PROBED_MIMES = [...XML_MIMES, PDF_MIME, P7M_MIME]
  * them on purpose: the page then says plainly that the format is not
  * supported, instead of the file silently opening as plain XML or PDF.
  */
-export const SHOWN_FORMATS = ['ubl-invoice', 'ubl-creditnote', 'cii', 'zugferd1', 'fatturapa', 'ksef', 'ebinterface']
+export const SHOWN_FORMATS = ['ubl-invoice', 'ubl-creditnote', 'cii', 'zugferd1', 'fatturapa', 'ksef', 'ebinterface', 'facturae']
 
 /**
  * The server's answer for a file it could not look into right now
@@ -217,5 +217,9 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 export function invoiceMime(node) {
 	const name = String(node?.basename ?? '').toLowerCase()
 	const signed = name.endsWith('.p7m') && ['application/octet-stream', P7M_MIME].includes(node?.mime)
-	return signed ? P7M_MIME : node?.mime
+	if (signed) {
+		return P7M_MIME
+	}
+	// A signed Facturae (.xsig) is XML that Nextcloud stores as octet-stream.
+	return name.endsWith('.xsig') && node?.mime === 'application/octet-stream' ? XML_MIMES[0] : node?.mime
 }

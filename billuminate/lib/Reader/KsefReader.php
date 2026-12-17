@@ -442,7 +442,9 @@ final class KsefReader {
         $rows[] = ['DoRozliczenia', $this->text('Rozliczenie/DoRozliczenia', $fa)];
         foreach ($this->all('Podmiot3', $root) as $third) {
             $role = $this->text('Rola', $third);
-            $rows[] = ['Podmiot3 ' . (self::THIRD_PARTY_ROLES[$role] ?? (string)$this->text('RolaInna', $third)), $this->join([
+            // Row names are fixed text; a free role description from the file goes into the value.
+            $rows[] = ['Podmiot3 ' . (self::THIRD_PARTY_ROLES[$role] ?? 'RolaInna'), $this->join([
+                isset(self::THIRD_PARTY_ROLES[$role]) ? null : $this->text('OpisRoli', $third),
                 $this->text('DaneIdentyfikacyjne/Nazwa', $third),
                 $this->text('DaneIdentyfikacyjne/NIP', $third) === null ? null : 'NIP ' . $this->text('DaneIdentyfikacyjne/NIP', $third),
                 $this->text('Udzial', $third) === null ? null : $this->text('Udzial', $third) . ' %',

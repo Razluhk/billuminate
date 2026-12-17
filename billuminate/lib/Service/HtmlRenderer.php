@@ -175,6 +175,7 @@ final class HtmlRenderer {
             Detector::FATTURAPA => 'FatturaPA',
             Detector::KSEF => 'KSeF',
             Detector::EBINTERFACE => 'ebInterface',
+            Detector::FACTURAE => 'Facturae',
             default => 'UN/CEFACT CII',
         };
         $file = ($source['embedded'] ?? null) !== null
@@ -756,6 +757,7 @@ final class HtmlRenderer {
             $blocks .= $this->block(match ($m->format) {
                 Detector::KSEF => 'KSeF',
                 Detector::EBINTERFACE => 'ebInterface',
+                Detector::FACTURAE => 'Facturae',
                 default => 'FatturaPA',
             }, array_map(
                 fn (Node $row): array => [$row->name, $this->e($row->value)],

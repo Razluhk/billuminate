@@ -53,9 +53,15 @@ final class InvoiceSource {
 
     /** The mime type the app works with: P7M_MIME for a .p7m file, the stored one otherwise. */
     public static function mimeOf(string $storedMime, string $name): string {
-        $signed = str_ends_with(strtolower($name), '.p7m')
+        $lower = strtolower($name);
+        $signed = str_ends_with($lower, '.p7m')
             && in_array($storedMime, ['application/octet-stream', self::P7M_MIME], true);
-        return $signed ? self::P7M_MIME : $storedMime;
+        if ($signed) {
+            return self::P7M_MIME;
+        }
+        // A signed Facturae (.xsig) is XML with the XAdES signature inside;
+        // Nextcloud does not know the extension and stores it as octet-stream.
+        return str_ends_with($lower, '.xsig') && $storedMime === 'application/octet-stream' ? 'application/xml' : $storedMime;
     }
 
     /** Size limit for the given mime type. */
