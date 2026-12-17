@@ -80,3 +80,7 @@ $atNoPaymentHeader = (new HtmlRenderer(Translator::english(), '2030-01-01'))->re
 check(str_contains($atNoPaymentHeader, '<span class="pay-none">No payment required</span>') && !str_contains($atNoPaymentHeader, '<mark class="amount'), 'NoPayment: the header says so and no amount is marked as due');
 check(str_contains($atNoPaymentHeader, '<td class="num">910,40 EUR</td>') || str_contains($atNoPaymentHeader, '910.40 EUR</td>'), 'NoPayment: the totals keep the amount the file states');
 check(str_contains((new HtmlRenderer(Translator::english()))->render($at, ['name' => 'x.xml'], 'light'), '<mark class="amount">'), 'a transfer keeps its marked amount');
+
+// Fifth release review 2026-12-18: the calculation starts at the net total ebInterface gives.
+$atCalcPage = (new HtmlRenderer(Translator::english()))->render($at, ['name' => 'x.xml'], 'light');
+check(str_contains($atCalcPage, '<div class="calc"><span>Total without VAT</span>') && !str_contains($atCalcPage, 'Other adjustments'), 'ebInterface: the calculation starts at the net total and invents no adjustment');

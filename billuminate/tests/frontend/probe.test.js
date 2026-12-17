@@ -58,6 +58,21 @@ describe('createProber', () => {
 		expect(fetchFormats).toHaveBeenCalledTimes(1)
 	})
 
+	it('asks only about the newest type of a file renamed within one batch', async () => {
+		const fetchFormats = vi.fn(async (ids) => Object.fromEntries(ids.map((id) => [id, 'p7m'])))
+		const prober = createProber({ fetchFormats, onResult: () => {} })
+		const asXml = { ...node(7), basename: 'r.xml', mime: 'application/xml' }
+		const asP7m = { ...node(7), basename: 'r.xml.p7m', mime: 'application/pkcs7-mime' }
+		prober.request(asXml)
+		prober.request(asP7m)
+		await vi.runAllTimersAsync()
+		expect(fetchFormats).toHaveBeenCalledTimes(1)
+		expect(fetchFormats).toHaveBeenCalledWith(['7'])
+		expect(prober.formatOf(asP7m)).toBe('p7m')
+		// The answer about the file as it is now is not stored for its old type.
+		expect(prober.formatOf(asXml)).toBeUndefined()
+	})
+
 	it('asks again when the file changed', async () => {
 		const fetchFormats = vi.fn(async (ids) => Object.fromEntries(ids.map((id) => [id, 'cii'])))
 		const prober = createProber({ fetchFormats, onResult: () => {} })

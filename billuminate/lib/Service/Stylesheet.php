@@ -42,7 +42,7 @@ section{padding-top:28px;scroll-margin-top:56px}
 dl.keyfacts{display:flex;flex-wrap:wrap;gap:8px 40px;margin:0;line-height:1.35}
 dl.keyfacts dt{color:var(--muted);font-size:13px}
 dl.keyfacts dd{margin:2px 0 0;font-weight:600;font-size:15px}
-details.pay,a.pay{display:block;background:var(--tint);border:1px solid var(--tint-line);border-radius:12px;padding:16px 20px 14px;color:var(--fg);text-decoration:none}
+details.pay,div.pay,a.pay{display:block;background:var(--tint);border:1px solid var(--tint-line);border-radius:12px;padding:16px 20px 14px;color:var(--fg);text-decoration:none}
 details.pay>summary{list-style:none;cursor:pointer;display:block;position:relative;border-radius:8px}
 details.pay>summary::-webkit-details-marker{display:none}
 details.pay>summary::before{content:"";position:absolute;right:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--bg)}
@@ -52,12 +52,12 @@ details.pay>summary:focus-visible,a.pay:focus-visible{outline:2px solid var(--ac
 .pay-label{display:block;font-size:13px;color:var(--muted)}
 mark.amount{--stroke:var(--mark);position:relative;isolation:isolate;color:var(--fg);background:none;padding:0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
 mark.amount::before{content:"";position:absolute;inset:55% -5px 0 -5px;z-index:-1;background:var(--stroke);clip-path:polygon(2% 25%,100% 0,97.5% 78%,0 100%);transition:top .15s ease-out;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-details.pay>summary mark.amount{display:inline-block;font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.2;margin:4px 0 6px}
+details.pay>summary mark.amount,div.pay mark.amount{display:inline-block;font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.2;margin:4px 0 6px}
 details.pay>summary:hover mark.amount,details.pay>summary:focus-visible mark.amount,details.pay[open]>summary mark.amount,.sum:target mark.amount{--stroke:var(--mark-hi)}
 details.pay>summary:hover mark.amount::before,details.pay>summary:focus-visible mark.amount::before,details.pay:has(.calc.final:hover)>summary mark.amount::before,.sum:target mark.amount::before{top:15%}
 .credit mark.amount{--stroke:var(--credit)}
 details.pay.credit>summary:hover mark.amount,details.pay.credit[open]>summary mark.amount{--stroke:var(--credit-hi)}
-details.pay.credit{--tint:color-mix(in srgb,var(--credit) 30%,var(--bg));--tint-line:color-mix(in srgb,var(--credit) 90%,var(--bg))}
+.pay.credit{--tint:color-mix(in srgb,var(--credit) 30%,var(--bg));--tint-line:color-mix(in srgb,var(--credit) 90%,var(--bg))}
 @media (prefers-reduced-motion:reduce){mark.amount::before,details.pay>summary::after{transition:none}}
 .pay-toggle{display:block;font-size:13px;font-weight:600;color:var(--accent)}
 .pay-hide,details.pay[open] .pay-show{display:none}
@@ -168,7 +168,7 @@ tr.depth1,tr.depth2,tr.depth3,tr.depth4,tr.depth5{font-size:13px}
 .error{padding-top:30px}
 .error h1{color:var(--err)}
 @media screen and (max-width:760px){.head{grid-template-columns:minmax(0,1fr);grid-template-areas:"ident" "pay" "parties";grid-template-rows:none;row-gap:14px}.parties{margin:0}}
-@media screen and (max-width:600px){header.top{padding:16px 12px 14px}nav.jump{padding:0 12px;gap:0 20px}.meta{display:none}section,.sum{scroll-margin-top:48px}dl.keyfacts{gap:6px 28px}dl.keyfacts>div.order{display:none}details.pay,a.pay{padding:14px 16px 12px}details.pay>summary mark.amount{font-size:26px}section{padding-top:20px}.parties{grid-template-columns:minmax(0,1fr);gap:8px}.parties .card{padding:10px 14px}main{padding:0 12px 30px}dl.fields{grid-template-columns:1fr}dl.fields dd{margin-bottom:6px}.cards,.blocks{grid-template-columns:1fr}}
+@media screen and (max-width:600px){header.top{padding:16px 12px 14px}nav.jump{padding:0 12px;gap:0 20px}.meta{display:none}section,.sum{scroll-margin-top:48px}dl.keyfacts{gap:6px 28px}dl.keyfacts>div.order{display:none}details.pay,div.pay,a.pay{padding:14px 16px 12px}details.pay>summary mark.amount,div.pay mark.amount{font-size:26px}section{padding-top:20px}.parties{grid-template-columns:minmax(0,1fr);gap:8px}.parties .card{padding:10px 14px}main{padding:0 12px 30px}dl.fields{grid-template-columns:1fr}dl.fields dd{margin-bottom:6px}.cards,.blocks{grid-template-columns:1fr}}
 @media screen and (max-width:700px){
 table.lines th:nth-child(3),table.lines td:nth-child(3),table.lines th:nth-child(4),table.lines td:nth-child(4),table.lines th:nth-child(5),table.lines td:nth-child(5){display:none}
 table.lines th,table.lines td{padding:9px 6px}
@@ -198,7 +198,7 @@ header.top{padding:0 0 12px}
 .parties{grid-template-columns:1fr 1fr;margin-top:16px}
 nav.jump,.back,.pay-hint.soon,.pay-hint.overdue,.pay-toggle,.srcnote::after{display:none}
 details.pay>summary::before,details.pay>summary::after,details.party>summary::after,details.fold>summary::after,details.more>summary::before{display:none}
-details.pay,a.pay{background:none;border-color:var(--line)}
+details.pay,div.pay,a.pay{background:none;border-color:var(--line)}
 main{max-width:none;padding:0}
 section{break-before:auto;padding-top:16px}
 h2,h3,summary{break-after:avoid}

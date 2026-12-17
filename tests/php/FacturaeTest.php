@@ -100,3 +100,9 @@ check($esPositions === ['10', '100'], 'SequenceNumber 10 and 100.00 stay 10 and 
 // Design for the launch (2026-12-18): the withholding is no total of the invoice; the calculation names the difference.
 $esCalcPage = (new HtmlRenderer(Translator::english()))->render($es, ['name' => 'x.xml'], 'light');
 check(preg_match('#<div class="calc"><span>Other adjustments</span><span class="num">&minus; 150.00 EUR</span></div>#', $esCalcPage) === 1, 'the withholding shows as a difference in the calculation, not hidden');
+
+// Fifth release review 2026-12-18: a factor's instalment below the amount due, and the amounts of the invoice's own instalments.
+$esFactorPart = $esReader->read(str_replace('</Batch>', '</Batch>' . str_replace('<InstallmentAmount>939.00</InstallmentAmount>', '<InstallmentAmount>500.00</InstallmentAmount>', $esFactoring), $esXml));
+check($esFactorPart->instalments && GiroCode::fromInvoice($esFactorPart) === null, 'a factor instalment that is not the amount due: no transfer over the amount due');
+$esPlanRows = array_map(static fn ($row): string => $row->name . '=' . $row->value, $esTwoInstalments->find('NAT')->childrenOf('NAT-ROW'));
+check(count(array_filter($esPlanRows, static fn (string $r): bool => str_starts_with($r, 'Installment='))) === 2 && in_array('Installment=2027-02-09 100.00', $esPlanRows, true), 'each instalment of the invoice is listed with its amount');

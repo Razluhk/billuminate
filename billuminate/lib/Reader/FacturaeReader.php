@@ -73,7 +73,7 @@ final class FacturaeReader {
                 Detector::FACTURAE,
                 new Node('invoice', 'invoice', null, [], $this->invoice($root, $invoice)),
                 $this->selfBilled($root, $invoice),
-                count($this->installments($root, $invoice)[0]) > 1,
+                $this->paidInParts($root, $invoice),
             );
         }
         return $models;
@@ -370,6 +370,25 @@ final class FacturaeReader {
             : [$this->all('PaymentDetails/Installment', $invoice), $factoring === null];
     }
 
+    /**
+     * Paid in several parts: more than one instalment, or one whose amount is
+     * not the amount due (a factor paid 500 of 939 is paid a part). Either
+     * way no one transfer over the amount due is offered.
+     */
+    private function paidInParts(?\DOMElement $root, \DOMElement $invoice): bool {
+        $installments = $this->installments($root, $invoice)[0];
+        if (count($installments) > 1) {
+            return true;
+        }
+        $amount = $installments === [] ? null : $this->text('InstallmentAmount', $installments[0]);
+        $due = $this->text('InvoiceTotals/TotalExecutableAmount', $invoice);
+        if ($amount === null || $due === null) {
+            return false;
+        }
+        $difference = DecimalAmount::difference($amount, $due);
+        return $difference === null || (float)$difference != 0.0;
+    }
+
     /** Issued by the buyer: issuer type RE (receptor), or the document type AF (autofactura). */
     private function selfBilled(?\DOMElement $root, \DOMElement $invoice): bool {
         return $this->text('FileHeader/InvoiceIssuerType', $root) === 'RE'
@@ -397,6 +416,14 @@ final class FacturaeReader {
         }
         $corrective = $this->first('InvoiceHeader/Corrective', $invoice);
         $rows[] = ['Corrective TaxPeriod', $this->join([$this->text('TaxPeriod/StartDate', $corrective), $this->text('TaxPeriod/EndDate', $corrective)], ' - ')];
+        // The invoice's own instalments with their amounts: EN 16931 has a
+        // due date per instalment, but no amount.
+        $own = $this->all('PaymentDetails/Installment', $invoice);
+        if (count($own) > 1) {
+            foreach ($own as $installment) {
+                $rows[] = ['Installment', $this->join([$this->text('InstallmentDueDate', $installment), $this->text('InstallmentAmount', $installment)], ' ')];
+            }
+        }
         $factoring = $this->first('FileHeader/FactoringAssignmentData', $root);
         foreach ($this->all('PaymentDetails/Installment', $factoring) as $installment) {
             $rows[] = ['FactoringAssignmentData', $this->join([

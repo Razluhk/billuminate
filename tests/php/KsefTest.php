@@ -132,3 +132,15 @@ check($ksFactorIdAccount->find('BG-16/BG-17') === null && GiroCode::fromInvoice(
 $ksNpTwo = $ksReader->read(preg_replace('~<P_12>23</P_12>~', '<P_12>np II</P_12>', $ksXml, 1) ?? '');
 $ksNpOne = $ksReader->read(preg_replace('~<P_12>23</P_12>~', '<P_12>np I</P_12>', $ksXml, 1) ?? '');
 check($ksNpTwo->all('BG-25')[0]->value('BG-30/BT-151') === 'AE' && $ksNpOne->all('BG-25')[0]->value('BG-30/BT-151') === 'O', 'np II is AE like P_13_9, np I stays O like P_13_8');
+
+// Fifth release review 2026-12-18: signs read in one place, a part that cannot be read, paid in full after a deduction.
+$ksPlus = $ksReader->read($ksPart(1, ['+500.00']));
+check($ksPlus->value('BG-22/BT-115') === '996.00' && (GiroCode::fromInvoice($ksPlus)['amount'] ?? null) === '996.00', 'a part payment written with a plus sign is taken off like one without');
+$ksBadPart = $ksReader->read($ksPart(1, ['500.00', 'abc']));
+check($ksBadPart->value('BG-22/BT-115') === null && GiroCode::fromInvoice($ksBadPart) === null, 'a part that cannot be read: the rest is not known, no code');
+$ksPaidDeduct = $ksReader->read(str_replace('<Platnosc>', '<Rozliczenie><Odliczenia><Kwota>500.00</Kwota><Powod>zaliczka</Powod></Odliczenia><SumaOdliczen>500.00</SumaOdliczen><DoZaplaty>996.00</DoZaplaty></Rozliczenie><Platnosc><Zaplacono>1</Zaplacono><DataZaplaty>2026-12-10</DataZaplaty>', $ksEuroXml));
+check($ksPaidDeduct->value('BG-22/BT-113') === '996.00' && $ksPaidDeduct->value('BG-22/BT-115') === '0.00', 'paid in full after a deduction: the paid amount is what was to pay');
+check(\OCA\Billuminate\Reader\DecimalAmount::negate('+500.00') === '-500.00' && \OCA\Billuminate\Reader\DecimalAmount::negate('-0.50') === '0.50' && \OCA\Billuminate\Reader\DecimalAmount::negate('abc') === null
+    && \OCA\Billuminate\Reader\DecimalAmount::difference('1496.00', '+500.00') === '996.00' && \OCA\Billuminate\Reader\DecimalAmount::difference('1496.00', '') === null, 'signs are read in one place; text that is no amount gives no result');
+$ksCalcPage = (new HtmlRenderer(Translator::english()))->render($ksReader->read($ksEuroXml), ['name' => 'x.xml'], 'light');
+check(str_contains($ksCalcPage, '<div class="calc"><span>Total without VAT</span>') && !str_contains($ksCalcPage, 'Other adjustments'), 'KSeF: the calculation starts at the net total and invents no adjustment');

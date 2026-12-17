@@ -124,7 +124,18 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 	let chain = Promise.resolve()
 
 	const runBatch = async () => {
-		const batch = [...pending]
+		// The server answers for a file as it is now, by id. Only the newest
+		// key of a file is asked about: an older one (a type the file had
+		// before a rename) would store that answer under the wrong type, and
+		// the id would go out twice.
+		const batch = [...pending].filter((key) => {
+			const node = outstanding.get(key)
+			if (node !== undefined && newestKey.get(String(node.fileid)) === key) {
+				return true
+			}
+			outstanding.delete(key)
+			return false
+		})
 		pending.clear()
 		for (let i = 0; i < batch.length; i += MAX_PROBE_IDS) {
 			const chunk = batch.slice(i, i + MAX_PROBE_IDS)

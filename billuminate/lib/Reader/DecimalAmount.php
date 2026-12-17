@@ -39,4 +39,29 @@ final class DecimalAmount {
         $digits = str_pad((string)abs($total), $scale + 1, '0', STR_PAD_LEFT);
         return $scale === 0 ? $sign . $digits : $sign . substr($digits, 0, -$scale) . '.' . substr($digits, -$scale);
     }
+
+    /** Whether the text is a decimal amount, with or without a sign. */
+    public static function isAmount(string $amount): bool {
+        return preg_match('/^[+-]?\d+(\.\d+)?$/D', $amount) === 1;
+    }
+
+    /**
+     * The amount with the opposite sign; null for text that is no amount.
+     * "+500.00" and "500.00" both give "-500.00", "-500.00" gives "500.00".
+     */
+    public static function negate(string $amount): ?string {
+        if (!self::isAmount($amount)) {
+            return null;
+        }
+        return $amount[0] === '-' ? substr($amount, 1) : '-' . ltrim($amount, '+');
+    }
+
+    /**
+     * Exact a - b; null when either is no amount, so that a value that could
+     * not be read never turns into a result without it.
+     */
+    public static function difference(string $a, string $b): ?string {
+        $minusB = self::negate($b);
+        return $minusB === null || !self::isAmount($a) ? null : self::sum([$a, $minusB]);
+    }
 }

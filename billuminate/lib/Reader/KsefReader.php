@@ -352,12 +352,17 @@ final class KsefReader {
     private function paidAndDue(?\DOMElement $fa, ?string $total): array {
         $base = $this->text('Rozliczenie/DoZaplaty', $fa) ?? $total;
         $mark = $this->text('Platnosc/ZnacznikZaplatyCzesciowej', $fa);
-        $parts = DecimalAmount::sum(array_map(fn (\DOMElement $part): string => (string)$this->text('KwotaZaplatyCzesciowej', $part), $this->all('Platnosc/ZaplataCzesciowa', $fa)));
+        $partValues = array_map(fn (\DOMElement $part): string => (string)$this->text('KwotaZaplatyCzesciowej', $part), $this->all('Platnosc/ZaplataCzesciowa', $fa));
+        // One part that cannot be read leaves the sum of the parts unknown;
+        // it must not be dropped and the rest computed without it.
+        $parts = array_filter($partValues, static fn (string $v): bool => !DecimalAmount::isAmount($v)) === [] ? DecimalAmount::sum($partValues) : null;
+        // Paid in full is the amount to pay after charges and deductions
+        // (DoZaplaty), not the gross total.
         if ($this->text('Platnosc/Zaplacono', $fa) === '1') {
-            return [$total, '0.00'];
+            return [$base, '0.00'];
         }
         if ($mark === '2') {
-            return [$parts ?? $total, '0.00'];
+            return [$parts ?? $base, '0.00'];
         }
         if ($this->text('Rozliczenie/DoRozliczenia', $fa) !== null) {
             return [null, '0.00'];
@@ -368,8 +373,11 @@ final class KsefReader {
         if ($parts === null || $base === null || $this->all('Rozliczenie/Odliczenia', $fa) !== []) {
             return [$parts, null];
         }
-        $rest = DecimalAmount::sum([$base, str_starts_with($parts, '-') ? substr($parts, 1) : '-' . $parts]);
-        return [$parts, $rest === null || str_starts_with($rest, '-') ? '0.00' : $rest];
+        $rest = DecimalAmount::difference($base, $parts);
+        if ($rest === null) {
+            return [$parts, null];
+        }
+        return [$parts, str_starts_with($rest, '-') ? '0.00' : $rest];
     }
 
     /**

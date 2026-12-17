@@ -509,3 +509,20 @@ check(str_contains($html, '<details class="card party"><summary><h3>Verkäufer</
 check(strpos($html, 'class="cards parties"') < strpos($html, '<nav class="jump"') && strpos($html, 'id="lines"') < strpos($html, 'id="overview"'), 'parties in the head, then lines, then the overview');
 check(preg_match('#<details class="fold"><summary><h3>Rechnungsdaten</h3></summary>#', $html) === 1 && preg_match('#<div class="sum" id="totals"><details class="fold" open><summary><h3>Gesamtbeträge#', $html) === 1, 'invoice data starts folded, the totals start open');
 check(str_contains($html, '<details class="narrow"><summary><span class="item">') && preg_match('#<span class="mini">[^<]+ × [^<]+ · <span class="nw">USt\. #u', $html) === 1, 'on narrow screens the item opens to quantity, price and VAT');
+
+// Fifth release review 2026-12-18: a negative rounding amount is taken off; the toggle only where there is a calculation.
+$roundXml = str_replace('<cbc:PayableAmount currencyID="EUR">336.9</cbc:PayableAmount>', '<cbc:PayableRoundingAmount currencyID="EUR">-0.01</cbc:PayableRoundingAmount><cbc:PayableAmount currencyID="EUR">336.89</cbc:PayableAmount>', (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml'));
+$roundPage = (new HtmlRenderer($german))->render($reader->read($roundXml), ['name' => 'x.xml'], 'light');
+check(str_contains($roundPage, '<div class="calc"><span>Rundungsbetrag</span><span class="num">&minus; 0,01 EUR</span></div>') && !str_contains($roundPage, 'Weitere Anpassungen'), 'a negative rounding amount is taken off in the calculation');
+$emptyToggles = [];
+foreach (glob(TESTS_ROOT . '/fixtures/*/*.xml') ?: [] as $fixture) {
+    try {
+        $fixturePage = (new HtmlRenderer($german))->render($reader->read((string)file_get_contents($fixture)), ['name' => basename($fixture)], 'light');
+    } catch (\Throwable) {
+        continue;
+    }
+    if (str_contains($fixturePage, 'class="pay-toggle"') && !str_contains($fixturePage, 'class="calcs"')) {
+        $emptyToggles[] = basename($fixture);
+    }
+}
+check($emptyToggles === [], 'the calculation toggle stands only where there is a calculation' . ($emptyToggles === [] ? '' : ': ' . implode(', ', $emptyToggles)));

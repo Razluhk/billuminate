@@ -19,6 +19,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\PublicShareController;
 use OCP\Constants;
 use OCP\Files\File;
+use OCP\Files\NotFoundException;
+use OCP\Files\NotPermittedException;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\ISession;
@@ -101,7 +103,15 @@ final class PublicDocumentController extends PublicShareController {
         if ($share !== null) {
             $list = array_slice(array_unique(array_filter(explode(',', $ids), static fn (string $id): bool => DocumentPages::validId($id))), 0, DocumentController::MAX_PROBE_IDS);
             foreach ($list as $id) {
-                $file = $this->resolve($share, $id);
+                // A lookup that failed (storage away for a moment) says nothing
+                // about the file: "later", so that the browser asks again,
+                // never the silence that it reads as "no invoice".
+                try {
+                    $file = $this->find($share, $id);
+                } catch (Throwable) {
+                    $formats[$id] = DocumentPages::PROBE_LATER;
+                    continue;
+                }
                 if ($file === null) {
                     continue;
                 }
@@ -147,8 +157,20 @@ final class PublicDocumentController extends PublicShareController {
             && DocumentPages::sharesAllowDownload($file);
     }
 
-    /** The file behind an id, if it lies inside the shared node and is an XML or PDF. */
+    /** The file behind an id, if it lies inside the shared node and is an XML or PDF; null also when the lookup failed. */
     private function resolve(IShare $share, string $fileId): ?File {
+        try {
+            return $this->find($share, $fileId);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * As resolve(), but a lookup that failed for another reason than a
+     * missing or forbidden file throws, for the probe to tell the two apart.
+     */
+    private function find(IShare $share, string $fileId): ?File {
         if (!DocumentPages::validId($fileId) || ($share->getPermissions() & Constants::PERMISSION_READ) === 0) {
             return null;
         }
@@ -163,7 +185,7 @@ final class PublicDocumentController extends PublicShareController {
                 $found = $node->getFirstNodeById((int)$fileId);
                 $file = $found instanceof File ? $found : null;
             }
-        } catch (Throwable) {
+        } catch (NotFoundException | NotPermittedException) {
             return null;
         }
         return $file !== null && DocumentPages::isCandidate($file) ? $file : null;

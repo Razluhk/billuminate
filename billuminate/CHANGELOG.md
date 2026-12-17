@@ -26,6 +26,20 @@ All notable changes to this app are documented here. The format follows
 
 ### Fixed
 
+- KSeF: a part payment written with a plus sign ("+500.00") is taken off
+  like one without; a part that cannot be read leaves the rest unknown, so no
+  payment code over the full sum is offered. An invoice paid in full after
+  deductions shows the amount that was to pay as paid, not the gross total.
+- Facturae: an instalment whose amount is not the amount due (a factor paid a
+  part) gets no payment code over the amount due; the amounts of several
+  instalments are listed in the Spanish block.
+- The calculation under the amount due takes a negative rounding amount off
+  instead of adding it, starts at the net total where a format gives no line
+  sum (ebInterface, KSeF), and only appears where there are totals to show.
+- Files: a file renamed to another type within one batch is asked about
+  once, for its new type; on public share links a file that could not be
+  looked up for a moment is asked about again later instead of being taken
+  for "no invoice".
 - The bundled libraries carry their security fixes: DOMPurify 3.5.1 (used by
   the Nextcloud translation library) and semver 7.8.6.
 - No payment code for self-billed invoices issued by the buyer in KSeF

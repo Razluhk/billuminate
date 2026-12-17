@@ -71,15 +71,21 @@ trait HeaderPart {
         foreach ($this->dueHints($payment) as [$class, $text]) {
             $hints .= '<span class="pay-hint ' . $class . '">' . $this->e($text) . '</span>';
         }
+        $label = '<span class="pay-label">' . $this->e($payment->credit ? $this->t('Credit amount') : $this->t('Amount due for payment')) . $this->bt('BT-115') . '</span>'
+            . '<mark class="amount">' . $this->e($amount) . '</mark>';
+        $hints = $hints !== '' ? '<span class="pay-hints">' . $hints . '</span>' : '';
+        $class = 'pay' . ($payment->credit ? ' credit' : '');
+        $calculation = $this->calculation($payment, $totals);
+        // Without totals to show there is nothing to open: the card stays a card.
+        if ($calculation === '') {
+            return '<div class="' . $class . '">' . $label . $hints . '</div>';
+        }
         // A click on the amount opens how it comes about, right under it,
         // with the same mark on the result; a second click closes it.
-        return '<details class="pay' . ($payment->credit ? ' credit' : '') . '"><summary>'
-            . '<span class="pay-label">' . $this->e($payment->credit ? $this->t('Credit amount') : $this->t('Amount due for payment')) . $this->bt('BT-115') . '</span>'
-            . '<mark class="amount">' . $this->e($amount) . '</mark>'
+        return '<details class="' . $class . '"><summary>' . $label
             . '<span class="pay-toggle"><span class="pay-show">' . $this->e($this->t('Show calculation')) . '</span>'
             . '<span class="pay-hide">' . $this->e($this->t('Hide calculation')) . '</span></span>'
-            . ($hints !== '' ? '<span class="pay-hints">' . $hints . '</span>' : '')
-            . '</summary>' . $this->calculation($payment, $totals) . '</details>';
+            . $hints . '</summary>' . $calculation . '</details>';
     }
 
     /**
@@ -93,30 +99,41 @@ trait HeaderPart {
         if ($totals === null || $payment->amountDue === null) {
             return '';
         }
+        // The start is the sum of the lines with allowances and charges; a
+        // format that gives only the net total (ebInterface, KSeF) starts there.
+        $start = $totals->value('BT-106') !== null
+            ? [['BT-106', $this->t('Sum of line net amounts'), ''], ['BT-107', $this->t('Sum of allowances'), '-'], ['BT-108', $this->t('Sum of charges'), '+']]
+            : [['BT-109', $this->t('Total without VAT'), '']];
         $steps = [
-            ['BT-106', $this->t('Sum of line net amounts'), ''],
-            ['BT-107', $this->t('Sum of allowances'), '-'],
-            ['BT-108', $this->t('Sum of charges'), '+'],
+            ...$start,
             ['BT-110', $this->t('Total VAT'), '+'],
             ['BT-113', $this->t('Paid amount'), '-'],
             ['BT-114', $this->t('Rounding amount'), '+'],
         ];
         $rows = '';
-        $sum = [];
+        $parts = [];
         foreach ($steps as [$id, $label, $sign]) {
             $value = $totals->value($id);
-            if ($value === null || !is_numeric($value) || ($sign !== '' && (float)$value == 0.0)) {
+            if ($value === null || !DecimalAmount::isAmount($value)) {
                 continue;
             }
-            $signed = $sign === '-' ? (str_starts_with($value, '-') ? substr($value, 1) : '-' . $value) : $value;
-            $sum[] = $signed;
-            $rows .= '<div class="calc"><span>' . $this->e($label) . '</span><span class="num">'
-                . ($sign === '' ? '' : ($sign === '-' ? '&minus; ' : '+ ')) . $this->e($this->format->amount(ltrim($value, '-'), $this->currency)) . '</span></div>';
+            // What the row adds to the amount due, with its real sign: a
+            // negative rounding amount is taken off, not added.
+            $part = $sign === '-' ? (string)DecimalAmount::negate($value) : $value;
+            if ($sign !== '' && (float)$part == 0.0) {
+                continue;
+            }
+            $parts[] = $part;
+            $shown = $sign === ''
+                ? $this->e($this->format->amount($value, $this->currency))
+                : (str_starts_with($part, '-') ? '&minus; ' : '+ ') . $this->e($this->format->amount(ltrim($part, '+-'), $this->currency));
+            $rows .= '<div class="calc"><span>' . $this->e($label) . '</span><span class="num">' . $shown . '</span></div>';
         }
         if ($rows === '') {
             return '';
         }
-        $difference = DecimalAmount::sum([(string)$payment->amountDue, ...array_map(static fn (string $v): string => str_starts_with($v, '-') ? substr($v, 1) : '-' . $v, $sum)]);
+        $sum = DecimalAmount::sum($parts);
+        $difference = $sum === null ? null : DecimalAmount::difference((string)$payment->amountDue, $sum);
         if ($difference !== null && (float)$difference != 0.0) {
             $rows .= '<div class="calc"><span>' . $this->e($this->t('Other adjustments')) . '</span><span class="num">'
                 . (str_starts_with($difference, '-') ? '&minus; ' : '+ ') . $this->e($this->format->amount(ltrim($difference, '-'), $this->currency)) . '</span></div>';
