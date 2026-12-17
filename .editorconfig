@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The indentation the repository already uses, for every editor.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Nextcloud's JavaScript style.
+[*.{js,mjs,css}]
+indent_style = tab
+
+[*.{yml,yaml},package.json,package-lock.json]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Kept byte for byte as their sources published them, and generated output.
+[{tests/fixtures/**,tests/golden/**,billuminate/js/**,billuminate/l10n/*.js}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset

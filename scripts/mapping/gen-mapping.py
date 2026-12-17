@@ -217,6 +217,8 @@ def generate(xsl_name, class_name):
                     raise Abort(f'{xsl_name} match {mode}: union patterns are not supported')
 
     root_match = root_template.get('match')
+    # The header of the generated file, not of this one.
+    # REUSE-IgnoreStart
     body = [
         '<?php',
         '',
@@ -249,6 +251,7 @@ def generate(xsl_name, class_name):
         '}',
         '',
     ]
+    # REUSE-IgnoreEnd
     os.makedirs(OUT_DIR, exist_ok=True)
     out = os.path.join(OUT_DIR, class_name + '.php')
     open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(body))

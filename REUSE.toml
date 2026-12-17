@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Copyright and licence of the files that cannot carry a header of their own
+# (data, translations, images, lock files). Source files carry an SPDX header.
+# The origin of each test fixture is explained in tests/fixtures/README.md.
+version = 1
+SPDX-PackageName = "billuminate"
+SPDX-PackageDownloadLocation = "https://github.com/Razluhk/billuminate"
+
+# Own files without room for a header.
+[[annotations]]
+path = [
+    ".gitattributes", ".gitignore", ".github/**", ".editorconfig",
+    "README.md", "CONTRIBUTING.md", "SECURITY.md", "phpstan.neon",
+    "docs/**", "billuminate/CHANGELOG.md", "billuminate/NOTICE",
+    "billuminate/l10n/**", "billuminate/package.json", "billuminate/package-lock.json",
+    "billuminate/js/main.js.license",
+    "tests/fixtures/README.md", "tests/qr/goldens.json",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Razluhk"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Later tables win over earlier ones where several match a file.
+
+# XRechnung examples of the KoSIT test suite and visualization, unchanged,
+# and the intermediate documents the KoSIT stylesheets produce from them.
+[[annotations]]
+path = [
+    "tests/fixtures/ubl/**", "tests/fixtures/cii/**",
+    "tests/golden/*.xr.xml",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Koordinierungsstelle für IT-Standards (KoSIT), Bremen"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Test invoices written or generated for this repository from invented data,
+# and what the KoSIT stylesheets make of the generated ones.
+[[annotations]]
+path = [
+    "tests/fixtures/own/**", "tests/fixtures/ksef/**", "tests/fixtures/ebinterface/**", "tests/fixtures/facturae/**",
+    "tests/fixtures/pdf/factur-x-*.pdf", "tests/fixtures/pdf/zugferd1.pdf",
+    "tests/fixtures/cii/pdf_factur-x-*.xml",
+    "tests/golden/pdf_factur-x-*.xr.xml",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Razluhk"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Test resource of Mustangproject, unchanged, with its extracted invoice.
+[[annotations]]
+path = [
+    "tests/fixtures/pdf/MustangBeispiel20221026.pdf",
+    "tests/fixtures/cii/pdf_MustangBeispiel20221026.xml",
+    "tests/golden/pdf_MustangBeispiel20221026.xr.xml",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Mustangproject contributors"
+SPDX-License-Identifier = "Apache-2.0"

@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Weekly update pull requests for the frontend packages and the pinned
+# GitHub Actions. Security fixes come as soon as an advisory is published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /billuminate
+    schedule:
+      interval: weekly
+      day: monday
+    # Patch and minor updates of the build and test tools in one pull request.
+    groups:
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [dependencies]

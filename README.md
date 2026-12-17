@@ -1,33 +1,43 @@
 # Billuminate for Nextcloud (E-Rechnung)
 
 [![CI](https://github.com/Razluhk/billuminate/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/billuminate/actions/workflows/ci.yml)
+[![Licence: AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](COPYING)
+![Nextcloud 33 to 35](https://img.shields.io/badge/Nextcloud-33%20to%2035-0082c9)
+![PHP 8.2 or newer](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
 
-Shows received e-invoices in readable form, right in Nextcloud Files:
-XRechnung and Peppol BIS (UBL 2.1 and UN/CEFACT CII D16B), hybrid PDFs with an
-embedded ZUGFeRD 2 / Factur-X invoice, the Italian FatturaPA, also signed
-as `.xml.p7m`, the Polish KSeF invoice (FA(3)), the Austrian ebInterface 6.1
-and the Spanish Facturae, also signed as `.xsig`. App id: `billuminate`.
+**Read e-invoices from all over Europe right in Nextcloud Files.** Display
+only, no validation, and the invoice never leaves your server.
 
-Zeigt empfangene E-Rechnungen direkt in Nextcloud Dateien lesbar an: XRechnung
-und Peppol BIS (UBL 2.1 und UN/CEFACT CII D16B), hybride PDFs mit eingebetteter
-ZUGFeRD-2- bzw. Factur-X-Rechnung, die italienische FatturaPA, auch signiert
-als `.xml.p7m`, die polnische KSeF-Rechnung (FA(3)), das österreichische
-ebInterface 6.1 und die spanische Facturae, auch signiert als `.xsig`. Nur Anzeige, keine Prüfung. Die Oberfläche
-gibt es auf Deutsch, Englisch, Französisch, Niederländisch, Spanisch,
-Italienisch und Polnisch.
+**E-Rechnungen aus ganz Europa direkt in Nextcloud Dateien lesen.** Nur
+Anzeige, keine Prüfung, und die Rechnung verlässt den eigenen Server nicht.
 
-![Invoice view with the key facts at the top](docs/screenshots/invoice-light.png)
+![An XRechnung in German: amount due marked, seller and buyer, invoice data](docs/screenshots/invoice-de.png)
 
-![Rechnung auf Deutsch, Übersicht](docs/screenshots/invoice-de.png)
+| Country | Format | Read |
+|---|---|---|
+| Europe (EN 16931) | Peppol BIS Billing 3.0 | UBL 2.1 and UN/CEFACT CII D16B |
+| Germany | XRechnung 3.0 | UBL and CII |
+| Germany, France | ZUGFeRD 2 / Factur-X | the XML inside the PDF, every profile |
+| Italy | FatturaPA 1.2 | also signed as `.xml.p7m`, several invoices per file |
+| Poland | KSeF FA(3) | |
+| Austria | ebInterface 6.1 | |
+| Spain | Facturae 3.2, 3.2.1, 3.2.2 | also signed as `.xsig` |
 
-![Facture en français, aperçu](docs/screenshots/invoice-fr.png)
-
-![Payment details with a GiroCode](docs/screenshots/invoice-payment.png)
-
-![Invoice lines, dark theme](docs/screenshots/invoice-dark.png)
+The interface speaks English, Deutsch, Français, Nederlands, Español,
+Italiano and Polski. App id: `billuminate`.
 
 Guide for accounting and administrators: [English](docs/guide.md),
 [Deutsch](docs/anleitung.md).
+
+<details>
+<summary>More screenshots</summary>
+
+| | |
+|---|---|
+| ![Facture en français](docs/screenshots/invoice-fr.png) | ![Payment details with a GiroCode](docs/screenshots/invoice-payment.png) |
+| ![Invoice lines, dark theme](docs/screenshots/invoice-dark.png) | ![Invoice view, English](docs/screenshots/invoice-light.png) |
+
+</details>
 
 ## What it does
 
@@ -39,21 +49,32 @@ copy: the structured XML inside is the invoice that counts. This app shows
 that data. It is not tax or legal advice, and it does not archive anything:
 keep the original file.
 
+- At the top: invoice number with the format ("XRechnung 3.0"), dates and
+  seller, and the amount due, marked; a click jumps to the totals that make
+  it up. Below it, when the amount is due ("Due in 4 days") and until when an
+  early payment discount runs. Credit notes are marked as such.
 - Seller, buyer, invoice data, totals, VAT breakdown, payment details, notes,
   all lines including nested sub lines, supplements and the list of
-  attachments.
-- Invoices and credit notes in UBL 2.1, invoices in CII D16B, and the XML
-  embedded in ZUGFeRD 2 / Factur-X PDFs.
+  attachments. Fields of a national format without an EN 16931 term are
+  listed under their own names.
+- A GiroCode (EPC QR code) for a SEPA transfer in euro, only when the invoice
+  asks for exactly that: no code for credit notes, self-billed invoices,
+  instalments or an IBAN with a wrong check digit. One click selects the IBAN,
+  the remittance information or the amount for copying.
 - The action "Show e-invoice" appears only on files that actually contain an
   invoice. Other XML files keep opening as before. On an XML invoice it is the
   default click; a PDF keeps opening as a PDF and offers the invoice view as an
-  additional action in the file menu.
+  additional action in the file menu, and the invoice view links back to the
+  original PDF.
+- Works on public share links, with the password and "hide download" of the
+  share respected, in team folders, on external storage and with server-side
+  encryption.
 - Payment terms in the machine form of the German rule BR-DE-18
   (`#SKONTO#TAGE=7#PROZENT=2.00#`) are shown as a readable line.
 - Usable on a phone: below 700 px the line table turns into stacked cards.
-- Light and dark theme follow Nextcloud.
-- In English, German, French, Dutch, Spanish, Italian and Polish, with the number and
-  date formats of each language.
+- Light, dark and the two high contrast themes follow Nextcloud.
+- In English, German, French, Dutch, Spanish, Italian and Polish, with the
+  number and date formats of each language.
 
 ## What it does not do
 

@@ -82,6 +82,8 @@ function licenseFile() {
 				return { name: manifest.name, version: manifest.version, spdx, text }
 			}).sort((a, b) => a.name.localeCompare(b.name))
 
+			// The header of the generated file, not of this one.
+			// REUSE-IgnoreStart
 			const parts = [
 				'SPDX-FileCopyrightText: 2026 Razluhk',
 				'SPDX-License-Identifier: AGPL-3.0-or-later',
@@ -91,6 +93,7 @@ function licenseFile() {
 				'followed by the licence text the package ships.',
 				'',
 			]
+			// REUSE-IgnoreEnd
 			// Packages that ship the same text (the Nextcloud libraries all carry
 			// the GPL) share one copy of it.
 			const groups = new Map()
