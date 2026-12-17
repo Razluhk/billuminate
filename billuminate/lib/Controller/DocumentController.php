@@ -296,15 +296,15 @@ final class DocumentController extends Controller {
             ],
             ReaderException::OLD_FORMAT => [
                 $this->l->t('Old ZUGFeRD format'),
-                $this->l->t('This is a ZUGFeRD 1.0 invoice. Only XRechnung, ZUGFeRD 2 and Factur-X are displayed.'),
+                $this->l->t('This is a ZUGFeRD 1.0 invoice. Only XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X and FatturaPA are displayed.'),
             ],
             ReaderException::NOT_INVOICE => [
                 $this->l->t('No e-invoice'),
-                $this->l->t('The file contains no XRechnung, ZUGFeRD 2 or Factur-X invoice.'),
+                $this->l->t('The file contains no XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X or FatturaPA invoice.'),
             ],
             default => [
                 $this->l->t('File not readable'),
-                $this->l->t('The XML is not well-formed or the PDF could not be read.'),
+                $this->l->t('The XML is not well-formed, or the PDF or the signed file (.p7m) could not be read.'),
             ],
         };
         $response = $this->page($renderer->renderError($heading, $message, $theme), Http::STATUS_OK);

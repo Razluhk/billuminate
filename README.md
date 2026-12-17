@@ -78,14 +78,19 @@ on your own server.
 
 ## Installation
 
-The app is not listed in the Nextcloud App Store yet, and there is no packaged
-release yet. Install it from this repository: copy the `billuminate`
-folder (it holds the complete app, including the built script) into the `apps`
-or `custom_apps` directory of your Nextcloud and enable the app:
+From the Nextcloud App Store: in Nextcloud open Apps, search for
+"Billuminate", then download and enable it.
+
+Without the App Store: download `billuminate-<version>.tar.gz` from the
+[releases](https://github.com/Razluhk/billuminate/releases), unpack it into the
+`custom_apps` directory of your Nextcloud and enable the app:
 
 ```
 occ app:enable billuminate
 ```
+
+The `billuminate` folder of this repository is the complete app as well,
+including the built script, so a copy of it works the same way.
 
 ## How it treats untrusted files
 

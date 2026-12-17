@@ -3,6 +3,21 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.3.1 - 2026-12-17
+
+### Fixed
+
+- The messages for a refused file name every supported format: XRechnung,
+  Peppol BIS, ZUGFeRD 2, Factur-X and FatturaPA, and a signed file (.p7m) that
+  could not be read. Before, they only named XRechnung, ZUGFeRD 2 and Factur-X.
+- Printing after the session ran out no longer prints the login page; the
+  print is refused instead.
+
+### Changed
+
+- The release archive is reproducible: the same commit always gives the same
+  bytes, so a rebuild keeps the App Store signature valid.
+
 ## 1.3.0 - 2026-12-16
 
 ### Added

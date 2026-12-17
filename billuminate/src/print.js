@@ -32,6 +32,11 @@ export async function printInvoice(url, { fetchImpl = globalThis.fetch, doc = gl
 	if (!response.ok) {
 		throw new Error(`invoice page answered ${response.status}`)
 	}
+	// The invoice page never redirects. A redirect is the login page after the
+	// session ran out, and that must not end up in the print dialog.
+	if (response.redirected) {
+		throw new Error('invoice page answered with a redirect')
+	}
 	const html = await response.text()
 
 	const frame = doc.createElement('iframe')

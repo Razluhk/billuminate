@@ -91,6 +91,19 @@ describe('printInvoice', () => {
 		expect(frames).toHaveLength(0)
 	})
 
+	it('rejects and prints nothing when the answer came through a redirect (expired session)', async () => {
+		const fetchImpl = vi.fn().mockResolvedValue({
+			ok: true,
+			status: 200,
+			redirected: true,
+			text: async () => '<!DOCTYPE html><title>Login</title>',
+		})
+		const { doc, frames } = fakeDoc()
+
+		await expect(printInvoice('/x', { fetchImpl, doc })).rejects.toThrow('redirect')
+		expect(frames).toHaveLength(0)
+	})
+
 	it('appends one frame with correct attributes and srcdoc on success', async () => {
 		const html = '<!DOCTYPE html><title>x</title>'
 		const fetchImpl = fakeFetch(true, 200, html)

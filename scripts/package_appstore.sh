@@ -79,7 +79,12 @@ fi
 
 # Owner and group are fixed: the archive would otherwise carry the name of
 # whoever built it into every installation.
-tar --owner=0 --group=0 --numeric-owner -czf "$OUT" -C "$ROOT" \
+# Reproducible: the same commit always gives the same bytes, so the App Store
+# signature made for one build also holds for a rebuild. Order, times, owner,
+# mode and the gzip header do not depend on the machine or the moment.
+STAMP=$(git -C "$ROOT" log -1 --format=%ct)
+tar --format=gnu --sort=name --mtime="@$STAMP" --owner=0 --group=0 --numeric-owner \
+    --mode='u+rwX,go+rX,go-w' -cf - -C "$ROOT" \
     "$APP/appinfo" \
     "$APP/lib" \
     "$APP/l10n" \
@@ -89,7 +94,8 @@ tar --owner=0 --group=0 --numeric-owner -czf "$OUT" -C "$ROOT" \
     "$APP/LICENSES" \
     "$APP/CHANGELOG.md" \
     "$APP/COPYING" \
-    "$APP/NOTICE"
+    "$APP/NOTICE" \
+    | gzip -n -9 > "$OUT"
 
 # What went in, so a stray file is seen at once.
 FILES=$(tar -tzf "$OUT" | grep -v '/$' | wc -l)
