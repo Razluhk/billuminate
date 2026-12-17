@@ -25,10 +25,10 @@ purchasing), one for the people who run the Nextcloud.
 
 - **At the top:** invoice number with a short name of the format (such as
   "XRechnung 3.0"), invoice date, due date and seller. On the right, the
-  amount due is marked like a highlighter; a click on it jumps to the totals,
-  where the same mark shows how it comes about. Below the amount you see
+  amount due is underlined with a highlighter stroke; a click on it jumps to the totals,
+  where the same stroke shows how it comes about. Below the amount you see
   when it is due ("Due in 4 days", "Overdue since ...") and until when an
-  early payment discount runs. A credit note gets a green mark. This part
+  early payment discount runs. A credit note gets a green stroke. This part
   stays in view while you scroll.
 - **"Display only, not a validation":** click it to see the file, syntax and
   specification the page was read from.

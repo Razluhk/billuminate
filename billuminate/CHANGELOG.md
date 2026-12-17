@@ -48,11 +48,11 @@ All notable changes to this app are documented here. The format follows
 
 ### Changed
 
-- New header of the invoice page: the amount due is marked like a
-  highlighter and links to the totals, where the same mark stands (and back);
+- New header of the invoice page: the amount due is marked with a
+  highlighter stroke and links to the totals, where the same stroke stands (and back);
   the title line names the format in short ("XRechnung 3.0", "Factur-X
   EXTENDED", "KSeF FA (3)"); hints say when the amount is due and until when
-  an early payment discount runs; credit notes get a green mark and the word
+  an early payment discount runs; credit notes get a green stroke and the word
   "Credit amount". The source line opens from "Display only, not a
   validation". Section tabs are underlined, the active one marked; calmer
   headings and more white space.

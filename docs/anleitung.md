@@ -25,11 +25,11 @@ Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
 
 - **Oben:** Rechnungsnummer mit einem Kurznamen des Formats (etwa
   „XRechnung 3.0“), Rechnungsdatum, Fälligkeit und Verkäufer. Rechts steht der
-  Zahlbetrag, markiert wie mit einem Textmarker; ein Klick darauf springt zu
-  den Gesamtbeträgen, wo dieselbe Markierung zeigt, wie er zustande kommt.
+  Zahlbetrag mit einem Textmarker-Strich darunter; ein Klick darauf springt zu
+  den Gesamtbeträgen, wo derselbe Strich zeigt, wie er zustande kommt.
   Unter dem Betrag steht, wann er fällig ist („Fällig in 4 Tagen“,
   „Überfällig seit ...“) und bis wann Skonto gilt. Eine Gutschrift bekommt
-  eine grüne Markierung. Dieser Teil bleibt beim Scrollen stehen.
+  einen grünen Strich. Dieser Teil bleibt beim Scrollen stehen.
 - **„Anzeige, keine Prüfung“:** ein Klick zeigt Datei, Syntax und
   Spezifikation, aus denen die Seite gelesen wurde.
 - **Kopieren:** ein Klick markiert die ganze IBAN, den Verwendungszweck oder
