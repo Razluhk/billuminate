@@ -63,8 +63,8 @@ final class HtmlRenderer {
     private string $anchor = '';
 
     /**
-     * Column labels of the lines table, repeated on every cell as data-label
-     * so the narrow layout (cards instead of a table) can show them.
+     * Column labels of the lines table: its head, and the VAT label of the
+     * line that narrow screens open under the item.
      *
      * @var list<string>
      */

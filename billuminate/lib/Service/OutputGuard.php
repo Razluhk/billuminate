@@ -26,7 +26,7 @@ final class OutputGuard {
         'table', 'thead', 'tbody', 'tr', 'th', 'td',
     ];
 
-    private const ATTRIBUTES = ['class', 'id', 'href', 'lang', 'charset', 'name', 'content', 'scope', 'aria-label', 'aria-hidden', 'data-label', 'open'];
+    private const ATTRIBUTES = ['class', 'id', 'href', 'lang', 'charset', 'name', 'content', 'scope', 'aria-label', 'aria-hidden', 'open'];
 
     /** @throws \RuntimeException naming the first offending construct */
     public function check(string $html): void {

@@ -262,9 +262,9 @@ check(!str_contains($html, '(SEPA-Überweisung)'), 'no duplicated payment means 
 check(!str_contains($html, '#SKONTO#'), 'machine form of the discount line is not shown');
 check(str_contains($html, '<dt>Skonto</dt><dd>2,00 % bei Zahlung innerhalb von 7 Tagen</dd>'), 'discount line reads as a sentence');
 check(str_contains($html, '<dt>Zahlungsbedingungen</dt><dd><span class="ml">Zahlbar bis 03.11.2026. Bei Zahlung innerhalb von 7 Tagen 2 % Skonto.</span></dd>'), 'free text of the terms stays, without the machine line');
-check(str_contains($html, '<td data-label="Pos.">1</td>'), 'line cell carries its column label');
-check(str_contains($html, '<td class="num" data-label="Menge">12,5 Stunden</td>'), 'numeric line cell carries its column label');
-check(substr_count($html, 'data-label="Gesamt (netto)"') === 4, 'every line has the net amount label');
+// Spec change 2026-12-18 (repo review): the narrow layout keeps a table with its
+// head, so the cells no longer repeat their column label (data-label).
+check(str_contains($html, '<td>1</td>') && str_contains($html, '<td class="num">12,5 Stunden</td>') && !str_contains($html, 'data-label'), 'line cells carry no column label; the head names the columns');
 // Spec change 2026-12-18 (launch design, as in the mockup): narrow screens keep the
 // table with number, item and net amount; quantity, price and VAT open under the
 // item. Before that: one labelled row per cell.
@@ -299,14 +299,20 @@ $html = (new HtmlRenderer($german))->render($ownCredit, ['name' => 'GS-2026-10-0
 $guard->check($html);
 check(str_contains($html, '<title>Gutschrift GS-2026-10-0007</title>') && str_contains($html, 'RE-2026-10-0042'), 'own credit note is titled and references the invoice');
 
-// The guard admits data-label and nothing else from the data-* family.
+// The guard admits no attribute of the data-* family (data-label went with the old narrow layout).
 $refused = false;
 try {
     $guard->check('<html><body><table><tr><td data-x="1">a</td></tr></table></body></html>');
 } catch (\RuntimeException) {
     $refused = true;
 }
-check($refused, 'guard refuses data attributes other than data-label');
+$refusedLabel = false;
+try {
+    $guard->check('<html><body><table><tr><td data-label="x">a</td></tr></table></body></html>');
+} catch (\RuntimeException) {
+    $refusedLabel = true;
+}
+check($refused && $refusedLabel, 'guard refuses data attributes');
 
 // Terms that occur more than once. The golden files cannot catch these: the
 // KoSIT mapping yields every value, the page used to show only the first.

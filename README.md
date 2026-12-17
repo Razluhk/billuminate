@@ -49,10 +49,13 @@ copy: the structured XML inside is the invoice that counts. This app shows
 that data. It is not tax or legal advice, and it does not archive anything:
 keep the original file.
 
-- At the top: invoice number with the format ("XRechnung 3.0"), dates and
-  seller, and the amount due, marked; a click jumps to the totals that make
-  it up. Below it, when the amount is due ("Due in 4 days") and until when an
-  early payment discount runs. Credit notes are marked as such.
+- At the top: invoice number with the format ("XRechnung 3.0") and dates, and
+  the amount due as a card, marked like a highlighter; a click opens how it
+  comes about (lines, allowances, charges, VAT, payments). The card also says
+  when the amount is due ("Due in 4 days") and what an early payment discount
+  saves until when. Credit notes get a green card. Seller and buyer follow as
+  compact cards that open to address, identifiers and contact, then the lines;
+  the section tabs stay in view while scrolling.
 - Seller, buyer, invoice data, totals, VAT breakdown, payment details, notes,
   all lines including nested sub lines, supplements and the list of
   attachments. Fields of a national format without an EN 16931 term are
@@ -71,7 +74,12 @@ keep the original file.
   encryption.
 - Payment terms in the machine form of the German rule BR-DE-18
   (`#SKONTO#TAGE=7#PROZENT=2.00#`) are shown as a readable line.
-- Usable on a phone: below 700 px the line table turns into stacked cards.
+- Usable on a phone: the line table keeps number, item and net amount; a tap
+  on the item opens quantity, unit price and VAT. A typical invoice shows all
+  its lines on the first screen.
+- Printing has its own A4 layout: title and amount due on one line, the totals
+  right under the lines, payment details and GiroCode kept together, page
+  numbers in the footer.
 - Light, dark and the two high contrast themes follow Nextcloud.
 - In English, German, French, Dutch, Spanish, Italian and Polish, with the
   number and date formats of each language.

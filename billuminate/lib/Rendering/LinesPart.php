@@ -91,7 +91,7 @@ trait LinesPart {
         }
 
         $details = $this->lineDetails($line, $item, $price, $sub);
-        [$lLine, $lItem, $lQuantity, $lPrice, $lVat, $lNet] = $this->lineLabels;
+        $lVat = $this->lineLabels[4];
         $vatCell = $this->code((string)$vat?->value('BT-151'), []) . ' ' . $this->e($this->format->percent($vat?->value('BT-152')));
         $name = $this->e($item?->value('BT-153'));
         // Narrow screens hide the quantity, price and VAT columns; the item
@@ -101,14 +101,14 @@ trait LinesPart {
             trim(strip_tags($vatCell)) !== '' ? '<span class="nw">' . $this->e($lVat) . ' ' . $vatCell . '</span>' : '',
         ], static fn (string $part): bool => $part !== ''));
         $html = '<tr class="line depth' . min($depth, 5) . '">'
-            . $this->cell($lLine, $this->e($line->value('BT-126')))
-            . $this->cell($lItem, '<span class="item wide">' . $name . '</span>'
+            . $this->cell($this->e($line->value('BT-126')))
+            . $this->cell('<span class="item wide">' . $name . '</span>'
                 . '<details class="narrow"><summary><span class="item">' . $name . '</span></summary><span class="mini">' . $mini . '</span></details>'
                 . $details)
-            . $this->cell($lQuantity, $this->e($quantity), true)
-            . $this->cell($lPrice, $this->e($unitPrice), true)
-            . $this->cell($lVat, $vatCell, true)
-            . $this->cell($lNet, $this->e($this->format->amount($line->value('BT-131'), $this->currency)), true)
+            . $this->cell($this->e($quantity), true)
+            . $this->cell($this->e($unitPrice), true)
+            . $this->cell($vatCell, true)
+            . $this->cell($this->e($this->format->amount($line->value('BT-131'), $this->currency)), true)
             . '</tr>';
         foreach ($line->childrenOf('BG-DEX-01') as $child) {
             $html .= $this->lineRows($child, $depth + 1, $count);

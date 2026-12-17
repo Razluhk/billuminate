@@ -23,23 +23,29 @@ purchasing), one for the people who run the Nextcloud.
 
 ### What you see
 
-- **At the top:** invoice number with a short name of the format (such as
-  "XRechnung 3.0"), invoice date, due date and seller. On the right, the
-  amount due is underlined with a highlighter stroke; a click on it jumps to the totals,
-  where the same stroke shows how it comes about. Below the amount you see
-  when it is due ("Due in 4 days", "Overdue since ...") and until when an
-  early payment discount runs. A credit note gets a green stroke. This part
-  stays in view while you scroll.
-- **"Display only, not a validation":** click it to see the file, syntax and
-  specification the page was read from.
+- **At the top:** the short name of the format (such as "XRechnung 3.0"),
+  the invoice number, invoice date, due date and purchase order. On the
+  right, the amount due as a card, marked with a highlighter stroke; a click
+  on it opens how it comes about (lines, allowances, charges, VAT, payments),
+  ending in the same stroke, and a second click closes it. The card also says
+  when the amount is due ("Due in 4 days", "Overdue since ...") and what an
+  early payment discount saves until when. A credit note gets a green card.
+- **Seller and buyer:** compact cards with the name; a click opens address,
+  identifiers and contact.
+- **"Display only, not a validation":** next to the format; click it to see
+  the file, syntax and specification the page was read from.
+- **Tabs:** Lines, Overview, Supplements and Attachments stay in view while
+  you scroll, with the file name on the right.
 - **Copying:** one click selects the whole IBAN, the remittance information or
   the amount due, ready to copy into your banking app.
 - **Original PDF:** for a PDF with an embedded invoice, the button below the
   invoice opens the PDF itself in the PDF viewer.
-- **Overview:** seller and buyer, invoice data, totals, VAT breakdown,
-  allowances and charges, payment details and notes.
 - **Lines:** every invoice line with quantity, unit price, VAT and net amount;
-  descriptions, allowances and notes of a line appear under it.
+  descriptions, allowances and notes of a line open under it. On a phone the
+  table shows number, item and net amount; a tap on the item opens the rest.
+- **Overview:** a list of sections that open and close: totals, VAT
+  breakdown, payment details and notes start open; invoice data, allowances
+  and charges on document level and third party payments start closed.
 - **Supplements:** identifiers such as VAT ID, SIREN or Leitweg-ID, electronic
   addresses, delivery details and references.
 - **Attachments:** documents the invoice refers to or carries. They are
@@ -58,7 +64,9 @@ says; it cannot tell whether the invoice is genuine.
 
 ### Printing and field numbers
 
-- **Print** prints the readable invoice.
+- **Print** prints the invoice on A4 with everything opened: title and amount
+  due on one line, the totals right under the lines, payment details and
+  GiroCode together, page numbers in the footer.
 - **Field numbers** adds the numbers of the European standard to every field
   (BT-1 for the invoice number, BG-4 for the seller, ...). Useful when you
   talk to a supplier or to IT about one particular field.

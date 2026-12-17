@@ -99,9 +99,9 @@ trait HtmlParts {
         return mb_strtolower(trim($text));
     }
 
-    /** A cell of the lines table; the label travels with it for the narrow layout. */
-    private function cell(string $label, string $html, bool $numeric = false): string {
-        return '<td' . ($numeric ? ' class="num"' : '') . ' data-label="' . $this->e($label) . '">' . $html . '</td>';
+    /** A cell of the lines table. */
+    private function cell(string $html, bool $numeric = false): string {
+        return '<td' . ($numeric ? ' class="num"' : '') . '>' . $html . '</td>';
     }
 
     /**
