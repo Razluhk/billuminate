@@ -35,7 +35,8 @@ countries that use it.
   standard (BT-1, BG-4, ...) when you need to talk about a field.
 * **Opens where it should:** a click on an XML invoice opens the invoice view,
   and "Show e-invoice" appears only on files that really contain an invoice.
-  A PDF keeps opening as a PDF and offers the invoice view in its menu.
+  A PDF keeps opening as a PDF and offers the invoice view in its menu. It
+  works on public share links too, for people without an account.
 * **Nothing to install, nothing leaves your server:** no Java, no helper
   programs, no external service, no subscription. The app changes no file and
   stores no invoice content, so the original stays exactly as it was received.
@@ -80,7 +81,8 @@ sie nutzen.
 * **Öffnet, wo es soll:** Ein Klick auf eine XML-Rechnung öffnet die
   Rechnungsansicht, und „E-Rechnung anzeigen“ erscheint nur bei Dateien, die
   wirklich eine Rechnung enthalten. Eine PDF öffnet weiter als PDF und bietet
-  die Rechnungsansicht in ihrem Menü an.
+  die Rechnungsansicht in ihrem Menü an. Auch über öffentliche Freigabe-Links,
+  für Personen ohne Konto.
 * **Nichts zu installieren, nichts verlässt den Server:** kein Java, keine
   Hilfsprogramme, kein externer Dienst, kein Abo. Die App verändert keine
   Datei und speichert keine Rechnungsinhalte, das Original bleibt genau so,
@@ -126,7 +128,8 @@ et des autres pays qui l'utilisent.
 * **S'ouvre au bon endroit :** un clic sur une facture XML ouvre la vue de la
   facture, et « Afficher la facture électronique » n'apparaît que sur les
   fichiers qui contiennent réellement une facture. Un PDF s'ouvre toujours
-  comme un PDF et propose la vue de la facture dans son menu.
+  comme un PDF et propose la vue de la facture dans son menu. Fonctionne aussi
+  via les liens de partage publics, pour les personnes sans compte.
 * **Rien à installer, rien ne quitte votre serveur :** pas de Java, pas de
   programme auxiliaire, pas de service externe, pas d'abonnement.
   L'application ne modifie aucun fichier et ne conserve aucun contenu de
@@ -171,7 +174,8 @@ Nederland, Italië en de andere landen die deze norm gebruiken.
 * **Opent waar het hoort:** een klik op een XML-factuur opent de
   factuurweergave, en "E-factuur weergeven" verschijnt alleen bij bestanden
   die echt een factuur bevatten. Een PDF opent nog steeds als PDF en biedt de
-  factuurweergave in het menu aan.
+  factuurweergave in het menu aan. Werkt ook via openbare deellinks, voor
+  mensen zonder account.
 * **Niets te installeren, niets verlaat uw server:** geen Java, geen
   hulpprogramma's, geen externe dienst, geen abonnement. De app wijzigt geen
   bestand en bewaart geen factuurinhoud: het origineel blijft precies zoals
@@ -216,7 +220,8 @@ Italia y los demás países que la utilizan.
 * **Se abre donde debe:** un clic en una factura XML abre la vista de la
   factura, y "Mostrar factura electrónica" solo aparece en archivos que de
   verdad contienen una factura. Un PDF se sigue abriendo como PDF y ofrece la
-  vista de la factura en su menú.
+  vista de la factura en su menú. También funciona con enlaces públicos de
+  compartición, para personas sin cuenta.
 * **Nada que instalar, nada sale de su servidor:** sin Java, sin programas
   auxiliares, sin servicios externos, sin suscripción. La aplicación no
   modifica ningún archivo ni guarda contenido de facturas: el original queda
@@ -261,7 +266,8 @@ paesi che la adottano.
 * **Si apre dove deve:** un clic su una fattura XML apre la vista della
   fattura, e "Mostra fattura elettronica" compare solo sui file che contengono
   davvero una fattura. Un PDF continua ad aprirsi come PDF e offre la vista
-  della fattura nel suo menu.
+  della fattura nel suo menu. Funziona anche tramite link di condivisione
+  pubblici, per chi non ha un account.
 * **Niente da installare, niente lascia il Suo server:** niente Java, nessun
   programma ausiliario, nessun servizio esterno, nessun abbonamento. L'app
   non modifica alcun file e non conserva contenuti delle fatture: l'originale

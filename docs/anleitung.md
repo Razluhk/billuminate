@@ -14,6 +14,9 @@ Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
 - **PDF mit eingebetteter Rechnung** (ZUGFeRD 2, Factur-X): Ein Klick öffnet
   weiterhin das PDF. Für die Rechnungsansicht das Menü der Datei öffnen (die
   drei Punkte) und **E-Rechnung anzeigen** wählen.
+- **Öffentlicher Freigabe-Link:** Wer kein Konto hat (zum Beispiel die
+  Steuerberatung), öffnet den Link und klickt die Rechnung an, genau wie
+  oben. Links mit „Download verbergen“ zeigen keinen Rechnungsinhalt.
 - Der Eintrag erscheint nur bei Dateien, die wirklich eine E-Rechnung
   enthalten. Fehlt er, enthält die Datei keine, oder das Format wird nicht
   unterstützt (siehe „Wenn etwas nicht stimmt“).
@@ -104,8 +107,12 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
 
 - Die App liest Dateien nur über die Dateien der jeweiligen Person, mit deren
   Rechten. Eine ohne Download-Recht geteilte Datei wird nicht angezeigt.
-- Die Aktion gibt es bei den eigenen Dateien, nicht im Papierkorb und nicht
-  auf öffentlichen Freigabeseiten.
+- Die Aktion gibt es bei den eigenen Dateien und auf öffentlichen
+  Freigabe-Links, nicht im Papierkorb. Bei einem Link prüft die App den Link
+  (Teilen per Link eingeschaltet, nicht abgelaufen, Passwort in diesem
+  Browser eingegeben), dass die Datei im Geteilten liegt und dass der Link
+  Downloads erlaubt; ein Link mit „Download verbergen“ zeigt keinen
+  Rechnungsinhalt.
 - Grenzen: XML bis 20 MB und 250 000 Elemente, PDF bis 50 MB; die Seite zeigt
   bis zu 5000 Positionen.
 - Die Formatprüfung hinter dem Menüeintrag ist begrenzt (120 Anfragen pro

@@ -67,9 +67,9 @@ keep the original file.
   so.
 - Limits: XML up to 20 MB and 250 000 elements, PDF up to 50 MB; the page
   shows up to 5000 lines.
-- A file shared without permission to download it is not shown, and the
-  action is offered only on your own files (not in the trash bin, not on
-  public share pages).
+- A file shared without permission to download it is not shown. The action
+  is offered on your own files and on public share links (with the link's
+  password, if it has one), not in the trash bin.
 - Keyboard: once you have clicked into the invoice, Escape no longer closes
   the viewer, because the invoice page runs in a sandboxed frame without
   scripts and cannot pass the key on. Press Tab to leave the frame (the close

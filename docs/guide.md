@@ -14,6 +14,9 @@ purchasing), one for the people who run the Nextcloud.
 - **PDF with an embedded invoice** (ZUGFeRD 2, Factur-X): a click still opens
   the PDF. For the invoice view, open the file's menu (the three dots) and
   choose **Show e-invoice**.
+- **Public share link:** someone without an account (your tax adviser, for
+  example) opens the link and clicks the invoice, exactly as above. Links
+  with "hide download" show no invoice content.
 - The entry appears only on files that really contain an e-invoice. If it is
   missing, the file holds none, or the format is not supported (see
   "When something looks wrong").
@@ -96,8 +99,11 @@ addresses and bank details first.
 
 - The app reads files only through the user's own Files, with the user's
   permissions. A file shared without permission to download it is not shown.
-- The action is offered on the user's own files, not in the trash bin and not
-  on public share pages.
+- The action is offered on the user's own files and on public share links,
+  not in the trash bin. On a share link the app checks the link (sharing by
+  link switched on, not expired, password entered in this browser), that the
+  file lies inside what was shared, and that the link allows downloads; a
+  link with "hide download" shows no invoice content.
 - Limits: XML up to 20 MB and 250 000 elements, PDF up to 50 MB; the page
   shows up to 5000 lines.
 - The format check behind the menu entry is rate limited (120 requests per

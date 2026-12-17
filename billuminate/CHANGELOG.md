@@ -5,6 +5,20 @@ All notable changes to this app are documented here. The format follows
 
 ## 1.3.2 - 2026-12-17
 
+### Added
+
+- The invoice view works on public share links: people without an account
+  open a shared invoice the same way. The link's password, expiry and "hide
+  download" setting are respected, and only files inside the shared folder
+  are shown.
+- Nextcloud's high contrast themes (light and dark) get high contrast
+  palettes in the invoice page.
+
+### Fixed
+
+- A file below a view-only share that is mounted inside another shared folder
+  was shown; now every share on the file's path is checked.
+
 ### Changed
 
 - Identifiers name their scheme: "123456789 (0002 SIREN)" instead of
