@@ -43,6 +43,37 @@ final class CodeLists {
         'M' => 'Ceuta and Melilla tax (IPSI)',
     ];
 
+    /**
+     * ISO 6523 ICD and Peppol EAS codes that name the scheme of a party or
+     * item identifier (BT-29, BT-30, BT-34, BT-46, BT-47, BT-49, BT-60,
+     * BT-61, BT-157). Only codes whose meaning is settled are listed.
+     */
+    public const IDENTIFIER_SCHEMES = [
+        '0002' => 'SIREN',
+        '0007' => 'Swedish organisation number',
+        '0009' => 'SIRET',
+        '0037' => 'Finnish business ID',
+        '0060' => 'DUNS number',
+        '0088' => 'GLN',
+        '0106' => 'Dutch Chamber of Commerce number',
+        '0160' => 'GTIN',
+        '0183' => 'Swiss business ID (UID)',
+        '0184' => 'Danish CVR number',
+        '0190' => 'Dutch OIN',
+        '0192' => 'Norwegian organisation number',
+        '0204' => 'Leitweg-ID',
+        '0208' => 'Belgian enterprise number',
+        '0210' => 'Italian tax code (codice fiscale)',
+        '0211' => 'Italian VAT number (partita IVA)',
+        '9914' => 'Austrian VAT ID',
+        '9920' => 'Spanish VAT ID',
+        '9925' => 'Belgian VAT ID',
+        '9930' => 'German VAT ID',
+        '9944' => 'Dutch VAT ID',
+        '9957' => 'French VAT ID',
+        'EM' => 'Email address',
+    ];
+
     /** UNTDID 4461 payment means codes (BT-81). */
     public const PAYMENT_MEANS = [
         '1' => 'Not defined',

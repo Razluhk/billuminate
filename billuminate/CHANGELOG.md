@@ -3,6 +3,22 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.3.2 - 2026-12-17
+
+### Changed
+
+- Identifiers name their scheme: "123456789 (0002 SIREN)" instead of
+  "123456789 (0002)", for SIREN, SIRET, GLN, DUNS, GTIN, Leitweg-ID, email
+  addresses, VAT IDs and other common ISO 6523 and Peppol EAS codes. Unknown
+  codes are shown as before.
+- The messages for a damaged file and for a file with a DOCTYPE declaration
+  say first what happened in plain words, then the technical reason for IT.
+- French: clearer terms for the standard VAT rate, the legal identifier, the
+  tax number, the SEPA creditor identifier, the invoice type 380, the delivery
+  date and the cash discount base.
+- README: sections on privacy and record keeping (with German and French
+  notes), on validation (KoSIT validator, INValidator) and on support.
+
 ## 1.3.1 - 2026-12-17
 
 ### Fixed

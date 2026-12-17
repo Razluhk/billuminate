@@ -49,8 +49,9 @@ keep the original file.
 ## What it does not do
 
 - It displays, it does not validate. The app does not check an invoice against
-  the XRechnung rules; use the [KoSIT validator](https://github.com/itplr-kosit/validator)
-  for that.
+  the XRechnung or EN 16931 rules; use the [KoSIT validator](https://github.com/itplr-kosit/validator)
+  for that, or the Nextcloud app [INValidator](https://apps.nextcloud.com/apps/inv_validator)
+  if you want a check inside Nextcloud.
 - ZUGFeRD 1.0 (2014) is recognised and named, but not displayed.
 - Attachments are listed, not offered for download.
 - It does not write or send invoices.
@@ -66,6 +67,29 @@ keep the original file.
   the viewer, because the invoice page runs in a sandboxed frame without
   scripts and cannot pass the key on. Press Tab to leave the frame (the close
   button of the viewer is reachable from there) or click outside the invoice.
+
+## Privacy and record keeping
+
+- The app only reads. It never changes, moves or converts a file, so the
+  original invoice stays exactly as it was received.
+- It stores no invoice content: no database tables, no settings, no copies.
+  It caches only which format a file has (per file version, for 7 days).
+- Nothing leaves your server: no external service, no network access.
+- Errors are logged with the file ID and the kind of error, never with the
+  content of the invoice.
+
+**Deutsch (GoBD und Datenschutz):** Billuminate ist eine Lesehilfe. Die App
+verändert keine Datei, legt keine Kopie an und speichert keine
+Rechnungsinhalte; zwischengespeichert wird nur, welches Format eine Datei hat
+(je Dateiversion, 7 Tage). Es werden keine Daten an Dritte übertragen, eine
+durch die App entsteht keine zusätzliche Auftragsverarbeitung. Die Aufbewahrung nach GoBD
+regelt weiterhin Ihr Archiv; die App ersetzt weder Archiv noch Prüfung.
+
+**Français (rôle face à la plateforme agréée) :** Billuminate sert
+uniquement à lire une facture électronique déjà reçue. L'application ne
+remplace pas votre plateforme agréée (PA) : elle ne transmet pas de statut
+de cycle de vie, ne valide pas la facture et ne l'archive pas. Aucune donnée
+ne quitte votre serveur.
 
 ## Requirements
 
@@ -173,6 +197,11 @@ describe which field is affected.
 
 Security problems do not belong in the public tracker; see
 [SECURITY.md](SECURITY.md).
+
+## Support
+
+Billuminate is a free-time project of one developer. Questions and
+problems go to the issue tracker; there is no promised response time.
 
 ## How it was made
 

@@ -388,3 +388,30 @@ $due = new InvoiceModel('cii', new Node('', 'invoice', null, [], [
     new Node('BT-9', 'Payment_due_date', '2026-11-01;2026-12-01'),
 ]));
 check(str_contains($text((new HtmlRenderer($german))->render($due, ['name' => 'd.xml'], 'light')), '01.11.2026, 01.12.2026'), 'two due dates are both formatted');
+
+// Identifier schemes: known ISO 6523 / EAS codes are named, unknown ones stay
+// bare, and item classifications (other code lists) keep the bare code.
+$schemes = new InvoiceModel('ubl', new Node('', 'invoice', null, [], [
+    new Node('BT-1', 'Invoice_number', 'S1'), new Node('BT-5', 'Invoice_currency_code', 'EUR'),
+    new Node('BG-4', 'SELLER', null, [], [
+        new Node('BT-27', 'Seller_name', 'Vendeur SARL'),
+        new Node('BT-30', 'Seller_legal_registration_identifier', '123456789', ['scheme_identifier' => '0002']),
+        new Node('BT-34', 'Seller_electronic_address', 'factures@example.fr', ['scheme_identifier' => 'EM']),
+    ]),
+    new Node('BG-7', 'BUYER', null, [], [
+        new Node('BT-44', 'Buyer_name', 'Käufer GmbH'),
+        new Node('BT-47', 'Buyer_legal_registration_identifier', 'X-42', ['scheme_identifier' => '9999']),
+    ]),
+    new Node('BG-25', 'INVOICE_LINE', null, [], [
+        new Node('BT-126', 'Invoice_line_identifier', '1'),
+        new Node('BG-31', 'ITEM_INFORMATION', null, [], [
+            new Node('BT-153', 'Item_name', 'Schraube'),
+            new Node('BT-158', 'Item_classification_identifier', '0088', ['scheme_identifier' => '0088']),
+        ]),
+    ]),
+]));
+$shown = $text((new HtmlRenderer($german))->render($schemes, ['name' => 's.xml'], 'light'));
+check(str_contains($shown, '123456789 (0002 SIREN)'), 'scheme 0002 is named SIREN');
+check(str_contains($shown, 'factures@example.fr (EM E-Mail-Adresse)'), 'scheme EM is named and translated');
+check(str_contains($shown, 'X-42 (9999)') && !str_contains($shown, '9999 '), 'an unknown scheme stays a bare code');
+check(str_contains($shown, '0088 (0088)') && !str_contains($shown, '0088 GLN'), 'item classification codes are not named after the identifier list');

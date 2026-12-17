@@ -292,7 +292,7 @@ final class DocumentController extends Controller {
             ],
             ReaderException::DOCTYPE => [
                 $this->l->t('File refused'),
-                $this->l->t('The XML contains a DOCTYPE declaration. E-invoices never need one, so the file is not processed.'),
+                $this->l->t('For safety reasons this file is not displayed. For your IT: the XML contains a DOCTYPE declaration, which e-invoices never need.'),
             ],
             ReaderException::OLD_FORMAT => [
                 $this->l->t('Old ZUGFeRD format'),
@@ -304,7 +304,7 @@ final class DocumentController extends Controller {
             ],
             default => [
                 $this->l->t('File not readable'),
-                $this->l->t('The XML is not well-formed, or the PDF or the signed file (.p7m) could not be read.'),
+                $this->l->t('The file is damaged or incomplete and cannot be read. For your IT: the XML is not well-formed, or the PDF or the signed file (.p7m) cannot be opened.'),
             ],
         };
         $response = $this->page($renderer->renderError($heading, $message, $theme), Http::STATUS_OK);

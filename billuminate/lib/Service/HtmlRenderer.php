@@ -657,7 +657,7 @@ final class HtmlRenderer {
             $rows[] = [$this->t("Seller's item number"), $this->e($item->value('BT-155')), 'BT-155'];
             $rows[] = [$this->t("Buyer's item number"), $this->e($item->value('BT-156')), 'BT-156'];
             $rows[] = [$this->t('Standard identifier'), $this->e($this->withScheme($item->child('BT-157'))), 'BT-157'];
-            $classes = array_map(fn (Node $c): string => $this->withScheme($c), $item->childrenOf('BT-158'));
+            $classes = array_map(fn (Node $c): string => $this->withScheme($c, false), $item->childrenOf('BT-158'));
             $rows[] = [$this->t('Classification'), $this->e(implode(', ', $classes))];
             $rows[] = [$this->t('Country of origin'), $this->e($this->country($item->value('BT-159'))), 'BT-159'];
             foreach ($item->childrenOf($sub ? 'BG-DEX-08' : 'BG-32') as $attr) {
@@ -900,12 +900,23 @@ final class HtmlRenderer {
         return '<td' . ($numeric ? ' class="num"' : '') . ' data-label="' . $this->e($label) . '">' . $html . '</td>';
     }
 
-    private function withScheme(?Node $node): string {
+    /**
+     * "123456789 (0002 SIREN)" when the scheme is known, "value (code)" when
+     * not. Item classifications (BT-158) use other code lists, so they pass
+     * $named = false and keep the bare code.
+     */
+    private function withScheme(?Node $node, bool $named = true): string {
         if ($node === null || $node->value === null) {
             return '';
         }
         $scheme = $node->attrs['scheme_identifier'] ?? null;
-        return $scheme !== null ? "{$node->value} ({$scheme})" : $node->value;
+        if ($scheme === null) {
+            return $node->value;
+        }
+        $name = $named ? (CodeLists::IDENTIFIER_SCHEMES[strtoupper(trim($scheme))] ?? null) : null;
+        return $name !== null
+            ? "{$node->value} ({$scheme} {$this->t($name)})"
+            : "{$node->value} ({$scheme})";
     }
 
     /** CII may carry several tax point dates, joined with ";". */
