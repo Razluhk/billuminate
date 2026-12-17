@@ -39,6 +39,21 @@ All notable changes to this app are documented here. The format follows
   per invoice. A corrected invoice is dated by its issue date, not by the
   start of the tax period.
 - A staggered early payment discount shows the step still running.
+- No payment code for Italian invoices the buyer issued (SoggettoEmittente
+  CC) or self-invoices and integrations (TipoDocumento TD16 to TD23, TD27
+  to TD29).
+- Instalments and several payment terms, also terms without a date (KSeF
+  TerminOpis), never get a payment code over the whole sum, and the header
+  no longer calls the whole sum overdue after the first instalment; a
+  FatturaPA invoice lists every due date.
+- KSeF: an invoice that names a factor is paid to the factor's account only;
+  the seller's account is never offered under the factor's name.
+- An account owner or beneficiary other than the seller (ebInterface,
+  FatturaPA) is the payee the payment code names.
+- National payment codes without a European counterpart keep their own
+  name instead of reading as a different code: Facturae 10 is a promissory
+  note, not cash; 12 and 13 are no cheques; 11, 14 and 16 are now mapped.
+  The same for KSeF and FatturaPA; ebInterface names NoPayment.
 
 - No GiroCode on a credit note or a self-billed invoice: the code filled in a
   transfer to the seller where no payment, or one in the other direction, is

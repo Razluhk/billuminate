@@ -49,6 +49,23 @@ final class FatturaPaReader {
         'MP09' => '49', 'MP10' => '49', 'MP11' => '49', 'MP19' => '59', 'MP20' => '59', 'MP21' => '59',
     ];
 
+    /** ModalitaPagamento as the schema names them, for the codes without a counterpart. */
+    private const PAYMENT_MEANS_NAMES = [
+        'MP04' => 'contanti presso Tesoreria', 'MP06' => 'vaglia cambiario', 'MP07' => 'bollettino bancario',
+        'MP12' => 'RIBA', 'MP13' => 'MAV', 'MP14' => 'quietanza erario',
+        'MP15' => 'giroconto su conti di contabilità speciale', 'MP16' => 'domiciliazione bancaria',
+        'MP17' => 'domiciliazione postale', 'MP18' => 'bollettino di c/c postale',
+        'MP22' => 'trattenuta su somme già riscosse', 'MP23' => 'PagoPA',
+    ];
+
+    /**
+     * TipoDocumento of documents that ask nobody to pay the seller: the
+     * buyer's integrazioni and autofatture (TD16 to TD20, TD28), the
+     * issuer's own autofatture (TD21, TD27), extractions from a VAT
+     * warehouse (TD22, TD23) and the notice of TD29.
+     */
+    private const SELF_ISSUED = ['TD16', 'TD17', 'TD18', 'TD19', 'TD20', 'TD21', 'TD22', 'TD23', 'TD27', 'TD28', 'TD29'];
+
     /** Natura (first part) => VAT category (BT-118), after the official table. */
     private const NATURE_CATEGORIES = [
         'N1' => 'Z', 'N2' => 'E', 'N3.1' => 'G', 'N3.2' => 'K', 'N3.3' => 'G', 'N3.4' => 'G',
@@ -74,8 +91,16 @@ final class FatturaPaReader {
             throw new ReaderException(ReaderException::TOO_LARGE, 'FatturaPA with more invoices than the reader accepts');
         }
         $models = [];
+        // SoggettoEmittente CC: the buyer (cessionario / committente) issued it.
+        $buyerIssued = $this->text('SoggettoEmittente', $header) === 'CC';
         foreach ($bodies as $body) {
-            $models[] = new InvoiceModel(Detector::FATTURAPA, new Node('invoice', 'invoice', null, [], $this->invoice($header, $body, $root)));
+            $type = $this->text('DatiGenerali/DatiGeneraliDocumento/TipoDocumento', $body);
+            $models[] = new InvoiceModel(
+                Detector::FATTURAPA,
+                new Node('invoice', 'invoice', null, [], $this->invoice($header, $body, $root)),
+                $buyerIssued || in_array($type, self::SELF_ISSUED, true),
+                count($this->all('DatiPagamento/DettaglioPagamento', $body)) > 1,
+            );
         }
         return $models;
     }
@@ -91,8 +116,13 @@ final class FatturaPaReader {
         $this->leaf($out, 'BT-3', $type === null ? null : (self::DOCUMENT_TYPES[$type] ?? '380'));
         $this->leaf($out, 'BT-5', $this->text('Divisa', $doc));
 
-        // Due date: the first instalment that names one.
-        $this->leaf($out, 'BT-9', $this->text('DatiPagamento/DettaglioPagamento/DataScadenzaPagamento', $body));
+        // Every due date of the instalments, kept together as CII writes them
+        // (";"), so that no single date stands for the whole sum.
+        $dates = array_values(array_unique(array_filter(array_map(
+            fn (\DOMElement $e): string => trim($e->textContent),
+            $this->all('DatiPagamento/DettaglioPagamento/DataScadenzaPagamento', $body),
+        ))));
+        $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
         $this->leaf($out, 'BT-10', $this->text('DatiOrdineAcquisto/CodiceCommessaConvenzione', $general));
         $this->leaf($out, 'BT-11', $this->text('DatiContratto/CodiceCUP', $general));
         $this->leaf($out, 'BT-12', $this->text('DatiContratto/IdDocumento', $general));
@@ -128,6 +158,16 @@ final class FatturaPaReader {
         $this->group($out, 'BG-7', $this->party($this->first('CessionarioCommittente', $header), 'buyer'));
         $this->group($out, 'BG-11', $this->representative($this->first('RappresentanteFiscale', $header)));
         $this->group($out, 'BG-13', $this->delivery($this->first('DatiTrasporto', $general)));
+        // A beneficiary other than the seller (an assignee, a factor) is the
+        // payee: the payment code names who owns the account it fills in.
+        $sellerName = $this->name($this->first('CedentePrestatore/DatiAnagrafici/Anagrafica', $header));
+        $beneficiaries = array_values(array_unique(array_filter(array_map(
+            fn (\DOMElement $e): string => trim($e->textContent),
+            $this->all('DatiPagamento/DettaglioPagamento/Beneficiario', $body),
+        ))));
+        if (count($beneficiaries) === 1 && $beneficiaries[0] !== $sellerName) {
+            $this->group($out, 'BG-10', [new Node('BT-59', 'BT-59', $beneficiaries[0])]);
+        }
 
         foreach ($this->all('DatiPagamento/DettaglioPagamento', $body) as $instalment) {
             $this->group($out, 'BG-16', $this->payment($instalment));
@@ -245,7 +285,8 @@ final class FatturaPaReader {
     private function payment(\DOMElement $instalment): array {
         $out = [];
         $mode = $this->text('ModalitaPagamento', $instalment);
-        $this->leaf($out, 'BT-81', $mode === null ? null : (self::PAYMENT_MEANS[$mode] ?? $mode));
+        $this->leaf($out, 'BT-81', $mode === null ? null : (self::PAYMENT_MEANS[$mode] ?? null));
+        $this->leaf($out, 'BT-82', $mode !== null && !isset(self::PAYMENT_MEANS[$mode]) ? $this->join([$mode, self::PAYMENT_MEANS_NAMES[$mode] ?? null], ' ') : null);
         $this->leaf($out, 'BT-83', $this->text('CodicePagamento', $instalment));
         $account = [];
         $this->leaf($account, 'BT-84', $this->text('IBAN', $instalment));

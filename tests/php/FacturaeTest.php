@@ -77,3 +77,12 @@ $esFactoredBatch = $esReader->readAll(preg_replace('~(<Invoice>.*</Invoice>)~s',
 check(count($esFactoredBatch) === 2 && GiroCode::fromInvoice($esFactoredBatch[0]) === null && $esFactoredBatch[0]->find('BG-16/BG-17') === null, 'factoring over several invoices: no account and no GiroCode per invoice');
 $esFactoredRows = array_map(static fn ($row): string => $row->name . '=' . $row->value, $esFactoredBatch[0]->find('NAT')->childrenOf('NAT-ROW'));
 check(in_array('FactoringAssignmentData=2027-01-15 939.00 DE02120300000000202051', $esFactoredRows, true), "the factor's account stays listed");
+
+// Second release review 2026-12-18: payment means after the schema, instalments.
+$esMeans = static fn (string $code) => $esReader->read(str_replace('<PaymentMeans>04</PaymentMeans>', '<PaymentMeans>' . $code . '</PaymentMeans>', $esXml));
+check($esMeans('10')->value('BG-16/BT-81') === null && $esMeans('10')->value('BG-16/BT-82') === '10 Pagaré No a la Orden', 'code 10 is a promissory note, not cash');
+check($esMeans('12')->value('BG-16/BT-82') === '12 Reposición' && $esMeans('13')->value('BG-16/BT-82') === '13 Especiales', 'codes 12 and 13 keep their own names, they are no cheques');
+check($esMeans('11')->value('BG-16/BT-81') === '20' && $esMeans('02')->value('BG-16/BT-81') === '49' && $esMeans('14')->value('BG-16/BT-81') === '97', 'cheque, direct debit and set-off after the schema');
+check(GiroCode::fromInvoice($esMeans('10')) === null, 'no GiroCode for a promissory note');
+$esTwoInstalments = $esReader->read(str_replace('</Installment>', '</Installment><Installment><InstallmentDueDate>2027-02-09</InstallmentDueDate><InstallmentAmount>100.00</InstallmentAmount><PaymentMeans>04</PaymentMeans></Installment>', $esXml));
+check($esTwoInstalments->instalments, 'two instalments are marked as such');

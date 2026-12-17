@@ -36,7 +36,14 @@ final class FacturaeReader {
     public const MAX_INVOICES = 50;
 
     /** PaymentMeans => UNTDID 4461 (BT-81) where there is a clear counterpart. */
-    private const PAYMENT_MEANS = ['01' => '10', '02' => '59', '04' => '30', '12' => '20', '13' => '20', '19' => '48'];
+    private const PAYMENT_MEANS = ['01' => '10', '02' => '49', '04' => '30', '11' => '20', '14' => '97', '16' => '20', '19' => '48'];
+
+    /** PaymentMeans as the schema names them, for the codes without a counterpart. */
+    private const PAYMENT_MEANS_NAMES = [
+        '03' => 'Recibo', '05' => 'Letra Aceptada', '06' => 'Crédito Documentario', '07' => 'Contrato Adjudicación',
+        '08' => 'Letra de cambio', '09' => 'Pagaré a la Orden', '10' => 'Pagaré No a la Orden', '12' => 'Reposición',
+        '13' => 'Especiales', '15' => 'Giro postal', '17' => 'Cheque bancario', '18' => 'Pago contra reembolso',
+    ];
 
     /** UnitOfMeasure => UN/ECE Rec. 20 (BT-130) where there is a clear counterpart. */
     private const UNITS = [
@@ -62,7 +69,12 @@ final class FacturaeReader {
         }
         $models = [];
         foreach ($invoices as $invoice) {
-            $models[] = new InvoiceModel(Detector::FACTURAE, new Node('invoice', 'invoice', null, [], $this->invoice($root, $invoice)), $this->selfBilled($root, $invoice));
+            $models[] = new InvoiceModel(
+                Detector::FACTURAE,
+                new Node('invoice', 'invoice', null, [], $this->invoice($root, $invoice)),
+                $this->selfBilled($root, $invoice),
+                count($this->all('PaymentDetails/Installment', $invoice)) > 1,
+            );
         }
         return $models;
     }
@@ -218,7 +230,10 @@ final class FacturaeReader {
     private function payment(\DOMElement $installment, bool $withAccount): array {
         $out = [];
         $means = $this->text('PaymentMeans', $installment);
-        $this->leaf($out, 'BT-81', $means === null ? null : (self::PAYMENT_MEANS[$means] ?? $means));
+        // A code without a counterpart keeps its own name: as a bare number it
+        // would read as a different UNTDID code (10 would be cash).
+        $this->leaf($out, 'BT-81', $means === null ? null : (self::PAYMENT_MEANS[$means] ?? null));
+        $this->leaf($out, 'BT-82', $means !== null && !isset(self::PAYMENT_MEANS[$means]) ? $this->join([$means, self::PAYMENT_MEANS_NAMES[$means] ?? null], ' ') : null);
         $this->leaf($out, 'BT-83', $this->text('PaymentReconciliationReference', $installment));
         $account = [];
         $this->leaf($account, 'BT-84', $this->text('AccountToBeCredited/IBAN', $installment) ?? $this->text('AccountToBeCredited/AccountNumber', $installment));

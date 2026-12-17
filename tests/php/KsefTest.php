@@ -108,3 +108,17 @@ $ksSelf = $ksReader->read(str_replace('<P_17>2</P_17>', '<P_17>1</P_17>', $ksEur
 check($ksSelf->selfBilled && $ksSelf->value('BT-3') === '389' && GiroCode::fromInvoice($ksSelf) === null, 'self-billed (P_17): 389, no code');
 $ksSelfCorrection = $ksReader->read(str_replace(['<P_17>2</P_17>', '<RodzajFaktury>VAT</RodzajFaktury>'], ['<P_17>1</P_17>', '<RodzajFaktury>KOR</RodzajFaktury>'], $ksEuroXml));
 check($ksSelfCorrection->selfBilled && $ksSelfCorrection->value('BT-3') === '384' && GiroCode::fromInvoice($ksSelfCorrection) === null, 'a self-billed correction stays 384 and gets no code');
+
+// Second release review 2026-12-18: factor accounts, relative terms, national payment codes.
+$ksFactor = '<Podmiot3><DaneIdentyfikacyjne><BrakID>1</BrakID><Nazwa>Faktor Przykład S.A.</Nazwa></DaneIdentyfikacyjne><Rola>1</Rola></Podmiot3>';
+$ksFactorNoAccount = $ksReader->read(str_replace('<Fa>', $ksFactor . '<Fa>', $ksEuroXml));
+check($ksFactorNoAccount->value('BG-10/BT-59') === 'Faktor Przykład S.A.' && $ksFactorNoAccount->find('BG-16/BG-17') === null && GiroCode::fromInvoice($ksFactorNoAccount) === null, 'a named factor without its own account: no seller account under its name, no code');
+$ksFactorAccount = $ksReader->read(str_replace(['<Fa>', '</RachunekBankowy>'], [$ksFactor . '<Fa>', '</RachunekBankowy><RachunekBankowyFaktora><NrRB>PL27114020040000300201355387</NrRB></RachunekBankowyFaktora>'], $ksEuroXml));
+$ksFactorCode = GiroCode::fromInvoice($ksFactorAccount);
+check(($ksFactorCode['name'] ?? null) === 'Faktor Przykład S.A.' && ($ksFactorCode['iban'] ?? null) === 'PL27114020040000300201355387', 'a named factor is paid on its own account');
+$ksFactorAccountUnnamed = $ksReader->read(str_replace('</RachunekBankowy>', '</RachunekBankowy><RachunekBankowyFaktora><NrRB>PL27114020040000300201355387</NrRB></RachunekBankowyFaktora>', $ksEuroXml));
+check($ksFactorAccountUnnamed->find('BG-16/BG-17') === null && GiroCode::fromInvoice($ksFactorAccountUnnamed) === null, 'a factor account without a named factor: unclear, no account, no code');
+$ksRelative = $ksReader->read(str_replace('</TerminPlatnosci>', '</TerminPlatnosci><TerminPlatnosci><TerminOpis><Ilosc>30</Ilosc><Jednostka>dni</Jednostka><ZdarzeniePoczatkowe>od odbioru</ZdarzeniePoczatkowe></TerminOpis></TerminPlatnosci>', $ksEuroXml));
+check($ksRelative->instalments && GiroCode::fromInvoice($ksRelative) === null, 'one dated and one described term are instalments: no code over the full sum');
+$ksVoucher = $ksReader->read(str_replace('<FormaPlatnosci>6</FormaPlatnosci>', '<FormaPlatnosci>3</FormaPlatnosci>', $ksEuroXml));
+check($ksVoucher->value('BG-16/BT-81') === null && $ksVoucher->value('BG-16/BT-82') === '3 bon', 'a payment form without counterpart keeps its own name (3 is no UNTDID code here)');

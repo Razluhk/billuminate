@@ -150,3 +150,19 @@ check(Pkcs7::content('not an envelope at all', 1 << 20) === null && Pkcs7::conte
 check(Pkcs7::content(str_repeat("\x30\x80", 5000) . str_repeat("\x00\x00", 5000), 1 << 20) === null, 'deep nesting is refused');
 check(Pkcs7::content($fpDer, 100) === null, 'content beyond the size limit is refused');
 check(reasonOf(fn () => $fpSource->load(InvoiceSource::P7M_MIME, 'garbage')) === 'not_invoice', 'a .p7m without envelope is no invoice');
+
+// Second release review 2026-12-18: issued by the buyer or to oneself, instalments, payee, national payment codes.
+$fpSingle = $fpOrdinary($instalment('100.00', '2027-01-15'));
+$fpBuyerIssued = $fpReader->read(str_replace('</FatturaElettronicaHeader>', '<SoggettoEmittente>CC</SoggettoEmittente></FatturaElettronicaHeader>', $fpSingle));
+check($fpBuyerIssued->selfBilled && GiroCode::fromInvoice($fpBuyerIssued) === null, 'SoggettoEmittente CC: issued by the buyer, no GiroCode');
+$fpSelfInvoice = $fpReader->read(str_replace('<TipoDocumento>TD01</TipoDocumento>', '<TipoDocumento>TD17</TipoDocumento>', $fpSingle));
+check($fpSelfInvoice->selfBilled && GiroCode::fromInvoice($fpSelfInvoice) === null, 'TD17 (integrazione / autofattura): no GiroCode');
+check(!$fpReader->read($fpSingle)->selfBilled && !$fpReader->read($fpSingle)->instalments, 'an ordinary invoice with one instalment is neither');
+$fpTwo = $fpReader->read($fpOrdinary($instalment('60.10', '2027-01-15') . $instalment('39.90', '2027-02-15')));
+check($fpTwo->instalments && $fpTwo->value('BT-9') === '2027-01-15;2027-02-15', 'two instalments: both due dates, marked as instalments');
+$fpTwoPage = (new HtmlRenderer(Translator::english(), '2027-01-20'))->render($fpTwo, ['name' => 'x.xml'], 'light');
+check(!str_contains($fpTwoPage, 'pay-hint overdue') && !str_contains($fpTwoPage, 'pay-hint soon'), 'between two instalments the whole sum is not shown as overdue');
+$fpBeneficiary = $fpReader->read($fpOrdinary(str_replace('<IBAN>', '<Beneficiario>Factor Italia SpA</Beneficiario><IBAN>', $instalment('100.00', '2027-01-15'))));
+check($fpBeneficiary->value('BG-10/BT-59') === 'Factor Italia SpA' && (GiroCode::fromInvoice($fpBeneficiary)['name'] ?? null) === 'Factor Italia SpA', 'a beneficiary other than the seller is the payee of the GiroCode');
+$fpRiba = $fpReader->read($fpOrdinary(str_replace('MP05', 'MP12', $instalment('100.00', '2027-01-15'))));
+check($fpRiba->value('BG-16/BT-81') === null && $fpRiba->value('BG-16/BT-82') === 'MP12 RIBA' && GiroCode::fromInvoice($fpRiba) === null, 'MP12 keeps its own name and is no transfer');

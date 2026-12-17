@@ -38,3 +38,4 @@ check(PaymentSummary::of($model(['BT-3' => '381'], groups: [$due('10.00')]))->tr
 check(PaymentSummary::of($model(['BT-3' => '384'], selfBilled: true, groups: [$due('10.00')]))->transferRuledOut(), 'a self-billed correction rules a transfer out');
 check(PaymentSummary::of($model(['BT-3' => '380', 'BT-9' => '2026-11-03;2026-12-03'], groups: [$due('10.00')]))->transferRuledOut(), 'several due dates rule a transfer out');
 check(!PaymentSummary::of($model(['BT-3' => '380'], groups: [$due('0.00')]))->somethingDue() && !PaymentSummary::of($model(['BT-3' => '380']))->somethingDue(), 'nothing due at zero or without an amount');
+check(PaymentSummary::of(new InvoiceModel(Detector::FATTURAPA, new Node('invoice', 'invoice', null, [], [new Node('BT-9', 'BT-9', '2026-11-03'), $due('10.00')]), false, true))->daysUntilDue('2026-10-24') === null, 'instalments: no single due date for the whole sum');

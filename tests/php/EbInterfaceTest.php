@@ -55,3 +55,10 @@ $atPage = (new HtmlRenderer(Translator::english()))->render($at, ['name' => 'RE-
 (new OutputGuard())->check($atPage);
 check(str_contains($atPage, '<title>Invoice AT-2026-042</title>') && str_contains($atPage, 'ebInterface, ebInterface 6.1'), 'the page names the invoice and the format');
 check(str_contains($atPage, 'Wartung laut Rahmenvertrag 2026') && str_contains($atPage, 'Rechnung Wartung Dezember'), 'header description and document title are notes');
+
+// Second release review 2026-12-18: account owner as payee, payment methods without counterpart.
+$atOwner = $atReader->read(str_replace('<BankAccountOwner>Musterbau Wartung GmbH</BankAccountOwner>', '<BankAccountOwner>Factoring Beispiel AG</BankAccountOwner>', $atXml));
+check($atOwner->value('BG-10/BT-59') === 'Factoring Beispiel AG' && (GiroCode::fromInvoice($atOwner)['name'] ?? null) === 'Factoring Beispiel AG', 'an account owner other than the biller is the payee of the GiroCode');
+check($at->find('BG-10') === null, 'the biller as account owner names no extra payee');
+$atNoPayment = $atReader->read(preg_replace('~<PaymentMethod>.*?</PaymentMethod>~s', '<PaymentMethod><NoPayment/></PaymentMethod>', $atXml) ?? '');
+check($atNoPayment->value('BG-16/BT-82') === 'NoPayment' && GiroCode::fromInvoice($atNoPayment) === null, 'NoPayment is named and gets no GiroCode');

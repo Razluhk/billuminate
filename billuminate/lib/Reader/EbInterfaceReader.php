@@ -84,6 +84,15 @@ final class EbInterfaceReader {
         }
 
         $this->group($out, 'BG-4', $this->party($this->first('Biller', $root), 'seller'));
+        // An account owner other than the biller (an assignee, a factor) is
+        // the payee: the payment code names who owns the account it fills in.
+        $owners = array_values(array_unique(array_filter(array_map(
+            fn (\DOMElement $e): string => trim($e->textContent),
+            $this->all('PaymentMethod/UniversalBankTransaction/BeneficiaryAccount/BankAccountOwner', $root),
+        ))));
+        if (count($owners) === 1 && $owners[0] !== $this->text('Biller/Address/Name', $root)) {
+            $this->group($out, 'BG-10', [new Node('BT-59', 'BT-59', $owners[0])]);
+        }
         $this->group($out, 'BG-7', $this->party($this->first('InvoiceRecipient', $root), 'buyer'));
         $period = [];
         $this->leaf($period, 'BT-73', $this->text('Delivery/Period/FromDate', $root));
@@ -199,7 +208,12 @@ final class EbInterfaceReader {
             default => null,
         };
         $this->leaf($out, 'BT-81', $code);
-        $this->leaf($out, 'BT-82', $this->text('Comment', $method));
+        // NoPayment (nothing is to be paid) and OtherPayment have no UNTDID
+        // counterpart; they are named as the schema names them.
+        $this->leaf($out, 'BT-82', $this->join([
+            $this->first('NoPayment', $method) !== null ? 'NoPayment' : ($this->first('OtherPayment', $method) !== null ? 'OtherPayment' : null),
+            $this->text('Comment', $method),
+        ], ', '));
         $this->leaf($out, 'BT-83', $this->text('PaymentReference', $transfer));
         foreach ($this->all('BeneficiaryAccount', $transfer) as $account) {
             $children = [];

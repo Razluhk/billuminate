@@ -44,6 +44,9 @@ final class KsefReader {
     /** FormaPlatnosci => UNTDID 4461 (BT-81); bon (3), kredyt (5) and mobilna (7) have no counterpart. */
     private const PAYMENT_MEANS = ['1' => '10', '2' => '48', '4' => '20', '6' => '30'];
 
+    /** FormaPlatnosci as the schema names them, for the codes without a counterpart. */
+    private const PAYMENT_MEANS_NAMES = ['3' => 'bon', '5' => 'kredyt', '7' => 'mobilna'];
+
     /**
      * The VAT groups of the invoice header: suffix of P_13_x / P_14_x =>
      * [VAT category (BT-118), rates of the lines that fall into the group].
@@ -91,9 +94,13 @@ final class KsefReader {
         $root = $doc->documentElement;
         $this->xpath = new \DOMXPath($doc);
         $this->xpath->registerNamespace(self::PREFIX, (string)$root?->namespaceURI);
+        $fa = $this->first('Fa', $root);
         // P_17: the buyer issued the invoice (samofakturowanie).
-        $selfBilled = $this->text('Adnotacje/P_17', $this->first('Fa', $root)) === '1';
-        return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root, $selfBilled)), $selfBilled);
+        $selfBilled = $this->text('Adnotacje/P_17', $fa) === '1';
+        // Several payment terms, with a date (Termin) or described
+        // (TerminOpis, "30 days after delivery"), split the amount due.
+        $instalments = count($this->all('Platnosc/TerminPlatnosci', $fa)) > 1;
+        return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root, $selfBilled)), $selfBilled, $instalments);
     }
 
     /** @return list<Node> */
@@ -150,7 +157,7 @@ final class KsefReader {
         $this->leaf($period, 'BT-74', $this->text('OkresFa/P_6_Do', $fa));
         $this->group($out, 'BG-14', $period);
         $this->group($out, 'BG-13', $this->delivery($fa));
-        foreach ($this->payments($fa) as $payment) {
+        foreach ($this->payments($fa, $root) as $payment) {
             $this->group($out, 'BG-16', $payment);
         }
         $this->group($out, 'BG-22', $this->totals($fa));
@@ -247,21 +254,32 @@ final class KsefReader {
 
     /**
      * One payment instruction for the means of payment with the accounts to
-     * pay to: the factor's accounts first, they are the ones to use when the
-     * invoice names a factor.
+     * pay to. An invoice that names a factor (Podmiot3, Rola 1) is paid to the
+     * factor's accounts (RachunekBankowyFaktora) only; without them it names
+     * no account to pay to, so the seller's are not offered under the factor's
+     * name. Factor accounts without a named factor are just as unclear. Every
+     * account stays listed in the national block.
      *
      * @return list<list<Node>>
      */
-    private function payments(?\DOMElement $fa): array {
+    private function payments(?\DOMElement $fa, ?\DOMElement $root): array {
         $pay = $this->first('Platnosc', $fa);
         if ($pay === null) {
             return [];
         }
         $out = [];
         $means = $this->text('FormaPlatnosci', $pay);
-        $this->leaf($out, 'BT-81', $means === null ? null : (self::PAYMENT_MEANS[$means] ?? $means));
-        $this->leaf($out, 'BT-82', $this->text('OpisPlatnosci', $pay));
-        foreach ([...$this->all('RachunekBankowyFaktora', $pay), ...$this->all('RachunekBankowy', $pay)] as $account) {
+        // A code without a counterpart keeps its own name: as a bare number it
+        // would read as a different UNTDID code.
+        $this->leaf($out, 'BT-81', $means === null ? null : (self::PAYMENT_MEANS[$means] ?? null));
+        $this->leaf($out, 'BT-82', $this->join([
+            $means !== null && !isset(self::PAYMENT_MEANS[$means]) ? $this->join([$means, self::PAYMENT_MEANS_NAMES[$means] ?? null], ' ') : null,
+            $this->text('OpisPlatnosci', $pay),
+        ], ', '));
+        $factorNamed = $this->payee($root) !== [];
+        $factorAccounts = $this->all('RachunekBankowyFaktora', $pay);
+        $accounts = $factorNamed ? $factorAccounts : ($factorAccounts === [] ? $this->all('RachunekBankowy', $pay) : []);
+        foreach ($accounts as $account) {
             $children = [];
             $this->leaf($children, 'BT-84', $this->text('NrRB', $account));
             $this->leaf($children, 'BT-86', $this->text('SWIFT', $account));

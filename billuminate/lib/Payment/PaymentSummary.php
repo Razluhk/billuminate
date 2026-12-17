@@ -28,7 +28,8 @@ final class PaymentSummary {
      * @param ?string $amountDue BT-115 as the model has it
      * @param list<string> $dueDates the due dates (BT-9), YYYY-MM-DD
      * @param bool $instalments paid in several parts without one amount per
-     *        date: FatturaPA instalments, or several due dates
+     *        date: what the reader says (InvoiceModel::$instalments), or
+     *        several due dates
      * @param list<array{until: \DateTimeImmutable, percent: string}> $discounts
      *        the early payment discount steps with their last day, in the
      *        order the terms give them
@@ -62,7 +63,7 @@ final class PaymentSummary {
             amountDue: $m->find('BG-22')?->value('BT-115'),
             currency: strtoupper(trim((string)$m->value('BT-5'))),
             dueDates: $dueDates,
-            instalments: count($dueDates) > 1 || ($m->format === Detector::FATTURAPA && count($m->all('BG-16')) > 1),
+            instalments: $m->instalments || count($dueDates) > 1,
             discounts: $discounts,
         );
     }
@@ -83,10 +84,13 @@ final class PaymentSummary {
         return $this->credit || $this->selfBilled || $this->instalments;
     }
 
-    /** Days from $today (YYYY-MM-DD) to the one due date; null without both. */
+    /**
+     * Days from $today (YYYY-MM-DD) to the one due date; null without both,
+     * and for instalments, where one date says nothing about the whole sum.
+     */
     public function daysUntilDue(?string $today): ?int {
         $from = self::day($today);
-        $due = count($this->dueDates) === 1 ? self::day($this->dueDates[0]) : null;
+        $due = count($this->dueDates) === 1 && !$this->instalments ? self::day($this->dueDates[0]) : null;
         return $from === null || $due === null ? null : (int)$from->diff($due)->format('%r%a');
     }
 
