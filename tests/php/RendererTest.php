@@ -435,3 +435,8 @@ check(isset($vat[0]) && !str_contains($vat[0], 'Befreiungsgrund') && str_contain
 $html = $page($plant($ownXml, '<ram:ActualAmount>50.00</ram:ActualAmount>', '<ram:BasisAmount>2500.00</ram:BasisAmount><ram:ActualAmount>50.00</ram:ActualAmount>'));
 preg_match('~Nachlässe auf Rechnungsebene.*?</table>~s', $html, $allowances);
 check(isset($allowances[0]) && str_contains($allowances[0], 'Grundbetrag') && str_contains($allowances[0], '2.500,00 EUR') && !str_contains($allowances[0], 'Prozentsatz'), 'a column with a value in one row is shown');
+
+// High contrast themes are known and land as the class of the page.
+check(HtmlRenderer::isKnownTheme('light-contrast') && HtmlRenderer::isKnownTheme('dark-contrast') && !HtmlRenderer::isKnownTheme('contrast'), 'both high contrast themes are known, nothing else');
+$html = (new HtmlRenderer($german))->render($reader->read($cii), ['name' => 'c.xml'], 'dark-contrast');
+check(str_contains($html, '<html lang="de" class="dark-contrast">') && str_contains($html, 'html.dark-contrast{'), 'dark-contrast page carries its class and palette');

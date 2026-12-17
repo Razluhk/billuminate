@@ -10,6 +10,7 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
 import { nodeIsEligible } from './eligibility.js'
+import { endpointBase, publicShareToken } from './share.js'
 import InvoiceViewerComponent from './InvoiceViewerComponent.js'
 import { P7M_MIME, PDF_MIME, SHOWN_FORMATS, XML_MIMES, createProber, invoiceMime } from './probe.js'
 
@@ -58,7 +59,7 @@ if (!registerHandler()) {
  * @return {Promise<object>} {id: format}
  */
 async function fetchFormats(ids) {
-	const response = await fetch(`${generateUrl(`/apps/${APP_ID}/probe`)}?ids=${ids.join(',')}`, {
+	const response = await fetch(`${generateUrl(`${endpointBase()}/probe`)}?ids=${ids.join(',')}`, {
 		credentials: 'same-origin',
 		headers: { requesttoken: getRequestToken() ?? '', Accept: 'application/json' },
 	})
@@ -117,7 +118,9 @@ const invoiceEnabled = (mimes) => ({ nodes }) => {
 	if (!window.OCA?.Viewer?.openWith) {
 		return false
 	}
-	if (getCurrentUser() === null || !nodeIsEligible(nodes[0])) {
+	// Without an account only on a public share link, where the share's
+	// token takes the place of the login.
+	if ((getCurrentUser() === null && publicShareToken() === null) || !nodeIsEligible(nodes[0])) {
 		return false
 	}
 	const format = prober.formatOf(nodes[0])

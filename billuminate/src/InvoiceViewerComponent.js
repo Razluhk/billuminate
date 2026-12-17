@@ -7,6 +7,7 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
 import { printInvoice } from './print.js'
+import { endpointBase, publicShareToken } from './share.js'
 import { THEME_LIGHT, detectTheme, watchSystemTheme } from './theme.js'
 
 const APP_ID = 'billuminate'
@@ -24,16 +25,17 @@ export const FIELD_IDS_KEY = `${APP_ID}.showFieldIds`
 
 /**
  * @param {number|string} fileId the file to show
- * @param {string} theme light or dark
+ * @param {string} theme light, dark, light-contrast or dark-contrast
  * @param {boolean} [showIds] whether the page shows the ids of the terms (BT-1)
+ * @param {string|null} [token] the share token on a public share page
  * @return {string} path of the invoice page below the Nextcloud root
  */
-export function documentPath(fileId, theme, showIds = false) {
+export function documentPath(fileId, theme, showIds = false, token = publicShareToken()) {
 	const id = String(fileId ?? '')
 	if (!/^[1-9][0-9]*$/.test(id)) {
 		throw new Error('invalid file id')
 	}
-	return `/apps/${APP_ID}/document/${id}?theme=${encodeURIComponent(theme)}${showIds ? '&fields=1' : ''}`
+	return `${endpointBase(token)}/document/${id}?theme=${encodeURIComponent(theme)}${showIds ? '&fields=1' : ''}`
 }
 
 /**

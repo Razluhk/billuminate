@@ -22,5 +22,17 @@ return [
             'url' => '/probe',
             'verb' => 'GET',
         ],
+        [
+            // The same two on a public share link; the token is checked by
+            // the core's PublicShareMiddleware before the controller runs.
+            'name' => 'public_document#show',
+            'url' => '/s/{token}/document/{fileId}',
+            'verb' => 'GET',
+        ],
+        [
+            'name' => 'public_document#probe',
+            'url' => '/s/{token}/probe',
+            'verb' => 'GET',
+        ],
     ],
 ];

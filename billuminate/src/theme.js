@@ -8,6 +8,8 @@
 
 export const THEME_LIGHT = 'light'
 export const THEME_DARK = 'dark'
+export const THEME_LIGHT_CONTRAST = 'light-contrast'
+export const THEME_DARK_CONTRAST = 'dark-contrast'
 
 /**
  * Reads a CSS colour and says whether it is a dark surface.
@@ -93,6 +95,9 @@ export function detectTheme(win = typeof window === 'undefined' ? null : window)
 			for (const target of targets) {
 				const dark = isDarkColor(win.getComputedStyle(target).getPropertyValue(property))
 				if (dark !== null) {
+					if (hasHighContrast(win, targets)) {
+						return dark ? THEME_DARK_CONTRAST : THEME_LIGHT_CONTRAST
+					}
 					return dark ? THEME_DARK : THEME_LIGHT
 				}
 			}
@@ -106,6 +111,28 @@ export function detectTheme(win = typeof window === 'undefined' ? null : window)
 
 /** The media query Nextcloud's "system default" theme follows. */
 const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)'
+const SYSTEM_CONTRAST_QUERY = '(prefers-contrast: more)'
+
+/**
+ * Whether a high contrast theme of Nextcloud is active. Both of them (light
+ * and dark) give the muted text the full text colour, which no other theme
+ * does; that holds for a theme the user picked and for the system default.
+ *
+ * @param {object} win the window
+ * @param {object[]} targets elements to read the variables from
+ * @return {boolean} true for a high contrast theme
+ */
+function hasHighContrast(win, targets) {
+	for (const target of targets) {
+		const style = win.getComputedStyle(target)
+		const text = style.getPropertyValue('--color-main-text').trim().toLowerCase()
+		const muted = style.getPropertyValue('--color-text-maxcontrast').trim().toLowerCase()
+		if (text !== '' && muted !== '') {
+			return text === muted
+		}
+	}
+	return false
+}
 
 /**
  * Calls back when the operating system switches between light and dark. A
@@ -121,15 +148,19 @@ export function watchSystemTheme(callback, win = typeof window === 'undefined' ?
 	if (typeof win?.matchMedia !== 'function') {
 		return () => {}
 	}
-	const query = win.matchMedia(SYSTEM_DARK_QUERY)
-	if (typeof query?.addEventListener === 'function') {
-		query.addEventListener('change', callback)
-		return () => query.removeEventListener('change', callback)
-	}
-	if (typeof query?.addListener === 'function') {
-		// Safari before 14.
-		query.addListener(callback)
-		return () => query.removeListener(callback)
-	}
-	return () => {}
+	// The default theme follows the system both in darkness and in contrast.
+	const stops = [SYSTEM_DARK_QUERY, SYSTEM_CONTRAST_QUERY].map((media) => {
+		const query = win.matchMedia(media)
+		if (typeof query?.addEventListener === 'function') {
+			query.addEventListener('change', callback)
+			return () => query.removeEventListener('change', callback)
+		}
+		if (typeof query?.addListener === 'function') {
+			// Safari before 14.
+			query.addListener(callback)
+			return () => query.removeListener(callback)
+		}
+		return () => {}
+	})
+	return () => stops.forEach((stop) => stop())
 }

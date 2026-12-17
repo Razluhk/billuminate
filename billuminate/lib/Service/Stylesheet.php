@@ -21,7 +21,7 @@ final class Stylesheet {
     public const CSS = <<<'CSS'
 :root{color-scheme:light}
 html.light{--bg:#fff;--fg:#1d1d1f;--muted:#5f6368;--line:#dadce0;--head:#f3f4f6;--accent:#00679e;--due:#e8f2fa;--note:#fafafa;--err:#8a2f2f}
-html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#a6a6a6;--line:#3a3a3a;--head:#222;--accent:#6cb8ec;--due:#16303f;--note:#1e1e1e;--err:#f0a3a3}
+html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#a6a6a6;--line:#3a3a3a;--head:#222;--accent:#6cb8ec;--due:#16303f;--note:#1e1e1e;--err:#f0a3a3}html.light-contrast{--bg:#fff;--fg:#000;--muted:#000;--line:#000;--head:#ebebeb;--accent:#00406b;--due:#dcecf8;--note:#f2f2f2;--err:#6b0000}html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#fff;--line:#fff;--head:#1f1f1f;--accent:#9fd8ff;--due:#0a2a3d;--note:#141414;--err:#ffc7c7}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 .invoice+.invoice{border-top:6px solid var(--line)}
@@ -99,7 +99,7 @@ dl.details{grid-template-columns:minmax(90px,max-content) 1fr}
 }
 @media print{
 .scroll{overflow:visible}
-html.dark,html.light{--bg:#fff;--fg:#000;--muted:#444;--line:#bbb;--head:#eee;--accent:#000;--due:#eee;--note:#fff}
+html.dark,html.light,html.dark-contrast,html.light-contrast{--bg:#fff;--fg:#000;--muted:#444;--line:#bbb;--head:#eee;--accent:#000;--due:#eee;--note:#fff}
 header.top{position:static}
 nav.jump{display:none}
 main{max-width:none}

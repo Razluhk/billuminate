@@ -24,6 +24,9 @@ use OCA\Billuminate\Model\Node;
 final class HtmlRenderer {
     public const THEME_LIGHT = 'light';
     public const THEME_DARK = 'dark';
+    /** Nextcloud's high contrast themes, light and dark. */
+    public const THEME_LIGHT_CONTRAST = 'light-contrast';
+    public const THEME_DARK_CONTRAST = 'dark-contrast';
 
     /**
      * Lines beyond this count are not rendered; a notice says how many. The
@@ -64,7 +67,7 @@ final class HtmlRenderer {
     }
 
     public static function isKnownTheme(string $theme): bool {
-        return in_array($theme, [self::THEME_LIGHT, self::THEME_DARK], true);
+        return in_array($theme, [self::THEME_LIGHT, self::THEME_DARK, self::THEME_LIGHT_CONTRAST, self::THEME_DARK_CONTRAST], true);
     }
 
     /**

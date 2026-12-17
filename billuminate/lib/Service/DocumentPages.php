@@ -1,0 +1,251 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Billuminate\Service;
+
+use OCA\Billuminate\AppInfo\Application;
+use OCA\Billuminate\Http\SandboxPolicy;
+use OCP\App\IAppManager;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataDisplayResponse;
+use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
+use OCP\Files\File;
+use OCP\Files\NotFoundException;
+use OCP\Files\NotPermittedException;
+use OCP\ICache;
+use OCP\ICacheFactory;
+use OCP\IL10N;
+use OCP\IRequest;
+use OCP\Lock\LockedException;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * The invoice page and the probe answer for one file, shared by the
+ * controller for logged-in users and the one for public share links. Each
+ * controller decides which file may be read and whether its content may be
+ * shown; this class only turns that decision and the file into a response.
+ *
+ * Every page carries the sandbox policy, including the error pages, because
+ * the document endpoints are reachable as a top level navigation.
+ */
+final class DocumentPages {
+    /**
+     * Probe answer for a file the server could not look into right now (the
+     * storage failed, not the file). The file list asks again later instead
+     * of taking it for "no invoice". Must stay in sync with PROBE_LATER in
+     * src/probe.js.
+     */
+    public const PROBE_LATER = 'later';
+
+    /** Probe answers are kept per file version (etag) for a week. */
+    private const PROBE_TTL = 7 * 24 * 3600;
+
+    private ?ICache $probeCache = null;
+
+    public function __construct(
+        private readonly IRequest $request,
+        private readonly IL10N $l,
+        private readonly IAppManager $appManager,
+        private readonly ICacheFactory $cacheFactory,
+        private readonly LoggerInterface $logger,
+    ) {
+    }
+
+    public static function validId(string $id): bool {
+        return $id !== '' && strlen($id) <= 18 && ctype_digit($id) && $id[0] !== '0';
+    }
+
+    /** The theme as asked for, or light for anything unknown. */
+    public static function theme(string $theme): string {
+        return HtmlRenderer::isKnownTheme($theme) ? $theme : HtmlRenderer::THEME_LIGHT;
+    }
+
+    /** Whether a file of this name and type can hold an invoice at all. */
+    public static function isCandidate(File $file): bool {
+        return InvoiceSource::isCandidate(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()));
+    }
+
+    /**
+     * The invoice page of a file the caller has already found readable.
+     *
+     * @param bool $downloadAllowed false for a file shared without the right
+     *        to download it: the page would hand out exactly what was withheld
+     */
+    public function show(File $file, string $theme, bool $showIds, bool $downloadAllowed): DataDisplayResponse {
+        $renderer = new HtmlRenderer($this->translator());
+        $theme = self::theme($theme);
+
+        // Whatever the storage or the readers throw from here on, this
+        // endpoint answers with the sandbox headers on: a framework error
+        // page here would be a page of our own origin without them. That
+        // includes the storage calls, which can fail on a locked file or an
+        // external storage that is offline.
+        try {
+            if (!$downloadAllowed) {
+                return $this->error(
+                    $this->l->t('This file was shared without permission to download it, so its content is not shown.'),
+                    Http::STATUS_FORBIDDEN,
+                    $theme,
+                );
+            }
+            if ($file->getSize() > InvoiceSource::maxBytes(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()))) {
+                return $this->refusal($renderer, ReaderException::TOO_LARGE, $theme);
+            }
+
+            // The page is a pure function of the file version, the app version,
+            // the language, the theme and the field ids; an unchanged file is
+            // answered with 304.
+            $etag = sha1(implode("\0", [
+                $file->getEtag(),
+                (string)$file->getId(),
+                $theme,
+                $showIds ? 'ids' : '',
+                $this->appManager->getAppVersion(Application::APP_ID),
+                $this->l->getLanguageCode(),
+            ]));
+            if (str_contains($this->request->getHeader('If-None-Match'), $etag)) {
+                return $this->page('', Http::STATUS_NOT_MODIFIED, $etag);
+            }
+
+            $loaded = (new InvoiceSource())->load(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $file->getContent());
+            $html = $renderer->renderAll($loaded['models'], ['name' => $file->getName(), 'embedded' => $loaded['embedded']], $theme, $showIds);
+            (new OutputGuard())->check($html);
+        } catch (ReaderException $refused) {
+            return $this->refusal($renderer, $refused->reason, $theme);
+        } catch (NotPermittedException | NotFoundException) {
+            return $this->error($this->l->t('The file could not be read.'), Http::STATUS_NOT_FOUND, $theme);
+        } catch (LockedException) {
+            return $this->error($this->l->t('The file is in use at the moment and cannot be read.'), Http::STATUS_LOCKED, $theme);
+        } catch (Throwable $failure) {
+            $this->logFailure('Showing the e-invoice failed', $file, $failure);
+            return $this->error($this->l->t('This file could not be displayed.'), Http::STATUS_INTERNAL_SERVER_ERROR, $theme);
+        }
+
+        return $this->page($html, Http::STATUS_OK, $etag);
+    }
+
+    /** An error page with the sandbox headers. */
+    public function error(string $message, int $status, string $theme): DataDisplayResponse {
+        $renderer = new HtmlRenderer($this->translator());
+        return $this->page($renderer->renderError($this->l->t('E-invoice'), $message, self::theme($theme)), $status);
+    }
+
+    /**
+     * The format of a file for the probe: a Detector constant, or PROBE_LATER
+     * when the storage could not be read right now.
+     *
+     * @param bool $downloadAllowed see show(); a file that must not be shown
+     *        is answered as "no invoice", so the action is not offered
+     */
+    public function probe(File $file, bool $downloadAllowed): string {
+        $cache = $this->probeCache ??= $this->cacheFactory->createDistributed(Application::APP_ID . '-probe');
+        try {
+            // Checked before the cache: the cache is per file, not per user
+            // or per share.
+            if (!$downloadAllowed) {
+                return Detector::NONE;
+            }
+            // The app version is part of the key: an update that recognises
+            // more files must not keep answering from the old version's cache.
+            $key = $this->appManager->getAppVersion(Application::APP_ID) . ':' . $file->getId() . ':' . $file->getEtag();
+            $cached = $cache->get($key);
+            if (is_string($cached)) {
+                return $cached;
+            }
+            $stream = $file->fopen('rb');
+            if (!is_resource($stream)) {
+                throw new \RuntimeException('file could not be opened');
+            }
+            try {
+                $format = (new InvoiceSource())->probe(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $stream, (int)$file->getSize());
+            } finally {
+                fclose($stream);
+            }
+        } catch (Throwable $storage) {
+            // The storage failed, not the file: say so and do not remember
+            // it, the file list asks again after a pause.
+            $this->logFailure('Probing a file failed, answer not cached', $file, $storage, false);
+            return self::PROBE_LATER;
+        }
+        $cache->set($key, $format, self::PROBE_TTL);
+        return $format;
+    }
+
+    /**
+     * Logs a failure without the exception object: its trace can carry the
+     * arguments of the readers, and those are the bytes of the invoice.
+     */
+    private function logFailure(string $message, File $file, Throwable $failure, bool $asError = true): void {
+        $context = [
+            'app' => Application::APP_ID,
+            'fileId' => $file->getId(),
+            'failure' => $failure::class . ': ' . $failure->getMessage() . ' (' . basename($failure->getFile()) . ':' . $failure->getLine() . ')',
+        ];
+        $asError ? $this->logger->error($message, $context) : $this->logger->info($message, $context);
+    }
+
+    private function refusal(HtmlRenderer $renderer, string $reason, string $theme): DataDisplayResponse {
+        // A refusal is a regular answer of this page, not a failed request:
+        // 200, with the reason in a header for scripts and the smoke test.
+        // A 4xx would show up as an error in the browser console every time
+        // someone opens an old ZUGFeRD file.
+        [$heading, $message] = match ($reason) {
+            ReaderException::TOO_LARGE => [
+                $this->l->t('File too large'),
+                $this->l->t('The file exceeds the size limit for display (XML 20 MB, PDF 50 MB).'),
+            ],
+            ReaderException::DOCTYPE => [
+                $this->l->t('File refused'),
+                $this->l->t('For safety reasons this file is not displayed. For your IT: the XML contains a DOCTYPE declaration, which e-invoices never need.'),
+            ],
+            ReaderException::OLD_FORMAT => [
+                $this->l->t('Old ZUGFeRD format'),
+                $this->l->t('This is a ZUGFeRD 1.0 invoice. Only XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X and FatturaPA are displayed.'),
+            ],
+            ReaderException::NOT_INVOICE => [
+                $this->l->t('No e-invoice'),
+                $this->l->t('The file contains no XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X or FatturaPA invoice.'),
+            ],
+            default => [
+                $this->l->t('File not readable'),
+                $this->l->t('The file is damaged or incomplete and cannot be read. For your IT: the XML is not well-formed, or the PDF or the signed file (.p7m) cannot be opened.'),
+            ],
+        };
+        $response = $this->page($renderer->renderError($heading, $message, $theme), Http::STATUS_OK);
+        $response->addHeader('X-ERechnung-Refusal', $reason);
+        return $response;
+    }
+
+    private function translator(): Translator {
+        return new Translator(
+            fn (string $text, array $params): string => $this->l->t($text, $params),
+            $this->l->getLanguageCode(),
+        );
+    }
+
+    private function page(string $body, int $statusCode, ?string $etag = null): DataDisplayResponse {
+        $response = new DataDisplayResponse($body, $statusCode, ['Content-Type' => 'text/html; charset=utf-8']);
+        // The exact EmptyContentSecurityPolicy makes CSPMiddleware leave the
+        // response alone; the explicit header then wins in Response::getHeaders().
+        $response->setContentSecurityPolicy(new EmptyContentSecurityPolicy());
+        $response->addHeader('Content-Security-Policy', SandboxPolicy::header());
+        $response->addHeader('X-Content-Type-Options', 'nosniff');
+        $response->addHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->addHeader('Referrer-Policy', 'no-referrer');
+        if ($etag !== null) {
+            $response->setETag($etag);
+            $response->addHeader('Cache-Control', 'no-cache, private');
+        } else {
+            $response->addHeader('Cache-Control', 'no-store, private');
+        }
+        $response->addHeader('Content-Disposition', 'inline');
+        return $response;
+    }
+}

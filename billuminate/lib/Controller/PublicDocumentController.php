@@ -1,0 +1,154 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Billuminate\Controller;
+
+use OCA\Billuminate\Service\DocumentPages;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\DataDisplayResponse;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\PublicShareController;
+use OCP\Constants;
+use OCP\Files\File;
+use OCP\Files\Folder;
+use OCP\IL10N;
+use OCP\IRequest;
+use OCP\ISession;
+use OCP\Share\Exceptions\ShareNotFound;
+use OCP\Share\IManager;
+use OCP\Share\IShare;
+use Throwable;
+
+/**
+ * The invoice page and the probe on a public share link (/s/<token>), for
+ * people without an account: the tax adviser who got a link, for example.
+ *
+ * The core's PublicShareMiddleware runs before every method: it refuses when
+ * link sharing is off, throttles wrong tokens (brute force protection), asks
+ * isValidToken() and, for a share with a password, accepts only a browser
+ * session that has entered it on the share page. Expired shares and shares of
+ * owners who may no longer share by link are not found by the share manager.
+ *
+ * What is left to this class: the file must lie inside the shared node, the
+ * share must grant read, and a share that hides the download shows no content
+ * (the same rule as for users, see DocumentController::downloadAllowed()).
+ */
+final class PublicDocumentController extends PublicShareController {
+    private ?IShare $share = null;
+
+    public function __construct(
+        string $appName,
+        IRequest $request,
+        ISession $session,
+        private readonly IManager $shareManager,
+        private readonly IL10N $l,
+        private readonly DocumentPages $pages,
+    ) {
+        parent::__construct($appName, $request, $session);
+    }
+
+    protected function getPasswordHash(): ?string {
+        return $this->share()?->getPassword();
+    }
+
+    public function isValidToken(): bool {
+        return $this->share() !== null;
+    }
+
+    protected function isPasswordProtected(): bool {
+        return $this->share()?->getPassword() !== null;
+    }
+
+    #[PublicPage]
+    #[NoCSRFRequired]
+    #[AnonRateLimit(limit: 60, period: 60)]
+    public function show(string $token, string $fileId, string $theme = '', string $fields = ''): DataDisplayResponse {
+        $share = $this->share();
+        $file = $share === null ? null : $this->resolve($share, $fileId);
+        if ($file === null) {
+            return $this->pages->error($this->l->t('File not found.'), Http::STATUS_NOT_FOUND, $theme);
+        }
+        return $this->pages->show($file, $theme, $fields === '1', self::downloadAllowed($share));
+    }
+
+    /**
+     * Same answer as DocumentController::probe(), for files of this share.
+     * The request token of the share page is required (no NoCSRFRequired).
+     */
+    #[PublicPage]
+    #[AnonRateLimit(limit: 120, period: 60)]
+    public function probe(string $token, string $ids = ''): JSONResponse {
+        $share = $this->share();
+        $formats = [];
+        if ($share !== null) {
+            $allowed = self::downloadAllowed($share);
+            $list = array_slice(array_unique(array_filter(explode(',', $ids), static fn (string $id): bool => DocumentPages::validId($id))), 0, DocumentController::MAX_PROBE_IDS);
+            foreach ($list as $id) {
+                $file = $this->resolve($share, $id);
+                if ($file !== null) {
+                    $formats[$id] = $this->pages->probe($file, $allowed);
+                }
+            }
+        }
+        return new JSONResponse(['formats' => (object)$formats]);
+    }
+
+    /** The share behind the token: a link or mail share that is still valid. */
+    private function share(): ?IShare {
+        if ($this->share !== null) {
+            return $this->share;
+        }
+        try {
+            $share = $this->shareManager->getShareByToken($this->getToken());
+        } catch (ShareNotFound) {
+            return null;
+        }
+        if (!in_array($share->getShareType(), [IShare::TYPE_LINK, IShare::TYPE_EMAIL], true)) {
+            return null;
+        }
+        return $this->share = $share;
+    }
+
+    /**
+     * A share link with "hide download" (in older versions) or without the
+     * "download" permission is view only. The page shows every field of the
+     * invoice as text that can be copied, so it would hand out exactly what
+     * the sharer withheld.
+     */
+    private static function downloadAllowed(IShare $share): bool {
+        return !$share->getHideDownload()
+            && $share->getAttributes()?->getAttribute('permissions', 'download') !== false;
+    }
+
+    /** The file behind an id, if it lies inside the shared node and is an XML or PDF. */
+    private function resolve(IShare $share, string $fileId): ?File {
+        if (!DocumentPages::validId($fileId) || ($share->getPermissions() & Constants::PERMISSION_READ) === 0) {
+            return null;
+        }
+        try {
+            $node = $share->getNode();
+            if ($node instanceof File) {
+                $file = $node->getId() === (int)$fileId ? $node : null;
+            } elseif ($node instanceof Folder) {
+                // Searching below the shared folder is what keeps the lookup
+                // inside the share: an id from elsewhere is not found here.
+                $found = $node->getFirstNodeById((int)$fileId);
+                $file = $found instanceof File ? $found : null;
+            } else {
+                $file = null;
+            }
+        } catch (Throwable) {
+            return null;
+        }
+        return $file !== null && DocumentPages::isCandidate($file) ? $file : null;
+    }
+}
