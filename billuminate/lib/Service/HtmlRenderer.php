@@ -173,6 +173,7 @@ final class HtmlRenderer {
             Detector::UBL_INVOICE => 'UBL Invoice',
             Detector::UBL_CREDITNOTE => 'UBL CreditNote',
             Detector::FATTURAPA => 'FatturaPA',
+            Detector::KSEF => 'KSeF',
             default => 'UN/CEFACT CII',
         };
         $file = ($source['embedded'] ?? null) !== null
@@ -751,7 +752,7 @@ final class HtmlRenderer {
 
         $national = $m->find('NAT');
         if ($national !== null) {
-            $blocks .= $this->block('FatturaPA', array_map(
+            $blocks .= $this->block($m->format === Detector::KSEF ? 'KSeF' : 'FatturaPA', array_map(
                 fn (Node $row): array => [$row->name, $this->e($row->value)],
                 $national->childrenOf('NAT-ROW'),
             ));

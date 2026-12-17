@@ -50,6 +50,11 @@ final class GiroCode {
         if ($m->format === Detector::FATTURAPA && count($m->all('BG-16')) > 1) {
             return null;
         }
+        // Several due dates (CII and KSeF keep them together, joined by ";")
+        // are instalments as well, with no amount per date.
+        if (str_contains((string)$m->value('BT-9'), ';')) {
+            return null;
+        }
         $amount = self::amount($m->find('BG-22')?->value('BT-115'));
         if ($amount === null) {
             return null;

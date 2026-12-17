@@ -1,0 +1,86 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+use OCA\Billuminate\Service\Detector;
+use OCA\Billuminate\Service\GiroCode;
+use OCA\Billuminate\Service\HtmlRenderer;
+use OCA\Billuminate\Service\InvoiceReader;
+use OCA\Billuminate\Service\OutputGuard;
+use OCA\Billuminate\Service\Translator;
+
+// Polish KSeF invoices, logical structure FA(3). The fixture is invented and
+// valid against the official schema (FA(3) 1-0E); the variants below change
+// one part of it each.
+$ksReader = new InvoiceReader();
+$ksXml = (string)file_get_contents(TESTS_ROOT . '/fixtures/ksef/FV-2026-12-042.xml');
+$ks = $ksReader->read($ksXml);
+
+check((new Detector())->detect($ksXml) === Detector::KSEF && $ks->format === Detector::KSEF, 'FA(3) is recognised as KSeF');
+check($ks->value('BT-1') === 'FV/2026/12/042' && $ks->value('BT-2') === '2026-12-10' && $ks->value('BT-3') === '380' && $ks->value('BT-5') === 'PLN', 'number, date, type VAT (380) and currency');
+check($ks->value('BG-4/BT-27') === 'Przykładowa Spółka sp. z o.o.' && $ks->value('BG-4/BT-31') === '1234563218' && $ks->value('BG-7/BT-48') === '7771002006', 'seller and buyer with their NIP');
+check($ks->value('BG-4/BT-30') === 'KRS 0000012345' && $ks->value('BG-4/BG-5/BT-36') === '00-950 Warszawa', 'court register and the second address line');
+check($ks->value('BT-9') === '2026-12-24' && $ks->value('BT-13') === 'ZAM/2026/77' && $ks->value('BG-13/BT-72') === '2026-12-08', 'due date, order number and delivery date');
+
+// VAT groups: the rate comes from the lines, the exempt group names its legal basis.
+$ksGroups = [];
+foreach ($ks->all('BG-23') as $group) {
+    $ksGroups[] = $group->value('BT-118') . '/' . $group->value('BT-119') . ':' . $group->value('BT-116') . '+' . $group->value('BT-117');
+}
+check($ksGroups === ['S/23:1000.00+230.00', 'S/8:200.00+16.00', 'E/0:50.00+0'], 'VAT groups 23 %, 8 % and exempt, with base and amount');
+check(str_contains((string)$ks->all('BG-23')[2]->value('BT-120'), 'art. 43 ust. 1 pkt 37'), 'the exempt group carries the legal basis');
+check($ks->value('BG-22/BT-109') === '1250.00' && $ks->value('BG-22/BT-110') === '246.00' && $ks->value('BG-22/BT-112') === '1496.00' && $ks->value('BG-22/BT-115') === '1496.00', 'totals: net and VAT summed over the groups, gross and due as stated');
+
+// Lines.
+$ksLines = $ks->all('BG-25');
+check(count($ksLines) === 3 && $ksLines[0]->value('BT-129') === '10' && $ksLines[0]->value('BT-130') === 'godz.' && $ksLines[0]->value('BT-131') === '1000.00', 'lines with quantity, unit as written and net amount');
+check($ksLines[2]->value('BG-30/BT-151') === 'E' && $ksLines[1]->value('BG-31/BT-157') === '4006381333931', 'an exempt line (zw) and a GTIN');
+
+// Payment: a transfer to a Polish account number; in zloty there is no GiroCode.
+check($ks->value('BG-16/BT-81') === '30' && $ks->value('BG-16/BG-17/BT-84') === '61109010140000071219812874', 'transfer (6) to the stated account number');
+check(GiroCode::fromInvoice($ks) === null, 'no GiroCode for an invoice in zloty');
+
+// Paid invoice: nothing due.
+$ksPaid = $ksReader->read(str_replace('<Platnosc>', '<Platnosc><Zaplacono>1</Zaplacono><DataZaplaty>2026-12-10</DataZaplaty>', str_replace("<TerminPlatnosci>\n\t\t\t\t<Termin>2026-12-24</Termin>\n\t\t\t</TerminPlatnosci>\n", '', $ksXml)));
+check($ksPaid->value('BG-22/BT-115') === '0.00' && $ksPaid->value('BG-22/BT-113') === '1496.00', 'a paid invoice is due nothing and shows the paid amount');
+
+// Two due dates are instalments without an amount each: no GiroCode, even in euro.
+$ksEuroTwoDates = $ksReader->read(str_replace(
+    ['<KodWaluty>PLN</KodWaluty>', '<NrRB>61109010140000071219812874</NrRB>', '<Termin>2026-12-24</Termin>'],
+    ['<KodWaluty>EUR</KodWaluty>', '<NrRB>PL61109010140000071219812874</NrRB>', '<Termin>2026-12-24</Termin></TerminPlatnosci><TerminPlatnosci><Termin>2027-01-24</Termin>'],
+    $ksXml,
+));
+check($ksEuroTwoDates->value('BT-9') === '2026-12-24;2027-01-24', 'several due dates are kept together');
+check(GiroCode::fromInvoice($ksEuroTwoDates) === null, 'no GiroCode for several due dates');
+$ksEuro = $ksReader->read(str_replace(['<KodWaluty>PLN</KodWaluty>', '<NrRB>61109010140000071219812874</NrRB>'], ['<KodWaluty>EUR</KodWaluty>', '<NrRB>PL61109010140000071219812874</NrRB>'], $ksXml));
+check((GiroCode::fromInvoice($ksEuro)['amount'] ?? null) === '1496.00', 'a GiroCode for one due date in euro with an IBAN');
+
+// Correction (KOR): type 384, the corrected invoice and the lines before correction.
+$ksCorrection = $ksReader->read(str_replace(
+    ['<RodzajFaktury>VAT</RodzajFaktury>', "<NrWierszaFa>3</NrWierszaFa>\n"],
+    ['<RodzajFaktury>KOR</RodzajFaktury><PrzyczynaKorekty>błędna cena</PrzyczynaKorekty><TypKorekty>1</TypKorekty><DaneFaKorygowanej><DataWystFaKorygowanej>2026-11-30</DataWystFaKorygowanej><NrFaKorygowanej>FV/2026/11/017</NrFaKorygowanej><NrKSeF>1</NrKSeF><NrKSeFFaKorygowanej>1234563218-20261130-0A1B2C3D4E5F-AB</NrKSeFFaKorygowanej></DaneFaKorygowanej>', "<NrWierszaFa>3</NrWierszaFa><StanPrzed>1</StanPrzed>\n"],
+    $ksXml,
+));
+check($ksCorrection->value('BT-3') === '384' && $ksCorrection->value('BG-3/BT-25') === 'FV/2026/11/017' && $ksCorrection->value('BG-3/BT-26') === '2026-11-30', 'a correction names the corrected invoice');
+$ksAttributes = array_map(static fn ($a): string => $a->value('BT-160') . '=' . $a->value('BT-161'), $ksCorrection->all('BG-25')[2]->find('BG-31')->childrenOf('BG-32'));
+check(in_array('StanPrzed=stan przed korektą', $ksAttributes, true), 'a line before the correction is marked');
+
+// A factor (Podmiot3, Rola 1) is paid instead of the seller.
+$ksFactor = $ksReader->read(str_replace('<Fa>', '<Podmiot3><DaneIdentyfikacyjne><NIP>5260000005</NIP><Nazwa>Faktor Przykład S.A.</Nazwa></DaneIdentyfikacyjne><Rola>1</Rola></Podmiot3><Fa>', $ksXml));
+check($ksFactor->value('BG-10/BT-59') === 'Faktor Przykład S.A.', 'a factor is the payee');
+
+// Rates that are no number.
+$ksRates = $ksReader->read(str_replace('<P_12>zw</P_12>', '<P_12>0 WDT</P_12>', $ksXml));
+check($ksRates->all('BG-25')[2]->value('BG-30/BT-151') === 'K' && $ksRates->all('BG-25')[2]->value('BG-30/BT-152') === '0', '0 WDT is an intra-community supply at 0 %');
+
+// The page: key facts, the KSeF block under Polish names, the guard.
+$ksPage = (new HtmlRenderer(Translator::english()))->render($ks, ['name' => 'FV-2026-12-042.xml'], 'light');
+(new OutputGuard())->check($ksPage);
+check(str_contains($ksPage, '<title>Invoice FV/2026/12/042</title>') && str_contains($ksPage, 'KSeF, FA (3) 1-0E'), 'the page names the invoice and the structure');
+check(str_contains($ksPage, '>KSeF</h3>') || str_contains($ksPage, 'KSeF</'), 'the Polish details have their own block');
+check(str_contains($ksPage, 'P_1M miejsce wystawienia') && str_contains($ksPage, 'Warszawa'), 'Polish fields keep their names');

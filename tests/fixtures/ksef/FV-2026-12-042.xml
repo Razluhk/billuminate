@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented sample invoice for the tests of Billuminate (KSeF, FA(3)). All names, numbers and accounts are made up. -->
+<Faktura xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://crd.gov.pl/wzor/2025/06/25/13775/">
+	<Naglowek>
+		<KodFormularza kodSystemowy="FA (3)" wersjaSchemy="1-0E">FA</KodFormularza>
+		<WariantFormularza>3</WariantFormularza>
+		<DataWytworzeniaFa>2026-12-10T09:00:00Z</DataWytworzeniaFa>
+		<SystemInfo>Billuminate test</SystemInfo>
+	</Naglowek>
+	<Podmiot1>
+		<DaneIdentyfikacyjne>
+			<NIP>1234563218</NIP>
+			<Nazwa>Przykładowa Spółka sp. z o.o.</Nazwa>
+		</DaneIdentyfikacyjne>
+		<Adres>
+			<KodKraju>PL</KodKraju>
+			<AdresL1>ul. Przykładowa 5</AdresL1>
+			<AdresL2>00-950 Warszawa</AdresL2>
+		</Adres>
+		<DaneKontaktowe>
+			<Email>faktury@przyklad.example</Email>
+			<Telefon>220000000</Telefon>
+		</DaneKontaktowe>
+	</Podmiot1>
+	<Podmiot2>
+		<DaneIdentyfikacyjne>
+			<NIP>7771002006</NIP>
+			<Nazwa>Testowy Sklep S.A.</Nazwa>
+		</DaneIdentyfikacyjne>
+		<Adres>
+			<KodKraju>PL</KodKraju>
+			<AdresL1>ul. Testowa 12</AdresL1>
+			<AdresL2>30-001 Kraków</AdresL2>
+		</Adres>
+		<NrKlienta>K-0815</NrKlienta>
+		<JST>2</JST>
+		<GV>2</GV>
+	</Podmiot2>
+	<Fa>
+		<KodWaluty>PLN</KodWaluty>
+		<P_1>2026-12-10</P_1>
+		<P_1M>Warszawa</P_1M>
+		<P_2>FV/2026/12/042</P_2>
+		<P_6>2026-12-08</P_6>
+		<P_13_1>1000.00</P_13_1>
+		<P_14_1>230.00</P_14_1>
+		<P_13_2>200.00</P_13_2>
+		<P_14_2>16.00</P_14_2>
+		<P_13_7>50.00</P_13_7>
+		<P_15>1496.00</P_15>
+		<Adnotacje>
+			<P_16>2</P_16>
+			<P_17>2</P_17>
+			<P_18>2</P_18>
+			<P_18A>2</P_18A>
+			<Zwolnienie>
+				<P_19>1</P_19>
+				<P_19A>art. 43 ust. 1 pkt 37 ustawy</P_19A>
+			</Zwolnienie>
+			<NoweSrodkiTransportu>
+				<P_22N>1</P_22N>
+			</NoweSrodkiTransportu>
+			<P_23>2</P_23>
+			<PMarzy>
+				<P_PMarzyN>1</P_PMarzyN>
+			</PMarzy>
+		</Adnotacje>
+		<RodzajFaktury>VAT</RodzajFaktury>
+		<DodatkowyOpis>
+			<Klucz>Projekt</Klucz>
+			<Wartosc>Wdrożenie testowe</Wartosc>
+		</DodatkowyOpis>
+		<FaWiersz>
+			<NrWierszaFa>1</NrWierszaFa>
+			<P_7>Usługa doradcza</P_7>
+			<P_8A>godz.</P_8A>
+			<P_8B>10</P_8B>
+			<P_9A>100.00</P_9A>
+			<P_11>1000.00</P_11>
+			<P_12>23</P_12>
+		</FaWiersz>
+		<FaWiersz>
+			<NrWierszaFa>2</NrWierszaFa>
+			<P_7>Catering na szkolenie</P_7>
+			<GTIN>4006381333931</GTIN>
+			<P_8A>szt.</P_8A>
+			<P_8B>4</P_8B>
+			<P_9A>50.00</P_9A>
+			<P_11>200.00</P_11>
+			<P_12>8</P_12>
+		</FaWiersz>
+		<FaWiersz>
+			<NrWierszaFa>3</NrWierszaFa>
+			<P_7>Ubezpieczenie sprzętu</P_7>
+			<P_8A>szt.</P_8A>
+			<P_8B>1</P_8B>
+			<P_9A>50.00</P_9A>
+			<P_11>50.00</P_11>
+			<P_12>zw</P_12>
+		</FaWiersz>
+		<Platnosc>
+			<TerminPlatnosci>
+				<Termin>2026-12-24</Termin>
+			</TerminPlatnosci>
+			<FormaPlatnosci>6</FormaPlatnosci>
+			<RachunekBankowy>
+				<NrRB>61109010140000071219812874</NrRB>
+				<NazwaBanku>Bank Przykładowy S.A.</NazwaBanku>
+			</RachunekBankowy>
+		</Platnosc>
+		<WarunkiTransakcji>
+			<Zamowienia>
+				<DataZamowienia>2026-11-20</DataZamowienia>
+				<NrZamowienia>ZAM/2026/77</NrZamowienia>
+			</Zamowienia>
+		</WarunkiTransakcji>
+	</Fa>
+	<Stopka>
+		<Informacje>
+			<StopkaFaktury>Kapitał zakładowy 50 000 zł</StopkaFaktury>
+		</Informacje>
+		<Rejestry>
+			<KRS>0000012345</KRS>
+			<REGON>123456785</REGON>
+		</Rejestry>
+	</Stopka>
+</Faktura>
