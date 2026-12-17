@@ -9,7 +9,7 @@ Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
 
 ### Eine Rechnung öffnen
 
-- **XML-Rechnung** (XRechnung, Peppol, FatturaPA, auch signiert als `.p7m`):
+- **XML-Rechnung** (XRechnung, Peppol, FatturaPA, auch signiert als `.p7m`, KSeF):
   in Dateien auf die Datei klicken. Die Rechnung öffnet sich lesbar.
 - **PDF mit eingebetteter Rechnung** (ZUGFeRD 2, Factur-X): Ein Klick öffnet
   weiterhin das PDF. Für die Rechnungsansicht das Menü der Datei öffnen (die
@@ -68,7 +68,7 @@ nicht beurteilen.
 
 | Meldung | Bedeutung |
 |---|---|
-| Die Datei enthält keine Rechnung im Format XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X oder FatturaPA. | Die Datei ist keine E-Rechnung oder in einem Format, das die App nicht liest. |
+| Die Datei enthält keine Rechnung im Format XRechnung, Peppol BIS, ZUGFeRD 2, Factur-X, FatturaPA oder KSeF. | Die Datei ist keine E-Rechnung oder in einem Format, das die App nicht liest. |
 | Dies ist eine Rechnung im Format ZUGFeRD 1.0. | Das alte Format von 2014. Den Lieferanten um ZUGFeRD 2 oder Factur-X bitten. |
 | Die Datei ist beschädigt oder unvollständig und kann nicht gelesen werden. | Die Datei ist kaputt. Den Lieferanten bitten, sie erneut zu schicken. |
 | Aus Sicherheitsgründen wird diese Datei nicht angezeigt. | Die Datei enthält etwas, das E-Rechnungen nie brauchen. An die IT geben. |

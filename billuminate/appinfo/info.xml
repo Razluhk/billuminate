@@ -8,20 +8,21 @@
     <id>billuminate</id>
     <name>Billuminate</name>
     <name lang="de">Billuminate</name>
-    <summary>Read XRechnung, ZUGFeRD, Factur-X, Peppol and FatturaPA e-invoices right in Nextcloud Files</summary>
-    <summary lang="de">XRechnung, ZUGFeRD, Factur-X, Peppol und FatturaPA direkt in Nextcloud Dateien lesen</summary>
-    <summary lang="fr">Lisez vos factures électroniques XRechnung, ZUGFeRD, Factur-X, Peppol et FatturaPA directement dans Nextcloud Fichiers</summary>
-    <summary lang="nl">E-facturen in XRechnung, ZUGFeRD, Factur-X, Peppol en FatturaPA direct lezen in Nextcloud Bestanden</summary>
-    <summary lang="es">Lea facturas electrónicas XRechnung, ZUGFeRD, Factur-X, Peppol y FatturaPA directamente en Nextcloud Archivos</summary>
-    <summary lang="it">Legga fatture elettroniche XRechnung, ZUGFeRD, Factur-X, Peppol e FatturaPA direttamente in Nextcloud File</summary>
+    <summary>Read XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA and KSeF e-invoices right in Nextcloud Files</summary>
+    <summary lang="de">XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA und KSeF direkt in Nextcloud Dateien lesen</summary>
+    <summary lang="fr">Lisez vos factures électroniques XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA et KSeF directement dans Nextcloud Fichiers</summary>
+    <summary lang="nl">E-facturen in XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA en KSeF direct lezen in Nextcloud Bestanden</summary>
+    <summary lang="es">Lea facturas electrónicas XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA y KSeF directamente en Nextcloud Archivos</summary>
+    <summary lang="it">Legga fatture elettroniche XRechnung, ZUGFeRD, Factur-X, Peppol, FatturaPA e KSeF direttamente in Nextcloud File</summary>
     <description><![CDATA[
 An e-invoice is XML, written for machines. Billuminate shows it the way people
 read an invoice: who sends it, what it is for, how much to pay, by when and to
 which account. It reads XRechnung and Peppol BIS (UBL and CII), PDFs with an
 embedded ZUGFeRD 2 or Factur-X invoice, and the Italian FatturaPA, also
-signed as .xml.p7m. That covers invoices following the European standard
-EN 16931 from Germany, France, Belgium, the Netherlands, Italy and the other
-countries that use it.
+signed as .xml.p7m, and the Polish KSeF invoice (FA(3)). That covers
+invoices following the European standard EN 16931 from Germany, France,
+Belgium, the Netherlands, Italy and the other countries that use it, and
+the national formats of Italy and Poland.
 
 * **The essentials at the top:** invoice date, due date, seller and the
   amount due stay in view while you scroll.
@@ -64,10 +65,11 @@ Eine E-Rechnung ist XML, geschrieben für Maschinen. Billuminate zeigt sie so,
 wie Menschen eine Rechnung lesen: wer sie schickt, wofür, wie viel bis wann auf
 welches Konto zu zahlen ist. Die App liest XRechnung und Peppol BIS (UBL und
 CII), PDFs mit eingebetteter ZUGFeRD-2- oder Factur-X-Rechnung und die
-italienische FatturaPA, auch signiert als .xml.p7m. Damit deckt sie
-Rechnungen nach der europäischen Norm EN 16931 ab, aus Deutschland,
-Frankreich, Belgien, den Niederlanden, Italien und den anderen Ländern, die
-sie nutzen.
+italienische FatturaPA, auch signiert als .xml.p7m, und die polnische
+KSeF-Rechnung (FA(3)). Damit deckt sie Rechnungen nach der europäischen Norm
+EN 16931 ab, aus Deutschland, Frankreich, Belgien, den Niederlanden, Italien
+und den anderen Ländern, die sie nutzen, und die nationalen Formate Italiens
+und Polens.
 
 * **Das Wichtigste oben:** Rechnungsdatum, Fälligkeit, Verkäufer und
   Zahlbetrag bleiben beim Scrollen im Blick.
@@ -113,9 +115,10 @@ Billuminate l'affiche comme on lit une facture : qui l'envoie, pour quoi,
 combien payer, avant quelle date et sur quel compte. L'application lit
 XRechnung et Peppol BIS (UBL et CII), les PDF contenant une facture ZUGFeRD 2
 ou Factur-X intégrée, ainsi que la FatturaPA italienne, y compris signée en
-.xml.p7m. Elle couvre ainsi les factures conformes à la norme européenne
-EN 16931, venant d'Allemagne, de France, de Belgique, des Pays-Bas, d'Italie
-et des autres pays qui l'utilisent.
+.xml.p7m, et la facture polonaise KSeF (FA(3)). Elle couvre ainsi les
+factures conformes à la norme européenne EN 16931, venant d'Allemagne, de
+France, de Belgique, des Pays-Bas, d'Italie et des autres pays qui
+l'utilisent, ainsi que les formats nationaux de l'Italie et de la Pologne.
 
 * **L'essentiel en haut :** date de facture, échéance, vendeur et montant à
   payer restent visibles pendant que vous faites défiler la page.
@@ -160,9 +163,10 @@ Een e-factuur is XML, geschreven voor machines. Billuminate toont haar zoals
 mensen een factuur lezen: wie haar stuurt, waarvoor, hoeveel er tot wanneer
 op welke rekening betaald moet worden. De app leest XRechnung en Peppol BIS
 (UBL en CII), PDF's met een ingesloten ZUGFeRD 2- of Factur-X-factuur en de
-Italiaanse FatturaPA, ook ondertekend als .xml.p7m. Daarmee dekt ze
-facturen volgens de Europese norm EN 16931 uit Duitsland, Frankrijk, België,
-Nederland, Italië en de andere landen die deze norm gebruiken.
+Italiaanse FatturaPA, ook ondertekend als .xml.p7m, en de Poolse
+KSeF-factuur (FA(3)). Daarmee dekt ze facturen volgens de Europese norm
+EN 16931 uit Duitsland, Frankrijk, België, Nederland, Italië en de andere
+landen die deze norm gebruiken, en de nationale formaten van Italië en Polen.
 
 * **Het belangrijkste bovenaan:** factuurdatum, vervaldatum, verkoper en het
   te betalen bedrag blijven in beeld terwijl u scrolt.
@@ -207,9 +211,10 @@ Una factura electrónica es XML, escrito para máquinas. Billuminate la muestra
 como las personas leen una factura: quién la envía, por qué concepto, cuánto
 hay que pagar, hasta cuándo y en qué cuenta. Lee XRechnung y Peppol BIS (UBL
 y CII), PDF con una factura ZUGFeRD 2 o Factur-X incrustada y la FatturaPA
-italiana, también firmada como .xml.p7m. Así cubre las facturas conformes a
-la norma europea EN 16931 de Alemania, Francia, Bélgica, los Países Bajos,
-Italia y los demás países que la utilizan.
+italiana, también firmada como .xml.p7m, y la factura polaca KSeF (FA(3)).
+Así cubre las facturas conformes a la norma europea EN 16931 de Alemania,
+Francia, Bélgica, los Países Bajos, Italia y los demás países que la
+utilizan, y los formatos nacionales de Italia y Polonia.
 
 * **Lo esencial arriba:** la fecha de la factura, el vencimiento, el vendedor
   y el importe a pagar quedan a la vista mientras se desplaza por la página.
@@ -254,9 +259,10 @@ Una fattura elettronica è XML, scritto per le macchine. Billuminate la mostra
 come le persone leggono una fattura: chi la invia, per che cosa, quanto pagare,
 entro quando e su quale conto. Legge XRechnung e Peppol BIS (UBL e CII), PDF
 con una fattura ZUGFeRD 2 o Factur-X incorporata e la FatturaPA, anche
-firmata come .xml.p7m. Copre così le fatture conformi alla norma europea
-EN 16931 di Germania, Francia, Belgio, Paesi Bassi, Italia e degli altri
-paesi che la adottano.
+firmata come .xml.p7m, e la fattura polacca KSeF (FA(3)). Copre così le
+fatture conformi alla norma europea EN 16931 di Germania, Francia, Belgio,
+Paesi Bassi, Italia e degli altri paesi che la adottano, e i formati
+nazionali di Italia e Polonia.
 
 * **L'essenziale in alto:** data della fattura, scadenza, venditore e importo
   da pagare restano in vista mentre scorre la pagina.

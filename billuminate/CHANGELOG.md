@@ -7,6 +7,10 @@ All notable changes to this app are documented here. The format follows
 
 ### Added
 
+- Polish KSeF invoices (logical structure FA(3), in force since February
+  2026) are read and shown like the other formats. Polish fields without an
+  EN 16931 term are listed under their Polish names in a KSeF block. All 26
+  official examples of the Polish Ministry of Finance are read.
 - The invoice view works on public share links: people without an account
   open a shared invoice the same way. The link's password, expiry and "hide
   download" setting are respected, and only files inside the shared folder
@@ -46,7 +50,7 @@ All notable changes to this app are documented here. The format follows
 - Tested against the example files of ZUGFeRD 2.6 / Factur-X 1.10, valid
   from 4 January 2027: all 130 of the German and all 90 of the French
   package are read and displayed, PDF and XML alike
-  (scripts/check-ferd-samples.php).
+  (scripts/check-sample-package.php).
 - Store screenshots in German and French (invented sample invoices).
 - A guide for accounting and administrators in English and German
   (docs/guide.md, docs/anleitung.md), linked from the App Store.

@@ -4,13 +4,13 @@
 
 Shows received e-invoices in readable form, right in Nextcloud Files:
 XRechnung and Peppol BIS (UBL 2.1 and UN/CEFACT CII D16B), hybrid PDFs with an
-embedded ZUGFeRD 2 / Factur-X invoice, and the Italian FatturaPA, also signed
-as `.xml.p7m`. App id: `billuminate`.
+embedded ZUGFeRD 2 / Factur-X invoice, the Italian FatturaPA, also signed
+as `.xml.p7m`, and the Polish KSeF invoice (FA(3)). App id: `billuminate`.
 
 Zeigt empfangene E-Rechnungen direkt in Nextcloud Dateien lesbar an: XRechnung
 und Peppol BIS (UBL 2.1 und UN/CEFACT CII D16B), hybride PDFs mit eingebetteter
-ZUGFeRD-2- bzw. Factur-X-Rechnung und die italienische FatturaPA, auch signiert
-als `.xml.p7m`. Nur Anzeige, keine Prüfung. Die Oberfläche
+ZUGFeRD-2- bzw. Factur-X-Rechnung, die italienische FatturaPA, auch signiert
+als `.xml.p7m`, und die polnische KSeF-Rechnung (FA(3)). Nur Anzeige, keine Prüfung. Die Oberfläche
 gibt es auf Deutsch, Englisch, Französisch, Niederländisch, Spanisch und
 Italienisch.
 
@@ -172,9 +172,16 @@ of the German package (130 files: 65 invoices as XML and PDF, profiles
 MINIMUM to EXTENDED and XRechnung) and of the French package (90 files:
 EN 16931 and EXTENDED, including sub-lines, several sellers and netting) are
 read and displayed without error, with the same key facts from the XML and
-the PDF. `scripts/check-ferd-samples.php` repeats the check against an
+the PDF. `scripts/check-sample-package.php` repeats the check against an
 unpacked package; the packages are not part of this repository (terms of use
 of FeRD and FNFE-MPE).
+
+KSeF (Poland, FA(3)): all 26 example invoices of the Polish Ministry of
+Finance are read and displayed; the same script checks them from a folder
+named `przyklady`. FA(3) is no syntax of EN 16931 and there is no official
+table between the two: the assignment of fields is described in
+`billuminate/lib/Reader/KsefReader.php`, the tests use an invented invoice
+that is valid against the official schema (`tests/fixtures/ksef/`).
 
 ## Development
 
