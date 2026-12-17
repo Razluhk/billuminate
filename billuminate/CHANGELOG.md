@@ -26,6 +26,8 @@ All notable changes to this app are documented here. The format follows
 
 ### Fixed
 
+- The bundled libraries carry their security fixes: DOMPurify 3.5.1 (used by
+  the Nextcloud translation library) and semver 7.8.6.
 - No payment code for self-billed invoices issued by the buyer in KSeF
   (P_17) and Facturae (issuer type RE), also when they are corrections; the
   model carries self-billing apart from the document type.

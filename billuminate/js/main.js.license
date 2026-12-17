@@ -1365,7 +1365,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 <https://www.gnu.org/licenses/>.
 
 ========================================================================
-dompurify 3.4.17 (License: (MPL-2.0 OR Apache-2.0))
+dompurify 3.5.1 (License: (MPL-2.0 OR Apache-2.0))
 ========================================================================
 
 Apache License
@@ -1600,7 +1600,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
-semver 7.8.5 (License: ISC)
+semver 7.8.6 (License: ISC)
 ========================================================================
 
 The ISC License
