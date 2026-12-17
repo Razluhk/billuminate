@@ -30,6 +30,11 @@ use OCA\Billuminate\Service\Detector;
  * names, as for FatturaPA.
  */
 final class KsefReader {
+    use XmlHelpers;
+
+    /** XPath prefix of the invoice's elements (see XmlHelpers). */
+    private const PREFIX = 'f';
+
     /** RodzajFaktury => UNTDID 1001 (BT-3). */
     private const DOCUMENT_TYPES = [
         'VAT' => '380', 'UPR' => '380', 'ROZ' => '380', 'ZAL' => '386',
@@ -82,12 +87,10 @@ final class KsefReader {
         '9' => 'Członek grupy VAT - wystawca', '10' => 'Członek grupy VAT - odbiorca', '11' => 'Pracownik',
     ];
 
-    private \DOMXPath $xpath;
-
     public function read(\DOMDocument $doc, string $format = Detector::KSEF): InvoiceModel {
         $root = $doc->documentElement;
         $this->xpath = new \DOMXPath($doc);
-        $this->xpath->registerNamespace('f', (string)$root?->namespaceURI);
+        $this->xpath->registerNamespace(self::PREFIX, (string)$root?->namespaceURI);
         // P_17: the buyer issued the invoice (samofakturowanie).
         $selfBilled = $this->text('Adnotacje/P_17', $this->first('Fa', $root)) === '1';
         return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root, $selfBilled)), $selfBilled);
@@ -289,9 +292,9 @@ final class KsefReader {
         $total = $this->text('P_15', $fa);
         [$paid, $due] = $this->paidAndDue($fa, $total);
         $out = [];
-        $this->leaf($out, 'BT-109', FatturaPaReader::sum($net));
-        $this->leaf($out, 'BT-110', FatturaPaReader::sum($vat));
-        $this->leaf($out, 'BT-111', FatturaPaReader::sum($vatPln));
+        $this->leaf($out, 'BT-109', DecimalAmount::sum($net));
+        $this->leaf($out, 'BT-110', DecimalAmount::sum($vat));
+        $this->leaf($out, 'BT-111', DecimalAmount::sum($vatPln));
         $this->leaf($out, 'BT-112', $total);
         $this->leaf($out, 'BT-113', $paid);
         $this->leaf($out, 'BT-115', $due);
@@ -314,7 +317,7 @@ final class KsefReader {
     private function paidAndDue(?\DOMElement $fa, ?string $total): array {
         $base = $this->text('Rozliczenie/DoZaplaty', $fa) ?? $total;
         $mark = $this->text('Platnosc/ZnacznikZaplatyCzesciowej', $fa);
-        $parts = FatturaPaReader::sum(array_map(fn (\DOMElement $part): string => (string)$this->text('KwotaZaplatyCzesciowej', $part), $this->all('Platnosc/ZaplataCzesciowa', $fa)));
+        $parts = DecimalAmount::sum(array_map(fn (\DOMElement $part): string => (string)$this->text('KwotaZaplatyCzesciowej', $part), $this->all('Platnosc/ZaplataCzesciowa', $fa)));
         if ($this->text('Platnosc/Zaplacono', $fa) === '1') {
             return [$total, '0.00'];
         }
@@ -330,7 +333,7 @@ final class KsefReader {
         if ($parts === null || $base === null || $this->all('Rozliczenie/Odliczenia', $fa) !== []) {
             return [$parts, null];
         }
-        $rest = FatturaPaReader::sum([$base, str_starts_with($parts, '-') ? substr($parts, 1) : '-' . $parts]);
+        $rest = DecimalAmount::sum([$base, str_starts_with($parts, '-') ? substr($parts, 1) : '-' . $parts]);
         return [$parts, $rest === null || str_starts_with($rest, '-') ? '0.00' : $rest];
     }
 
@@ -500,76 +503,5 @@ final class KsefReader {
             }
         }
         return $out;
-    }
-
-    /** @param list<Node> $out */
-    private function note(array &$out, ?string $text): void {
-        if ($text !== null && $text !== '') {
-            $out[] = new Node('BG-1', 'INVOICE_NOTE', null, [], [new Node('BT-22', 'Invoice_note', $text)]);
-        }
-    }
-
-    // ------------------------------------------------------------------ helpers
-
-    /**
-     * A path of element names in the invoice's namespace: "Fa/P_1" becomes
-     * "f:Fa/f:P_1". The structure puts every element in one namespace.
-     */
-    private function path(string $path): string {
-        return implode('/', array_map(
-            static fn (string $step): string => ($step === '' || $step === '.' || $step === '..' || str_contains($step, ':')) ? $step : 'f:' . $step,
-            explode('/', $path),
-        ));
-    }
-
-    private function first(string $path, ?\DOMNode $context): ?\DOMElement {
-        if ($context === null) {
-            return null;
-        }
-        $node = $this->xpath->query($this->path($path), $context)?->item(0);
-        return $node instanceof \DOMElement ? $node : null;
-    }
-
-    /** @return list<\DOMElement> */
-    private function all(string $path, ?\DOMNode $context): array {
-        if ($context === null) {
-            return [];
-        }
-        $result = [];
-        foreach ($this->xpath->query($this->path($path), $context) ?: [] as $node) {
-            if ($node instanceof \DOMElement) {
-                $result[] = $node;
-            }
-        }
-        return $result;
-    }
-
-    private function text(string $path, ?\DOMNode $context): ?string {
-        $value = $this->first($path, $context)?->textContent;
-        $value = $value === null ? null : trim($value);
-        return $value === '' ? null : $value;
-    }
-
-    /** @param list<?string> $parts */
-    private function join(array $parts, string $glue): ?string {
-        $parts = array_values(array_filter($parts, static fn (?string $p): bool => $p !== null && $p !== ''));
-        return $parts === [] ? null : implode($glue, $parts);
-    }
-
-    /** @param list<Node> $out */
-    private function leaf(array &$out, string $id, ?string $value): void {
-        if ($value !== null && $value !== '') {
-            $out[] = new Node($id, $id, $value);
-        }
-    }
-
-    /**
-     * @param list<Node> $out
-     * @param list<Node> $children
-     */
-    private function group(array &$out, string $id, array $children): void {
-        if ($children !== []) {
-            $out[] = new Node($id, $id, null, [], $children);
-        }
     }
 }

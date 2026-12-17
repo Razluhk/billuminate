@@ -32,6 +32,11 @@ use OCA\Billuminate\Service\ReaderException;
  * same seller and buyer; each becomes a model of its own.
  */
 final class FatturaPaReader {
+    use XmlHelpers;
+
+    /** XPath prefix of the invoice's elements (see XmlHelpers). */
+    private const PREFIX = '';
+
     /** TipoDocumento => UNTDID 1001 (BT-3), after the official table; others are 380. */
     private const DOCUMENT_TYPES = ['TD02' => '386', 'TD03' => '386', 'TD04' => '381', 'TD05' => '383'];
 
@@ -55,8 +60,6 @@ final class FatturaPaReader {
      * so the count bounds what one file can make the renderer write.
      */
     public const MAX_BODIES = 50;
-
-    private \DOMXPath $xpath;
 
     /** @return list<InvoiceModel> one model per invoice body, in file order */
     public function readAll(\DOMDocument $doc): array {
@@ -280,7 +283,7 @@ final class FatturaPaReader {
         $this->leaf($out, 'BT-112', $this->text('ImportoTotaleDocumento', $doc));
         $this->leaf($out, 'BT-114', $this->text('Arrotondamento', $doc));
         $amounts = array_map(static fn (\DOMElement $e): string => trim($e->textContent), $this->all('DatiPagamento/DettaglioPagamento/ImportoPagamento', $body));
-        $this->leaf($out, 'BT-115', self::sum($amounts));
+        $this->leaf($out, 'BT-115', DecimalAmount::sum($amounts));
         return $out;
     }
 
@@ -424,84 +427,5 @@ final class FatturaPaReader {
         }
         return $this->text('Denominazione', $registry)
             ?? $this->join([$this->text('Titolo', $registry), $this->text('Nome', $registry), $this->text('Cognome', $registry)], ' ');
-    }
-
-    /**
-     * Exact sum of decimal strings, without floating point; null for none.
-     *
-     * @param list<string> $amounts
-     */
-    public static function sum(array $amounts): ?string {
-        $valid = array_values(array_filter($amounts, static fn (string $a): bool => preg_match('/^[+-]?\d+(\.\d+)?$/D', $a) === 1));
-        if ($valid === []) {
-            return null;
-        }
-        if (count($valid) === 1) {
-            return $valid[0];
-        }
-        $scale = max(array_map(static fn (string $a): int => strlen(explode('.', $a . '.')[1]), $valid));
-        $total = 0;
-        foreach ($valid as $a) {
-            $negative = $a[0] === '-';
-            [$int, $frac] = explode('.', ltrim($a, '+-') . '.');
-            $units = (int)($int . str_pad($frac, $scale, '0'));
-            $total += $negative ? -$units : $units;
-        }
-        $sign = $total < 0 ? '-' : '';
-        $digits = str_pad((string)abs($total), $scale + 1, '0', STR_PAD_LEFT);
-        return $scale === 0 ? $sign . $digits : $sign . substr($digits, 0, -$scale) . '.' . substr($digits, -$scale);
-    }
-
-    // ------------------------------------------------------------------ helpers
-
-    private function first(string $path, ?\DOMNode $context): ?\DOMElement {
-        if ($context === null) {
-            return null;
-        }
-        $node = $this->xpath->query($path, $context)?->item(0);
-        return $node instanceof \DOMElement ? $node : null;
-    }
-
-    /** @return list<\DOMElement> */
-    private function all(string $path, ?\DOMNode $context): array {
-        if ($context === null) {
-            return [];
-        }
-        $result = [];
-        foreach ($this->xpath->query($path, $context) ?: [] as $node) {
-            if ($node instanceof \DOMElement) {
-                $result[] = $node;
-            }
-        }
-        return $result;
-    }
-
-    private function text(string $path, ?\DOMNode $context): ?string {
-        $value = $this->first($path, $context)?->textContent;
-        $value = $value === null ? null : trim($value);
-        return $value === '' ? null : $value;
-    }
-
-    /** @param list<?string> $parts */
-    private function join(array $parts, string $glue): ?string {
-        $parts = array_values(array_filter($parts, static fn (?string $p): bool => $p !== null && $p !== ''));
-        return $parts === [] ? null : implode($glue, $parts);
-    }
-
-    /** @param list<Node> $out */
-    private function leaf(array &$out, string $id, ?string $value): void {
-        if ($value !== null && $value !== '') {
-            $out[] = new Node($id, $id, $value);
-        }
-    }
-
-    /**
-     * @param list<Node> $out
-     * @param list<Node> $children
-     */
-    private function group(array &$out, string $id, array $children): void {
-        if ($children !== []) {
-            $out[] = new Node($id, $id, null, [], $children);
-        }
     }
 }

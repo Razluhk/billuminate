@@ -27,6 +27,11 @@ use OCA\Billuminate\Service\Detector;
  * group of national details ("NAT"), shown under their ebInterface names.
  */
 final class EbInterfaceReader {
+    use XmlHelpers;
+
+    /** XPath prefix of the invoice's elements (see XmlHelpers). */
+    private const PREFIX = 'e';
+
     /** DocumentType => UNTDID 1001 (BT-3). */
     private const DOCUMENT_TYPES = [
         'Invoice' => '380', 'FinalSettlement' => '380', 'InvoiceForPartialDelivery' => '326',
@@ -37,12 +42,10 @@ final class EbInterfaceReader {
     /** TaxCategoryCode (UNCL 5305) => VAT category of EN 16931; AA (lower rate) is a standard rate there. */
     private const CATEGORIES = ['AA' => 'S', 'S' => 'S', 'Z' => 'Z', 'E' => 'E', 'AE' => 'AE', 'K' => 'K', 'G' => 'G', 'O' => 'O', 'L' => 'L', 'M' => 'M'];
 
-    private \DOMXPath $xpath;
-
     public function read(\DOMDocument $doc, string $format = Detector::EBINTERFACE): InvoiceModel {
         $root = $doc->documentElement;
         $this->xpath = new \DOMXPath($doc);
-        $this->xpath->registerNamespace('e', (string)$root?->namespaceURI);
+        $this->xpath->registerNamespace(self::PREFIX, (string)$root?->namespaceURI);
         return new InvoiceModel(Detector::EBINTERFACE, new Node('invoice', 'invoice', null, [], $this->invoice($root)));
     }
 
@@ -248,8 +251,8 @@ final class EbInterfaceReader {
             $vat[] = (string)$this->text('TaxAmount', $item);
         }
         $out = [];
-        $this->leaf($out, 'BT-109', FatturaPaReader::sum($net));
-        $this->leaf($out, 'BT-110', FatturaPaReader::sum($vat));
+        $this->leaf($out, 'BT-109', DecimalAmount::sum($net));
+        $this->leaf($out, 'BT-110', DecimalAmount::sum($vat));
         $this->leaf($out, 'BT-112', $this->text('TotalGrossAmount', $root));
         $this->leaf($out, 'BT-113', $this->text('PrepaidAmount', $root));
         $this->leaf($out, 'BT-114', $this->text('RoundingAmount', $root));
@@ -350,73 +353,5 @@ final class EbInterfaceReader {
             }
         }
         return $out;
-    }
-
-    /** @param list<Node> $out */
-    private function note(array &$out, ?string $text): void {
-        if ($text !== null && $text !== '') {
-            $out[] = new Node('BG-1', 'INVOICE_NOTE', null, [], [new Node('BT-22', 'Invoice_note', $text)]);
-        }
-    }
-
-    // ------------------------------------------------------------------ helpers
-
-    /** A path of element names in the invoice's namespace: "Biller/Address" becomes "e:Biller/e:Address". */
-    private function path(string $path): string {
-        return implode('/', array_map(
-            static fn (string $step): string => ($step === '' || $step === '.' || $step === '..' || str_contains($step, ':')) ? $step : 'e:' . $step,
-            explode('/', $path),
-        ));
-    }
-
-    private function first(string $path, ?\DOMNode $context): ?\DOMElement {
-        if ($context === null) {
-            return null;
-        }
-        $node = $this->xpath->query($this->path($path), $context)?->item(0);
-        return $node instanceof \DOMElement ? $node : null;
-    }
-
-    /** @return list<\DOMElement> */
-    private function all(string $path, ?\DOMNode $context): array {
-        if ($context === null) {
-            return [];
-        }
-        $result = [];
-        foreach ($this->xpath->query($this->path($path), $context) ?: [] as $node) {
-            if ($node instanceof \DOMElement) {
-                $result[] = $node;
-            }
-        }
-        return $result;
-    }
-
-    private function text(string $path, ?\DOMNode $context): ?string {
-        $value = $this->first($path, $context)?->textContent;
-        $value = $value === null ? null : trim($value);
-        return $value === '' ? null : $value;
-    }
-
-    /** @param list<?string> $parts */
-    private function join(array $parts, string $glue): ?string {
-        $parts = array_values(array_filter($parts, static fn (?string $p): bool => $p !== null && $p !== ''));
-        return $parts === [] ? null : implode($glue, $parts);
-    }
-
-    /** @param list<Node> $out */
-    private function leaf(array &$out, string $id, ?string $value): void {
-        if ($value !== null && $value !== '') {
-            $out[] = new Node($id, $id, $value);
-        }
-    }
-
-    /**
-     * @param list<Node> $out
-     * @param list<Node> $children
-     */
-    private function group(array &$out, string $id, array $children): void {
-        if ($children !== []) {
-            $out[] = new Node($id, $id, null, [], $children);
-        }
     }
 }

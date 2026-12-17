@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Reader\DecimalAmount;
 use OCA\Billuminate\Reader\FatturaPaReader;
 use OCA\Billuminate\Service\Detector;
 use OCA\Billuminate\Service\GiroCode;
@@ -106,7 +107,7 @@ check(($single['iban'] ?? null) === 'IT60X0542811101000000123456' && ($single['a
 check(str_contains((new HtmlRenderer($fpEnglish))->render($fpCredit, ['name' => 'x.xml'], 'light'), '<title>Credit note NC-7</title>'), 'the page calls a TD04 a credit note');
 
 // Exact decimal sums, without floating point.
-check(FatturaPaReader::sum(['0.1', '0.2']) === '0.3' && FatturaPaReader::sum(['-1.50', '1']) === '-0.50' && FatturaPaReader::sum([]) === null, 'decimal sums are exact');
+check(DecimalAmount::sum(['0.1', '0.2']) === '0.3' && DecimalAmount::sum(['-1.50', '1']) === '-0.50' && DecimalAmount::sum([]) === null, 'decimal sums are exact');
 
 // Detection: a FatturaPA root is recognised, other Italian roots are not.
 $fpDetector = new Detector();

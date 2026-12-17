@@ -27,6 +27,11 @@ use OCA\Billuminate\Service\ReaderException;
  * national details ("NAT"), shown under their Facturae names.
  */
 final class FacturaeReader {
+    use XmlHelpers;
+
+    /** XPath prefix of the invoice's elements (see XmlHelpers). */
+    private const PREFIX = '';
+
     /** Invoices per file, as for FatturaPA: the count bounds what one file makes the page write. */
     public const MAX_INVOICES = 50;
 
@@ -46,8 +51,6 @@ final class FacturaeReader {
         'DNK' => 'DK', 'SWE' => 'SE', 'FIN' => 'FI', 'NOR' => 'NO', 'CZE' => 'CZ', 'SVK' => 'SK', 'HUN' => 'HU',
         'ROU' => 'RO', 'BGR' => 'BG', 'GRC' => 'GR', 'HRV' => 'HR', 'SVN' => 'SI', 'USA' => 'US', 'MAR' => 'MA',
     ];
-
-    private \DOMXPath $xpath;
 
     /** @return list<InvoiceModel> one model per invoice, in file order */
     public function readAll(\DOMDocument $doc): array {
@@ -386,65 +389,5 @@ final class FacturaeReader {
             }
         }
         return $out;
-    }
-
-    /** @param list<Node> $out */
-    private function note(array &$out, ?string $text): void {
-        if ($text !== null && $text !== '') {
-            $out[] = new Node('BG-1', 'INVOICE_NOTE', null, [], [new Node('BT-22', 'Invoice_note', $text)]);
-        }
-    }
-
-    // ------------------------------------------------------------------ helpers
-
-    private function first(string $path, ?\DOMNode $context): ?\DOMElement {
-        if ($context === null) {
-            return null;
-        }
-        $node = $this->xpath->query($path, $context)?->item(0);
-        return $node instanceof \DOMElement ? $node : null;
-    }
-
-    /** @return list<\DOMElement> */
-    private function all(string $path, ?\DOMNode $context): array {
-        if ($context === null) {
-            return [];
-        }
-        $result = [];
-        foreach ($this->xpath->query($path, $context) ?: [] as $node) {
-            if ($node instanceof \DOMElement) {
-                $result[] = $node;
-            }
-        }
-        return $result;
-    }
-
-    private function text(string $path, ?\DOMNode $context): ?string {
-        $value = $this->first($path, $context)?->textContent;
-        $value = $value === null ? null : trim($value);
-        return $value === '' ? null : $value;
-    }
-
-    /** @param list<?string> $parts */
-    private function join(array $parts, string $glue): ?string {
-        $parts = array_values(array_filter($parts, static fn (?string $p): bool => $p !== null && $p !== ''));
-        return $parts === [] ? null : implode($glue, $parts);
-    }
-
-    /** @param list<Node> $out */
-    private function leaf(array &$out, string $id, ?string $value): void {
-        if ($value !== null && $value !== '') {
-            $out[] = new Node($id, $id, $value);
-        }
-    }
-
-    /**
-     * @param list<Node> $out
-     * @param list<Node> $children
-     */
-    private function group(array &$out, string $id, array $children): void {
-        if ($children !== []) {
-            $out[] = new Node($id, $id, null, [], $children);
-        }
     }
 }
