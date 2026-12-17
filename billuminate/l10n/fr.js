@@ -319,6 +319,11 @@ OC.L10N.register(
         "Payment information": "Informations de paiement",
         "Regulatory information": "Mentions légales",
         "Supplier remarks": "Remarques du vendeur",
-        "Tax declaration": "Déclaration fiscale"
+        "Tax declaration": "Déclaration fiscale",
+        "Show calculation": "Afficher le calcul",
+        "Hide calculation": "Masquer le calcul",
+        "Other adjustments": "Autres ajustements",
+        "%1$s early payment discount until %2$s, saves %3$s": "Escompte de %1$s jusqu’au %2$s, économie de %3$s",
+        "Details": "Détails"
     },
 "nplurals=2; plural=(n > 1);");

@@ -319,6 +319,11 @@ OC.L10N.register(
         "Payment information": "Betalingsinformatie",
         "Regulatory information": "Wettelijke informatie",
         "Supplier remarks": "Opmerkingen van de verkoper",
-        "Tax declaration": "Belastingverklaring"
+        "Tax declaration": "Belastingverklaring",
+        "Show calculation": "Berekening tonen",
+        "Hide calculation": "Berekening verbergen",
+        "Other adjustments": "Overige aanpassingen",
+        "%1$s early payment discount until %2$s, saves %3$s": "%1$s betalingskorting tot %2$s, bespaart %3$s",
+        "Details": "Details"
     },
 "nplurals=2; plural=(n != 1);");

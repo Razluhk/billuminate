@@ -36,6 +36,12 @@ function fakeDoc() {
 					this.listeners.set(type, fn)
 				},
 				remove: vi.fn(),
+				contentDocument: {
+					parts: [{ open: false }, { open: false }],
+					querySelectorAll(selector) {
+						return selector === 'details' ? this.parts : []
+					},
+				},
 				contentWindow: {
 					focus: vi.fn(),
 					print: vi.fn(),
@@ -121,6 +127,16 @@ describe('printInvoice', () => {
 		expect(frame.getAttribute('aria-hidden')).toBe('true')
 		expect(frame.getAttribute('tabindex')).toBe('-1')
 		expect(frame.srcdoc).toBe(html)
+	})
+
+	it('opens every folded part of the page before printing', async () => {
+		const fetchImpl = fakeFetch(true, 200, '<!DOCTYPE html><title>x</title>')
+		const { doc, frames } = fakeDoc()
+
+		await printInvoice('/x', { fetchImpl, doc })
+
+		expect(frames[0].contentDocument.parts.map((part) => part.open)).toEqual([true, true])
+		expect(frames[0].contentWindow.print).toHaveBeenCalledTimes(1)
 	})
 
 	it('calls contentWindow.focus before print on success', async () => {

@@ -82,13 +82,21 @@ All notable changes to this app are documented here. The format follows
 ### Changed
 
 - New header of the invoice page: the amount due is marked with a
-  highlighter stroke and links to the totals, where the same stroke stands (and back);
+  highlighter stroke; a click opens the calculation right under it (line
+  amounts, allowances, charges, VAT, paid amount, and a row for anything the
+  totals leave out, such as a withholding), ending in the same stroke;
   the title line names the format in short ("XRechnung 3.0", "Factur-X
   EXTENDED", "KSeF FA (3)"); hints say when the amount is due and until when
   an early payment discount runs; credit notes get a green stroke and the word
   "Credit amount". The source line opens from "Display only, not a
   validation". Section tabs are underlined, the active one marked; calmer
   headings and more white space.
+- Seller and buyer fold to name and place, so the lines come right after
+  them; a click opens address, identifiers and contact. On narrow screens each
+  line is a compact card (item and net amount, then quantity, unit price and
+  VAT), and a line's description and further details fold under the item.
+  Printing opens every folded part.
+- The early payment discount hint says what it saves.
 - One click selects the whole IBAN, remittance information or amount due.
 - Italian invoices list split payment and deferred VAT (EsigibilitaIVA S or
   D) among their Italian details, which explains an amount due below the

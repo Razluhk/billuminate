@@ -11,6 +11,8 @@ namespace OCA\Billuminate\Rendering;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Payment\PaymentSummary;
+use OCA\Billuminate\Reader\DecimalAmount;
+use OCA\Billuminate\Model\Node;
 use OCA\Billuminate\Service\Detector;
 
 /**
@@ -30,16 +32,18 @@ trait HeaderPart {
         $rows = [
             [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), 'BT-2'],
             [$this->t('Due date'), $this->dates($m->value('BT-9')), 'BT-9'],
-            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), 'BT-27'],
+            [$this->t('Seller'), (string)$m->find('BG-4')?->value('BT-27'), 'BT-27', 'seller'],
         ];
         // Each label and value form a group (a div inside dl is valid HTML),
         // so the groups can sit side by side and wrap as a whole.
         $html = '';
-        foreach ($rows as [$label, $value, $ids]) {
+        foreach ($rows as $row) {
+            [$label, $value, $ids] = $row;
             if (trim($value) === '') {
                 continue;
             }
-            $html .= '<div><dt>' . $this->e($label) . $this->bt($ids) . '</dt><dd>' . $this->e($value) . '</dd></div>';
+            // The seller class lets narrow screens drop the name the party card right below repeats.
+            $html .= (isset($row[3]) ? '<div class="' . $row[3] . '">' : '<div>') . '<dt>' . $this->e($label) . $this->bt($ids) . '</dt><dd>' . $this->e($value) . '</dd></div>';
         }
         return $html === '' ? '' : '<dl class="keyfacts">' . $html . '</dl>';
     }
@@ -50,7 +54,7 @@ trait HeaderPart {
      * about; below it, when they apply, when it is due and until when an
      * early payment discount runs. A credit note gets its own colour and word.
      */
-    private function amountDue(PaymentSummary $payment): string {
+    private function amountDue(PaymentSummary $payment, ?Node $totals = null): string {
         $amount = $this->format->amount($payment->amountDue, $this->currency);
         if (trim($amount) === '') {
             return '';
@@ -67,9 +71,58 @@ trait HeaderPart {
         foreach ($this->dueHints($payment) as [$class, $text]) {
             $hints .= '<span class="pay-hint ' . $class . '">' . $this->e($text) . '</span>';
         }
-        return '<a class="pay' . ($payment->credit ? ' credit' : '') . '" href="#totals' . $this->anchor . '">'
+        // A click on the amount opens how it comes about, right under it,
+        // with the same mark on the result; a second click closes it.
+        return '<details class="pay' . ($payment->credit ? ' credit' : '') . '"><summary>'
             . '<span class="pay-label">' . $this->e($payment->credit ? $this->t('Credit amount') : $this->t('Amount due for payment')) . $this->bt('BT-115') . '</span>'
-            . '<mark class="amount">' . $this->e($amount) . '</mark>' . $hints . '</a>';
+            . '<mark class="amount">' . $this->e($amount) . '</mark>' . $hints
+            . '<span class="pay-toggle"><span class="pay-show">' . $this->e($this->t('Show calculation')) . '</span>'
+            . '<span class="pay-hide">' . $this->e($this->t('Hide calculation')) . '</span></span>'
+            . '</summary>' . $this->calculation($payment, $totals) . '</details>';
+    }
+
+    /**
+     * The way from the line amounts to the amount due, in the order a reader
+     * checks it: lines, allowances, charges, VAT, paid, rounding. Where the
+     * totals of the invoice do not add up to the amount due (withholdings,
+     * national deductions), one row names the difference instead of hiding
+     * it.
+     */
+    private function calculation(PaymentSummary $payment, ?Node $totals): string {
+        if ($totals === null || $payment->amountDue === null) {
+            return '';
+        }
+        $steps = [
+            ['BT-106', $this->t('Sum of line net amounts'), ''],
+            ['BT-107', $this->t('Sum of allowances'), '-'],
+            ['BT-108', $this->t('Sum of charges'), '+'],
+            ['BT-110', $this->t('Total VAT'), '+'],
+            ['BT-113', $this->t('Paid amount'), '-'],
+            ['BT-114', $this->t('Rounding amount'), '+'],
+        ];
+        $rows = '';
+        $sum = [];
+        foreach ($steps as [$id, $label, $sign]) {
+            $value = $totals->value($id);
+            if ($value === null || !is_numeric($value) || ($sign !== '' && (float)$value == 0.0)) {
+                continue;
+            }
+            $signed = $sign === '-' ? (str_starts_with($value, '-') ? substr($value, 1) : '-' . $value) : $value;
+            $sum[] = $signed;
+            $rows .= '<div class="calc"><span>' . $this->e($label) . '</span><span class="num">'
+                . ($sign === '' ? '' : ($sign === '-' ? '&minus; ' : '+ ')) . $this->e($this->format->amount(ltrim($value, '-'), $this->currency)) . '</span></div>';
+        }
+        if ($rows === '') {
+            return '';
+        }
+        $difference = DecimalAmount::sum([(string)$payment->amountDue, ...array_map(static fn (string $v): string => str_starts_with($v, '-') ? substr($v, 1) : '-' . $v, $sum)]);
+        if ($difference !== null && (float)$difference != 0.0) {
+            $rows .= '<div class="calc"><span>' . $this->e($this->t('Other adjustments')) . '</span><span class="num">'
+                . (str_starts_with($difference, '-') ? '&minus; ' : '+ ') . $this->e($this->format->amount(ltrim($difference, '-'), $this->currency)) . '</span></div>';
+        }
+        return '<div class="calcs">' . $rows . '<div class="calc final"><span>'
+            . $this->e($payment->credit ? $this->t('Credit amount') : $this->t('Amount due for payment')) . '</span>'
+            . '<mark class="amount">' . $this->e($this->format->amount($payment->amountDue, $this->currency)) . '</mark></div></div>';
     }
 
     /**
@@ -100,7 +153,12 @@ trait HeaderPart {
         }
         $step = $payment->runningDiscount($this->today);
         if ($step !== null) {
-            $hints[] = ['discount', $this->t('%1$s early payment discount until %2$s', [$this->format->percent($step['percent']), $this->format->date($step['until']->format('Y-m-d'))])];
+            // What the discount saves, on the stated base or else on the amount due.
+            $base = $step['base'] ?? $payment->amountDue;
+            $saving = $base !== null && is_numeric($base) ? number_format(abs((float)$base) * (float)$step['percent'] / 100, 2, '.', '') : null;
+            $hints[] = ['discount', $saving !== null && (float)$saving > 0
+                ? $this->t('%1$s early payment discount until %2$s, saves %3$s', [$this->format->percent($step['percent']), $this->format->date($step['until']->format('Y-m-d')), $this->format->amount($saving, $this->currency)])
+                : $this->t('%1$s early payment discount until %2$s', [$this->format->percent($step['percent']), $this->format->date($step['until']->format('Y-m-d'))])];
         }
         return $hints;
     }

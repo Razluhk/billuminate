@@ -318,7 +318,12 @@
         "Payment information": "Zahlungsinformation",
         "Regulatory information": "Rechtliche Angaben",
         "Supplier remarks": "Anmerkungen des Verkäufers",
-        "Tax declaration": "Steuerliche Angaben"
+        "Tax declaration": "Steuerliche Angaben",
+        "Show calculation": "Berechnung anzeigen",
+        "Hide calculation": "Berechnung schließen",
+        "Other adjustments": "Weitere Anpassungen",
+        "%1$s early payment discount until %2$s, saves %3$s": "%1$s Skonto bis %2$s, spart %3$s",
+        "Details": "Details"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

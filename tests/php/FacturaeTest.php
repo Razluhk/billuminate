@@ -96,3 +96,7 @@ check(!$esFactoredPlan->instalments && $esFactoredPlan->value('BT-9') === '2027-
 $esNumbered = $esReader->read(preg_replace(['~<InvoiceLine>~', '~<InvoiceLine>(?!<SequenceNumber>)~'], ['<InvoiceLine><SequenceNumber>10</SequenceNumber>', '<InvoiceLine><SequenceNumber>100.00</SequenceNumber>'], $esXml, 1) ?? '');
 $esPositions = array_map(static fn ($line): ?string => $line->value('BT-126'), $esNumbered->all('BG-25'));
 check($esPositions === ['10', '100'], 'SequenceNumber 10 and 100.00 stay 10 and 100 (got ' . implode(',', array_map('strval', $esPositions)) . ')');
+
+// Design for the launch (2026-12-18): the withholding is no total of the invoice; the calculation names the difference.
+$esCalcPage = (new HtmlRenderer(Translator::english()))->render($es, ['name' => 'x.xml'], 'light');
+check(preg_match('#<div class="calc"><span>Other adjustments</span><span class="num">&minus; 150.00 EUR</span></div>#', $esCalcPage) === 1, 'the withholding shows as a difference in the calculation, not hidden');

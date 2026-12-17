@@ -135,7 +135,7 @@ final class HtmlRenderer {
             . '<div class="titleline"><h1>' . $this->e($title) . '</h1>'
             . ($label !== '' ? '<span class="format">' . $this->e($label) . '</span>' : '') . '</div>'
             . $this->keyFacts($model)
-            . '</div>' . $this->amountDue($payment) . '</div>'
+            . '</div>' . $this->amountDue($payment, $model->find('BG-22')) . '</div>'
             . ($count > 1 ? '<p class="notice">' . $this->e($this->t('Invoice %1$s of %2$s in this file', [(string)$position, (string)$count])) . '</p>' : '')
             . '<details class="source"><summary>' . $this->e($this->t('Display only, not a validation')) . '</summary>'
             . '<p class="notice">' . $this->e($this->notice($model, $source)) . '</p></details>'
@@ -143,14 +143,15 @@ final class HtmlRenderer {
                 ? '<p class="notice">' . $this->e($this->t('Profile EXTENDED: details beyond the European standard EN 16931 are not shown.')) . '</p>'
                 : '')
             . '<nav class="jump" aria-label="' . $this->e($this->t('Sections')) . '">'
-            . '<a href="#overview' . $this->anchor . '">' . $this->e($this->t('Overview')) . '</a>'
             . '<a href="#lines' . $this->anchor . '">' . $this->e($this->t('Lines')) . '</a>'
+            . '<a href="#overview' . $this->anchor . '">' . $this->e($this->t('Overview')) . '</a>'
             . '<a href="#supplements' . $this->anchor . '">' . $this->e($this->t('Supplements')) . '</a>'
             . '<a href="#attachments' . $this->anchor . '">' . $this->e($this->t('Attachments')) . '</a>'
             . '</nav></header>'
             . '<main>'
-            . $this->overview($model)
+            . $this->parties($model)
             . $this->lines($model)
+            . $this->overview($model)
             . $this->supplements($model)
             . $this->attachments($model)
             . '</main>';

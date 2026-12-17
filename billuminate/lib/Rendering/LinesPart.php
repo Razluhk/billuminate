@@ -107,8 +107,8 @@ trait LinesPart {
 
     private function lineDetails(Node $line, ?Node $item, ?Node $price, bool $sub): string {
         $rows = [];
+        $description = trim((string)$item?->value('BT-154'));
         if ($item !== null) {
-            $rows[] = [$this->t('Description'), '<span class="ml">' . $this->e($item->value('BT-154')) . '</span>', 'BT-154'];
             $rows[] = [$this->t("Seller's item number"), $this->e($item->value('BT-155')), 'BT-155'];
             $rows[] = [$this->t("Buyer's item number"), $this->e($item->value('BT-156')), 'BT-156'];
             $rows[] = [$this->t('Standard identifier'), $this->e($this->withScheme($item->child('BT-157'))), 'BT-157'];
@@ -134,7 +134,14 @@ trait LinesPart {
         foreach ($line->childrenOf($sub ? 'BG-DEX-04' : 'BG-28') as $c) {
             $rows[] = [$this->t('Charge'), $this->e($this->allowanceText($c, ['BT-141', 'BT-142', 'BT-143', 'BT-144', 'BT-145'])), $sub ? 'BG-DEX-04' : 'BG-28'];
         }
-        return $this->dl($rows, 'details');
+        // The description and the rest fold under the item: closed, the
+        // description shows its first two lines; open, all of it and the rest.
+        $more = $this->dl($rows, 'details');
+        $desc = $description !== '' ? '<span class="ml desc">' . $this->e($description) . $this->bt('BT-154') . '</span>' : '';
+        if ($more === '') {
+            return $desc;
+        }
+        return '<details class="more"><summary>' . ($desc !== '' ? $desc : '<span>' . $this->e($this->t('Details')) . '</span>') . '</summary>' . $more . '</details>';
     }
 
     /** @param list<string> $ids amount, base, percentage, reason, reason code */

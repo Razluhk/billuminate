@@ -20,13 +20,18 @@ use OCA\Billuminate\Service\CodeLists;
  * one part of the page.
  */
 trait OverviewPart {
+    /**
+     * Seller and buyer, folded to name and place so that the lines come
+     * early; a click opens address, identifiers and contact.
+     */
+    private function parties(InvoiceModel $m): string {
+        $cards = $this->partyCard($this->t('Seller'), $m->find('BG-4'), 'BG-5', 'BG-6', ['BT-27', 'BT-28', 'BT-31', 'BT-32'], ['BT-41', 'BT-42', 'BT-43'])
+            . $this->partyCard($this->t('Buyer'), $m->find('BG-7'), 'BG-8', 'BG-9', ['BT-44', 'BT-45', 'BT-48', null], ['BT-56', 'BT-57', 'BT-58']);
+        return $cards === '' ? '' : '<div class="cards parties">' . $cards . '</div>';
+    }
+
     private function overview(InvoiceModel $m): string {
         $html = '<section id="overview' . $this->anchor . '"><h2>' . $this->e($this->t('Overview')) . '</h2>';
-
-        $html .= '<div class="cards">'
-            . $this->partyCard($this->t('Seller'), $m->find('BG-4'), 'BG-5', 'BG-6', ['BT-27', 'BT-28', 'BT-31', 'BT-32'], ['BT-41', 'BT-42', 'BT-43'])
-            . $this->partyCard($this->t('Buyer'), $m->find('BG-7'), 'BG-8', 'BG-9', ['BT-44', 'BT-45', 'BT-48', null], ['BT-56', 'BT-57', 'BT-58'])
-            . '</div>';
 
         $type = (string)$m->value('BT-3');
         $rows = [
@@ -75,8 +80,11 @@ trait OverviewPart {
             return '';
         }
         [$name, $trading, $vat, $tax] = $ids;
-        $html = '<div class="card">' . $this->h3($heading, $party->id)
-            . '<p class="name">' . $this->e($party->value($name)) . '</p>';
+        $place = $this->place($party->child($addressId));
+        $html = '<details class="card party"><summary>' . $this->h3($heading, $party->id)
+            . '<span class="name">' . $this->e($party->value($name)) . '</span>'
+            . ($place !== '' ? '<span class="place">' . $this->e($place) . '</span>' : '')
+            . '</summary>';
         if ($party->value($trading) !== null && $party->value($trading) !== $party->value($name)) {
             $html .= '<p>' . $this->e($party->value($trading)) . '</p>';
         }
@@ -93,7 +101,28 @@ trait OverviewPart {
             [$this->t('Phone'), $this->e($contact?->value($contactIds[1])), $contactIds[1]],
             [$this->t('Email'), $this->e($contact?->value($contactIds[2])), $contactIds[2]],
         ];
-        return $html . $this->dl($rows) . '</div>';
+        return $html . $this->dl($rows) . '</details>';
+    }
+
+    /** Post code, city and country in one line, for a folded party. */
+    private function place(?Node $address): string {
+        if ($address === null) {
+            return '';
+        }
+        $town = trim(($this->firstOf($address, ['BT-38', 'BT-53', 'BT-67', 'BT-78']) ?? '') . ' ' . ($this->firstOf($address, ['BT-37', 'BT-52', 'BT-66', 'BT-77']) ?? ''));
+        $country = $this->country($this->firstOf($address, ['BT-40', 'BT-55', 'BT-69', 'BT-80']));
+        return implode(' · ', array_filter([$town, $country], static fn ($l) => $l !== null && $l !== ''));
+    }
+
+    /** @param list<string> $ids the same address term for each kind of party */
+    private function firstOf(Node $address, array $ids): ?string {
+        foreach ($ids as $id) {
+            $v = $address->value($id);
+            if ($v !== null) {
+                return $v;
+            }
+        }
+        return null;
     }
 
     /** Address group: lines, post code and city, subdivision, country. */

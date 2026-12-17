@@ -55,6 +55,11 @@ export async function printInvoice(url, { fetchImpl = globalThis.fetch, doc = gl
 		doc.body.appendChild(frame)
 	})
 
+	// The printed copy is the whole invoice: every folded part opens in it.
+	for (const part of frame.contentDocument?.querySelectorAll('details') ?? []) {
+		part.open = true
+	}
+
 	const view = frame.contentWindow
 	// The frame goes once the dialog is closed; afterprint is the signal for
 	// that, a later timer the fallback for browsers that do not send it.

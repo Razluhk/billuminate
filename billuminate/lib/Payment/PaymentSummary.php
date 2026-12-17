@@ -31,7 +31,7 @@ final class PaymentSummary {
      *        date: what the reader says (InvoiceModel::$instalments), or
      *        several due dates
      * @param bool $noPayment the document says no payment is required
-     * @param list<array{until: \DateTimeImmutable, percent: string}> $discounts
+     * @param list<array{until: \DateTimeImmutable, percent: string, base: ?string}> $discounts
      *        the early payment discount steps with their last day, in the
      *        order the terms give them
      */
@@ -55,7 +55,7 @@ final class PaymentSummary {
         foreach (self::values($m->root, 'BT-20') as $terms) {
             foreach (PaymentTerms::parse($terms)->discounts() as $step) {
                 if ($issued !== null) {
-                    $discounts[] = ['until' => $issued->modify('+' . $step['days'] . ' days'), 'percent' => $step['percent']];
+                    $discounts[] = ['until' => $issued->modify('+' . $step['days'] . ' days'), 'percent' => $step['percent'], 'base' => $step['base']];
                 }
             }
         }
@@ -102,7 +102,7 @@ final class PaymentSummary {
      * runs out first among those still running on $today, in whatever order
      * the terms list them; without a date, the step that runs out first.
      *
-     * @return array{until: \DateTimeImmutable, percent: string}|null
+     * @return array{until: \DateTimeImmutable, percent: string, base: ?string}|null
      */
     public function runningDiscount(?string $today): ?array {
         $from = self::day($today);

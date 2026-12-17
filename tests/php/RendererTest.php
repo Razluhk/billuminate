@@ -65,9 +65,11 @@ $keyFacts = static fn (string $page): string => preg_match('#<dl class="keyfacts
 $facts = $keyFacts($html);
 check($facts !== '' && strpos($html, $facts) < strpos($html, '<p class="notice">'), 'key facts stand in the header, above the banner');
 check(str_contains($facts, '<dt>Rechnungsdatum</dt><dd>04.04.2016</dd>'), 'key facts give the invoice date');
-// Spec change 2026-12-18 (new header): the amount due left the key facts; it
+// Spec change 2026-12-18 (design for the launch): the amount due opens its
+// calculation in place (details) instead of jumping to the totals; before that,
+// spec change 2026-12-18 (new header): the amount due left the key facts; it
 // stands marked beside them and links to the totals, where the same mark is.
-check(!str_contains($facts, 'Zahlbetrag') && str_contains($html, '<a class="pay" href="#totals"><span class="pay-label">Zahlbetrag</span><mark class="amount">336,90 EUR</mark>'), 'the header marks the amount due with its currency and links to the totals');
+check(!str_contains($facts, 'Zahlbetrag') && str_contains($html, '<details class="pay"><summary><span class="pay-label">Zahlbetrag</span><mark class="amount">336,90 EUR</mark>'), 'the header marks the amount due with its currency and links to the totals');
 check(str_contains($html, '<div class="sum" id="totals">') && str_contains($html, '<td class="num"><mark class="amount copy">336,90 EUR</mark></td>') && str_contains($html, '<a href="#top">Nach oben</a>'), 'the totals carry the same mark and a way back');
 check(!str_contains($facts, 'Fälligkeitsdatum'), 'an invoice without due date shows no due date in the key facts');
 $maxFacts = $keyFacts((new HtmlRenderer($english))->render(
@@ -257,7 +259,10 @@ check(str_contains($html, '<dt>Zahlungsbedingungen</dt><dd><span class="ml">Zahl
 check(str_contains($html, '<td data-label="Pos.">1</td>'), 'line cell carries its column label');
 check(str_contains($html, '<td class="num" data-label="Menge">12,5 Stunden</td>'), 'numeric line cell carries its column label');
 check(substr_count($html, 'data-label="Gesamt (netto)"') === 4, 'every line has the net amount label');
-check(str_contains($html, '@media (max-width:700px)') && str_contains($html, 'table.lines td::before{content:attr(data-label)'), 'narrow layout turns line rows into cards');
+// Spec change 2026-12-18 (design for the launch): narrow screens show each line as a
+// compact card, number, item and net amount first, quantity x price and VAT below,
+// instead of one labelled row per cell.
+check(str_contains($html, '@media (max-width:700px)') && str_contains($html, 'table.lines tr::after{content:"";order:3;flex-basis:100%}'), 'narrow layout turns line rows into compact cards');
 
 $html = (new HtmlRenderer($english))->render($own, ['name' => 'RE-2026-10-0042.xml'], 'light');
 check(str_contains($html, '38100 Braunschweig<br>Germany'), 'English page names the country in English');
@@ -472,18 +477,27 @@ check($hints((new HtmlRenderer($german, '2018-11-02'))->render($maxModel, ['name
 check($hints((new HtmlRenderer($german, '2018-09-01'))->render($maxModel, ['name' => 'x.xml'], 'light')) === '', 'no hint more than two weeks ahead');
 
 $skonto = $reader->read(str_replace('<cbc:Note>Zahlungsbedingungen gibt es nicht', "<cbc:Note>#SKONTO#TAGE=10#PROZENT=2.00#\nZahlungsbedingungen gibt es nicht", $maxUbl));
-check($hints((new HtmlRenderer($german, '2018-10-20'))->render($skonto, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 9 Tagen | discount:2,00 % Skonto bis 25.10.2018', 'the early payment discount runs until the issue date plus its days');
+check($hints((new HtmlRenderer($german, '2018-10-20'))->render($skonto, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 9 Tagen | discount:2,00 % Skonto bis 25.10.2018, spart 166,40 EUR', 'the early payment discount runs until the issue date plus its days');
 check($hints((new HtmlRenderer($german, '2018-10-26'))->render($skonto, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 3 Tagen', 'a discount that has run out is not shown');
 
 $creditPage = (new HtmlRenderer($german, '2018-10-25'))->render($reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_creditnote.xml')), ['name' => 'gs.xml'], 'light');
-check(str_contains($creditPage, '<a class="pay credit" href="#totals"><span class="pay-label">Gutschriftbetrag</span>'), 'a credit note has its own mark and word');
+check(str_contains($creditPage, '<details class="pay credit"><summary><span class="pay-label">Gutschriftbetrag</span>'), 'a credit note has its own mark and word');
 
 $copyPage = (new HtmlRenderer($german))->render($maxModel, ['name' => 'x.xml'], 'light');
 check(str_contains($copyPage, '<span class="mono copy">DE') && str_contains($copyPage, '<span class="copy">'), 'IBAN and remittance information are selected with one click');
 
 // Release review 2026-12-17: a staggered discount, the lines in any order.
 $staggered = $reader->read(str_replace('<cbc:Note>Zahlungsbedingungen gibt es nicht', "<cbc:Note>#SKONTO#TAGE=20#PROZENT=1.00#\n#SKONTO#TAGE=10#PROZENT=2.00#\nZahlungsbedingungen gibt es nicht", $maxUbl));
-check($hints((new HtmlRenderer($german, '2018-10-20'))->render($staggered, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 9 Tagen | discount:2,00 % Skonto bis 25.10.2018', 'the first step of a staggered discount while it runs');
-check($hints((new HtmlRenderer($german, '2018-10-26'))->render($staggered, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 3 Tagen | discount:1,00 % Skonto bis 04.11.2018', 'the second step once the first has run out');
+check($hints((new HtmlRenderer($german, '2018-10-20'))->render($staggered, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 9 Tagen | discount:2,00 % Skonto bis 25.10.2018, spart 166,40 EUR', 'the first step of a staggered discount while it runs');
+check($hints((new HtmlRenderer($german, '2018-10-26'))->render($staggered, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 3 Tagen | discount:1,00 % Skonto bis 04.11.2018, spart 83,20 EUR', 'the second step once the first has run out');
 check($hints((new HtmlRenderer($german, '2018-11-05'))->render($staggered, ['name' => 'x.xml'], 'light')) === 'overdue:Überfällig seit 29.10.2018', 'no discount once every step has run out');
 check(str_contains($hints((new HtmlRenderer($german))->render($staggered, ['name' => 'x.xml'], 'light')), 'discount:2,00 % Skonto bis 25.10.2018'), 'without a date of today the step that runs out first');
+
+// Design for the launch (2026-12-18): the calculation under the amount due.
+$calcPage = (new HtmlRenderer($german))->render($maxModel, ['name' => 'x.xml'], 'light');
+check(preg_match('#<div class="calcs">.*?<div class="calc final"><span>Zahlbetrag</span><mark class="amount">8.320,00 EUR</mark></div></div>#s', $calcPage) === 1, 'the calculation ends in the amount due with the same mark');
+check(str_contains($calcPage, '<span class="pay-show">Berechnung anzeigen</span>') && !str_contains($calcPage, 'Weitere Anpassungen'), 'a calculation that adds up needs no adjustment row');
+
+// Design for the launch (2026-12-18): parties fold to name and place, lines come before the overview.
+check(str_contains($html, '<details class="card party"><summary><h3>Verkäufer</h3><span class="name">') && str_contains($html, '<span class="place">'), 'a party folds to name and place');
+check(strpos($html, 'class="cards parties"') < strpos($html, 'id="lines"') && strpos($html, 'id="lines"') < strpos($html, 'id="overview"'), 'parties, then lines, then the overview');
