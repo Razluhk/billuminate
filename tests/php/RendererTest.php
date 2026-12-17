@@ -423,3 +423,15 @@ check(str_contains($text((new HtmlRenderer($english))->render($own, ['name' => '
 // Note subject codes are named like other codes.
 $shown = $text($page($plant($cii, '<ram:SubjectCode>ADU</ram:SubjectCode>', '<ram:SubjectCode>REG</ram:SubjectCode>')));
 check(str_contains($shown, "REG Rechtliche Angaben\n"), 'note subject REG is named');
+
+// Table columns that are empty in every row are left out.
+$ownXml = (string)file_get_contents(TESTS_ROOT . '/fixtures/own/RE-2026-10-0042.xml');
+$html = $page($ownXml);
+preg_match('~Nachlässe auf Rechnungsebene.*?</table>~s', $html, $allowances);
+preg_match('~Aufschlüsselung der Umsatzsteuer.*?</table>~s', $html, $vat);
+check(isset($allowances[0], $vat[0]) && !str_contains($allowances[0], 'Grundbetrag') && !str_contains($allowances[0], 'Prozentsatz')
+    && str_contains($allowances[0], 'Treuerabatt') && str_contains($allowances[0], '50,00 EUR'), 'allowance table leaves out base amount and percentage when no row has them');
+check(isset($vat[0]) && !str_contains($vat[0], 'Befreiungsgrund') && str_contains($vat[0], 'Steuersatz'), 'VAT breakdown leaves out an empty exemption reason column');
+$html = $page($plant($ownXml, '<ram:ActualAmount>50.00</ram:ActualAmount>', '<ram:BasisAmount>2500.00</ram:BasisAmount><ram:ActualAmount>50.00</ram:ActualAmount>'));
+preg_match('~Nachlässe auf Rechnungsebene.*?</table>~s', $html, $allowances);
+check(isset($allowances[0]) && str_contains($allowances[0], 'Grundbetrag') && str_contains($allowances[0], '2.500,00 EUR') && !str_contains($allowances[0], 'Prozentsatz'), 'a column with a value in one row is shown');

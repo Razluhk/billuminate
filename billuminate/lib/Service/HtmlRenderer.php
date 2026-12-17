@@ -972,18 +972,29 @@ final class HtmlRenderer {
     private function table(array $head, array $rows, array $numeric = []): string {
         // Wide tables scroll inside their own box; the page itself never
         // scrolls sideways on a phone.
+        // A column that is empty in every row says nothing and only pushes the
+        // others apart, so it is left out. The first column always stays.
+        $keep = [];
+        foreach (array_keys($head) as $i) {
+            foreach ($rows as $row) {
+                if ($i === 0 || trim(strip_tags($row[$i] ?? '')) !== '') {
+                    $keep[] = $i;
+                    break;
+                }
+            }
+        }
         $html = '<div class="scroll"><table><thead><tr>';
-        foreach ($head as $i => $label) {
+        foreach ($keep as $i) {
             $class = in_array($i, $numeric, true) ? ' class="num"' : '';
-            [$text, $ids] = is_array($label) ? $label : [$label, ''];
+            [$text, $ids] = is_array($head[$i]) ? $head[$i] : [$head[$i], ''];
             $html .= "<th scope=\"col\"{$class}>" . $this->e($text) . $this->bt($ids) . '</th>';
         }
         $html .= '</tr></thead><tbody>';
         foreach ($rows as $row) {
             $html .= '<tr>';
-            foreach ($row as $i => $cell) {
+            foreach ($keep as $i) {
                 $class = in_array($i, $numeric, true) ? ' class="num"' : '';
-                $html .= "<td{$class}>{$cell}</td>";
+                $html .= "<td{$class}>" . ($row[$i] ?? '') . '</td>';
             }
             $html .= '</tr>';
         }

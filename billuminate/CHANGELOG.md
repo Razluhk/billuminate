@@ -15,6 +15,8 @@ All notable changes to this app are documented here. The format follows
   information" and other common codes.
 - Supplement blocks are laid out two per row, so long values such as email
   addresses no longer break after a few characters.
+- Tables leave out columns that are empty in every row, for example the base
+  amount and percentage of a document allowance or an empty exemption reason.
 - Quantities in metres, kilograms, litres and other measures take the plural
   form ("150 mètres" instead of "150 mètre").
 - The messages for a damaged file and for a file with a DOCTYPE declaration
