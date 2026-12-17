@@ -20,10 +20,14 @@ final class InvoiceModel {
     /**
      * @param string $format Detector format constant (ubl-invoice, ubl-creditnote, cii)
      * @param Node $root the xr:invoice root, id "invoice"
+     * @param bool $selfBilled the buyer issued the document (self-billing),
+     *        whatever its type code says: a corrected self-billed invoice
+     *        stays a correction (384) and is self-billed all the same
      */
     public function __construct(
         public readonly string $format,
         public readonly Node $root,
+        public readonly bool $selfBilled = false,
     ) {
     }
 

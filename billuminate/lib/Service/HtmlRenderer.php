@@ -220,18 +220,25 @@ final class HtmlRenderer {
                 $hints[] = [$days < 0 ? 'overdue' : 'soon', $text];
             }
         }
+        // XRechnung may stagger the discount (2 % for 7 days, 1 % for 14);
+        // the header names the step that runs out first among those still
+        // running, in whatever order the lines stand.
         $issued = $this->day((string)$m->value('BT-2'));
+        $steps = [];
         foreach ($this->values($m->root, 'BT-20') as $terms) {
             foreach (preg_split('/\r?\n|;/', $terms) ?: [] as $line) {
-                if ($issued === null || preg_match(self::TERMS_LINE, trim($line), $t) !== 1 || $t[1] !== 'SKONTO') {
-                    continue;
+                if ($issued !== null && preg_match(self::TERMS_LINE, trim($line), $t) === 1 && $t[1] === 'SKONTO') {
+                    $until = $issued->modify('+' . (int)$t[2] . ' days');
+                    if ($today === null || $today <= $until) {
+                        $steps[] = [$until, $t[3]];
+                    }
                 }
-                $until = $issued->modify('+' . (int)$t[2] . ' days');
-                if ($today === null || $today <= $until) {
-                    $hints[] = ['discount', $this->t('%1$s early payment discount until %2$s', [$this->format->percent($t[3]), $this->format->date($until->format('Y-m-d'))])];
-                }
-                break 2;
             }
+        }
+        usort($steps, static fn (array $a, array $b): int => $a[0] <=> $b[0] ?: (float)$b[1] <=> (float)$a[1]);
+        if ($steps !== []) {
+            [$until, $percent] = $steps[0];
+            $hints[] = ['discount', $this->t('%1$s early payment discount until %2$s', [$this->format->percent($percent), $this->format->date($until->format('Y-m-d'))])];
         }
         return $hints;
     }

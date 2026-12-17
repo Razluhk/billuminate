@@ -59,7 +59,7 @@ final class FacturaeReader {
         }
         $models = [];
         foreach ($invoices as $invoice) {
-            $models[] = new InvoiceModel(Detector::FACTURAE, new Node('invoice', 'invoice', null, [], $this->invoice($root, $invoice)));
+            $models[] = new InvoiceModel(Detector::FACTURAE, new Node('invoice', 'invoice', null, [], $this->invoice($root, $invoice)), $this->selfBilled($root, $invoice));
         }
         return $models;
     }
@@ -73,15 +73,30 @@ final class FacturaeReader {
         $out = [];
         $this->leaf($out, 'BT-1', $this->join([$this->text('InvoiceSeriesCode', $header), $this->text('InvoiceNumber', $header)], ''));
         $this->leaf($out, 'BT-2', $this->text('IssueDate', $issue));
+        // A correction stays 384 when it is self-billed; the model says
+        // self-billed on its own (InvoiceModel::$selfBilled).
         $this->leaf($out, 'BT-3', match (true) {
-            $kind === 'AF' => '389',
             in_array($class, ['OR', 'CR'], true) => '384',
+            $this->selfBilled($root, $invoice) => '389',
             default => '380',
         });
         $this->leaf($out, 'BT-5', $this->text('InvoiceCurrencyCode', $issue));
         $taxCurrency = $this->text('TaxCurrencyCode', $issue);
         $this->leaf($out, 'BT-6', $taxCurrency !== $this->text('InvoiceCurrencyCode', $issue) ? $taxCurrency : null);
-        $dates = array_values(array_filter(array_map(fn (\DOMElement $i): ?string => $this->text('InstallmentDueDate', $i), $this->all('PaymentDetails/Installment', $invoice))));
+        // An invoice assigned to a factor is paid to the factor, on the
+        // factor's terms (FileHeader/FactoringAssignmentData, whose payment
+        // details the schema requires). Those cover the whole file: with
+        // more than one invoice in it they are no instruction for this one,
+        // so its own instalments are kept without an account (the factor's
+        // accounts stay listed in the national block) and no payment code
+        // pairs the factor with an account of the seller.
+        $factoring = $this->first('FileHeader/FactoringAssignmentData', $root);
+        $single = count($this->all('Invoices/Invoice', $root)) === 1;
+        $installments = $factoring !== null && $single
+            ? $this->all('PaymentDetails/Installment', $factoring)
+            : $this->all('PaymentDetails/Installment', $invoice);
+        $withAccount = $factoring === null || $single;
+        $dates = array_values(array_filter(array_map(fn (\DOMElement $i): ?string => $this->text('InstallmentDueDate', $i), $installments)));
         $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
         $this->leaf($out, 'BT-12', $this->text('ReceiverContractReference', $issue));
         $this->leaf($out, 'BT-13', $this->text('ReceiverTransactionReference', $issue));
@@ -92,7 +107,9 @@ final class FacturaeReader {
             $this->note($out, $this->join([$this->text('ReasonCode', $corrective), $this->text('ReasonDescription', $corrective), $this->text('CorrectionMethodDescription', $corrective)], ' '));
             $preceding = [];
             $this->leaf($preceding, 'BT-25', $this->join([$this->text('InvoiceSeriesCode', $corrective), $this->text('InvoiceNumber', $corrective)], ''));
-            $this->leaf($preceding, 'BT-26', $this->text('TaxPeriod/StartDate', $corrective));
+            // The date of the corrected invoice; TaxPeriod is the tax period
+            // it belongs to, listed in the national block.
+            $this->leaf($preceding, 'BT-26', $this->text('InvoiceIssueDate', $corrective));
             $this->group($out, 'BG-3', $preceding);
         }
         foreach ($this->all('LegalLiterals/LegalReference', $invoice) as $legal) {
@@ -116,8 +133,8 @@ final class FacturaeReader {
         $this->leaf($delivery, 'BT-72', $this->text('OperationDate', $issue));
         $this->group($out, 'BG-13', $delivery);
 
-        foreach ($this->all('PaymentDetails/Installment', $invoice) as $installment) {
-            $this->group($out, 'BG-16', $this->payment($installment));
+        foreach ($installments as $installment) {
+            $this->group($out, 'BG-16', $this->payment($installment, $withAccount));
         }
         $totals = $this->first('InvoiceTotals', $invoice);
         foreach ($this->all('GeneralDiscounts/Discount', $totals) as $discount) {
@@ -195,7 +212,7 @@ final class FacturaeReader {
     }
 
     /** @return list<Node> one instalment as payment instructions */
-    private function payment(\DOMElement $installment): array {
+    private function payment(\DOMElement $installment, bool $withAccount): array {
         $out = [];
         $means = $this->text('PaymentMeans', $installment);
         $this->leaf($out, 'BT-81', $means === null ? null : (self::PAYMENT_MEANS[$means] ?? $means));
@@ -203,7 +220,9 @@ final class FacturaeReader {
         $account = [];
         $this->leaf($account, 'BT-84', $this->text('AccountToBeCredited/IBAN', $installment) ?? $this->text('AccountToBeCredited/AccountNumber', $installment));
         $this->leaf($account, 'BT-86', $this->text('AccountToBeCredited/BIC', $installment));
-        $this->group($out, 'BG-17', $account);
+        if ($withAccount) {
+            $this->group($out, 'BG-17', $account);
+        }
         $debit = [];
         $this->leaf($debit, 'BT-91', $this->text('AccountToBeDebited/IBAN', $installment));
         $this->group($out, 'BG-19', $debit);
@@ -321,6 +340,12 @@ final class FacturaeReader {
      *
      * @return list<Node>
      */
+    /** Issued by the buyer: issuer type RE (receptor), or the document type AF (autofactura). */
+    private function selfBilled(?\DOMElement $root, \DOMElement $invoice): bool {
+        return $this->text('FileHeader/InvoiceIssuerType', $root) === 'RE'
+            || $this->text('InvoiceHeader/InvoiceDocumentType', $invoice) === 'AF';
+    }
+
     private function national(?\DOMElement $root, \DOMElement $invoice, ?\DOMElement $issue, ?string $kind, ?string $class): array {
         $rows = [
             ['InvoiceDocumentType', $kind],
@@ -337,6 +362,17 @@ final class FacturaeReader {
                 $rows[] = ['EquivalenceSurcharge', $this->join([$this->text('EquivalenceSurcharge', $tax) . ' %', $this->text('EquivalenceSurchargeAmount/TotalAmount', $tax)], ' ')];
             }
         }
+        $corrective = $this->first('InvoiceHeader/Corrective', $invoice);
+        $rows[] = ['Corrective TaxPeriod', $this->join([$this->text('TaxPeriod/StartDate', $corrective), $this->text('TaxPeriod/EndDate', $corrective)], ' - ')];
+        $factoring = $this->first('FileHeader/FactoringAssignmentData', $root);
+        foreach ($this->all('PaymentDetails/Installment', $factoring) as $installment) {
+            $rows[] = ['FactoringAssignmentData', $this->join([
+                $this->text('InstallmentDueDate', $installment),
+                $this->text('InstallmentAmount', $installment),
+                $this->text('AccountToBeCredited/IBAN', $installment) ?? $this->text('AccountToBeCredited/AccountNumber', $installment),
+            ], ' ')];
+        }
+        $rows[] = ['FactoringAssignmentClauses', $this->text('FactoringAssignmentClauses', $factoring)];
         $rows[] = ['TotalTaxesWithheld', $this->text('InvoiceTotals/TotalTaxesWithheld', $invoice)];
         $rows[] = ['TotalOutstandingAmount', $this->text('InvoiceTotals/TotalOutstandingAmount', $invoice)];
         foreach ($this->all('Parties/BuyerParty/AdministrativeCentres/AdministrativeCentre', $root) as $centre) {

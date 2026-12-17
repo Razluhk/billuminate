@@ -84,3 +84,27 @@ $ksPage = (new HtmlRenderer(Translator::english()))->render($ks, ['name' => 'FV-
 check(str_contains($ksPage, '<title>Invoice FV/2026/12/042</title>') && str_contains($ksPage, 'KSeF, FA (3) 1-0E'), 'the page names the invoice and the structure');
 check(str_contains($ksPage, '>KSeF</h3>') || str_contains($ksPage, 'KSeF</'), 'the Polish details have their own block');
 check(str_contains($ksPage, 'P_1M miejsce wystawienia') && str_contains($ksPage, 'Warszawa'), 'Polish fields keep their names');
+
+// Release review 2026-12-17: payments already made and self-billing.
+$ksEuroXml = str_replace(['<KodWaluty>PLN</KodWaluty>', '<NrRB>61109010140000071219812874</NrRB>'], ['<KodWaluty>EUR</KodWaluty>', '<NrRB>PL61109010140000071219812874</NrRB>'], $ksXml);
+$ksPart = static function (int $mark, array $amounts) use ($ksEuroXml): string {
+    $parts = '<ZnacznikZaplatyCzesciowej>' . $mark . '</ZnacznikZaplatyCzesciowej>';
+    foreach ($amounts as $amount) {
+        $parts .= '<ZaplataCzesciowa><KwotaZaplatyCzesciowej>' . $amount . '</KwotaZaplatyCzesciowej><DataZaplatyCzesciowej>2026-12-09</DataZaplatyCzesciowej><FormaPlatnosci>6</FormaPlatnosci></ZaplataCzesciowa>';
+    }
+    return str_replace('<Platnosc>', '<Platnosc>' . $parts, $ksEuroXml);
+};
+$ksSplit1 = $ksReader->read($ksPart(1, ['500.00']));
+check($ksSplit1->value('BG-22/BT-113') === '500.00' && $ksSplit1->value('BG-22/BT-115') === '996.00' && (GiroCode::fromInvoice($ksSplit1)['amount'] ?? null) === '996.00', 'paid in part: the rest is due, and the code is over the rest');
+$ksSplit2 = $ksReader->read($ksPart(2, ['500.00', '996.00']));
+check($ksSplit2->value('BG-22/BT-113') === '1496.00' && $ksSplit2->value('BG-22/BT-115') === '0.00' && GiroCode::fromInvoice($ksSplit2) === null, 'paid in full in parts: nothing due, no code');
+$ksSplitOver = $ksReader->read($ksPart(1, ['1000.00', '500.00']));
+check($ksSplitOver->value('BG-22/BT-115') === '0.00' && GiroCode::fromInvoice($ksSplitOver) === null, 'parts beyond the total: nothing due, no code');
+$ksSplitDeduct = $ksReader->read(str_replace('<Platnosc>', '<Rozliczenie><Odliczenia><Kwota>500.00</Kwota><Powod>zaliczka</Powod></Odliczenia><SumaOdliczen>500.00</SumaOdliczen><DoZaplaty>996.00</DoZaplaty></Rozliczenie><Platnosc>', $ksPart(1, ['500.00'])));
+check($ksSplitDeduct->value('BG-22/BT-115') === null && GiroCode::fromInvoice($ksSplitDeduct) === null, 'part payments and deductions together: the rest is not known, no amount due, no code');
+$ksOverpaid = $ksReader->read(str_replace('<Platnosc>', '<Rozliczenie><Odliczenia><Kwota>1500.00</Kwota><Powod>TEST</Powod></Odliczenia><SumaOdliczen>1500.00</SumaOdliczen><DoRozliczenia>4.00</DoRozliczenia></Rozliczenie><Platnosc>', $ksEuroXml));
+check($ksOverpaid->value('BG-22/BT-115') === '0.00' && GiroCode::fromInvoice($ksOverpaid) === null, 'overpaid (DoRozliczenia): nothing due, no code');
+$ksSelf = $ksReader->read(str_replace('<P_17>2</P_17>', '<P_17>1</P_17>', $ksEuroXml));
+check($ksSelf->selfBilled && $ksSelf->value('BT-3') === '389' && GiroCode::fromInvoice($ksSelf) === null, 'self-billed (P_17): 389, no code');
+$ksSelfCorrection = $ksReader->read(str_replace(['<P_17>2</P_17>', '<RodzajFaktury>VAT</RodzajFaktury>'], ['<P_17>1</P_17>', '<RodzajFaktury>KOR</RodzajFaktury>'], $ksEuroXml));
+check($ksSelfCorrection->selfBilled && $ksSelfCorrection->value('BT-3') === '384' && GiroCode::fromInvoice($ksSelfCorrection) === null, 'a self-billed correction stays 384 and gets no code');

@@ -41,7 +41,7 @@ final class GiroCode {
         // invoice is issued by the buyer itself: a code that fills in a
         // transfer to the seller would invite exactly the wrong payment.
         $type = trim((string)$m->value('BT-3'));
-        if ($m->format === Detector::UBL_CREDITNOTE || in_array($type, CodeLists::CREDIT_TYPES, true) || $type === '389') {
+        if ($m->format === Detector::UBL_CREDITNOTE || in_array($type, CodeLists::CREDIT_TYPES, true) || $type === '389' || $m->selfBilled) {
             return null;
         }
         // FatturaPA instalments (one DettaglioPagamento each) are summed into

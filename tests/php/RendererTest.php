@@ -480,3 +480,10 @@ check(str_contains($creditPage, '<a class="pay credit" href="#totals"><span clas
 
 $copyPage = (new HtmlRenderer($german))->render($maxModel, ['name' => 'x.xml'], 'light');
 check(str_contains($copyPage, '<span class="mono copy">DE') && str_contains($copyPage, '<span class="copy">'), 'IBAN and remittance information are selected with one click');
+
+// Release review 2026-12-17: a staggered discount, the lines in any order.
+$staggered = $reader->read(str_replace('<cbc:Note>Zahlungsbedingungen gibt es nicht', "<cbc:Note>#SKONTO#TAGE=20#PROZENT=1.00#\n#SKONTO#TAGE=10#PROZENT=2.00#\nZahlungsbedingungen gibt es nicht", $maxUbl));
+check($hints((new HtmlRenderer($german, '2018-10-20'))->render($staggered, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 9 Tagen | discount:2,00 % Skonto bis 25.10.2018', 'the first step of a staggered discount while it runs');
+check($hints((new HtmlRenderer($german, '2018-10-26'))->render($staggered, ['name' => 'x.xml'], 'light')) === 'soon:Fällig in 3 Tagen | discount:1,00 % Skonto bis 04.11.2018', 'the second step once the first has run out');
+check($hints((new HtmlRenderer($german, '2018-11-05'))->render($staggered, ['name' => 'x.xml'], 'light')) === 'overdue:Überfällig seit 29.10.2018', 'no discount once every step has run out');
+check(str_contains($hints((new HtmlRenderer($german))->render($staggered, ['name' => 'x.xml'], 'light')), 'discount:2,00 % Skonto bis 25.10.2018'), 'without a date of today the step that runs out first');

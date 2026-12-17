@@ -26,6 +26,18 @@ All notable changes to this app are documented here. The format follows
 
 ### Fixed
 
+- No payment code for self-billed invoices issued by the buyer in KSeF
+  (P_17) and Facturae (issuer type RE), also when they are corrections; the
+  model carries self-billing apart from the document type.
+- KSeF: payments in part (ZnacznikZaplatyCzesciowej) reduce the amount due;
+  an invoice paid in full in parts or overpaid is due nothing. When part
+  payments and deductions come together, no amount is given as due.
+- Facturae: an invoice assigned to a factor is paid to the factor's account
+  and on its date; with several invoices in the file, no account and no code
+  per invoice. A corrected invoice is dated by its issue date, not by the
+  start of the tax period.
+- A staggered early payment discount shows the step still running.
+
 - No GiroCode on a credit note or a self-billed invoice: the code filled in a
   transfer to the seller where no payment, or one in the other direction, is
   due. Same for an Italian invoice with several instalments, where the code

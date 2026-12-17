@@ -58,3 +58,22 @@ check(InvoiceSource::mimeOf('application/octet-stream', 'factura.xsig') === 'app
 $esPage = (new HtmlRenderer(Translator::english()))->render($es, ['name' => 'FA-2026-ES-042.xml'], 'light');
 (new OutputGuard())->check($esPage);
 check(str_contains($esPage, '<title>Invoice FA2026-042</title>') && str_contains($esPage, 'Facturae, Facturae 3.2.2'), 'the page names the invoice and the format');
+
+// Release review 2026-12-17: self-billing, factoring, date of the corrected invoice.
+$esSelf = $esReader->read(str_replace('<InvoiceIssuerType>EM</InvoiceIssuerType>', '<InvoiceIssuerType>RE</InvoiceIssuerType>', $esXml));
+check($esSelf->selfBilled && $esSelf->value('BT-3') === '389' && GiroCode::fromInvoice($esSelf) === null, 'issued by the buyer (RE): 389, no GiroCode');
+$esSelfCorrective = $esReader->read(str_replace(['<InvoiceIssuerType>EM</InvoiceIssuerType>', '<InvoiceClass>OO</InvoiceClass>'], ['<InvoiceIssuerType>RE</InvoiceIssuerType>', '<InvoiceClass>OR</InvoiceClass><Corrective><InvoiceNumber>017</InvoiceNumber><ReasonCode>01</ReasonCode><ReasonDescription>Número de la factura</ReasonDescription><TaxPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></TaxPeriod><CorrectionMethod>01</CorrectionMethod><CorrectionMethodDescription>Rectificación íntegra</CorrectionMethodDescription><InvoiceIssueDate>2026-11-18</InvoiceIssueDate></Corrective>'], $esXml));
+check($esSelfCorrective->value('BT-3') === '384' && $esSelfCorrective->selfBilled && GiroCode::fromInvoice($esSelfCorrective) === null, 'a self-billed correction stays 384 and gets no GiroCode');
+check($esSelfCorrective->value('BG-3/BT-26') === '2026-11-18', 'the corrected invoice is dated by its issue date, not by the start of the tax period');
+check($esCorrective->value('BG-3/BT-26') === null, 'without an issue date of the corrected invoice the date stays empty');
+
+$esFactoring = '<FactoringAssignmentData><Assignee><TaxIdentification><PersonTypeCode>J</PersonTypeCode><ResidenceTypeCode>R</ResidenceTypeCode><TaxIdentificationNumber>ESA11111111</TaxIdentificationNumber></TaxIdentification><LegalEntity><CorporateName>Factor Ejemplo S.A.</CorporateName><AddressInSpain><Address>Calle Factor 1</Address><PostCode>28002</PostCode><Town>Madrid</Town><Province>Madrid</Province><CountryCode>ESP</CountryCode></AddressInSpain></LegalEntity></Assignee>'
+    . '<PaymentDetails><Installment><InstallmentDueDate>2027-01-15</InstallmentDueDate><InstallmentAmount>939.00</InstallmentAmount><PaymentMeans>04</PaymentMeans><AccountToBeCredited><IBAN>DE02120300000000202051</IBAN></AccountToBeCredited></Installment></PaymentDetails>'
+    . '<FactoringAssignmentClauses>Cedido a Factor Ejemplo S.A.</FactoringAssignmentClauses></FactoringAssignmentData>';
+$esFactored = $esReader->read(str_replace('</Batch>', '</Batch>' . $esFactoring, $esXml));
+$esFactoredCode = GiroCode::fromInvoice($esFactored);
+check(($esFactoredCode['name'] ?? null) === 'Factor Ejemplo S.A.' && ($esFactoredCode['iban'] ?? null) === 'DE02120300000000202051' && $esFactored->value('BT-9') === '2027-01-15', 'factoring: the factor is paid on its own account and date');
+$esFactoredBatch = $esReader->readAll(preg_replace('~(<Invoice>.*</Invoice>)~s', '$1$1', str_replace('</Batch>', '</Batch>' . $esFactoring, $esXml)) ?? '');
+check(count($esFactoredBatch) === 2 && GiroCode::fromInvoice($esFactoredBatch[0]) === null && $esFactoredBatch[0]->find('BG-16/BG-17') === null, 'factoring over several invoices: no account and no GiroCode per invoice');
+$esFactoredRows = array_map(static fn ($row): string => $row->name . '=' . $row->value, $esFactoredBatch[0]->find('NAT')->childrenOf('NAT-ROW'));
+check(in_array('FactoringAssignmentData=2027-01-15 939.00 DE02120300000000202051', $esFactoredRows, true), "the factor's account stays listed");

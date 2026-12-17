@@ -88,17 +88,21 @@ final class KsefReader {
         $root = $doc->documentElement;
         $this->xpath = new \DOMXPath($doc);
         $this->xpath->registerNamespace('f', (string)$root?->namespaceURI);
-        return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root)));
+        // P_17: the buyer issued the invoice (samofakturowanie).
+        $selfBilled = $this->text('Adnotacje/P_17', $this->first('Fa', $root)) === '1';
+        return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root, $selfBilled)), $selfBilled);
     }
 
     /** @return list<Node> */
-    private function invoice(?\DOMElement $root): array {
+    private function invoice(?\DOMElement $root, bool $selfBilled): array {
         $fa = $this->first('Fa', $root);
         $kind = $this->text('RodzajFaktury', $fa);
         $out = [];
         $this->leaf($out, 'BT-1', $this->text('P_2', $fa));
         $this->leaf($out, 'BT-2', $this->text('P_1', $fa));
-        $this->leaf($out, 'BT-3', $kind === null ? null : (self::DOCUMENT_TYPES[$kind] ?? '380'));
+        $type = $kind === null ? null : (self::DOCUMENT_TYPES[$kind] ?? '380');
+        // A self-billed invoice is 389; corrections and advance invoices keep their code.
+        $this->leaf($out, 'BT-3', $selfBilled && $type === '380' ? '389' : $type);
         $this->leaf($out, 'BT-5', $this->text('KodWaluty', $fa));
         // An invoice in a foreign currency states its VAT in zloty as well
         // (P_14_xW); that is the VAT accounting currency of EN 16931.
@@ -283,17 +287,51 @@ final class KsefReader {
             $vatPln[] = (string)$this->text('P_14_' . $suffix . 'W', $fa);
         }
         $total = $this->text('P_15', $fa);
-        $paid = $this->text('Platnosc/Zaplacono', $fa) === '1';
+        [$paid, $due] = $this->paidAndDue($fa, $total);
         $out = [];
         $this->leaf($out, 'BT-109', FatturaPaReader::sum($net));
         $this->leaf($out, 'BT-110', FatturaPaReader::sum($vat));
         $this->leaf($out, 'BT-111', FatturaPaReader::sum($vatPln));
         $this->leaf($out, 'BT-112', $total);
-        $this->leaf($out, 'BT-113', $paid ? $total : null);
-        // Rozliczenie/DoZaplaty is P_15 with charges and deductions applied;
-        // a paid invoice is due nothing.
-        $this->leaf($out, 'BT-115', $paid ? '0.00' : ($this->text('Rozliczenie/DoZaplaty', $fa) ?? $total));
+        $this->leaf($out, 'BT-113', $paid);
+        $this->leaf($out, 'BT-115', $due);
         return $out;
+    }
+
+    /**
+     * What has been paid (BT-113) and what is still due (BT-115).
+     *
+     * Rozliczenie/DoZaplaty is P_15 with charges and deductions applied, and
+     * DoRozliczenia an amount overpaid that is to be settled or refunded.
+     * Platnosc says whether the invoice was paid: Zaplacono = 1 in full,
+     * ZnacznikZaplatyCzesciowej = 2 in full in several parts, = 1 in part,
+     * with the parts listed. A part that also stands among the deductions
+     * would count twice; with both, the rest is not known and no amount is
+     * given as due, so no payment code over the full sum is offered either.
+     *
+     * @return array{0: ?string, 1: ?string} paid, due
+     */
+    private function paidAndDue(?\DOMElement $fa, ?string $total): array {
+        $base = $this->text('Rozliczenie/DoZaplaty', $fa) ?? $total;
+        $mark = $this->text('Platnosc/ZnacznikZaplatyCzesciowej', $fa);
+        $parts = FatturaPaReader::sum(array_map(fn (\DOMElement $part): string => (string)$this->text('KwotaZaplatyCzesciowej', $part), $this->all('Platnosc/ZaplataCzesciowa', $fa)));
+        if ($this->text('Platnosc/Zaplacono', $fa) === '1') {
+            return [$total, '0.00'];
+        }
+        if ($mark === '2') {
+            return [$parts ?? $total, '0.00'];
+        }
+        if ($this->text('Rozliczenie/DoRozliczenia', $fa) !== null) {
+            return [null, '0.00'];
+        }
+        if ($mark !== '1') {
+            return [null, $base];
+        }
+        if ($parts === null || $base === null || $this->all('Rozliczenie/Odliczenia', $fa) !== []) {
+            return [$parts, null];
+        }
+        $rest = FatturaPaReader::sum([$base, str_starts_with($parts, '-') ? substr($parts, 1) : '-' . $parts]);
+        return [$parts, $rest === null || str_starts_with($rest, '-') ? '0.00' : $rest];
     }
 
     /**
