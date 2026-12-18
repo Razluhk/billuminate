@@ -7,6 +7,7 @@
  * keeps opening the PDF, which a PDF keeps doing in the PDF viewer.
  */
 
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const registered = []
@@ -72,6 +73,16 @@ describe('file actions', () => {
 	})
 
 	const byId = (id) => registered.find((action) => action.id === id)
+
+	it('both actions carry the drawing of the app icon, in the text colour', () => {
+		const drawing = (svg) => svg.match(/fill-rule="evenodd" d="([^"]+)"/)?.[1]
+		const app = drawing(readFileSync(new URL('../../img/app.svg', import.meta.url), 'utf8'))
+		expect(app).toBeTruthy()
+		for (const id of ['waxbill:view', 'waxbill:view-pdf']) {
+			expect(drawing(byId(id).iconSvgInline())).toBe(app)
+			expect(byId(id).iconSvgInline()).toContain('fill="currentColor"')
+		}
+	})
 
 	it('registers one action for XML and one for PDF', () => {
 		expect(registered.map((action) => action.id).sort()).toEqual(['waxbill:view', 'waxbill:view-pdf'])

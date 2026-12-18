@@ -8,13 +8,15 @@ All notable changes to this app are documented here. The format follows
 ### Changed
 
 - The app is now called Waxbill, app id `waxbill`; up to 1.5.0 it was called
-  Billuminate (`billuminate`). Only the name changes. The server keeps nothing
+  Billuminate (`billuminate`). It works as before. The server keeps nothing
   under the app id, so there is nothing to migrate; a browser forgets whether
   field numbers were shown. Nextcloud sees a new app: if you installed
   Billuminate by hand, remove it (`occ app:remove billuminate`) before you
   enable Waxbill.
 - The description says in its first sentence that the app is a viewer for
   e-invoices.
+- A new icon, in the app list and in the file menu: the invoice is a small
+  bird, with an eye and a beak.
 
 ## 1.5.0 - 2026-12-20
 

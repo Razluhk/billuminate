@@ -24,7 +24,8 @@ const APP_ID = 'waxbill'
  */
 const HANDLER_MIME = 'application/x-waxbill'
 
-const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm8 1.5V8h4.5L14 3.5ZM8 11v1.6h8V11H8Zm0 3.2v1.6h8v-1.6H8Zm0 3.2V19h5v-1.6H8Z"/></svg>'
+/** The drawing of img/app.svg, in the text colour of the menu. */
+const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.8 2H12a6 6 0 0 1 5.54 3.7L23 8.7l-5 2.5v9a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 20.2V3.8A1.8 1.8 0 0 1 5.8 2ZM13.6 6.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6ZM7 12.8v1.5h8v-1.5H7Zm0 2.8v1.5h8v-1.5H7Zm0 2.8v1.5h5v-1.5H7Z"/></svg>'
 
 /** @return {boolean} whether the handler could be registered */
 function registerHandler() {

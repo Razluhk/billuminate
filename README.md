@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/icon-dark.svg">
+  <img src="docs/icon.svg" alt="" width="96" height="96">
+</picture>
+
 # Waxbill for Nextcloud (E-Rechnung)
 
 [![CI](https://github.com/Razluhk/waxbill/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/waxbill/actions/workflows/ci.yml)
