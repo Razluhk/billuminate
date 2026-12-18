@@ -95,6 +95,7 @@ nav.jump{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px 
 nav.jump a{display:flex;align-items:center;flex:none;min-height:45px;white-space:nowrap;color:var(--muted);text-decoration:none;padding:12px 0;border-bottom:2px solid transparent;margin-bottom:-1px}
 nav.jump a:hover{color:var(--fg);border-bottom-color:var(--line)}
 nav.jump a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;color:var(--fg)}
+nav.jump .count{margin-left:6px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .meta{margin-left:auto;font-size:12px;letter-spacing:.01em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
 nav.jump:not(:has(+main section:target)) a:first-child,nav.jump:has(+main section[id^="overview"]:target) a[href^="#overview"],nav.jump:has(+main section[id^="lines"]:target) a[href^="#lines"],nav.jump:has(+main section[id^="supplements"]:target) a[href^="#supplements"],nav.jump:has(+main section[id^="attachments"]:target) a[href^="#attachments"]{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
 .copy{-webkit-user-select:all;user-select:all}
@@ -281,6 +282,11 @@ table.lines tbody tr:has(details.narrow:not([open])):not(:has(:focus-visible)) t
 table.lines tbody tr:has(details.narrow:not([open])):hover td{background:var(--head)}
 table.lines tbody tr:has(details.narrow:not([open])):hover td:first-child{box-shadow:inset 3px 0 var(--ink);color:var(--ink)}
 table.lines tbody tr:has(details.narrow:not([open])):hover td:last-child{text-decoration:underline var(--swash) 4px;text-underline-offset:3px;text-decoration-skip-ink:none}
+}
+/* Four tabs in a long language do not fit a phone in one line each: a tab may break its name onto two lines, the bar stays one row. */
+@media screen and (max-width:480px){
+nav.jump a{flex:0 1 auto;white-space:normal;text-align:center;line-height:1.2;overflow-wrap:normal}
+nav.jump .count{white-space:nowrap}
 }
 @media screen and (max-width:360px){
 nav.jump{gap:0 10px;font-size:12px}

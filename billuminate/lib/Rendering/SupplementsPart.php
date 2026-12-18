@@ -21,7 +21,7 @@ use OCA\Billuminate\Service\Detector;
  */
 trait SupplementsPart {
     private function supplements(InvoiceModel $m): string {
-        $html = '<section id="supplements' . $this->anchor . '"><h2>' . $this->e($this->t('Supplements')) . '</h2>';
+        $html = '<section id="supplements' . $this->anchor . '"><h2>' . $this->e($this->t('More information')) . '</h2>';
         $blocks = '';
 
         $seller = $m->find('BG-4');
@@ -105,16 +105,25 @@ trait SupplementsPart {
         return $dl === '' ? '' : '<div class="block">' . $this->h3($heading, $ids) . $dl . '</div>';
     }
 
-    private function attachments(InvoiceModel $m): string {
-        // UBL writes the invoiced object identifier (BT-18) as an additional
-        // document reference of type 130, and the KoSIT mapping lists every
-        // such reference as a supporting document too. A reference that is
-        // nothing but that identifier is not an attachment.
+    /**
+     * The supporting documents (BG-24) that are attachments. UBL writes the
+     * invoiced object identifier (BT-18) as an additional document reference
+     * of type 130, and the KoSIT mapping lists every such reference as a
+     * supporting document too. A reference that is nothing but that
+     * identifier is not an attachment.
+     *
+     * @return list<Node>
+     */
+    private function attachmentDocs(InvoiceModel $m): array {
         $objectId = $m->value('BT-18');
-        $docs = array_values(array_filter($m->all('BG-24'), static fn (Node $doc): bool => !(
+        return array_values(array_filter($m->all('BG-24'), static fn (Node $doc): bool => !(
             $objectId !== null && $doc->value('BT-122') === $objectId
             && $doc->child('BT-123') === null && $doc->child('BT-124') === null && $doc->child('BT-125') === null
         )));
+    }
+
+    private function attachments(InvoiceModel $m): string {
+        $docs = $this->attachmentDocs($m);
         $html = '<section id="attachments' . $this->anchor . '"><h2>' . $this->e($this->t('Attachments')) . $this->bt('BG-24') . '</h2>';
         if ($docs === []) {
             return $html . '<p class="empty">' . $this->e($this->t('The invoice lists no supporting documents.')) . '</p></section>';

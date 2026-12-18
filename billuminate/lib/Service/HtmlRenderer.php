@@ -134,6 +134,7 @@ final class HtmlRenderer {
         // only"), the title, the key facts; beside them the amount due as a
         // card, under them seller and buyer. The tab bar follows and stays
         // in view while the page scrolls.
+        $attachments = count($this->attachmentDocs($model));
         $body = '<header class="top" id="top' . $this->anchor . '">'
             . '<div class="head"><div class="ident">'
             . '<details class="source"><summary>'
@@ -150,9 +151,10 @@ final class HtmlRenderer {
             . '</header>'
             . '<nav class="jump" aria-label="' . $this->e($this->t('Sections')) . '">'
             . '<a href="#lines' . $this->anchor . '">' . $this->e($this->t('Lines')) . '</a>'
-            . '<a href="#overview' . $this->anchor . '">' . $this->e($this->t('Overview')) . '</a>'
-            . '<a href="#supplements' . $this->anchor . '">' . $this->e($this->t('Supplements')) . '</a>'
-            . '<a href="#attachments' . $this->anchor . '">' . $this->e($this->t('Attachments')) . '</a>'
+            . '<a href="#overview' . $this->anchor . '">' . $this->e($this->t('Totals & payment')) . '</a>'
+            . '<a href="#supplements' . $this->anchor . '">' . $this->e($this->t('More information')) . '</a>'
+            // The attachments tab only when there are attachments, with their number.
+            . ($attachments > 0 ? '<a href="#attachments' . $this->anchor . '">' . $this->e($this->t('Attachments')) . '<span class="count">' . $attachments . '</span></a>' : '')
             . '<span class="meta">' . $this->e($source['name']) . '</span>'
             . '</nav>'
             . '<main>'

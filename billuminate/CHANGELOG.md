@@ -21,6 +21,10 @@ All notable changes to this app are documented here. The format follows
 - The high contrast themes get palettes of their own in the same design:
   text at least 4.5:1, edges and the focus ring at least 3:1.
 - The page keeps the font of Nextcloud; printing keeps its A4 layout.
+- The tabs say what they hold: "Totals & payment" and "More information"
+  instead of "Overview" and "Supplements". The attachments tab appears only
+  when the invoice carries attachments, with their number. On a phone a long
+  tab name breaks onto two lines instead of running out of the bar.
 
 ### Fixed
 

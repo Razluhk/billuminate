@@ -593,3 +593,20 @@ check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, 'dl.details{display
 // Viewer reports may come with the quotes of a WebDAV etag.
 check(\OCA\Billuminate\Service\DocumentPages::versionChanged('"6584f1a2"', '6584f1a2') === false && \OCA\Billuminate\Service\DocumentPages::versionChanged('', '6584f1a2') === false, 'P2.4: the same version, or none asked for, is no change');
 check(\OCA\Billuminate\Service\DocumentPages::versionChanged('6584f1a2', '77aa00b1') === true, 'P2.4: another version of the file is a change');
+
+// Tab bar (Chris 2026-12-18, "Ja, Reiter umbauen"): "Summen & Zahlung" and
+// "Weitere Angaben" instead of "Übersicht" and "Zusätze"; the attachments tab
+// only with attachments, then with their number. The anchors stay.
+$tabs = static function (string $page): array {
+    preg_match('#<nav class="jump"[^>]*>(.*?)</nav>#s', $page, $nav);
+    preg_match_all('#<a href="\#([a-z]+)[^"]*">(.*?)</a>#s', $nav[1] ?? '', $a, PREG_SET_ORDER);
+    return array_map(static fn (array $x): string => $x[1] . '=' . html_entity_decode(strip_tags(str_replace('<span class="count">', ' ', $x[2]))), $a);
+};
+$noAttachments = (new HtmlRenderer($german))->render($reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml')), ['name' => 'x.xml'], 'light');
+check($tabs($noAttachments) === ['lines=Positionen', 'overview=Summen & Zahlung', 'supplements=Weitere Angaben'], 'tabs: new names, no attachments tab without attachments');
+check($tabs($calcPage) === ['lines=Positionen', 'overview=Summen & Zahlung', 'supplements=Weitere Angaben', 'attachments=Anlagen 2'], 'tabs: with attachments the tab shows their number');
+check(str_contains($calcPage, '<section id="overview"><h2>Summen &amp; Zahlung</h2>') && str_contains($calcPage, '<section id="supplements"><h2>Weitere Angaben</h2>'), 'tabs: the sections carry the same names');
+check(str_contains($calcPage, '<a href="#attachments">Anlagen<span class="count">2</span></a>'), 'tabs: the number is a muted count, as in the lines heading');
+// Measured in every language at 320 to 480 pixels: four tabs run out of a
+// phone's bar in de, en, fr, nl and pl unless a tab may break its name.
+check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, "@media screen and (max-width:480px){\nnav.jump a{flex:0 1 auto;white-space:normal;"), 'tabs: on a phone a tab name may break onto two lines');

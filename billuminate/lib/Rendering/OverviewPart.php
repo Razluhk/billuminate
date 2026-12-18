@@ -32,7 +32,7 @@ trait OverviewPart {
     }
 
     private function overview(InvoiceModel $m): string {
-        $html = '<section id="overview' . $this->anchor . '"><h2>' . $this->e($this->t('Overview')) . '</h2>';
+        $html = '<section id="overview' . $this->anchor . '"><h2>' . $this->e($this->t('Totals & payment')) . '</h2>';
 
         $type = (string)$m->value('BT-3');
         $rows = [

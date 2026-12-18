@@ -36,8 +36,9 @@ purchasing), one for the people who run the Nextcloud.
   identifiers and contact.
 - **"Display only, not a validation":** next to the format; click it to see
   the file, syntax and specification the page was read from.
-- **Tabs:** Lines, Overview, Supplements and Attachments stay in view while
-  you scroll, with the file name on the right.
+- **Tabs:** Lines, Totals & payment, More information and, when the invoice
+  carries any, Attachments with their number stay in view while you scroll,
+  with the file name on the right.
 - **Copying:** one click selects the whole IBAN, the remittance information or
   the amount due, ready to copy into your banking app.
 - **Original PDF:** for a PDF with an embedded invoice, the button below the
@@ -45,10 +46,10 @@ purchasing), one for the people who run the Nextcloud.
 - **Lines:** every invoice line with quantity, unit price, VAT and net amount;
   descriptions, allowances and notes of a line open under it. On a phone the
   table shows number, item and net amount; a tap on the item opens the rest.
-- **Overview:** a list of sections that open and close: totals, VAT
+- **Totals & payment:** a list of sections that open and close: totals, VAT
   breakdown, payment details and notes start open; invoice data, allowances
   and charges on document level and third party payments start closed.
-- **Supplements:** identifiers such as VAT ID, SIREN or Leitweg-ID, electronic
+- **More information:** identifiers such as VAT ID, SIREN or Leitweg-ID, electronic
   addresses, delivery details and references.
 - **Attachments:** documents the invoice refers to or carries. They are
   listed, not opened.
