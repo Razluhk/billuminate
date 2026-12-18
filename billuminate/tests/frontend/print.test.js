@@ -10,7 +10,7 @@ import { PRINT_SANDBOX, printInvoice } from '../../src/print.js'
 // fires the frame's load event, as a browser does once srcdoc is parsed.
 
 function fakeFetch(ok, status, body) {
-	return vi.fn().mockResolvedValue({ ok, status, text: async () => body })
+	return vi.fn().mockResolvedValue({ ok, status, headers: new Headers(), text: async () => body })
 }
 
 function fakeDoc() {
@@ -106,11 +106,27 @@ describe('printInvoice', () => {
 			ok: true,
 			status: 200,
 			redirected: true,
+			headers: new Headers(),
 			text: async () => '<!DOCTYPE html><title>Login</title>',
 		})
 		const { doc, frames } = fakeDoc()
 
 		await expect(printInvoice('/x', { fetchImpl, doc })).rejects.toThrow('redirect')
+		expect(frames).toHaveLength(0)
+	})
+
+	it('rejects and prints nothing when the page is a refusal of the file (external review 2026-12-18, P8)', async () => {
+		const fetchImpl = vi.fn().mockResolvedValue({
+			ok: true,
+			status: 200,
+			headers: new Headers({ 'X-ERechnung-Refusal': 'too-large' }),
+			text: async () => '<!DOCTYPE html><title>File refused</title>',
+		})
+		const { doc, frames } = fakeDoc()
+
+		const failure = printInvoice('/x', { fetchImpl, doc })
+		await expect(failure).rejects.toThrow('refused')
+		await expect(failure).rejects.toMatchObject({ refusal: 'too-large' })
 		expect(frames).toHaveLength(0)
 	})
 

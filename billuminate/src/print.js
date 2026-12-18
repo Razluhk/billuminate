@@ -15,6 +15,9 @@
  */
 export const PRINT_SANDBOX = 'allow-modals allow-same-origin'
 
+/** The header with which the invoice page marks a refusal of the file (DocumentPages::refusal). */
+export const REFUSAL_HEADER = 'X-ERechnung-Refusal'
+
 /**
  * Fetches the invoice page and opens the browser's print dialog for it.
  *
@@ -36,6 +39,12 @@ export async function printInvoice(url, { fetchImpl = globalThis.fetch, doc = gl
 	// session ran out, and that must not end up in the print dialog.
 	if (response.redirected) {
 		throw new Error('invoice page answered with a redirect')
+	}
+	// A file the server refuses (too large, unreadable, no invoice) comes back
+	// as a regular page with HTTP 200 and this header; that page is not printed.
+	const refusal = response.headers.get(REFUSAL_HEADER)
+	if (refusal) {
+		throw Object.assign(new Error(`invoice page refused the file: ${refusal}`), { refusal })
 	}
 	const html = await response.text()
 

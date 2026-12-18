@@ -107,9 +107,10 @@ export default {
 			// the answer baked into its URL.
 			theme: THEME_LIGHT,
 			// The print button: busy while the page is fetched, and a short
-			// notice when that failed.
+			// notice when that failed, or when the server refused the file.
 			printing: false,
 			printFailed: false,
+			printRefused: false,
 			// The ids of the terms next to the labels, for people who work
 			// with the standard; the page is rendered again when it changes.
 			showIds: readShowIds(),
@@ -264,10 +265,12 @@ export default {
 			}
 			this.printing = true
 			this.printFailed = false
+			this.printRefused = false
 			try {
 				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT, this.showIds)))
 			} catch (error) {
 				this.printFailed = true
+				this.printRefused = Boolean(error?.refusal)
 				// eslint-disable-next-line no-console -- the browser console is where an admin looks
 				console.error('billuminate: printing failed', error)
 			} finally {
@@ -304,7 +307,9 @@ export default {
 			// keyboard reaches them after the frame, in the order they are seen.
 			h('div', { class: 'erechnung-viewer__bar' }, [
 				this.printFailed
-					? h('span', { class: 'erechnung-viewer__bar-notice', attrs: { role: 'status' } }, t(APP_ID, 'Printing did not work. Please try again.'))
+					? h('span', { class: 'erechnung-viewer__bar-notice', attrs: { role: 'status' } }, this.printRefused
+							? t(APP_ID, 'This file cannot be displayed.')
+							: t(APP_ID, 'Printing did not work. Please try again.'))
 					: null,
 				this.canShowPdf
 					? h('button', {
