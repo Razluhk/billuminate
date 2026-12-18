@@ -25,9 +25,11 @@ export const REFUSAL_HEADER = 'X-ERechnung-Refusal'
  * @param {object} [env] for tests
  * @param {function(string, object): Promise<Response>} [env.fetchImpl] fetch
  * @param {Document} [env.doc] the document the frame goes into
- * @return {Promise<void>} resolves once the dialog was asked for
+ * @param {function(): boolean} [env.isCurrent] false once the reader has moved
+ *        on to another file: a late answer then opens no dialog
+ * @return {Promise<void>} resolves once the dialog was asked for, or dropped
  */
-export async function printInvoice(url, { fetchImpl = globalThis.fetch, doc = globalThis.document } = {}) {
+export async function printInvoice(url, { fetchImpl = globalThis.fetch, doc = globalThis.document, isCurrent = () => true } = {}) {
 	const response = await fetchImpl(url, {
 		credentials: 'same-origin',
 		headers: { Accept: 'text/html' },
@@ -47,6 +49,9 @@ export async function printInvoice(url, { fetchImpl = globalThis.fetch, doc = gl
 		throw Object.assign(new Error(`invoice page refused the file: ${refusal}`), { refusal })
 	}
 	const html = await response.text()
+	if (!isCurrent()) {
+		return
+	}
 
 	const frame = doc.createElement('iframe')
 	frame.setAttribute('sandbox', PRINT_SANDBOX)

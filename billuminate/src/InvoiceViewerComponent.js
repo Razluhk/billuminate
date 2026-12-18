@@ -111,6 +111,9 @@ export default {
 			printing: false,
 			printFailed: false,
 			printRefused: false,
+			// Counts print requests and file changes: an answer that belongs
+			// to an earlier one is dropped.
+			printRun: 0,
 			// The ids of the terms next to the labels, for people who work
 			// with the standard; the page is rendered again when it changes.
 			showIds: readShowIds(),
@@ -202,6 +205,11 @@ export default {
 		// The Viewer reuses a mounted instance when paging to the next file.
 		// A page that can be framed reports ready when its frame has loaded.
 		fileid() {
+			// A notice or a running print belongs to the file before.
+			this.printRun += 1
+			this.printing = false
+			this.printFailed = false
+			this.printRefused = false
 			if (this.documentUrl === null) {
 				this.reportReady()
 			}
@@ -263,18 +271,26 @@ export default {
 			if (this.printing) {
 				return
 			}
+			const run = ++this.printRun
 			this.printing = true
 			this.printFailed = false
 			this.printRefused = false
 			try {
-				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT, this.showIds)))
+				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT, this.showIds)), {
+					isCurrent: () => run === this.printRun,
+				})
 			} catch (error) {
+				if (run !== this.printRun) {
+					return
+				}
 				this.printFailed = true
 				this.printRefused = Boolean(error?.refusal)
 				// eslint-disable-next-line no-console -- the browser console is where an admin looks
 				console.error('billuminate: printing failed', error)
 			} finally {
-				this.printing = false
+				if (run === this.printRun) {
+					this.printing = false
+				}
 			}
 		},
 	},

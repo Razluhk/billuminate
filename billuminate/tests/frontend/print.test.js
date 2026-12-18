@@ -130,6 +130,14 @@ describe('printInvoice', () => {
 		expect(frames).toHaveLength(0)
 	})
 
+	it('opens no dialog when the page answers after another file was opened (second external review 2026-12-18, P3.2)', async () => {
+		const fetchImpl = fakeFetch(true, 200, '<!DOCTYPE html><title>x</title>')
+		const { doc, frames } = fakeDoc()
+
+		await printInvoice('/x', { fetchImpl, doc, isCurrent: () => false })
+		expect(frames).toHaveLength(0)
+	})
+
 	it('appends one frame with correct attributes and srcdoc on success', async () => {
 		const html = '<!DOCTYPE html><title>x</title>'
 		const fetchImpl = fakeFetch(true, 200, html)
