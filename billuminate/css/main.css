@@ -28,14 +28,20 @@
 .erechnung-viewer__bar {
 	display: flex;
 	flex: 0 0 auto;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: flex-end;
-	gap: 12px;
+	gap: 6px 12px;
 	padding: 6px 12px;
 	border-top: 1px solid var(--color-border, #dadce0);
 }
 
+/* The notice takes a line of its own above the buttons; on a narrow screen
+   the buttons wrap instead of running out of the viewer. */
 .erechnung-viewer__bar-notice {
+	flex: 1 0 100%;
+	order: -1;
+	text-align: end;
 	color: var(--color-error-text, #c9302c);
 }
 
