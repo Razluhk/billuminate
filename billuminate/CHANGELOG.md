@@ -3,7 +3,31 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 1.4.0 - 2026-12-20
+## 1.5.0 - 2026-12-20
+
+### Changed
+
+- A new screen design for the invoice page: a calmer blue palette in light
+  and dark (dark is now a deep blue-grey), a larger amount card, seller and
+  buyer side by side between thin lines, a wider reading measure, and on wide
+  screens the totals beside the VAT breakdown. A line of the table follows
+  the pointer, the keyboard focus and its open details, and marks its amount.
+- On a phone the lines start higher (all four lines of a typical invoice on
+  the first screen at 390 pixels), and no table needs scrolling sideways, also
+  with the field IDs shown.
+- The high contrast themes get palettes of their own in the same design:
+  text at least 4.5:1, edges and the focus ring at least 3:1.
+- The page keeps the font of Nextcloud; printing keeps its A4 layout.
+
+### Fixed
+
+- Printing from a dark theme marked the amount due in the header with the
+  dark highlighter; it now uses the light one, as the totals do.
+
+## 1.4.0 - not published
+
+Prepared for 2026-12-20 and replaced by 1.5.0 before publication: every change
+below ships with 1.5.0.
 
 ### Added
 

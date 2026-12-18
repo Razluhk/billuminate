@@ -27,7 +27,7 @@ Belgium, the Netherlands, Italy and the other countries that use it, and
 the national formats of Italy, Poland, Austria and Spain.
 
 * **The amount due at a glance:** marked at the top; a click opens how it
-  comes about. Seller and buyer follow as compact cards, then the lines; the
+  comes about. Seller and buyer follow side by side, then the lines; the
   section tabs stay in view while you scroll.
 * **Codes in plain words:** "380 Commercial invoice", "S Standard rate",
   "0002 SIREN", "0204 Leitweg-ID". Units, countries, dates and amounts appear
@@ -77,7 +77,7 @@ und den anderen Ländern, die sie nutzen, und die nationalen Formate Italiens,
 Polens, Österreichs und Spaniens.
 
 * **Der Zahlbetrag auf einen Blick:** oben markiert, ein Klick zeigt, wie
-  er sich zusammensetzt. Verkäufer und Käufer folgen als kompakte Karten,
+  er sich zusammensetzt. Verkäufer und Käufer folgen nebeneinander,
   danach die Positionen; die Reiter bleiben beim Scrollen im Blick.
 * **Codes in Klartext:** „380 Rechnung“, „S Normalsatz“, „0002 SIREN“,
   „0204 Leitweg-ID“. Einheiten, Länder, Datum und Beträge erscheinen so, wie
@@ -130,7 +130,7 @@ l'utilisent, ainsi que les formats nationaux de l'Italie, de la Pologne, de
 l'Autriche et de l'Espagne.
 
 * **Le montant à payer d'un coup d'œil :** surligné en haut, un clic montre
-  comment il se compose. Vendeur et acheteur suivent en cartes compactes,
+  comment il se compose. Vendeur et acheteur suivent côte à côte,
   puis les lignes ; les onglets restent visibles pendant le défilement.
 * **Des codes en clair :** « 380 Facture », « S Taux standard »,
   « 0002 SIREN », « 0204 Leitweg-ID ». Unités, pays, dates et montants
@@ -181,7 +181,7 @@ EN 16931 uit Duitsland, Frankrijk, België, Nederland, Italië en de andere
 landen die deze norm gebruiken, en de nationale formaten van Italië, Polen, Oostenrijk en Spanje.
 
 * **Het te betalen bedrag in één oogopslag:** bovenaan gemarkeerd, een klik
-  toont hoe het tot stand komt. Verkoper en koper volgen als compacte kaarten,
+  toont hoe het tot stand komt. Verkoper en koper volgen naast elkaar,
   daarna de regels; de tabbladen blijven in beeld terwijl u scrolt.
 * **Codes in gewone taal:** "380 Handelsfactuur", "S Standaardtarief",
   "0002 SIREN", "0204 Leitweg-ID". Eenheden, landen, datums en bedragen
@@ -232,7 +232,7 @@ Francia, Bélgica, los Países Bajos, Italia y los demás países que la
 utilizan, y los formatos nacionales de Italia, Polonia, Austria y España.
 
 * **El importe a pagar de un vistazo:** resaltado arriba; un clic muestra
-  cómo se compone. Vendedor y comprador siguen en tarjetas compactas y luego
+  cómo se compone. Vendedor y comprador siguen uno al lado del otro y luego
   las líneas; las pestañas quedan a la vista mientras se desplaza.
 * **Códigos en palabras claras:** "380 Factura comercial", "S Tipo general",
   "0002 SIREN", "0204 Leitweg-ID". Unidades, países, fechas e importes
@@ -283,7 +283,7 @@ Paesi Bassi, Italia e degli altri paesi che la adottano, e i formati
 nazionali di Italia, Polonia, Austria e Spagna.
 
 * **L'importo da pagare a colpo d'occhio:** evidenziato in alto, un clic
-  mostra come si compone. Venditore e acquirente seguono in schede compatte,
+  mostra come si compone. Venditore e acquirente seguono affiancati,
   poi le righe; le schede di sezione restano in vista mentre scorre.
 * **Codici in chiaro:** "380 Fattura commerciale", "S Aliquota ordinaria",
   "0002 SIREN", "0204 Leitweg-ID". Unità, paesi, date e importi compaiono
@@ -322,7 +322,7 @@ e non archivia nulla. ZUGFeRD 1.0 viene
 riconosciuto e indicato, ma non visualizzato. Gli allegati vengono elencati,
 non aperti. L'app Viewer, inclusa in Nextcloud, deve essere attivata.
 ]]></description>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Razluhk</author>
     <namespace>Billuminate</namespace>

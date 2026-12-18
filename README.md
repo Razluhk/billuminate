@@ -11,7 +11,7 @@ only, no validation, and the invoice never leaves your server.
 **E-Rechnungen aus ganz Europa direkt in Nextcloud Dateien lesen.** Nur
 Anzeige, keine Prüfung, und die Rechnung verlässt den eigenen Server nicht.
 
-![An XRechnung in German: the amount due as a marked card with due date and discount, seller and buyer as cards, then the lines](docs/screenshots/invoice-de.png)
+![An XRechnung in German: the amount due as a marked card with due date and discount, seller and buyer side by side, then the lines](docs/screenshots/invoice-de.png)
 
 | Country | Format | Read |
 |---|---|---|
@@ -53,8 +53,8 @@ keep the original file.
   the amount due as a card, marked like a highlighter; a click opens how it
   comes about (lines, allowances, charges, VAT, payments). The card also says
   when the amount is due ("Due in 4 days") and what an early payment discount
-  saves until when. Credit notes get a green card. Seller and buyer follow as
-  compact cards that open to address, identifiers and contact, then the lines;
+  saves until when. Credit notes get a green card. Seller and buyer follow side
+  by side and open to address, identifiers and contact, then the lines;
   the section tabs stay in view while scrolling.
 - Seller, buyer, invoice data, totals, VAT breakdown, payment details, notes,
   all lines including nested sub lines, supplements and the list of

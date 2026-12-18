@@ -32,7 +32,7 @@ purchasing), one for the people who run the Nextcloud.
   early payment discount saves until when. A credit note gets a green card
   that only names the date of the credit ("Credit as of ..."): nothing to
   pay, so no countdown and no discount.
-- **Seller and buyer:** compact cards with the name; a click opens address,
+- **Seller and buyer:** side by side with their names; a click opens address,
   identifiers and contact.
 - **"Display only, not a validation":** next to the format; click it to see
   the file, syntax and specification the page was read from.
