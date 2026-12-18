@@ -11,6 +11,7 @@ namespace OCA\Billuminate\Payment;
 
 use OCA\Billuminate\Model\InvoiceModel;
 use OCA\Billuminate\Model\Node;
+use OCA\Billuminate\Reader\DecimalAmount;
 use OCA\Billuminate\Service\Detector;
 use OCA\Billuminate\Service\QrCode;
 
@@ -94,7 +95,9 @@ final class GiroCode {
      * is not a positive amount the guideline allows.
      */
     private static function amount(?string $raw): ?string {
-        if ($raw === null || preg_match('/^\s*\+?(\d+)(?:\.(\d+))?\s*$/D', $raw, $match) !== 1) {
+        // Read like every other amount ("1402.72", " .50", "1402."), then checked for the code.
+        $normal = $raw === null ? null : DecimalAmount::normalize($raw);
+        if ($normal === null || preg_match('/^(\d+)(?:\.(\d+))?$/D', $normal, $match) !== 1) {
             return null;
         }
         $fraction = $match[2] ?? '';

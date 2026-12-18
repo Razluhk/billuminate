@@ -20,17 +20,24 @@ final class DecimalAmount {
     public const MAX_DIGITS = 64;
 
     /**
-     * The amount without the white space around it (xs:decimal collapses
-     * white space, so " 1496.00 " is a valid amount), or null for text that
-     * is no decimal amount. More than MAX_DIGITS digits are no amount either:
-     * no invoice needs them, and a file must not make the sums slow.
+     * The amount in one canonical form, or null for text that is no decimal
+     * amount. Every lexical form of xs:decimal is read: white space around
+     * it (" 1496.00 "), a plus sign, no digit before the point (".50") or
+     * none after it ("1."). The result has no plus sign, a digit before the
+     * point and no point without digits after it ("0.50", "1"). More than
+     * MAX_DIGITS digits are no amount either: no invoice needs them, and a
+     * file must not make the sums slow.
      */
     public static function normalize(string $amount): ?string {
         $trimmed = trim($amount, " \t\n\r");
-        if (strlen($trimmed) > self::MAX_DIGITS + 2 || preg_match('/^[+-]?\d+(\.\d+)?$/D', $trimmed) !== 1) {
+        if (strlen($trimmed) > self::MAX_DIGITS + 2 || preg_match('/^([+-]?)(\d*)(?:\.(\d*))?$/D', $trimmed, $m) !== 1 || $m[2] . ($m[3] ?? '') === '') {
             return null;
         }
-        return strlen(ltrim($trimmed, '+-')) - (str_contains($trimmed, '.') ? 1 : 0) > self::MAX_DIGITS ? null : $trimmed;
+        if (strlen($m[2] . ($m[3] ?? '')) > self::MAX_DIGITS) {
+            return null;
+        }
+        $fraction = $m[3] ?? '';
+        return ($m[1] === '-' ? '-' : '') . ($m[2] === '' ? '0' : $m[2]) . ($fraction === '' ? '' : '.' . $fraction);
     }
 
     /**
@@ -98,7 +105,7 @@ final class DecimalAmount {
         if ($normal === null) {
             return null;
         }
-        return $normal[0] === '-' ? substr($normal, 1) : '-' . ltrim($normal, '+');
+        return $normal[0] === '-' ? substr($normal, 1) : '-' . $normal;
     }
 
     /**

@@ -33,3 +33,9 @@ check(DecimalAmount::isAmount(str_repeat('9', 64)) && DecimalAmount::isAmount(st
 check(!DecimalAmount::isAmount(str_repeat('9', 65)) && !DecimalAmount::isAmount('1.' . str_repeat('0', 64)), 'an amount of more than 64 digits is no amount');
 $started = microtime(true);
 check(DecimalAmount::sum([str_repeat('9', 200000), '1']) === null && microtime(true) - $started < 0.5, 'a huge number makes the sum unknown at once');
+
+// Second external review 2026-12-18 (P2.2): every xs:decimal form is an amount,
+// in one canonical form: ".50" is 0.50, "1." is 1, a plus sign is dropped.
+check(DecimalAmount::normalize('.50') === '0.50' && DecimalAmount::normalize('1.') === '1' && DecimalAmount::normalize('+.5') === '0.5' && DecimalAmount::normalize('-1.') === '-1' && DecimalAmount::normalize(' +7.25 ') === '7.25', 'P2.2: ".50", "1." and a plus sign are read in canonical form');
+check(DecimalAmount::normalize('.') === null && DecimalAmount::normalize('+') === null && DecimalAmount::normalize('1.2.3') === null && DecimalAmount::normalize('1e3') === null, 'P2.2: a point alone, a sign alone or an exponent is no amount');
+check(DecimalAmount::sum(['.50', '1.']) === '1.50' && DecimalAmount::negate('.25') === '-0.25' && DecimalAmount::difference('10.', '.5') === '9.5', 'P2.2: sums and differences take every form');

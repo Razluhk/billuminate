@@ -568,3 +568,11 @@ check($spacedCount === 1 && str_contains($spacedPage, '<div class="calc"><span>S
 // 492 by 164 pixels and could not be scanned).
 check(preg_match('#<details class="fold vat-breakdown" open><summary><h3>Aufschlüsselung der Umsatzsteuer#u', $calcPage) === 1, 'P2.1: the VAT breakdown fold carries its own class');
 check(!str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, '.sum+details.fold') && substr_count(\OCA\Billuminate\Service\Stylesheet::CSS, '.sum+details.vat-breakdown') === 3, 'P2.1: the two column overview places only the VAT breakdown beside the totals');
+
+// P2.2: a rounding amount written ".10" and an amount due written "337." are
+// amounts; the calculation names the rounding and needs no other adjustment,
+// and the GiroCode pays 337.00.
+$shortForms = $reader->read(str_replace('<cbc:PayableAmount currencyID="EUR">336.9</cbc:PayableAmount>', '<cbc:PayableRoundingAmount currencyID="EUR">.10</cbc:PayableRoundingAmount><cbc:PayableAmount currencyID="EUR">337.</cbc:PayableAmount>', (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml')));
+$shortPage = (new HtmlRenderer($german))->render($shortForms, ['name' => 'x.xml'], 'light');
+check(str_contains($shortPage, '<div class="calc"><span>Rundungsbetrag</span><span class="num">+ 0,10 EUR</span></div>') && !str_contains($shortPage, 'Weitere Anpassungen'), 'P2.2: ".10" counts as the rounding amount in the calculation');
+check((\OCA\Billuminate\Payment\GiroCode::fromInvoice($shortForms)['amount'] ?? null) === '337.00', 'P2.2: an amount due written "337." gets its GiroCode');
