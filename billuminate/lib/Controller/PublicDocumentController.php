@@ -75,7 +75,7 @@ final class PublicDocumentController extends PublicShareController {
     #[PublicPage]
     #[NoCSRFRequired]
     #[AnonRateLimit(limit: 60, period: 60)]
-    public function show(string $token, string $fileId, string $theme = '', string $fields = ''): DataDisplayResponse {
+    public function show(string $token, string $fileId, string $theme = '', string $fields = '', string $version = ''): DataDisplayResponse {
         $share = $this->share();
         $file = $share === null ? null : $this->resolve($share, $fileId);
         if ($file === null) {
@@ -86,7 +86,7 @@ final class PublicDocumentController extends PublicShareController {
         } catch (Throwable) {
             return $this->pages->error($this->l->t('The file could not be read.'), Http::STATUS_NOT_FOUND, $theme);
         }
-        return $this->pages->show($file, $theme, $fields === '1', $allowed);
+        return $this->pages->show($file, $theme, $fields === '1', $allowed, $version);
     }
 
     /**

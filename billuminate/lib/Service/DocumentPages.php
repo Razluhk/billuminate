@@ -46,6 +46,9 @@ final class DocumentPages {
      */
     public const PROBE_LATER = 'later';
 
+    /** The refusal reason when the file is no longer the version that was opened. */
+    public const REFUSAL_CHANGED = 'changed';
+
     /** Probe answers are kept per file version (etag) for a week. */
     private const PROBE_TTL = 7 * 24 * 3600;
 
@@ -118,7 +121,7 @@ final class DocumentPages {
      *
      * @return DataDisplayResponse<Http::STATUS_*, array{Content-Type: string}>
      */
-    public function show(File $file, string $theme, bool $showIds, bool $downloadAllowed): DataDisplayResponse {
+    public function show(File $file, string $theme, bool $showIds, bool $downloadAllowed, string $version = ''): DataDisplayResponse {
         // The header says how far off the due date is, so the page depends
         // on the reader's date as well.
         $today = (new \DateTimeImmutable('now', $this->timeZone->getTimeZone()))->format('Y-m-d');
@@ -137,6 +140,11 @@ final class DocumentPages {
                     Http::STATUS_FORBIDDEN,
                     $theme,
                 );
+            }
+            // The viewer asks for the version it opened: printing loads the page
+            // again, and must not print a file that was replaced meanwhile.
+            if (self::versionChanged($version, $file->getEtag())) {
+                return $this->refusal($renderer, self::REFUSAL_CHANGED, $theme);
             }
             if ($file->getSize() > InvoiceSource::maxBytes(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()))) {
                 return $this->refusal($renderer, ReaderException::TOO_LARGE, $theme);
@@ -175,6 +183,16 @@ final class DocumentPages {
         }
 
         return $this->page($html, Http::STATUS_OK, $etag);
+    }
+
+    /**
+     * Whether the file is no longer the version the viewer opened. $asked is
+     * the etag the viewer reported (WebDAV puts it in quotes), '' when it
+     * reported none: then any version is the one to show.
+     */
+    public static function versionChanged(string $asked, string $current): bool {
+        $asked = trim($asked, ' "');
+        return $asked !== '' && $asked !== trim($current, ' "');
     }
 
     /**
@@ -264,6 +282,10 @@ final class DocumentPages {
             ReaderException::OLD_FORMAT => [
                 $this->l->t('Old ZUGFeRD format'),
                 $this->l->t('This is a ZUGFeRD 1.0 invoice, an old format that is recognised but not displayed.'),
+            ],
+            self::REFUSAL_CHANGED => [
+                $this->l->t('File changed'),
+                $this->l->t('This file has changed since it was opened. Open it again to see the current version.'),
             ],
             ReaderException::NOT_INVOICE => [
                 $this->l->t('No e-invoice'),

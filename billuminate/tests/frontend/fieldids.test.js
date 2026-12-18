@@ -25,6 +25,8 @@ describe('field ids', () => {
 		expect(documentPath(42, 'dark', true)).toBe('/apps/billuminate/document/42?theme=dark&fields=1')
 		expect(documentPath(42, 'dark', false)).toBe('/apps/billuminate/document/42?theme=dark')
 		expect(documentPath(42, 'dark')).toBe('/apps/billuminate/document/42?theme=dark')
+		// Second external review 2026-12-18 (P2.4): the page is pinned to the opened version.
+		expect(documentPath(42, 'light', false, undefined, '"6584f1a2"')).toBe('/apps/billuminate/document/42?theme=light&version=%226584f1a2%22')
 	})
 
 	it('FIELD_IDS_KEY has the expected value', () => {

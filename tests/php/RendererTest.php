@@ -587,3 +587,9 @@ check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, 'table.lines tbody 
 // no longer widen the table between 701 and 800 pixels (measured: 28 cases
 // at 701 pixels before, none at any width after).
 check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, 'dl.details{display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);'), 'P3.3: the label column of line details is bounded');
+
+// Second external review 2026-12-18 (P2.4): print reloads the page, so the
+// page can be pinned to the file version that was opened. The version the
+// Viewer reports may come with the quotes of a WebDAV etag.
+check(\OCA\Billuminate\Service\DocumentPages::versionChanged('"6584f1a2"', '6584f1a2') === false && \OCA\Billuminate\Service\DocumentPages::versionChanged('', '6584f1a2') === false, 'P2.4: the same version, or none asked for, is no change');
+check(\OCA\Billuminate\Service\DocumentPages::versionChanged('6584f1a2', '77aa00b1') === true, 'P2.4: another version of the file is a change');

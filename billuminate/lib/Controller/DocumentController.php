@@ -56,7 +56,7 @@ final class DocumentController extends Controller {
      */
     #[NoAdminRequired]
     #[NoCSRFRequired]
-    public function show(string $fileId, string $theme = '', string $fields = ''): DataDisplayResponse {
+    public function show(string $fileId, string $theme = '', string $fields = '', string $version = ''): DataDisplayResponse {
         $file = $this->resolve($fileId, $this->userFolder(), $error);
         if ($file === null) {
             [$message, $status] = $error;
@@ -67,8 +67,9 @@ final class DocumentController extends Controller {
         } catch (\Throwable) {
             return $this->pages->error($this->l->t('The file could not be read.'), Http::STATUS_NOT_FOUND, $theme);
         }
-        // fields=1 shows the ids of the EN 16931 terms next to the labels.
-        return $this->pages->show($file, $theme, $fields === '1', $allowed);
+        // fields=1 shows the ids of the EN 16931 terms next to the labels;
+        // version is the etag of the file as the viewer opened it.
+        return $this->pages->show($file, $theme, $fields === '1', $allowed, $version);
     }
 
     /** See DocumentPages::sharesAllowDownload(). */

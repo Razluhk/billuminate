@@ -21,7 +21,7 @@ const h = (tag, data, children) => ({ tag, data, children })
 describe('print notice', () => {
 	it('says that the file cannot be displayed when printing met a refusal', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {})
-		const self = { printing: false, printFailed: false, printRefused: false, printRun: 0, fileid: 5, showIds: false }
+		const self = { printing: false, printFailed: false, printRefused: false, printChanged: false, printRun: 0, fileid: 5, showIds: false }
 		await component.methods.onPrint.call(self)
 		expect(self.printFailed).toBe(true)
 		expect(self.printRefused).toBe(true)

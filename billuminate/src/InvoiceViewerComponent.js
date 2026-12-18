@@ -28,14 +28,16 @@ export const FIELD_IDS_KEY = `${APP_ID}.showFieldIds`
  * @param {string} theme light, dark, light-contrast or dark-contrast
  * @param {boolean} [showIds] whether the page shows the ids of the terms (BT-1)
  * @param {string|null} [token] the share token on a public share page
+ * @param {string} [version] the etag of the file as it was opened; the server
+ *        answers with a notice instead of another version
  * @return {string} path of the invoice page below the Nextcloud root
  */
-export function documentPath(fileId, theme, showIds = false, token = publicShareToken()) {
+export function documentPath(fileId, theme, showIds = false, token = publicShareToken(), version = '') {
 	const id = String(fileId ?? '')
 	if (!/^[1-9][0-9]*$/.test(id)) {
 		throw new Error('invalid file id')
 	}
-	return `${endpointBase(token)}/document/${id}?theme=${encodeURIComponent(theme)}${showIds ? '&fields=1' : ''}`
+	return `${endpointBase(token)}/document/${id}?theme=${encodeURIComponent(theme)}${showIds ? '&fields=1' : ''}${version ? `&version=${encodeURIComponent(version)}` : ''}`
 }
 
 /**
@@ -99,6 +101,11 @@ export default {
 			type: String,
 			default: '',
 		},
+		// The version of the file as the Viewer lists it; print asks for it.
+		etag: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {
@@ -111,6 +118,7 @@ export default {
 			printing: false,
 			printFailed: false,
 			printRefused: false,
+			printChanged: false,
 			// Counts print requests and file changes: an answer that belongs
 			// to an earlier one is dropped.
 			printRun: 0,
@@ -123,7 +131,7 @@ export default {
 	computed: {
 		documentUrl() {
 			try {
-				return generateUrl(documentPath(this.fileid, this.theme, this.showIds))
+				return generateUrl(documentPath(this.fileid, this.theme, this.showIds, undefined, this.etag))
 			} catch {
 				return null
 			}
@@ -210,6 +218,7 @@ export default {
 			this.printing = false
 			this.printFailed = false
 			this.printRefused = false
+			this.printChanged = false
 			if (this.documentUrl === null) {
 				this.reportReady()
 			}
@@ -275,8 +284,9 @@ export default {
 			this.printing = true
 			this.printFailed = false
 			this.printRefused = false
+			this.printChanged = false
 			try {
-				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT, this.showIds)), {
+				await printInvoice(generateUrl(documentPath(this.fileid, THEME_LIGHT, this.showIds, undefined, this.etag)), {
 					isCurrent: () => run === this.printRun,
 				})
 			} catch (error) {
@@ -284,7 +294,8 @@ export default {
 					return
 				}
 				this.printFailed = true
-				this.printRefused = Boolean(error?.refusal)
+				this.printChanged = error?.refusal === 'changed'
+				this.printRefused = Boolean(error?.refusal) && !this.printChanged
 				// eslint-disable-next-line no-console -- the browser console is where an admin looks
 				console.error('billuminate: printing failed', error)
 			} finally {
@@ -323,9 +334,11 @@ export default {
 			// keyboard reaches them after the frame, in the order they are seen.
 			h('div', { class: 'erechnung-viewer__bar' }, [
 				this.printFailed
-					? h('span', { class: 'erechnung-viewer__bar-notice', attrs: { role: 'status' } }, this.printRefused
-							? t(APP_ID, 'This file cannot be displayed.')
-							: t(APP_ID, 'Printing did not work. Please try again.'))
+					? h('span', { class: 'erechnung-viewer__bar-notice', attrs: { role: 'status' } }, this.printChanged
+							? t(APP_ID, 'The file has changed since it was opened. Open it again to print it.')
+							: this.printRefused
+								? t(APP_ID, 'This file cannot be displayed.')
+								: t(APP_ID, 'Printing did not work. Please try again.'))
 					: null,
 				this.canShowPdf
 					? h('button', {
