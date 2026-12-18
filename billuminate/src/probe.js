@@ -113,6 +113,8 @@ export function probeKey(node) {
 export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, retryAfter = PROBE_RETRY_MS }) {
 	const formats = new Map()
 	const failedAt = new Map()
+	// Answers the server gave with the page, by file id, used once each.
+	const presets = new Map()
 	// Nodes waiting for or inside a request, by probe key. Files calls
 	// request() again on every redraw until the answer is in, so the node
 	// kept here is the freshest one Files has shown us.
@@ -195,7 +197,26 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 	return {
 		formatOf(node) {
 			const key = probeKey(node)
-			return key === null ? undefined : formats.get(key)
+			if (key === null) {
+				return undefined
+			}
+			const id = String(node.fileid)
+			if (!formats.has(key) && presets.has(id)) {
+				formats.set(key, presets.get(id))
+				presets.delete(id)
+			}
+			return formats.get(key)
+		},
+
+		/**
+		 * An answer the server already gave for a file, with the page: the
+		 * file of a public link to one file, which the page opens at once.
+		 *
+		 * @param {string} fileId the file
+		 * @param {string} format its format, as the probe endpoint names it
+		 */
+		preset(fileId, format) {
+			presets.set(String(fileId), format)
 		},
 
 		request(node) {

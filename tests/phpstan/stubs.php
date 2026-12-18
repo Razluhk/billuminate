@@ -15,6 +15,14 @@ namespace OCA\Files\Event {
     }
 }
 
+namespace OCA\Files_Sharing\Event {
+    class BeforeTemplateRenderedEvent extends \OCP\EventDispatcher\Event {
+        public function getShare(): \OCP\Share\IShare {
+            throw new \LogicException('stub');
+        }
+    }
+}
+
 namespace OCA\Viewer\Event {
     class LoadViewer extends \OCP\EventDispatcher\Event {
     }

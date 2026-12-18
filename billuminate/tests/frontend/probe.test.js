@@ -58,6 +58,18 @@ describe('createProber', () => {
 		expect(fetchFormats).toHaveBeenCalledTimes(1)
 	})
 
+	it('knows the answer the server gave with a share page for one file, without asking', async () => {
+		const fetchFormats = vi.fn(async () => ({}))
+		const prober = createProber({ fetchFormats, onResult: () => {} })
+
+		prober.preset('1', 'cii')
+		expect(prober.formatOf(node(1))).toBe('cii')
+		expect(prober.formatOf(node(2))).toBeUndefined()
+		prober.request(node(1))
+		await vi.runAllTimersAsync()
+		expect(fetchFormats).not.toHaveBeenCalled()
+	})
+
 	it('asks only about the newest type of a file renamed within one batch', async () => {
 		const fetchFormats = vi.fn(async (ids) => Object.fromEntries(ids.map((id) => [id, 'p7m'])))
 		const prober = createProber({ fetchFormats, onResult: () => {} })

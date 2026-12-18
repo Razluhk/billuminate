@@ -151,7 +151,7 @@ final class PublicDocumentController extends PublicShareController {
      * the invoice as text that can be copied, so it would hand out exactly
      * what was withheld.
      */
-    private static function downloadAllowed(IShare $share, File $file): bool {
+    public static function downloadAllowed(IShare $share, File $file): bool {
         return !$share->getHideDownload()
             && $share->getAttributes()?->getAttribute('permissions', 'download') !== false
             && DocumentPages::sharesAllowDownload($file);

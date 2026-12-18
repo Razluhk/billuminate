@@ -11,7 +11,7 @@ import { generateUrl } from '@nextcloud/router'
 import { nodeIsEligible } from './eligibility.js'
 import InvoiceViewerComponent from './InvoiceViewerComponent.js'
 import { createProber, invoiceMime, P7M_MIME, PDF_MIME, SHOWN_FORMATS, XML_MIMES } from './probe.js'
-import { endpointBase, publicShareToken } from './share.js'
+import { endpointBase, publicShareToken, sharedFileProbe } from './share.js'
 
 const APP_ID = 'billuminate'
 
@@ -99,6 +99,13 @@ const prober = createProber({
 		}
 	},
 })
+
+// A public link to one file opens it at once: the answer for that file came
+// with the page, so the default action below can take it on its first look.
+const sharedFile = sharedFileProbe()
+if (sharedFile !== null) {
+	prober.preset(sharedFile.fileId, sharedFile.format)
+}
 
 /**
  * Whether the action applies: one file of the given mime types that the

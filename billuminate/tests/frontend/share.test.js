@@ -9,7 +9,7 @@ vi.mock('@nextcloud/sharing/public', () => ({ isPublicShare: vi.fn(), getSharing
 
 import { getSharingToken, isPublicShare } from '@nextcloud/sharing/public'
 import { documentPath } from '../../src/InvoiceViewerComponent.js'
-import { endpointBase, publicShareToken } from '../../src/share.js'
+import { endpointBase, publicShareToken, sharedFileProbe } from '../../src/share.js'
 
 describe('share', () => {
 	beforeEach(() => {
@@ -59,5 +59,20 @@ describe('share', () => {
 		isPublicShare.mockReturnValue(true)
 		getSharingToken.mockReturnValue('Tok')
 		expect(documentPath(42, 'dark')).toBe('/apps/billuminate/s/Tok/document/42?theme=dark')
+	})
+})
+
+describe('sharedFileProbe', () => {
+	const page = (value) => ({ getElementById: (id) => (id === 'initial-state-billuminate-share-probe' && value !== undefined ? { value } : null) })
+
+	it('reads the probe answer the server put into a share page for one file', () => {
+		expect(sharedFileProbe(page(btoa(JSON.stringify({ fileId: '42', format: 'cii' }))))).toEqual({ fileId: '42', format: 'cii' })
+	})
+
+	it('is null on any other page and for anything it cannot read', () => {
+		expect(sharedFileProbe(page(undefined))).toBeNull()
+		expect(sharedFileProbe(page('not base64 json'))).toBeNull()
+		expect(sharedFileProbe(page(btoa(JSON.stringify({ fileId: 42 }))))).toBeNull()
+		expect(sharedFileProbe(undefined)).toBeNull()
 	})
 })

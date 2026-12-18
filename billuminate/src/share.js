@@ -23,6 +23,29 @@ export function publicShareToken() {
 }
 
 /**
+ * The probe answer for the file of a public link to one file, which the
+ * server puts into the share page (initial state "share-probe"): the page
+ * opens that file at once, before the file list could ask about it. Read
+ * from the page the way @nextcloud/initial-state does (a hidden input with
+ * base64 JSON); null on every other page or when it cannot be read.
+ *
+ * @param {Document} [doc] the page
+ * @return {{fileId: string, format: string}|null} the answer
+ */
+export function sharedFileProbe(doc = globalThis.document) {
+	try {
+		const value = doc?.getElementById?.(`initial-state-${APP_ID}-share-probe`)?.value
+		if (!value) {
+			return null
+		}
+		const state = JSON.parse(atob(value))
+		return typeof state?.fileId === 'string' && typeof state?.format === 'string' ? { fileId: state.fileId, format: state.format } : null
+	} catch {
+		return null
+	}
+}
+
+/**
  * Where the app's endpoints live: per share on a public share page, where
  * the server checks the token, otherwise for the logged-in user.
  *
