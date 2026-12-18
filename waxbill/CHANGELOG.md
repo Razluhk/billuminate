@@ -23,13 +23,17 @@ All notable changes to this app are documented here. The format follows
 - Paying on the phone that shows the invoice: payee, IBAN, amount and remittance
   information stand as large rows at the top of the payment part. Tap and hold a
   value to copy it, without gaps in the IBAN. The GiroCode is folded below them
-  there, for scanning with another device. They are the values of the GiroCode,
-  so a document that has none, such as a credit note, shows no such rows.
+  there, for scanning with another device. A document that asks for no transfer,
+  such as a credit note, shows no such rows.
 - On paper, every page after the first names the invoice beside the page number,
   in browsers that print page footers.
 
 ### Fixed
 
+- A GiroCode no longer cuts a long remittance text at 140 characters: the number
+  at its end was lost without a word. There is no code then, and the page says
+  why; the row to copy on a phone holds the full text. The same goes for texts
+  with more bytes than the code holds.
 - On a phone the VAT breakdown, allowances, charges, third party payments and
   attachments are one block per entry instead of a table: the amounts had
   squeezed the first column until its words broke letter by letter. "Seller" and "Buyer" stay whole on

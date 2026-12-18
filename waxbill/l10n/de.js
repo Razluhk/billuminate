@@ -287,6 +287,8 @@ OC.L10N.register(
         "Payee": "Empfänger",
         "To copy a value, tap and hold it.": "Zum Kopieren einen Wert gedrückt halten.",
         "GiroCode to scan with another device": "GiroCode zum Scannen mit einem anderen Gerät",
+        "A transfer holds at most %1$s characters of remittance information, this one has %2$s. That is why there is no GiroCode.": "Eine Überweisung fasst höchstens %1$s Zeichen Verwendungszweck, dieser hat %2$s. Deshalb gibt es keinen GiroCode.",
+        "Payee and remittance information are too long for a GiroCode.": "Empfänger und Verwendungszweck sind zu lang für einen GiroCode.",
         "GiroCode: scan it with a banking app to fill in the transfer of %1$s to %2$s. Check payee, IBAN and amount against the invoice before you pay.": "GiroCode: Mit einer Banking-App scannen, um die Überweisung von %1$s an %2$s auszufüllen. Empfänger, IBAN und Betrag vor dem Bezahlen mit der Rechnung vergleichen.",
         "Invoice %1$s of %2$s in this file": "Rechnung %1$s von %2$s in dieser Datei",
         "SIREN": "SIREN",

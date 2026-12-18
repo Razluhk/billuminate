@@ -283,6 +283,7 @@ details.narrow[open]~details.more>summary{padding-block:5px}
 .transfer dt{font-size:13px;color:var(--muted)}
 .transfer dd{margin:1px 0 0;font-size:17px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
 .transfer dd .mono{font-weight:500}
+.transfer .limit{display:block;margin-top:4px;font-size:13px;font-weight:400;color:var(--muted)}
 .fields>.again{display:none}
 .fold>details.narrow>summary{color:var(--ink);font-weight:600}
 .fold>details.narrow~.girocode{margin:4px 0 0}

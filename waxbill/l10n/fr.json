@@ -286,6 +286,8 @@
         "Payee": "Bénéficiaire",
         "To copy a value, tap and hold it.": "Pour copier une valeur, maintenez le doigt dessus.",
         "GiroCode to scan with another device": "GiroCode à scanner avec un autre appareil",
+        "A transfer holds at most %1$s characters of remittance information, this one has %2$s. That is why there is no GiroCode.": "Un virement accepte au plus %1$s caractères de référence, celle-ci en compte %2$s. C’est pourquoi il n’y a pas de GiroCode.",
+        "Payee and remittance information are too long for a GiroCode.": "Le bénéficiaire et la référence sont trop longs pour un GiroCode.",
         "GiroCode: scan it with a banking app to fill in the transfer of %1$s to %2$s. Check payee, IBAN and amount against the invoice before you pay.": "GiroCode : scannez-le avec une application bancaire pour préremplir le virement de %1$s à %2$s. Avant de payer, comparez le bénéficiaire, l’IBAN et le montant avec la facture.",
         "Invoice %1$s of %2$s in this file": "Facture %1$s sur %2$s dans ce fichier",
         "SIREN": "SIREN",

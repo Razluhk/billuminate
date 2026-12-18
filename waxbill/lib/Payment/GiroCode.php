@@ -34,14 +34,46 @@ final class GiroCode {
     /** The largest amount the EPC guideline allows. */
     private const MAX_CENTS = 99999999999;
 
+    /** The characters a SEPA transfer has room for: the payee's name, the remittance information. */
+    private const MAX_NAME = 70;
+    public const MAX_REMITTANCE = 140;
+
     /**
-     * @return array{payload: string, name: string, iban: string, amount: string, remittance: string, instruction: int, terms: array{name: string, remittance: string}}|null
-     *         the payload and what it pays to whom, the place of the payment
-     *         instruction (BG-16) it comes from, and the terms that gave the
-     *         name and the remittance information; or null when the invoice
-     *         does not ask for a credit transfer in euro
+     * @return array{payload: string, name: string, iban: string, amount: string}|null
+     *         the payload and what it pays to whom; or null when the invoice
+     *         does not ask for a credit transfer in euro, or asks for one the
+     *         code has no room for
      */
     public static function fromInvoice(InvoiceModel $m): ?array {
+        $transfer = self::transfer($m);
+        if ($transfer === null || $transfer['payload'] === null) {
+            return null;
+        }
+        return [
+            'payload' => $transfer['payload'],
+            'name' => self::nameInCode($transfer['name']),
+            'iban' => $transfer['iban'],
+            'amount' => $transfer['amount'],
+        ];
+    }
+
+    /**
+     * The transfer the invoice asks for, with the payee and the remittance
+     * information in full, and the payload of its code.
+     *
+     * The payload is null when the code cannot hold the transfer: the
+     * remittance information is longer than a transfer carries, or the text
+     * has more bytes than the code. A cut reference would lose the very
+     * number the seller looks for, so there is no code rather than that one.
+     * Only the name is shortened for the code, as banks do themselves.
+     *
+     * @return array{payload: ?string, name: string, iban: string, amount: string, remittance: string, instruction: int, terms: array{name: string, remittance: string}}|null
+     *         also the place of the payment instruction (BG-16) it comes
+     *         from, and the terms that gave the name and the remittance
+     *         information; null when the invoice does not ask for a credit
+     *         transfer in euro
+     */
+    public static function transfer(InvoiceModel $m): ?array {
         // Credit notes, self-billed invoices and instalments (FatturaPA
         // instalments summed into the amount due, or several due dates) get
         // no code: one that fills in a transfer to the seller over the whole
@@ -69,7 +101,7 @@ final class GiroCode {
         // the account and may be a label ("business account").
         $owner = in_array($m->format, self::OWNER_FORMATS, true) ? $holder : null;
         $payee = $m->find('BG-10')?->value('BT-59');
-        $name = self::clean((string)($payee ?? $owner ?? $m->find('BG-4')?->value('BT-27')), 70);
+        $name = self::clean((string)($payee ?? $owner ?? $m->find('BG-4')?->value('BT-27')));
         if ($name === '') {
             return null;
         }
@@ -77,23 +109,21 @@ final class GiroCode {
         // The remittance information as the invoice gives it (BT-83): a
         // creditor reference (ISO 11649, "RF..") goes into its own field, any
         // other text is free text. Without one, the invoice number.
-        $remittance = self::clean((string)$remittanceInfo, 140);
+        $remittance = self::clean((string)$remittanceInfo);
         $reference = '';
         $remittanceTerm = 'BT-83';
         if (preg_match('/^RF\d{2}[A-Z0-9]{1,21}$/D', strtoupper(str_replace(' ', '', $remittance))) === 1) {
             $reference = strtoupper(str_replace(' ', '', $remittance));
             $remittance = '';
         } elseif ($remittance === '') {
-            $remittance = self::clean((string)$m->value('BT-1'), 140);
+            $remittance = self::clean((string)$m->value('BT-1'));
             $remittanceTerm = 'BT-1';
         }
 
-        $payload = implode("\n", ['BCD', '002', '1', 'SCT', $bic, $name, $iban, 'EUR' . $amount, '', $reference, $remittance]);
-        if (strlen($payload) > QrCode::MAX_BYTES) {
-            return null;
-        }
+        $payload = implode("\n", ['BCD', '002', '1', 'SCT', $bic, self::nameInCode($name), $iban, 'EUR' . $amount, '', $reference, $remittance]);
+        $fits = mb_strlen($remittance, 'UTF-8') <= self::MAX_REMITTANCE && strlen($payload) <= QrCode::MAX_BYTES;
         return [
-            'payload' => $payload,
+            'payload' => $fits ? $payload : null,
             'name' => $name,
             'iban' => $iban,
             'amount' => $amount,
@@ -196,10 +226,13 @@ final class GiroCode {
     /**
      * One line of the payload: line breaks and other control characters
      * become spaces (a break would shift every later field), runs of spaces
-     * one, and the text is cut to the field's length in characters.
+     * one. Nothing else changes, and nothing is cut.
      */
-    private static function clean(string $text, int $length): string {
-        $text = trim(preg_replace('/[\x00-\x1F\x7F\s]+/u', ' ', $text) ?? '');
-        return mb_substr($text, 0, $length, 'UTF-8');
+    private static function clean(string $text): string {
+        return trim(preg_replace('/[\x00-\x1F\x7F\s]+/u', ' ', $text) ?? '');
+    }
+
+    private static function nameInCode(string $name): string {
+        return rtrim(mb_substr($name, 0, self::MAX_NAME, 'UTF-8'));
     }
 }

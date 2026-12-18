@@ -68,7 +68,8 @@ keep the original file.
   listed under their own names.
 - A GiroCode (EPC QR code) for a SEPA transfer in euro, only when the invoice
   asks for exactly that: no code for credit notes, self-billed invoices,
-  instalments or an IBAN with a wrong check digit. One click selects the IBAN,
+  instalments, an IBAN with a wrong check digit or a text longer than a
+  transfer carries. One click selects the IBAN,
   the remittance information or the amount for copying. On a phone, which
   cannot scan its own screen, these values stand at the top of the payment
   part as large rows to copy, and the code is folded below them.

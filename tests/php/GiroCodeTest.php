@@ -141,3 +141,41 @@ check(str_contains($page, '<details class="narrow"><summary>GiroCode zum Scannen
 // Field numbers name the terms the values really come from.
 $ids = (new HtmlRenderer($german))->render($reader->read($standard), ['name' => 'x.xml'], 'light', true);
 check(str_contains($ids, '<dt>Verwendungszweck <span class="bt">BT-1</span></dt><dd><span class="copy">123456XX</span></dd>') && str_contains($ids, '<dt>Empfänger <span class="bt">BT-27</span></dt>'), 'phone: without remittance information the row names the invoice number as its source');
+
+// Nothing is cut in silence. The rows to copy hold the full texts of the
+// invoice; a remittance text longer than a transfer carries gets no code,
+// because a cut one would lose the number at its end. Characters count, not
+// bytes, so an umlaut is one of them.
+$withTexts = static function (string $remittance, ?string $seller = null) use ($standard, $reader, $german): array {
+    $escape = static fn (string $text): string => addcslashes(htmlspecialchars($text, ENT_XML1), '\\$');
+    $xml = preg_replace('#<cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>#', '$0<cbc:PaymentID>' . $escape($remittance) . '</cbc:PaymentID>', $standard, 1);
+    $xml = $seller === null ? $xml : preg_replace('#<cbc:RegistrationName>[^<]*</cbc:RegistrationName>#', '<cbc:RegistrationName>' . $escape($seller) . '</cbc:RegistrationName>', $xml, 1);
+    $model = $reader->read($xml);
+    return [GiroCode::fromInvoice($model), (new HtmlRenderer($german))->render($model, ['name' => 'x.xml'], 'light')];
+};
+$limit = 'Eine Überweisung fasst höchstens 140 Zeichen Verwendungszweck, dieser hat 141. Deshalb gibt es keinen GiroCode.';
+foreach (['letters' => 'Kundennummer', 'letters with umlauts' => 'Müllerstraße'] as $what => $word) {
+    $text = static fn (int $length): string => mb_substr(str_repeat($word, 20), 0, $length);
+    $fits = $text(136) . 'K-77';
+    [$giro, $longPage] = $withTexts($fits);
+    check($giro !== null && str_ends_with($giro['payload'], "\n" . $fits) && ($rowsOf($longPage)[0][3] ?? null) === $fits && !str_contains($longPage, 'class="limit"'), "long texts: 140 {$what} of remittance information go whole into code and row");
+    $over = $text(137) . 'K-77';
+    [$giro, $longPage] = $withTexts($over);
+    check($giro === null && !str_contains($longPage, '<div class="girocode">') && str_contains($longPage, '<span class="copy">' . $over . '</span><span class="limit">' . $limit . '</span>') && str_contains($longPage, '<p class="notice wide">' . $limit . '</p>'), "long texts: 141 {$what} get no code, the full row and the reason");
+    $name = $text(69) . 'Z';
+    [$giro, $longPage] = $withTexts('RE-1', $name);
+    check(($giro['name'] ?? null) === $name && ($rowsOf($longPage)[0][0] ?? null) === $name, "long texts: a payee of 70 {$what} stays whole");
+    [$giro, $longPage] = $withTexts('RE-1', $name . 'Y');
+    check(($giro['name'] ?? null) === $name && explode("\n", $giro['payload'])[5] === $name && ($rowsOf($longPage)[0][0] ?? null) === $name . 'Y', "long texts: of 71 {$what} the code takes 70, the row shows all");
+}
+// The code holds 331 bytes. Umlauts take two each, so both texts can be short
+// enough and still not fit; that went without a word, rows included.
+$bytes = str_repeat('ä', 120);
+[$giro, $longPage] = $withTexts($bytes, str_repeat('ü', 70));
+check($giro === null && ($rowsOf($longPage)[0] ?? []) !== [] && str_contains($longPage, '<span class="copy">' . $bytes . '</span><span class="limit">Empfänger und Verwendungszweck sind zu lang für einen GiroCode.</span>'), 'long texts: too many bytes for the code leave the rows and name the reason');
+[$giro, $longPage] = $withTexts("Kunde\n4711 & <b>Rechnung</b>\t42");
+check(($rowsOf($longPage)[0][3] ?? null) === 'Kunde 4711 & <b>Rechnung</b> 42' && str_ends_with($giro['payload'] ?? '', "\nKunde 4711 & <b>Rechnung</b> 42"), 'long texts: line breaks and tabs become one space, every other character stays');
+// The exception is for length alone: what asks for no transfer still has neither.
+$creditLong = preg_replace('#<cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>#', '$0<cbc:PaymentID>' . str_repeat('A', 200) . '</cbc:PaymentID>', str_replace('<cbc:InvoiceTypeCode>380<', '<cbc:InvoiceTypeCode>381<', $standard), 1);
+$creditPage = (new HtmlRenderer($german))->render($reader->read($creditLong), ['name' => 'x.xml'], 'light');
+check(!str_contains($creditPage, 'class="transfer"') && !str_contains($creditPage, 'class="limit"') && !str_contains($creditPage, 'class="notice wide"'), 'long texts: a credit note shows no rows and no reason, however long its text');

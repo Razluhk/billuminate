@@ -24,7 +24,7 @@ use OCA\Waxbill\Service\QrCode;
 trait PaymentPart {
     private function payment(InvoiceModel $m): string {
         $html = '';
-        $transfer = GiroCode::fromInvoice($m);
+        $transfer = GiroCode::transfer($m);
         foreach ($m->all('BG-16') as $instruction => $means) {
             // What the transfer rows of a phone show already, it hides here.
             $shown = $transfer !== null && $transfer['instruction'] === $instruction ? [$transfer['iban'], $transfer['remittance']] : [];
@@ -69,20 +69,22 @@ trait PaymentPart {
             $html .= $this->dl($this->paymentTerms($terms));
         }
         return $html === '' ? '' : $this->h3($this->t('Payment'), 'BG-16')
-            . ($transfer === null ? $html : $this->transfer($transfer) . $html . $this->giroCode($transfer));
+            . ($transfer === null ? $html : $this->transfer($transfer) . $html . $this->giroCode($m));
     }
 
     /**
      * Payee, IBAN, amount and remittance information as large rows, for
      * paying on the phone that shows the invoice: it cannot scan its own
-     * screen. Only a phone shows them. They are the values of the GiroCode,
-     * so an invoice without one asks for no transfer here either, and the
-     * account and the reference always belong together.
+     * screen. Only a phone shows them. They come from the same place as the
+     * GiroCode: an invoice that asks for no transfer has neither, and the
+     * account and the reference always belong together. Unlike the code they
+     * are always the full values of the invoice; where the code has no room
+     * for them, the row says so.
      *
      * What is copied fits a form field: the gaps in the IBAN and the marks
      * between the thousands are drawn by the stylesheet and are no text.
      *
-     * @param array{name: string, iban: string, amount: string, remittance: string, terms: array{name: string, remittance: string}} $transfer
+     * @param array{payload: ?string, name: string, iban: string, amount: string, remittance: string, terms: array{name: string, remittance: string}} $transfer
      */
     private function transfer(array $transfer): string {
         $iban = implode('', array_map(fn (string $four): string => '<span class="four">' . $this->e($four) . '</span>', str_split($transfer['iban'], 4)));
@@ -92,11 +94,20 @@ trait PaymentPart {
             [$this->t('Payee'), $transfer['terms']['name'], '<span class="copy">' . $this->e($transfer['name']) . '</span>'],
             ['IBAN', 'BT-84', '<span class="mono copy">' . $iban . '</span>'],
             [$this->t('Amount'), 'BT-115', '<span class="copy">' . $amount . '</span> EUR'],
-            [$this->t('Remittance information'), $transfer['terms']['remittance'], '<span class="copy">' . $this->e($transfer['remittance']) . '</span>'],
+            [$this->t('Remittance information'), $transfer['terms']['remittance'], '<span class="copy">' . $this->e($transfer['remittance']) . '</span>'
+                . ($transfer['payload'] === null ? '<span class="limit">' . $this->e($this->noRoom($transfer['remittance'])) . '</span>' : '')],
         ] as [$label, $id, $value]) {
             $rows .= '<div><dt>' . $this->e($label) . $this->bt($id) . '</dt><dd>' . $value . '</dd></div>';
         }
         return '<div class="transfer"><dl>' . $rows . '</dl><p class="notice">' . $this->e($this->t('To copy a value, tap and hold it.')) . '</p></div>';
+    }
+
+    /** Why a transfer that the invoice asks for has no GiroCode. */
+    private function noRoom(string $remittance): string {
+        $length = mb_strlen($remittance, 'UTF-8');
+        return $length > GiroCode::MAX_REMITTANCE
+            ? $this->t('A transfer holds at most %1$s characters of remittance information, this one has %2$s. That is why there is no GiroCode.', [(string)GiroCode::MAX_REMITTANCE, (string)$length])
+            : $this->t('Payee and remittance information are too long for a GiroCode.');
     }
 
     /**
@@ -105,10 +116,15 @@ trait PaymentPart {
      * theme, with the quiet zone of four modules the EPC guideline asks for.
      * Hidden from screen readers; the text below it says what it holds.
      * On a phone it is folded behind its own heading, which nothing else shows.
-     *
-     * @param array{payload: string, name: string, amount: string} $code
+     * Where it has no room for the transfer, the reason takes its place; a
+     * phone has that beside the row to copy.
      */
-    private function giroCode(array $code): string {
+    private function giroCode(InvoiceModel $m): string {
+        $code = GiroCode::fromInvoice($m);
+        if ($code === null) {
+            $transfer = GiroCode::transfer($m);
+            return $transfer === null ? '' : '<p class="notice wide">' . $this->e($this->noRoom($transfer['remittance'])) . '</p>';
+        }
         $rows = '';
         foreach (QrCode::encode($code['payload'])['modules'] as $row) {
             $rows .= '<tr>' . strtr($row, ['1' => '<td class="k"></td>', '0' => '<td></td>']) . '</tr>';
