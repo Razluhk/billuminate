@@ -16,14 +16,21 @@ namespace OCA\Billuminate\Reader;
  * readers and the page.
  */
 final class DecimalAmount {
+    /** The most digits, before and after the point together, an amount may have. */
+    public const MAX_DIGITS = 64;
+
     /**
      * The amount without the white space around it (xs:decimal collapses
      * white space, so " 1496.00 " is a valid amount), or null for text that
-     * is no decimal amount.
+     * is no decimal amount. More than MAX_DIGITS digits are no amount either:
+     * no invoice needs them, and a file must not make the sums slow.
      */
     public static function normalize(string $amount): ?string {
         $trimmed = trim($amount, " \t\n\r");
-        return preg_match('/^[+-]?\d+(\.\d+)?$/D', $trimmed) === 1 ? $trimmed : null;
+        if (strlen($trimmed) > self::MAX_DIGITS + 2 || preg_match('/^[+-]?\d+(\.\d+)?$/D', $trimmed) !== 1) {
+            return null;
+        }
+        return strlen(ltrim($trimmed, '+-')) - (str_contains($trimmed, '.') ? 1 : 0) > self::MAX_DIGITS ? null : $trimmed;
     }
 
     /**
@@ -108,27 +115,27 @@ final class DecimalAmount {
         $length = max(strlen($a), strlen($b));
         $a = str_pad($a, $length, '0', STR_PAD_LEFT);
         $b = str_pad($b, $length, '0', STR_PAD_LEFT);
-        $out = '';
+        $out = [];
         $carry = 0;
         for ($i = $length - 1; $i >= 0; $i--) {
             $digit = (int)$a[$i] + (int)$b[$i] + $carry;
-            $out = (string)($digit % 10) . $out;
+            $out[] = $digit % 10;
             $carry = intdiv($digit, 10);
         }
-        return self::trimZeros(($carry > 0 ? (string)$carry : '') . $out);
+        return self::trimZeros(($carry > 0 ? (string)$carry : '') . implode('', array_reverse($out)));
     }
 
     /** a - b of two digit strings, a not smaller than b. */
     private static function subtract(string $a, string $b): string {
         $b = str_pad($b, strlen($a), '0', STR_PAD_LEFT);
-        $out = '';
+        $out = [];
         $borrow = 0;
         for ($i = strlen($a) - 1; $i >= 0; $i--) {
             $digit = (int)$a[$i] - (int)$b[$i] - $borrow;
             $borrow = $digit < 0 ? 1 : 0;
-            $out = (string)($digit + 10 * $borrow) . $out;
+            $out[] = $digit + 10 * $borrow;
         }
-        return self::trimZeros($out);
+        return self::trimZeros(implode('', array_reverse($out)));
     }
 
     /** -1, 0 or 1 for two digit strings without leading zeros. */

@@ -26,3 +26,10 @@ check(DecimalAmount::sum(['0.000000000000000000001', '1']) === '1.00000000000000
 check(DecimalAmount::sum(['-99999999999999999999.5', '99999999999999999999.25']) === '-0.25', 'P6: large amounts of opposite sign');
 check(DecimalAmount::difference('100000000000000000000', '0.000000000000000000001') === '99999999999999999999.999999999999999999999', 'P6: a large difference stays exact');
 check(DecimalAmount::sum(['0.1', '0.2']) === '0.3' && DecimalAmount::sum(['-1.50', '1']) === '-0.50' && DecimalAmount::sum(['-0.50', '0.50']) === '0.00', 'P6: the known sums keep their results, zero without a sign');
+
+// Security review 2026-12-18: an amount from a file has a bounded number of
+// digits, so a crafted file cannot make the sums slow.
+check(DecimalAmount::isAmount(str_repeat('9', 64)) && DecimalAmount::isAmount(str_repeat('9', 32) . '.' . str_repeat('9', 32)), 'an amount of 64 digits is read');
+check(!DecimalAmount::isAmount(str_repeat('9', 65)) && !DecimalAmount::isAmount('1.' . str_repeat('0', 64)), 'an amount of more than 64 digits is no amount');
+$started = microtime(true);
+check(DecimalAmount::sum([str_repeat('9', 200000), '1']) === null && microtime(true) - $started < 0.5, 'a huge number makes the sum unknown at once');
