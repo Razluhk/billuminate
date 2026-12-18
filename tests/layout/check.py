@@ -59,7 +59,9 @@ SIDEWAYS = r'''() => {
   if (root.scrollWidth > root.clientWidth) bad.push(`the page is ${root.scrollWidth - root.clientWidth} px too wide`);
   for (const box of document.querySelectorAll('.scroll:has(table.stack)')) {
     if (innerWidth <= 700 && box.scrollWidth > box.clientWidth) {
-      bad.push(`"${box.closest('details').querySelector('h3').textContent}" is ${box.scrollWidth - box.clientWidth} px too wide`);
+      // The attachments stand in a section of their own, the other tables in a fold.
+      const part = box.closest('details,section').querySelector('h2,h3').textContent;
+      bad.push(`"${part}" is ${box.scrollWidth - box.clientWidth} px too wide`);
     }
   }
   return bad;
