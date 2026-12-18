@@ -40,13 +40,17 @@ All notable changes to this app are documented here. The format follows
 - On a phone a line is no longer marked once it is closed again.
 - Printing prints the version of the file that was opened; when the file
   has changed since, the bar says so instead of printing the new content.
-  A print notice, or a late answer, no longer stays with the next file.
+  A print notice, or a late answer, no longer stays with the next file, and
+  opening another file or closing the viewer while a print is loading opens
+  no print dialog any more.
 - A public link to a single XML invoice opens the invoice view right away;
   it opened the XML in the Text app before, because the share page opens the
   file before the app could tell that it holds an invoice. The server now
   gives that answer with the page (never on the password page of a
   protected link). Other XML files keep opening in the Text app, a hybrid
   PDF keeps opening as a PDF.
+- Asking whether a file holds an invoice no longer opens files that cannot
+  hold one, or files over the size limit.
 
 ## 1.4.0 - not published
 
