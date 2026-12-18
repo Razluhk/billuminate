@@ -29,7 +29,7 @@ All notable changes to this app are documented here. The format follows
 - A row of the VAT breakdown follows the pointer, as the rows of the lines and
   the totals do.
 
-## 1.5.0 - 2026-12-20
+## 1.5.0 - 2026-12-18
 
 ### Changed
 
