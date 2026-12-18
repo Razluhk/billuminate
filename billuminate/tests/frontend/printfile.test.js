@@ -71,4 +71,18 @@ describe('print and the file shown', () => {
 		const options = printInvoice.mock.calls.at(-1)[1]
 		expect(options.isCurrent()).toBe(false)
 	})
+
+	it('drops a print that is still loading when the viewer is closed (third review 2026-12-18)', async () => {
+		let finish
+		printInvoice.mockImplementationOnce(() => new Promise((resolve) => {
+			finish = resolve
+		}))
+		const state = { ...self(), documentUrl: '/x', reportReady() {} }
+		const running = component.methods.onPrint.call(state)
+		const options = printInvoice.mock.calls.at(-1)[1]
+		component.beforeDestroy.call(state)
+		expect(options.isCurrent()).toBe(false)
+		finish()
+		await running
+	})
 })

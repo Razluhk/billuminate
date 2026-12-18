@@ -138,6 +138,17 @@ describe('printInvoice', () => {
 		expect(frames).toHaveLength(0)
 	})
 
+	it('opens no dialog when another file was opened while the print frame loaded (third review 2026-12-18)', async () => {
+		const fetchImpl = fakeFetch(true, 200, '<!DOCTYPE html><title>x</title>')
+		const { doc, frames } = fakeDoc()
+		let calls = 0
+		// Still current when the page has come, no longer once its frame has loaded.
+		await printInvoice('/x', { fetchImpl, doc, isCurrent: () => ++calls === 1 })
+		expect(frames).toHaveLength(1)
+		expect(frames[0].contentWindow.print).not.toHaveBeenCalled()
+		expect(frames[0].remove).toHaveBeenCalled()
+	})
+
 	it('appends one frame with correct attributes and srcdoc on success', async () => {
 		const html = '<!DOCTYPE html><title>x</title>'
 		const fetchImpl = fakeFetch(true, 200, html)

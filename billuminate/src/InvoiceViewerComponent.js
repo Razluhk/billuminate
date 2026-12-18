@@ -199,6 +199,8 @@ export default {
 	},
 
 	beforeDestroy() {
+		// A print still loading belongs to a viewer that is gone.
+		this.printRun += 1
 		if (this.themeObserver) {
 			this.themeObserver.disconnect()
 			this.themeObserver = null
