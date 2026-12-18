@@ -7,8 +7,9 @@ All notable changes to this app are documented here. The format follows
 
 ### Changed
 
-- A new screen design for the invoice page: a calmer blue palette in light
-  and dark (dark is now a deep blue-grey), a larger amount card, seller and
+- A new screen design for the invoice page: a calmer blue palette in light;
+  dark keeps the grey of Nextcloud, with blue only in the amount card and
+  the highlighter. A larger amount card, seller and
   buyer side by side between thin lines, a wider reading measure, and on wide
   screens the totals beside the VAT breakdown. A line of the table follows
   the pointer, the keyboard focus and its open details, and marks its amount.

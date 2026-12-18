@@ -21,9 +21,9 @@ final class Stylesheet {
     public const CSS = <<<'CSS'
 :root{color-scheme:light}
 html.light{--bg:#fff;--fg:#142b3c;--muted:#526777;--line:#d6e0e6;--head:#f3f7fa;--accent:#00699b;--note:#f6f9fb;--err:#8a2f2f;--mark:#98d9fc;--mark-hi:#72c9fc;--credit:#abe7d3;--credit-hi:#88dfc5;--credit-ink:#087058;--warn:#a34011;--tint:#edf7fd;--tint-line:#cce6f6}
-html.dark{color-scheme:dark;--bg:#121c25;--fg:#e8f1f7;--muted:#b0c1ce;--line:#344655;--head:#192835;--accent:#83d1ff;--note:#1b2935;--err:#f0a3a3;--mark:#12517a;--mark-hi:#126290;--credit:#175844;--credit-hi:#126a50;--credit-ink:#87dfc6;--warn:#ffb689;--tint:#192f42;--tint-line:#28485e}
+html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#b4b4b4;--line:#3a3a3a;--head:#222;--accent:#83d1ff;--note:#1e1e1e;--err:#f0a3a3;--mark:#12517a;--mark-hi:#126290;--credit:#175844;--credit-hi:#126a50;--credit-ink:#87dfc6;--warn:#ffb689;--tint:#192f42;--tint-line:#28485e}
 html.light-contrast{--bg:#fff;--fg:#000;--muted:#1f3647;--line:#4b6375;--head:#e8eff4;--accent:#004a70;--note:#eff4f7;--err:#6b0000;--mark:#7fcaf5;--mark-hi:#5cbcf0;--credit:#8ad8bb;--credit-hi:#66cca6;--credit-ink:#005040;--warn:#7a1f00;--tint:#e8f4fb;--tint-line:#2f6d94}
-html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#dce9f2;--line:#8aa3b5;--head:#13202a;--accent:#a3dcff;--note:#0c151c;--err:#ffc7c7;--mark:#155a87;--mark-hi:#1a6da2;--credit:#166650;--credit-hi:#1b7a60;--credit-ink:#a6f0d8;--warn:#ffc7a8;--tint:#0b1822;--tint-line:#6fa6cc}
+html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#e6e6e6;--line:#9a9a9a;--head:#1a1a1a;--accent:#a3dcff;--note:#111;--err:#ffc7c7;--mark:#155a87;--mark-hi:#1a6da2;--credit:#166650;--credit-hi:#1b7a60;--credit-ink:#a6f0d8;--warn:#ffc7a8;--tint:#0b1822;--tint-line:#6fa6cc}
 *{box-sizing:border-box}
 body{--measure:1184px;--pad:clamp(20px,3vw,40px);margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
 .invoice,body:has(>header.top){--ink:var(--accent);--swash:var(--mark)}
