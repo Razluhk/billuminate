@@ -271,6 +271,15 @@ details.more[open] dl.details dd{margin-bottom:5px}
 table.totals .num{white-space:normal}
 table.totals :is(th,td){padding-right:5px;font-size:13px}
 table.totals tr.due :is(th,td){font-size:15px}
+/* A closed line is not marked: its details may still be open, only hidden with it. */
+table.lines tbody tr:has(details.narrow:not([open])):not(:has(:focus-visible)) td{background:none}
+table.lines tbody tr:has(details.narrow:not([open])):not(:has(:focus-visible)) td:first-child{box-shadow:none;color:var(--muted)}
+table.lines tbody tr:has(details.narrow:not([open])):not(:has(:focus-visible)) td:last-child{text-decoration:none}
+}
+@media screen and (max-width:700px) and (hover:hover){
+table.lines tbody tr:has(details.narrow:not([open])):hover td{background:var(--head)}
+table.lines tbody tr:has(details.narrow:not([open])):hover td:first-child{box-shadow:inset 3px 0 var(--ink);color:var(--ink)}
+table.lines tbody tr:has(details.narrow:not([open])):hover td:last-child{text-decoration:underline var(--swash) 4px;text-underline-offset:3px;text-decoration-skip-ink:none}
 }
 @media screen and (max-width:360px){
 nav.jump{gap:0 10px;font-size:12px}

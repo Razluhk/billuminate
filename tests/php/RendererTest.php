@@ -576,3 +576,8 @@ $shortForms = $reader->read(str_replace('<cbc:PayableAmount currencyID="EUR">336
 $shortPage = (new HtmlRenderer($german))->render($shortForms, ['name' => 'x.xml'], 'light');
 check(str_contains($shortPage, '<div class="calc"><span>Rundungsbetrag</span><span class="num">+ 0,10 EUR</span></div>') && !str_contains($shortPage, 'Weitere Anpassungen'), 'P2.2: ".10" counts as the rounding amount in the calculation');
 check((\OCA\Billuminate\Payment\GiroCode::fromInvoice($shortForms)['amount'] ?? null) === '337.00', 'P2.2: an amount due written "337." gets its GiroCode');
+
+// Second external review 2026-12-18 (P3.1): on a phone a closed line loses its
+// marking even when its details stay open inside it (measured in Chromium:
+// open the line, open its details, close the line).
+check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, 'table.lines tbody tr:has(details.narrow:not([open])):not(:has(:focus-visible)) td:first-child{box-shadow:none'), 'P3.1: a closed line on a phone is not marked');
