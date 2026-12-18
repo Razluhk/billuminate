@@ -35,8 +35,10 @@ final class GiroCode {
     private const MAX_CENTS = 99999999999;
 
     /**
-     * @return array{payload: string, name: string, iban: string, amount: string}|null
-     *         the payload and what it pays to whom, or null when the invoice
+     * @return array{payload: string, name: string, iban: string, amount: string, remittance: string, instruction: int, terms: array{name: string, remittance: string}}|null
+     *         the payload and what it pays to whom, the place of the payment
+     *         instruction (BG-16) it comes from, and the terms that gave the
+     *         name and the remittance information; or null when the invoice
      *         does not ask for a credit transfer in euro
      */
     public static function fromInvoice(InvoiceModel $m): ?array {
@@ -57,7 +59,7 @@ final class GiroCode {
         if ($account === null) {
             return null;
         }
-        [$iban, $bic, $remittanceInfo, $holder] = $account;
+        [$iban, $bic, $remittanceInfo, $holder, $instruction] = $account;
         // Who is paid: the payee the invoice names (BG-10), else, where the
         // format makes BT-85 the owner of the account (ebInterface
         // BankAccountOwner, FatturaPA Beneficiario), the owner of exactly this
@@ -66,7 +68,8 @@ final class GiroCode {
         // with the IBAN of another. In UBL and CII, BT-85 is only the name of
         // the account and may be a label ("business account").
         $owner = in_array($m->format, self::OWNER_FORMATS, true) ? $holder : null;
-        $name = self::clean((string)($m->find('BG-10')?->value('BT-59') ?? $owner ?? $m->find('BG-4')?->value('BT-27')), 70);
+        $payee = $m->find('BG-10')?->value('BT-59');
+        $name = self::clean((string)($payee ?? $owner ?? $m->find('BG-4')?->value('BT-27')), 70);
         if ($name === '') {
             return null;
         }
@@ -76,18 +79,28 @@ final class GiroCode {
         // other text is free text. Without one, the invoice number.
         $remittance = self::clean((string)$remittanceInfo, 140);
         $reference = '';
+        $remittanceTerm = 'BT-83';
         if (preg_match('/^RF\d{2}[A-Z0-9]{1,21}$/D', strtoupper(str_replace(' ', '', $remittance))) === 1) {
             $reference = strtoupper(str_replace(' ', '', $remittance));
             $remittance = '';
         } elseif ($remittance === '') {
             $remittance = self::clean((string)$m->value('BT-1'), 140);
+            $remittanceTerm = 'BT-1';
         }
 
         $payload = implode("\n", ['BCD', '002', '1', 'SCT', $bic, $name, $iban, 'EUR' . $amount, '', $reference, $remittance]);
         if (strlen($payload) > QrCode::MAX_BYTES) {
             return null;
         }
-        return ['payload' => $payload, 'name' => $name, 'iban' => $iban, 'amount' => $amount];
+        return [
+            'payload' => $payload,
+            'name' => $name,
+            'iban' => $iban,
+            'amount' => $amount,
+            'remittance' => $reference !== '' ? $reference : $remittance,
+            'instruction' => $instruction,
+            'terms' => ['name' => $payee !== null ? 'BT-59' : ($owner !== null ? 'BT-85' : 'BT-27'), 'remittance' => $remittanceTerm],
+        ];
     }
 
     /**
@@ -119,12 +132,12 @@ final class GiroCode {
 
     /**
      * IBAN, BIC, remittance information and named holder (BT-85) of the
-     * first credit transfer that names an IBAN.
+     * first credit transfer that names an IBAN, and which instruction it is.
      *
-     * @return array{0: string, 1: string, 2: ?string, 3: ?string}|null
+     * @return array{0: string, 1: string, 2: ?string, 3: ?string, 4: int}|null
      */
     private static function account(InvoiceModel $m): ?array {
-        foreach ($m->all('BG-16') as $means) {
+        foreach ($m->all('BG-16') as $instruction => $means) {
             if (!in_array(trim((string)$means->value('BT-81')), self::TRANSFER_CODES, true)) {
                 continue;
             }
@@ -145,7 +158,7 @@ final class GiroCode {
                         $bic = '';
                     }
                     $holder = trim((string)$account->value('BT-85'));
-                    return [$iban, $bic, $means->value('BT-83'), $holder === '' ? null : $holder];
+                    return [$iban, $bic, $means->value('BT-83'), $holder === '' ? null : $holder, $instruction];
                 }
             }
         }

@@ -24,7 +24,10 @@ use OCA\Waxbill\Service\QrCode;
 trait PaymentPart {
     private function payment(InvoiceModel $m): string {
         $html = '';
-        foreach ($m->all('BG-16') as $means) {
+        $transfer = GiroCode::fromInvoice($m);
+        foreach ($m->all('BG-16') as $instruction => $means) {
+            // What the transfer rows of a phone show already, it hides here.
+            $shown = $transfer !== null && $transfer['instruction'] === $instruction ? [$transfer['iban'], $transfer['remittance']] : [];
             $code = (string)$means->value('BT-81');
             $text = $means->value('BT-82');
             // The free text (BT-82) often just repeats the name of the code;
@@ -37,7 +40,7 @@ trait PaymentPart {
             ];
             // One instruction may name more than one remittance text; each is shown.
             foreach ($this->values($means, 'BT-83') as $reference) {
-                $rows[] = [$this->t('Remittance information'), '<span class="copy">' . $this->e($reference) . '</span>', 'BT-83'];
+                $rows[] = [$this->t('Remittance information'), '<span class="copy">' . $this->e($reference) . '</span>', 'BT-83', in_array(trim($reference), $shown, true)];
             }
             foreach ($means->childrenOf('BG-17') as $account) {
                 // CII can name the same account twice, as IBAN and as a
@@ -45,7 +48,7 @@ trait PaymentPart {
                 $ids = $this->values($account, 'BT-84');
                 usort($ids, fn (string $a, string $b): int => (int)$this->looksLikeIban($b) <=> (int)$this->looksLikeIban($a));
                 foreach ($ids as $id) {
-                    $rows[] = [$this->t('IBAN / account'), '<span class="mono copy">' . $this->e($id) . '</span>', 'BT-84'];
+                    $rows[] = [$this->t('IBAN / account'), '<span class="mono copy">' . $this->e($id) . '</span>', 'BT-84', in_array(strtoupper(preg_replace('/\s+/', '', $id) ?? ''), $shown, true)];
                 }
                 $rows[] = [$this->t('Account name'), $this->e($account->value('BT-85')), 'BT-85'];
                 $rows[] = [$this->t('BIC'), '<span class="mono">' . $this->e($account->value('BT-86')) . '</span>', 'BT-86'];
@@ -65,7 +68,35 @@ trait PaymentPart {
         foreach ($this->values($m->root, 'BT-20') as $terms) {
             $html .= $this->dl($this->paymentTerms($terms));
         }
-        return $html === '' ? '' : $this->h3($this->t('Payment'), 'BG-16') . $html . $this->giroCode($m);
+        return $html === '' ? '' : $this->h3($this->t('Payment'), 'BG-16')
+            . ($transfer === null ? $html : $this->transfer($transfer) . $html . $this->giroCode($transfer));
+    }
+
+    /**
+     * Payee, IBAN, amount and remittance information as large rows, for
+     * paying on the phone that shows the invoice: it cannot scan its own
+     * screen. Only a phone shows them. They are the values of the GiroCode,
+     * so an invoice without one asks for no transfer here either, and the
+     * account and the reference always belong together.
+     *
+     * What is copied fits a form field: the gaps in the IBAN and the marks
+     * between the thousands are drawn by the stylesheet and are no text.
+     *
+     * @param array{name: string, iban: string, amount: string, remittance: string, terms: array{name: string, remittance: string}} $transfer
+     */
+    private function transfer(array $transfer): string {
+        $iban = implode('', array_map(fn (string $four): string => '<span class="four">' . $this->e($four) . '</span>', str_split($transfer['iban'], 4)));
+        $amount = implode('<span class="thousands"></span>', array_map($this->e(...), explode($this->format->groupSeparator(), $this->format->amount($transfer['amount']))));
+        $rows = '';
+        foreach ([
+            [$this->t('Payee'), $transfer['terms']['name'], '<span class="copy">' . $this->e($transfer['name']) . '</span>'],
+            ['IBAN', 'BT-84', '<span class="mono copy">' . $iban . '</span>'],
+            [$this->t('Amount'), 'BT-115', '<span class="copy">' . $amount . '</span> EUR'],
+            [$this->t('Remittance information'), $transfer['terms']['remittance'], '<span class="copy">' . $this->e($transfer['remittance']) . '</span>'],
+        ] as [$label, $id, $value]) {
+            $rows .= '<div><dt>' . $this->e($label) . $this->bt($id) . '</dt><dd>' . $value . '</dd></div>';
+        }
+        return '<div class="transfer"><dl>' . $rows . '</dl><p class="notice">' . $this->e($this->t('To copy a value, tap and hold it.')) . '</p></div>';
     }
 
     /**
@@ -73,12 +104,11 @@ trait PaymentPart {
      * modules because the page holds no image. Black on white in either
      * theme, with the quiet zone of four modules the EPC guideline asks for.
      * Hidden from screen readers; the text below it says what it holds.
+     * On a phone it is folded behind its own heading, which nothing else shows.
+     *
+     * @param array{payload: string, name: string, amount: string} $code
      */
-    private function giroCode(InvoiceModel $m): string {
-        $code = GiroCode::fromInvoice($m);
-        if ($code === null) {
-            return '';
-        }
+    private function giroCode(array $code): string {
         $rows = '';
         foreach (QrCode::encode($code['payload'])['modules'] as $row) {
             $rows .= '<tr>' . strtr($row, ['1' => '<td class="k"></td>', '0' => '<td></td>']) . '</tr>';
@@ -87,7 +117,8 @@ trait PaymentPart {
             $this->format->amount($code['amount'], 'EUR'),
             $code['name'],
         ]);
-        return '<div class="girocode"><div class="qr" aria-hidden="true"><table><tbody>' . $rows . '</tbody></table></div>'
+        return '<details class="narrow"><summary>' . $this->e($this->t('GiroCode to scan with another device')) . '</summary></details>'
+            . '<div class="girocode"><div class="qr" aria-hidden="true"><table><tbody>' . $rows . '</tbody></table></div>'
             . '<p class="notice">' . $this->e($text) . '</p></div>';
     }
 

@@ -141,7 +141,14 @@ details.fold[open]>summary::after{content:"\2212"}
 details.fold[open]>summary{color:var(--ink)}
 details.fold[open]{padding-bottom:14px}
 section>details.fold:last-child,section>.sum:last-child{border-bottom:1px solid var(--line)}
-.narrow,.lbl{display:none}
+.narrow,.lbl,.transfer{display:none}
+/* Drawn, not written: a copied IBAN or amount has no gaps and no thousands marks. */
+.four{display:inline-block}
+.four+.four{margin-left:.4em}
+.thousands::before{content:"."}
+:lang(en) .thousands::before{content:","}
+:lang(fr) .thousands::before{content:"\202F"}
+:lang(pl) .thousands::before{content:"\A0"}
 .nw{white-space:nowrap}
 table.lines{font-size:14px}
 table.lines td{padding-block:11px}
@@ -268,6 +275,17 @@ details.narrow[open] .mini{margin:0 0 10px 14px}
 details.narrow~*{margin-left:14px}
 details.narrow[open]~*{margin-bottom:11px}
 details.narrow[open]~details.more>summary{padding-block:5px}
+/* Paying on the phone that shows the invoice: the values to copy come first, the code for another device is folded. */
+.transfer{display:block;margin:2px 0 12px}
+.transfer dl{margin:0 0 6px;padding:2px 14px;background:var(--tint);border:1px solid var(--tint-line);border-radius:12px}
+.transfer dl>div{padding:9px 0}
+.transfer dl>div+div{border-top:1px solid var(--tint-line)}
+.transfer dt{font-size:13px;color:var(--muted)}
+.transfer dd{margin:1px 0 0;font-size:17px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
+.transfer dd .mono{font-weight:500}
+.fields>.again{display:none}
+.fold>details.narrow>summary{color:var(--ink);font-weight:600}
+.fold>details.narrow~.girocode{margin:4px 0 0}
 /* A table of several amounts is one block per row here: side by side, the amounts would squeeze the first column to single letters. */
 .scroll:has(>table.stack){overflow:visible;margin:0}
 table.stack,table.stack tbody{display:block}

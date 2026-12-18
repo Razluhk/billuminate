@@ -68,6 +68,12 @@ Bezahlen immer Empfänger, IBAN und Betrag mit der Rechnung vergleichen.** Die
 App zeigt, was in der Rechnung steht; ob die Rechnung echt ist, kann sie
 nicht beurteilen.
 
+Sie lesen die Rechnung auf dem Handy, mit dem Sie auch bezahlen? Dort stehen
+Empfänger, IBAN, Betrag und Verwendungszweck als große Zeilen oben im
+Zahlungsabschnitt. Einen Wert gedrückt halten, **Kopieren** wählen und in der
+Banking-App einfügen; die IBAN wird ohne Leerzeichen kopiert. Der GiroCode ist
+darunter zugeklappt, zum Scannen mit einem anderen Gerät.
+
 ### Drucken und Feldnummern
 
 - **Drucken** druckt die lesbare Rechnung.

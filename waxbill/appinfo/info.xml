@@ -34,7 +34,7 @@ the national formats of Italy, Poland, Austria and Spain.
   the way your language writes them.
 * **Pay in a few seconds:** for a credit transfer in euro the payment section
   shows a GiroCode. Scan it with your banking app and payee, IBAN, amount and
-  reference are filled in.
+  reference are filled in. On a phone they stand as large rows to copy.
 * **Print** the readable invoice, and show the **field numbers** of the
   standard (BT-1, BG-4, ...) when you need to talk about a field.
 * **Opens where it should:** a click on an XML invoice opens the invoice view,
@@ -84,7 +84,8 @@ Polens, Österreichs und Spaniens.
   Ihre Sprache sie schreibt.
 * **In Sekunden bezahlt:** Bei einer Überweisung in Euro zeigt der
   Zahlungsabschnitt einen GiroCode. Mit der Banking-App scannen, und
-  Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt.
+  Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt. Auf dem Handy
+  stehen sie als große Zeilen zum Kopieren da.
 * **Drucken** der lesbaren Rechnung, und auf Wunsch die **Feldnummern** der
   Norm (BT-1, BG-4, ...), wenn über ein Feld gesprochen werden muss.
 * **Öffnet, wo es soll:** Ein Klick auf eine XML-Rechnung öffnet die
@@ -137,7 +138,8 @@ l'Autriche et de l'Espagne.
   s'affichent comme votre langue les écrit.
 * **Payer en quelques secondes :** pour un virement en euros, la section de
   paiement affiche un GiroCode. Scannez-le avec votre application bancaire :
-  bénéficiaire, IBAN, montant et référence sont préremplis.
+  bénéficiaire, IBAN, montant et référence sont préremplis. Sur un téléphone,
+  ils s'affichent en grandes lignes à copier.
 * **Imprimez** la facture lisible et affichez les **numéros de champ** de la
   norme (BT-1, BG-4, ...) lorsque vous devez parler d'un champ précis.
 * **S'ouvre au bon endroit :** un clic sur une facture XML ouvre la vue de la
@@ -189,7 +191,8 @@ landen die deze norm gebruiken, en de nationale formaten van Italië, Polen, Oos
   verschijnen zoals uw taal ze schrijft.
 * **In enkele seconden betaald:** bij een overschrijving in euro toont het
   betalingsgedeelte een GiroCode. Scan hem met uw bank-app en begunstigde,
-  IBAN, bedrag en betalingskenmerk zijn ingevuld.
+  IBAN, bedrag en betalingskenmerk zijn ingevuld. Op een telefoon staan ze als
+  grote regels klaar om te kopiëren.
 * **Druk** de leesbare factuur **af** en toon de **veldnummers** van de norm
   (BT-1, BG-4, ...) wanneer u over een veld moet praten.
 * **Opent waar het hoort:** een klik op een XML-factuur opent de
@@ -241,7 +244,8 @@ utilizan, y los formatos nacionales de Italia, Polonia, Austria y España.
   aparecen como los escribe su idioma.
 * **Pague en pocos segundos:** para una transferencia en euros, la sección de
   pago muestra un GiroCode. Escanéelo con su aplicación bancaria y el
-  beneficiario, el IBAN, el importe y el concepto quedan rellenados.
+  beneficiario, el IBAN, el importe y el concepto quedan rellenados. En el
+  teléfono aparecen en líneas grandes para copiar.
 * **Imprima** la factura legible y muestre los **números de campo** de la
   norma (BT-1, BG-4, ...) cuando necesite hablar de un campo concreto.
 * **Se abre donde debe:** un clic en una factura XML abre la vista de la
@@ -293,7 +297,8 @@ nazionali di Italia, Polonia, Austria e Spagna.
   come li scrive la Sua lingua.
 * **Pagato in pochi secondi:** per un bonifico in euro la sezione pagamento
   mostra un GiroCode. Lo scansioni con la Sua app bancaria: beneficiario,
-  IBAN, importo e causale vengono compilati.
+  IBAN, importo e causale vengono compilati. Sul telefono appaiono in righe
+  grandi da copiare.
 * **Stampi** la fattura leggibile e mostri i **numeri dei campi** della norma
   (BT-1, BG-4, ...) quando deve parlare di un campo preciso.
 * **Si apre dove deve:** un clic su una fattura XML apre la vista della

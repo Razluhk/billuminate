@@ -18,6 +18,14 @@ All notable changes to this app are documented here. The format follows
 - A new icon, in the app list and in the file menu: the invoice is a small
   bird, with an eye and a beak.
 
+### Added
+
+- Paying on the phone that shows the invoice: payee, IBAN, amount and remittance
+  information stand as large rows at the top of the payment part. Tap and hold a
+  value to copy it, without gaps in the IBAN. The GiroCode is folded below them
+  there, for scanning with another device. They are the values of the GiroCode,
+  so a document that has none, such as a credit note, shows no such rows.
+
 ### Fixed
 
 - On a phone the VAT breakdown, allowances, charges, third party payments and

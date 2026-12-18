@@ -152,8 +152,9 @@ trait HtmlParts {
      * A definition list; rows whose value is empty are left out, and an
      * all-empty list renders as nothing.
      *
-     * @param list<array{0: string, 1: string, 2?: string}> $rows label (plain),
-     *        value (HTML), ids of the terms (plain, optional)
+     * @param list<array{0: string, 1: string, 2?: string, 3?: bool}> $rows
+     *        label (plain), value (HTML), ids of the terms (plain, optional),
+     *        whether a phone shows the value further up already (optional)
      */
     private function dl(array $rows, string $class = 'fields'): string {
         $html = '';
@@ -162,7 +163,8 @@ trait HtmlParts {
             if (trim(strip_tags($value)) === '') {
                 continue;
             }
-            $html .= '<dt>' . $this->e($label) . $this->bt($row[2] ?? '') . '</dt><dd>' . $value . '</dd>';
+            $again = ($row[3] ?? false) ? ' class="again"' : '';
+            $html .= "<dt{$again}>" . $this->e($label) . $this->bt($row[2] ?? '') . "</dt><dd{$again}>" . $value . '</dd>';
         }
         return $html === '' ? '' : '<dl class="' . $class . '">' . $html . '</dl>';
     }

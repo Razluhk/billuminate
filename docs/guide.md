@@ -66,6 +66,12 @@ payee, IBAN, amount and reference are filled in. **Always compare payee, IBAN
 and amount with the invoice before you pay.** The app shows what the invoice
 says; it cannot tell whether the invoice is genuine.
 
+Reading the invoice on the phone you pay with? There the payee, IBAN, amount
+and remittance information stand as large rows at the top of the payment
+section. Tap and hold a value, choose **Copy** and paste it into your banking
+app; the IBAN is copied without spaces. The GiroCode is folded below, for
+scanning with another device.
+
 ### Printing and field numbers
 
 - **Print** prints the invoice on A4 with everything opened: title and amount

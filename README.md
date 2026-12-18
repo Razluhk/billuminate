@@ -69,7 +69,9 @@ keep the original file.
 - A GiroCode (EPC QR code) for a SEPA transfer in euro, only when the invoice
   asks for exactly that: no code for credit notes, self-billed invoices,
   instalments or an IBAN with a wrong check digit. One click selects the IBAN,
-  the remittance information or the amount for copying.
+  the remittance information or the amount for copying. On a phone, which
+  cannot scan its own screen, these values stand at the top of the payment
+  part as large rows to copy, and the code is folded below them.
 - The action "Show e-invoice" appears only on files that actually contain an
   invoice. Other XML files keep opening as before. On an XML invoice it is the
   default click; a PDF keeps opening as a PDF and offers the invoice view as an

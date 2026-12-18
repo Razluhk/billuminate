@@ -33,7 +33,7 @@ final class Format {
         'en' => [',', '.', null],
     ];
 
-    /** @var array{0: string, 1: string, 2: ?string} */
+    /** @var array{0: non-empty-string, 1: string, 2: ?string} */
     private array $style;
 
     /** German or English formatting; forLanguage() knows more languages. */
@@ -58,6 +58,15 @@ final class Format {
         }
         $number = $this->decimal($raw, 2);
         return $currency !== null && $currency !== '' ? "{$number} {$currency}" : $number;
+    }
+
+    /**
+     * What stands between the groups of three digits ("." in "1.234,50").
+     *
+     * @return non-empty-string
+     */
+    public function groupSeparator(): string {
+        return $this->style[0];
     }
 
     /** A quantity or other decimal, with the decimals it has. */

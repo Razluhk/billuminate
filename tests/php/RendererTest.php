@@ -629,7 +629,7 @@ check(preg_match('#<td class="num row"><span class="lbl"><span class="txt">Bemes
 check(substr_count($blocksPage, '<table class="stack">') === 4, 'phone: VAT, allowances, charges and attachments are the tables that become blocks');
 $noRate = (new HtmlRenderer($german))->render($reader->read(preg_replace('#<cbc:ID>E</cbc:ID>\s*<cbc:Percent>0(?:\.0+)?</cbc:Percent>#', '<cbc:ID>O</cbc:ID>', $maxUbl)), ['name' => 'x.xml'], 'light');
 check(str_contains($noRate, '<td class="num none"><span class="lbl"><span class="txt">Steuersatz</span></span>'), 'phone: a row without a rate marks the empty cell, so that the category leads the block');
-check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, ".narrow,.lbl{display:none}\n"), 'phone: the labels show on a phone only, not on a desktop or in print');
+check(preg_match('/^\.narrow,\.lbl[^{]*\{display:none\}$/m', \OCA\Waxbill\Service\Stylesheet::CSS) === 1, 'phone: the labels show on a phone only, not on a desktop or in print');
 
 // What the keyboard reaches stops below the tab bar, also where its tabs take
 // two lines: every place that names a scroll margin takes it from the height

@@ -83,3 +83,61 @@ check($bWithoutRef !== null && !str_contains($bWithoutRef['payload'], 'REF-A') &
 $twoIdsOneMeans = $pair(str_replace('<cbc:PaymentID>REF-B</cbc:PaymentID>', '<cbc:PaymentID>REF-B</cbc:PaymentID><cbc:PaymentID>REF-C</cbc:PaymentID>', $meansB));
 check($code($twoIdsOneMeans) === null, 'P1: no GiroCode when one instruction names two remittance texts for its account');
 check(str_contains((new HtmlRenderer($german))->render($reader->read($twoIdsOneMeans), ['name' => 'x.xml'], 'light'), '>REF-C</span>'), 'P1: both remittance texts of one instruction are shown');
+
+// On the phone that shows the invoice the same transfer stands as rows to
+// copy, because it cannot scan its own screen: for every sample exactly the
+// values of the code, and no rows where there is no code.
+$rowsOf = static function (string $page): array {
+    preg_match_all('#<div class="transfer"><dl>(.*?)</dl>#s', $page, $blocks);
+    return array_map(static function (string $block): array {
+        preg_match_all('#<span class="(?:mono )?copy">(.*?)</span>(?= EUR</dd>|</dd>)#s', $block, $values);
+        return array_map(static fn (string $v): string => html_entity_decode(strip_tags($v), ENT_QUOTES | ENT_HTML5, 'UTF-8'), $values[1]);
+    }, $blocks[1]);
+};
+$withCode = 0;
+$wrong = [];
+foreach (glob(TESTS_ROOT . '/fixtures/*/*.xml') ?: [] as $file) {
+    try {
+        $model = $reader->read((string)file_get_contents($file));
+    } catch (\Throwable) {
+        continue;
+    }
+    $giro = GiroCode::fromInvoice($model);
+    $expected = [];
+    if ($giro !== null) {
+        $withCode++;
+        $line = explode("\n", $giro['payload']);
+        $expected = [[$line[5], $line[6], str_replace('.', ',', substr($line[7], 3)), $line[9] !== '' ? $line[9] : $line[10]]];
+    }
+    if ($rowsOf((new HtmlRenderer($german))->render($model, ['name' => 'x.xml'], 'light')) !== $expected) {
+        $wrong[] = basename($file);
+    }
+}
+check($withCode > 50 && $wrong === [], 'phone: the rows to copy are the values of the GiroCode, and only with one; not in ' . implode(', ', $wrong));
+
+// What is copied has no gaps and no thousands marks; the stylesheet draws
+// them, with the mark each language uses.
+check(str_contains($page, '<span class="mono copy"><span class="four">DE79</span><span class="four">0000</span>') && !str_contains($page, 'DE79 0000'), 'phone: the IBAN reads in groups of four without spaces in the text');
+$big = (new HtmlRenderer($german))->render($reader->read(preg_replace('#<cbc:PayableAmount([^>]*)>[^<]*<#', '<cbc:PayableAmount$1>1234567.80<', $standard, 1)), ['name' => 'x.xml'], 'light');
+check(str_contains($big, '<span class="copy">1<span class="thousands"></span>234<span class="thousands"></span>567,80</span> EUR'), 'phone: an amount is copied as 1234567,80');
+$css = \OCA\Waxbill\Service\Stylesheet::CSS;
+foreach (['de', 'en', 'fr', 'nl', 'es', 'it', 'pl'] as $language) {
+    $drawn = preg_match('/^:lang\(' . $language . '\) \.thousands::before\{content:"([^"]+)"\}$/m', $css, $own) === 1 ? $own[1] : '.';
+    $drawn = preg_replace_callback('/^\\\\([0-9A-F]+)$/D', static fn (array $hex): string => mb_chr((int)hexdec($hex[1]), 'UTF-8'), $drawn);
+    check($drawn === \OCA\Waxbill\Service\Format::forLanguage($language)->groupSeparator(), "phone: the drawn thousands mark is the one of {$language}");
+}
+
+// A phone does not repeat these values further down, but only in the
+// instruction they come from: another one keeps its own account and reference.
+$two = $reader->read(preg_replace('#<cac:PaymentMeans>.*?</cac:PaymentMeans>#s', '<cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cbc:PaymentID>REF-A</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>DE89 3704 0044 0532 0130 00</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans><cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cbc:PaymentID>REF-B</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>DE89370400440532013000</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>', $standard, 1));
+$twoPage = (new HtmlRenderer($german))->render($two, ['name' => 'x.xml'], 'light');
+check(($rowsOf($twoPage)[0][3] ?? null) === 'REF-A' && substr_count($twoPage, '<dd class="again">') === 2, 'phone: account and reference come from the same instruction and are hidden only there');
+check(str_contains($twoPage, '<dd><span class="copy">REF-B</span></dd>') && str_contains($twoPage, '<dd><span class="mono copy">DE89370400440532013000</span></dd>'), 'phone: the second instruction keeps its own account and reference');
+
+// The code is folded on a phone only: the fold is a marker in front of it that
+// other widths and print leave out, so the code itself never is inside it.
+check(str_contains($page, '<details class="narrow"><summary>GiroCode zum Scannen mit einem anderen Gerät</summary></details><div class="girocode">'), 'phone: the code waits behind a heading that says what it is for');
+
+// Field numbers name the terms the values really come from.
+$ids = (new HtmlRenderer($german))->render($reader->read($standard), ['name' => 'x.xml'], 'light', true);
+check(str_contains($ids, '<dt>Verwendungszweck <span class="bt">BT-1</span></dt><dd><span class="copy">123456XX</span></dd>') && str_contains($ids, '<dt>Empfänger <span class="bt">BT-27</span></dt>'), 'phone: without remittance information the row names the invoice number as its source');
