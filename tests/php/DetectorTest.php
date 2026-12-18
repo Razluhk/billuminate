@@ -7,9 +7,9 @@
 
 declare(strict_types=1);
 
-use OCA\Billuminate\Service\Detector;
-use OCA\Billuminate\Service\ReaderException;
-use OCA\Billuminate\Service\XmlLoader;
+use OCA\Waxbill\Service\Detector;
+use OCA\Waxbill\Service\ReaderException;
+use OCA\Waxbill\Service\XmlLoader;
 
 $detector = new Detector();
 

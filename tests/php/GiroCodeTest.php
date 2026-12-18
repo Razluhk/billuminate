@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-use OCA\Billuminate\Payment\GiroCode;
-use OCA\Billuminate\Service\HtmlRenderer;
-use OCA\Billuminate\Service\InvoiceReader;
-use OCA\Billuminate\Service\Translator;
+use OCA\Waxbill\Payment\GiroCode;
+use OCA\Waxbill\Service\HtmlRenderer;
+use OCA\Waxbill\Service\InvoiceReader;
+use OCA\Waxbill\Service\Translator;
 
 $reader = new InvoiceReader();
 $fixture = static fn (string $name): string => (string)file_get_contents(TESTS_ROOT . '/fixtures/' . $name);

@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use BilluminateTests\PdfTools;
-use OCA\Billuminate\Service\Detector;
-use OCA\Billuminate\Service\PdfExtractor;
-use OCA\Billuminate\Service\ReaderException;
-use OCA\Billuminate\Service\XmlLoader;
+use OCA\Waxbill\Service\Detector;
+use OCA\Waxbill\Service\PdfExtractor;
+use OCA\Waxbill\Service\ReaderException;
+use OCA\Waxbill\Service\XmlLoader;
+use WaxbillTests\PdfTools;
 
 $extractor = new PdfExtractor();
 $detector = new Detector();

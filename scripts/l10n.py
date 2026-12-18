@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Translation upkeep for the app. Each translation lives in ONE file,
-# billuminate/l10n/<lang>.json for each of LANGUAGES (English source string =>
+# waxbill/l10n/<lang>.json for each of LANGUAGES (English source string =>
 # translation); this script
 #
 #   check  lists, per language, every source string used in lib/ and src/ that
@@ -18,7 +18,7 @@
 import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP = os.path.join(ROOT, 'billuminate')
+APP = os.path.join(ROOT, 'waxbill')
 L10N = os.path.join(APP, 'l10n')
 
 SQ = r"'((?:[^'\\]|\\.)*)'"
@@ -106,7 +106,7 @@ def check():
 def javascript(data):
     plural = data.get('pluralForm', 'nplurals=2; plural=(n != 1);')
     body = json.dumps(data['translations'], ensure_ascii=False, indent=4)
-    return 'OC.L10N.register(\n    "billuminate",\n    ' + body.replace('\n', '\n    ') + ',\n"' + plural + '");\n'
+    return 'OC.L10N.register(\n    "waxbill",\n    ' + body.replace('\n', '\n    ') + ',\n"' + plural + '");\n'
 
 
 def sync():

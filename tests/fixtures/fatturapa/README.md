@@ -25,4 +25,4 @@ The six official examples and the stylesheets of the Agenzia delle Entrate
 (fatturapa.gov.it) are not part of this repository: their publisher reserves
 all rights. Keep them in a local folder and compare the reader with them:
 
-    php scripts/check-fatturapa-stylesheet.php billuminate <folder>
+    php scripts/check-fatturapa-stylesheet.php waxbill <folder>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Invented sample invoice for the tests of Billuminate (KSeF, FA(3)). All names, numbers and accounts are made up. -->
+<!-- Invented sample invoice for the tests of Waxbill (KSeF, FA(3)). All names, numbers and accounts are made up. -->
 <Faktura xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://crd.gov.pl/wzor/2025/06/25/13775/">
 	<Naglowek>
 		<KodFormularza kodSystemowy="FA (3)" wersjaSchemy="1-0E">FA</KodFormularza>
 		<WariantFormularza>3</WariantFormularza>
 		<DataWytworzeniaFa>2026-12-10T09:00:00Z</DataWytworzeniaFa>
-		<SystemInfo>Billuminate test</SystemInfo>
+		<SystemInfo>Waxbill test</SystemInfo>
 	</Naglowek>
 	<Podmiot1>
 		<DaneIdentyfikacyjne>

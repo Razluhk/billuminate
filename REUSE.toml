@@ -5,17 +5,17 @@
 # (data, translations, images, lock files). Source files carry an SPDX header.
 # The origin of each test fixture is explained in tests/fixtures/README.md.
 version = 1
-SPDX-PackageName = "billuminate"
-SPDX-PackageDownloadLocation = "https://github.com/Razluhk/billuminate"
+SPDX-PackageName = "waxbill"
+SPDX-PackageDownloadLocation = "https://github.com/Razluhk/waxbill"
 
 # Own files without room for a header.
 [[annotations]]
 path = [
     ".gitattributes", ".gitignore", ".github/**", ".editorconfig",
     "README.md", "CONTRIBUTING.md", "SECURITY.md", "phpstan.neon",
-    "docs/**", "billuminate/CHANGELOG.md", "billuminate/NOTICE",
-    "billuminate/l10n/**", "billuminate/package.json", "billuminate/package-lock.json",
-    "billuminate/js/main.js.license",
+    "docs/**", "waxbill/CHANGELOG.md", "waxbill/NOTICE",
+    "waxbill/l10n/**", "waxbill/package.json", "waxbill/package-lock.json",
+    "waxbill/js/main.js.license",
     "tests/fixtures/README.md", "tests/qr/goldens.json",
 ]
 precedence = "aggregate"

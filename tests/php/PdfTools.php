@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace BilluminateTests;
+namespace WaxbillTests;
 
 /**
  * Builds small PDFs for the cases the real fixtures do not cover: no

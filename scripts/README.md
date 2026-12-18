@@ -26,7 +26,7 @@ and reportlab.
 | Script | What it does |
 |---|---|
 | `fetch-sources.sh` | Downloads the KoSIT visualization and test suite into `tools/`. |
-| `gen-mapping.py` | Generates `billuminate/lib/Reader/Mapping/*.php` from the KoSIT stylesheets. |
+| `gen-mapping.py` | Generates `waxbill/lib/Reader/Mapping/*.php` from the KoSIT stylesheets. |
 | `make-golden.sh` | Generates `tests/golden/` with the KoSIT stylesheets. |
 | `make-sample-pdfs.py` | Generates the hybrid sample PDFs in `tests/fixtures/`. |
 | `field-list.py` | Writes `docs/felder.md`, the list of every field the golden files carry. |

@@ -40,7 +40,7 @@ jobs:
           tools: none
 
       - name: Syntax of every PHP file
-        run: find billuminate tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+        run: find waxbill tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 
       - name: Test suite
         run: php tests/php/run.php
@@ -99,7 +99,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: billuminate
+        working-directory: waxbill
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -107,7 +107,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: billuminate/package-lock.json
+          cache-dependency-path: waxbill/package-lock.json
 
       - run: npm ci
 
@@ -133,4 +133,4 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends libxml2-utils > /dev/null
           curl -fsSL -o "$RUNNER_TEMP/info.xsd" https://apps.nextcloud.com/schema/apps/info.xsd
-          xmllint --noout --schema "$RUNNER_TEMP/info.xsd" billuminate/appinfo/info.xml
+          xmllint --noout --schema "$RUNNER_TEMP/info.xsd" waxbill/appinfo/info.xml

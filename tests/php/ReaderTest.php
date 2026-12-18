@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-use BilluminateTests\Golden;
-use OCA\Billuminate\Reader\XrMapper;
-use OCA\Billuminate\Service\InvoiceReader;
-use OCA\Billuminate\Service\ReaderException;
+use OCA\Waxbill\Reader\XrMapper;
+use OCA\Waxbill\Service\InvoiceReader;
+use OCA\Waxbill\Service\ReaderException;
+use WaxbillTests\Golden;
 
 $reader = new InvoiceReader();
 
@@ -72,8 +72,8 @@ foreach ([['20 000 lines', str_repeat($line, 20000), 'BG-25', 20000], ['100 000 
     check($seconds < 6.0, sprintf('%s read in %.2f s (limit 6 s)', $what, $seconds));
     unset($model);
 }
-$tooMany = $invoice(str_repeat('<cbc:Note>x</cbc:Note>', \OCA\Billuminate\Service\XmlLoader::MAX_XML_ELEMENTS + 1));
-check(strlen($tooMany) < \OCA\Billuminate\Service\XmlLoader::MAX_XML_BYTES, 'the element limit is tested with a document below the size limit');
+$tooMany = $invoice(str_repeat('<cbc:Note>x</cbc:Note>', \OCA\Waxbill\Service\XmlLoader::MAX_XML_ELEMENTS + 1));
+check(strlen($tooMany) < \OCA\Waxbill\Service\XmlLoader::MAX_XML_BYTES, 'the element limit is tested with a document below the size limit');
 $start = microtime(true);
 check(reasonOf(fn () => $reader->read($tooMany)) === ReaderException::TOO_LARGE, 'more elements than the limit are refused as too large');
 check(microtime(true) - $start < 3.0, sprintf('the refusal took %.2f s (limit 3 s)', microtime(true) - $start));
@@ -82,7 +82,7 @@ unset($tooMany);
 // The largest document of this shape the limit admits (eight elements per
 // line) stays far below the memory limit and is bounded in time.
 $start = microtime(true);
-$model = $reader->read($invoice(str_repeat($line, intdiv(\OCA\Billuminate\Service\XmlLoader::MAX_XML_ELEMENTS - 10, 8))));
+$model = $reader->read($invoice(str_repeat($line, intdiv(\OCA\Waxbill\Service\XmlLoader::MAX_XML_ELEMENTS - 10, 8))));
 $seconds = microtime(true) - $start;
 $peak = intdiv(memory_get_peak_usage(true), 1024 * 1024);
 // PHP 8.2 needs about twice the memory of 8.4 for the same DOM; the limit

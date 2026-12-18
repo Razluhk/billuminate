@@ -13,9 +13,9 @@ tests/golden/** -text
 
 # For GitHub: generated files are collapsed in diffs and left out of the
 # language statistics; test data is not counted as code.
-billuminate/js/** linguist-generated
-billuminate/l10n/*.js linguist-generated
-billuminate/lib/Reader/Mapping/*.php linguist-generated
+waxbill/js/** linguist-generated
+waxbill/l10n/*.js linguist-generated
+waxbill/lib/Reader/Mapping/*.php linguist-generated
 docs/felder.md linguist-generated
 tests/golden/** linguist-generated
 tests/fixtures/** linguist-vendored

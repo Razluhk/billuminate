@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use BilluminateTests\ChunkedStream;
-use BilluminateTests\PdfTools;
-use OCA\Billuminate\Service\Detector;
-use OCA\Billuminate\Service\InvoiceSource;
-use OCA\Billuminate\Service\ReaderException;
+use OCA\Waxbill\Service\Detector;
+use OCA\Waxbill\Service\InvoiceSource;
+use OCA\Waxbill\Service\ReaderException;
+use WaxbillTests\ChunkedStream;
+use WaxbillTests\PdfTools;
 
 $source = new InvoiceSource();
 

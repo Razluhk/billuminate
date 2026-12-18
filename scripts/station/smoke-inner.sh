@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Razluhk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Smoke test of the billuminate app, run INSIDE the Nextcloud container by
+# Smoke test of the waxbill app, run INSIDE the Nextcloud container by
 # scripts/station/smoke_teststation.sh, which copies this file and the fixtures to
 # /tmp/erl-smoke first.
 #
@@ -60,7 +60,7 @@ ID_PDF=$(fileid facturx.pdf); ID_Z1=$(fileid zugferd1.pdf); ID_MAP=$(fileid site
 ID_XXE=$(fileid xxe.xml); ID_HOST=$(fileid hostile.xml)
 check "$([ -n "$ID_UBL" ] && [ -n "$ID_PDF" ] && [ -n "$ID_HOST" ] && echo 0 || echo 1)" "file ids resolved ($ID_UBL $ID_CII $ID_GS $ID_PDF $ID_Z1 $ID_MAP $ID_XXE $ID_HOST)"
 
-page() { curl -s -i -u "$USER:$PASS" "$BASE/apps/billuminate/document/$1?theme=${2:-light}"; }
+page() { curl -s -i -u "$USER:$PASS" "$BASE/apps/waxbill/document/$1?theme=${2:-light}"; }
 status() { printf '%s' "$1" | head -n 1 | awk '{print $2}'; }
 
 sandboxed() {
@@ -77,7 +77,7 @@ check "$(has "$R" 'id="lines"')" "UBL invoice: lines section"
 check "$(lacks "$R" ' src=')" "UBL invoice: nothing is loaded (no src attribute)"
 check "$(lacks "$R" 'href="http')" "UBL invoice: no link out of the page"
 ETAG=$(printf '%s' "$R" | sed -n 's/^[Ee][Tt][Aa][Gg]: *\(.*\)\r*$/\1/p' | tr -d '\r')
-R304=$(curl -s -i -u "$USER:$PASS" -H "If-None-Match: $ETAG" "$BASE/apps/billuminate/document/$ID_UBL?theme=light")
+R304=$(curl -s -i -u "$USER:$PASS" -H "If-None-Match: $ETAG" "$BASE/apps/waxbill/document/$ID_UBL?theme=light")
 check "$([ "$(status "$R304")" = 304 ] && echo 0 || echo 1)" "unchanged file answers 304 ($(status "$R304"))"
 
 R=$(page "$ID_CII" dark)
@@ -110,10 +110,10 @@ sandboxed "$R" "hostile invoice"
 R=$(page 999999999)
 check "$([ "$(status "$R")" = 404 ] && echo 0 || echo 1)" "unknown file id: 404 ($(status "$R"))"
 sandboxed "$R" "unknown file id"
-R=$(curl -s -i "$BASE/apps/billuminate/document/$ID_UBL")
+R=$(curl -s -i "$BASE/apps/waxbill/document/$ID_UBL")
 check "$([ "$(status "$R")" != 200 ] && echo 0 || echo 1)" "without login: no page ($(status "$R"))"
 
-P=$(curl -s -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/billuminate/probe?ids=$ID_UBL,$ID_CII,$ID_GS,$ID_PDF,$ID_Z1,$ID_MAP,$ID_XXE,999999999")
+P=$(curl -s -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/waxbill/probe?ids=$ID_UBL,$ID_CII,$ID_GS,$ID_PDF,$ID_Z1,$ID_MAP,$ID_XXE,999999999")
 echo "probe: $P"
 check "$(has "$P" "\"$ID_UBL\":\"ubl-invoice\"")" "probe: UBL invoice"
 check "$(has "$P" "\"$ID_CII\":\"cii\"")" "probe: CII"
@@ -123,7 +123,7 @@ check "$(has "$P" "\"$ID_Z1\":\"zugferd1\"")" "probe: ZUGFeRD 1.0 PDF"
 check "$(has "$P" "\"$ID_MAP\":\"none\"")" "probe: sitemap is none"
 check "$(has "$P" "\"$ID_XXE\":\"none\"")" "probe: DOCTYPE is none"
 check "$(lacks "$P" '999999999')" "probe: unknown id left out"
-P=$(curl -s -u "$USER:$PASS" -H "Accept: application/json" "$BASE/apps/billuminate/probe?ids=$ID_UBL")
+P=$(curl -s -u "$USER:$PASS" -H "Accept: application/json" "$BASE/apps/waxbill/probe?ids=$ID_UBL")
 check "$(has "$P" "CSRF check failed")" "probe: keeps its CSRF check for requests without token"
 
 # PDFs built to exhaust memory or time must come back as an ordinary answer.
@@ -144,7 +144,7 @@ for NAME in bomb-xref.pdf bomb-nesting.pdf; do
     dav -f -T "$DIR/$NAME" "$BASE/remote.php/dav/files/$USER/$REMOTE/$NAME" > /dev/null || echo "upload failed: $NAME"
 done
 ID_B1=$(fileid bomb-xref.pdf); ID_B2=$(fileid bomb-nesting.pdf)
-P=$(curl -s -m 20 -w ' HTTP%{http_code} %{time_total}s' -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/billuminate/probe?ids=$ID_B1,$ID_B2,$ID_UBL")
+P=$(curl -s -m 20 -w ' HTTP%{http_code} %{time_total}s' -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/waxbill/probe?ids=$ID_B1,$ID_B2,$ID_UBL")
 echo "probe (hostile PDFs): $P"
 check "$(has "$P" 'HTTP200')" "hostile PDFs: the probe answers"
 check "$(has "$P" "\"$ID_B1\":\"none\"")" "hostile PDFs: inflated cross-reference stream is no invoice"
@@ -177,17 +177,17 @@ if printf '%s' "$ADDED" | grep -q 'created successfully'; then
     check "$(has "$S1" '"statuscode":200')" "share without download permission created"
     check "$(has "$S2" '"statuscode":200')" "ordinary share created"
     guest() { curl -s -i -u "$GUEST:$GUEST_PASS" "$@"; }
-    R=$(guest "$BASE/apps/billuminate/document/$ID_CII")
+    R=$(guest "$BASE/apps/waxbill/document/$ID_CII")
     check "$([ "$(status "$R")" = 403 ] && echo 0 || echo 1)" "no download permission: the recipient gets no page ($(status "$R"))"
     check "$(lacks "$R" '123456XX')" "no download permission: the invoice number is not in the answer"
     sandboxed "$R" "no download permission"
-    R=$(guest "$BASE/apps/billuminate/document/$ID_UBL")
+    R=$(guest "$BASE/apps/waxbill/document/$ID_UBL")
     check "$([ "$(status "$R")" = 200 ] && echo 0 || echo 1)" "ordinary share: the recipient sees the invoice ($(status "$R"))"
-    P=$(curl -s -u "$GUEST:$GUEST_PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/billuminate/probe?ids=$ID_CII,$ID_UBL")
+    P=$(curl -s -u "$GUEST:$GUEST_PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/waxbill/probe?ids=$ID_CII,$ID_UBL")
     echo "probe (recipient): $P"
     check "$(has "$P" "\"$ID_CII\":\"none\"")" "no download permission: the probe offers nothing to the recipient"
     check "$(has "$P" "\"$ID_UBL\":\"ubl-invoice\"")" "ordinary share: the probe offers the invoice to the recipient"
-    P=$(curl -s -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/billuminate/probe?ids=$ID_CII")
+    P=$(curl -s -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/waxbill/probe?ids=$ID_CII")
     check "$(has "$P" "\"$ID_CII\":\"cii\"")" "no download permission: the owner is still offered the invoice"
 else
     echo "skip - share checks (could not create the test account: $(printf '%s' "$ADDED" | tail -n 1))"
@@ -197,12 +197,12 @@ fi
 # pages load the Viewer depends on the other apps of the instance, so the rule
 # checked is "never without the Viewer", plus the two fixed cases.)
 R=$(curl -s "$BASE/login")
-check "$(lacks "$R" 'billuminate/js/main')" "login page does not load the app script"
+check "$(lacks "$R" 'waxbill/js/main')" "login page does not load the app script"
 R=$(curl -s -u "$USER:$PASS" "$BASE/apps/files/")
-check "$(has "$R" 'billuminate/js/main')" "Files loads the app script"
+check "$(has "$R" 'waxbill/js/main')" "Files loads the app script"
 for PAGE in /settings/user /settings/user/security /apps/dashboard/; do
     R=$(curl -s -L -u "$USER:$PASS" "$BASE$PAGE")
-    WITHOUT_VIEWER=$([ "$(has "$R" 'billuminate/js/main')" = 0 ] && [ "$(lacks "$R" 'viewer/js/viewer-main')" = 0 ] && echo 1 || echo 0)
+    WITHOUT_VIEWER=$([ "$(has "$R" 'waxbill/js/main')" = 0 ] && [ "$(lacks "$R" 'viewer/js/viewer-main')" = 0 ] && echo 1 || echo 0)
     check "$WITHOUT_VIEWER" "$PAGE: the app script is not loaded without the Viewer"
 done
 

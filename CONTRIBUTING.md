@@ -18,15 +18,15 @@ fields, translations and focused pull requests are all welcome.
   ```sh
   php tests/php/run.php
   bash scripts/phpstan-deps.sh && php -d memory_limit=1G tools/phpstan/phpstan.phar analyse
-  cd billuminate && npm ci && npm run lint && npm test && npm run build
+  cd waxbill && npm ci && npm run lint && npm test && npm run build
   ```
 
   PHPStan runs at level 9 with no findings, ESLint with the Nextcloud
   configuration; a change keeps it that way.
 
-  The CI rebuilds the bundle and fails when `billuminate/js/` does not match
+  The CI rebuilds the bundle and fails when `waxbill/js/` does not match
   the source, so commit the rebuilt `js/main.js` together with changes in `src/`.
-- New user-facing strings need an entry in every file of `billuminate/l10n/`;
+- New user-facing strings need an entry in every file of `waxbill/l10n/`;
   `py -3.11 scripts/l10n.py check` lists what is missing and
   `py -3.11 scripts/l10n.py sync` writes the `.js` files.
 - New source files carry an SPDX header (`AGPL-3.0-or-later`).

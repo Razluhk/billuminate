@@ -7,12 +7,12 @@
 
 declare(strict_types=1);
 
-use OCA\Billuminate\Service\Detector;
-use OCA\Billuminate\Payment\GiroCode;
-use OCA\Billuminate\Service\HtmlRenderer;
-use OCA\Billuminate\Service\InvoiceReader;
-use OCA\Billuminate\Service\OutputGuard;
-use OCA\Billuminate\Service\Translator;
+use OCA\Waxbill\Service\Detector;
+use OCA\Waxbill\Payment\GiroCode;
+use OCA\Waxbill\Service\HtmlRenderer;
+use OCA\Waxbill\Service\InvoiceReader;
+use OCA\Waxbill\Service\OutputGuard;
+use OCA\Waxbill\Service\Translator;
 
 // Austrian ebInterface 6.1. The fixture is invented and valid against the
 // official schema; the variants below change one part of it each.

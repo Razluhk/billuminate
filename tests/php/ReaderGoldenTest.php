@@ -14,8 +14,8 @@
 
 declare(strict_types=1);
 
-use BilluminateTests\Golden;
-use OCA\Billuminate\Service\InvoiceReader;
+use OCA\Waxbill\Service\InvoiceReader;
+use WaxbillTests\Golden;
 
 $reader = new InvoiceReader();
 $filter = (string)getenv('ERL_GOLDEN_FILTER');

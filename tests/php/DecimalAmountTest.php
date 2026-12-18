@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use OCA\Billuminate\Reader\DecimalAmount;
+use OCA\Waxbill\Reader\DecimalAmount;
 
 // External review 2026-12-18 (P2): an entry that is no amount makes the sum
 // unknown instead of disappearing from it; an empty entry is an absent value.

@@ -7,13 +7,13 @@
 
 declare(strict_types=1);
 
-use OCA\Billuminate\Model\InvoiceModel;
-use OCA\Billuminate\Model\Node;
-use OCA\Billuminate\Service\Format;
-use OCA\Billuminate\Service\HtmlRenderer;
-use OCA\Billuminate\Service\InvoiceReader;
-use OCA\Billuminate\Service\OutputGuard;
-use OCA\Billuminate\Service\Translator;
+use OCA\Waxbill\Model\InvoiceModel;
+use OCA\Waxbill\Model\Node;
+use OCA\Waxbill\Service\Format;
+use OCA\Waxbill\Service\HtmlRenderer;
+use OCA\Waxbill\Service\InvoiceReader;
+use OCA\Waxbill\Service\OutputGuard;
+use OCA\Waxbill\Service\Translator;
 
 $german = Translator::fromJsonFile(APP_ROOT . '/l10n/de.json', 'de');
 $english = Translator::english();
@@ -553,7 +553,7 @@ check($emptyToggles === [], 'the calculation toggle stands only where there is a
 $skontoPage = (new HtmlRenderer($german, '2018-10-20'))->render($skonto, ['name' => 'x.xml'], 'light');
 check(str_contains($skontoPage, "2,00\u{00A0}% Skonto bis 25.10.2018, spart 166,40\u{00A0}EUR"), 'percent and amount stay with their unit at a line break');
 check(str_contains($creditPage, '<tr class="due"><th scope="row">Gutschriftbetrag</th>'), 'the totals of a credit note end in the credit amount');
-check(str_contains($html, '@bottom-right { content: counter(page)') && str_contains($html, '.head .calcs { display: none; }') && !str_contains($html, 'billuminate-print-source'), 'print: page numbers in the footer, no second calculation in the head, no file name in the style sheet');
+check(str_contains($html, '@bottom-right { content: counter(page)') && str_contains($html, '.head .calcs { display: none; }') && !str_contains($html, 'waxbill-print-source'), 'print: page numbers in the footer, no second calculation in the head, no file name in the style sheet');
 
 // External review 2026-12-18 (P4): white space around an amount is valid
 // (xs:decimal collapses it); the calculation keeps the line total instead of
@@ -567,7 +567,7 @@ check($spacedCount === 1 && str_contains($spacedPage, '<div class="calc"><span>S
 // GiroCode must not take its place and its table styles (the code was drawn
 // 492 by 164 pixels and could not be scanned).
 check(preg_match('#<details class="fold vat-breakdown" open><summary><h3>Aufschlüsselung der Umsatzsteuer#u', $calcPage) === 1, 'P2.1: the VAT breakdown fold carries its own class');
-check(!str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, '.sum+details.fold') && substr_count(\OCA\Billuminate\Service\Stylesheet::CSS, '.sum+details.vat-breakdown') === 3, 'P2.1: the two column overview places only the VAT breakdown beside the totals');
+check(!str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, '.sum+details.fold') && substr_count(\OCA\Waxbill\Service\Stylesheet::CSS, '.sum+details.vat-breakdown') === 3, 'P2.1: the two column overview places only the VAT breakdown beside the totals');
 
 // P2.2: a rounding amount written ".10" and an amount due written "337." are
 // amounts; the calculation names the rounding and needs no other adjustment,
@@ -575,24 +575,24 @@ check(!str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, '.sum+details.fold
 $shortForms = $reader->read(str_replace('<cbc:PayableAmount currencyID="EUR">336.9</cbc:PayableAmount>', '<cbc:PayableRoundingAmount currencyID="EUR">.10</cbc:PayableRoundingAmount><cbc:PayableAmount currencyID="EUR">337.</cbc:PayableAmount>', (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml')));
 $shortPage = (new HtmlRenderer($german))->render($shortForms, ['name' => 'x.xml'], 'light');
 check(str_contains($shortPage, '<div class="calc"><span>Rundungsbetrag</span><span class="num">+ 0,10 EUR</span></div>') && !str_contains($shortPage, 'Weitere Anpassungen'), 'P2.2: ".10" counts as the rounding amount in the calculation');
-check((\OCA\Billuminate\Payment\GiroCode::fromInvoice($shortForms)['amount'] ?? null) === '337.00', 'P2.2: an amount due written "337." gets its GiroCode');
+check((\OCA\Waxbill\Payment\GiroCode::fromInvoice($shortForms)['amount'] ?? null) === '337.00', 'P2.2: an amount due written "337." gets its GiroCode');
 
 // Second external review 2026-12-18 (P3.1): on a phone a closed line loses its
 // marking even when its details stay open inside it (measured in Chromium:
 // open the line, open its details, close the line).
-check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, 'table.lines tbody tr:has(details.narrow:not([open])):not(:has(:focus-visible)) td:first-child{box-shadow:none'), 'P3.1: a closed line on a phone is not marked');
+check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, 'table.lines tbody tr:has(details.narrow:not([open])):not(:has(:focus-visible)) td:first-child{box-shadow:none'), 'P3.1: a closed line on a phone is not marked');
 
 // Second external review 2026-12-18 (P3.3): the labels of a line's details
 // take at most half the width and wrap beyond, so open lines with field ids
 // no longer widen the table between 701 and 800 pixels (measured: 28 cases
 // at 701 pixels before, none at any width after).
-check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, 'dl.details{display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);'), 'P3.3: the label column of line details is bounded');
+check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, 'dl.details{display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);'), 'P3.3: the label column of line details is bounded');
 
 // Second external review 2026-12-18 (P2.4): print reloads the page, so the
 // page can be pinned to the file version that was opened. The version the
 // Viewer reports may come with the quotes of a WebDAV etag.
-check(\OCA\Billuminate\Service\DocumentPages::versionChanged('"6584f1a2"', '6584f1a2') === false && \OCA\Billuminate\Service\DocumentPages::versionChanged('', '6584f1a2') === false, 'P2.4: the same version, or none asked for, is no change');
-check(\OCA\Billuminate\Service\DocumentPages::versionChanged('6584f1a2', '77aa00b1') === true, 'P2.4: another version of the file is a change');
+check(\OCA\Waxbill\Service\DocumentPages::versionChanged('"6584f1a2"', '6584f1a2') === false && \OCA\Waxbill\Service\DocumentPages::versionChanged('', '6584f1a2') === false, 'P2.4: the same version, or none asked for, is no change');
+check(\OCA\Waxbill\Service\DocumentPages::versionChanged('6584f1a2', '77aa00b1') === true, 'P2.4: another version of the file is a change');
 
 // Tab bar (Chris 2026-12-18, "Ja, Reiter umbauen"): "Summen & Zahlung" and
 // "Weitere Angaben" instead of "Übersicht" and "Zusätze"; the attachments tab
@@ -609,11 +609,11 @@ check(str_contains($calcPage, '<section id="overview"><h2>Summen &amp; Zahlung</
 check(str_contains($calcPage, '<a href="#attachments">Anlagen<span class="count">2</span></a>'), 'tabs: the number is a muted count, as in the lines heading');
 // Measured in every language at 320 to 480 pixels: four tabs run out of a
 // phone's bar in de, en, fr, nl and pl unless a tab may break its name.
-check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, "@media screen and (max-width:480px){\nnav.jump a{flex:0 1 auto;white-space:normal;"), 'tabs: on a phone a tab name may break onto two lines');
+check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, "@media screen and (max-width:480px){\nnav.jump a{flex:0 1 auto;white-space:normal;"), 'tabs: on a phone a tab name may break onto two lines');
 
 // Third external review 2026-12-18: the probe opens a file only when its
 // type can hold an invoice and its size is within the limit of that type
 // (a JPEG or ZIP was read for 64 KiB, a file over the limit still opened).
-check(\OCA\Billuminate\Service\DocumentPages::probeable('application/xml', 1024) && \OCA\Billuminate\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024) && \OCA\Billuminate\Service\DocumentPages::probeable('application/pkcs7-mime', 4096), 'probe: invoice types within their size limit are opened');
-check(!\OCA\Billuminate\Service\DocumentPages::probeable('image/jpeg', 1024) && !\OCA\Billuminate\Service\DocumentPages::probeable('application/zip', 1024), 'probe: a type that holds no invoice is not opened');
-check(!\OCA\Billuminate\Service\DocumentPages::probeable('application/xml', 20 * 1024 * 1024 + 1) && !\OCA\Billuminate\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024 + 1) && !\OCA\Billuminate\Service\DocumentPages::probeable('application/xml', 0), 'probe: a file over the limit of its type, or an empty one, is not opened');
+check(\OCA\Waxbill\Service\DocumentPages::probeable('application/xml', 1024) && \OCA\Waxbill\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024) && \OCA\Waxbill\Service\DocumentPages::probeable('application/pkcs7-mime', 4096), 'probe: invoice types within their size limit are opened');
+check(!\OCA\Waxbill\Service\DocumentPages::probeable('image/jpeg', 1024) && !\OCA\Waxbill\Service\DocumentPages::probeable('application/zip', 1024), 'probe: a type that holds no invoice is not opened');
+check(!\OCA\Waxbill\Service\DocumentPages::probeable('application/xml', 20 * 1024 * 1024 + 1) && !\OCA\Waxbill\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024 + 1) && !\OCA\Waxbill\Service\DocumentPages::probeable('application/xml', 0), 'probe: a file over the limit of its type, or an empty one, is not opened');
