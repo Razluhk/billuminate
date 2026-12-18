@@ -648,3 +648,39 @@ foreach ([...(glob(APP_ROOT . '/lib/Rendering/*.php') ?: []), APP_ROOT . '/lib/S
 preg_match_all('/\.([a-z][a-z0-9-]*)(?=[^{}]*\{)/', preg_replace('#/\*.*?\*/#s', '', $css) ?? '', $named);
 $unknown = array_filter(array_unique($named[1]), static fn (string $class): bool => !str_starts_with($class, 'depth') && preg_match('/(?<![\w-])' . preg_quote($class, '/') . '(?![\w-])/', $markup) !== 1);
 check($unknown === [], 'stylesheet: every class it names is in the markup, not ' . implode(', ', $unknown));
+
+// Printed pages after the first name the invoice beside the page number. The
+// number is foreign text inside a CSS string: whatever it holds, the style
+// sheet gets letters, digits, spaces and escapes, and stays the only one.
+$numbered = static fn (string $number): string => (new HtmlRenderer($german))->render($reader->read(preg_replace('#(<cbc:CustomizationID>.*?</cbc:CustomizationID>.*?)<cbc:ID>[^<]*</cbc:ID>#s', '$1<cbc:ID>' . addcslashes(htmlspecialchars($number, ENT_XML1 | ENT_QUOTES), '\\$') . '</cbc:ID>', $maxUbl, 1)), ['name' => 'x.xml'], 'light');
+$footerOf = static function (string $page): string {
+    $style = explode('</style>', explode('<style>', $page, 2)[1] ?? '', 2)[0];
+    return substr($style, strlen(\OCA\Waxbill\Service\Stylesheet::CSS));
+};
+$readable = static fn (string $css): string => preg_replace_callback('/\\\\([0-9A-F]{6}) /', static fn (array $hex): string => mb_chr((int)hexdec($hex[1]), 'UTF-8'), preg_match('/content:"([^"]*)"/', $css, $m) === 1 ? $m[1] : '') ?? '';
+$plainFooter = $footerOf($numbered('RE-2026/42'));
+check($plainFooter === "\n@page {@bottom-right{content:\"Rechnung RE\\00002D 2026\\00002F 42\" \"   \" \"\\B7\" \"   \" counter(page) \"  /  \" counter(pages)}}\n@page :first{@bottom-right{content:counter(page) \"  /  \" counter(pages)}}\n", 'print: pages after the first name the invoice, the first keeps its footer');
+$guard = new \OCA\Waxbill\Service\OutputGuard();
+foreach ([
+    'quote' => '42"; } } body { display: none } @page { @top-left { content: "x',
+    'single quote' => "42'}*{display:none}",
+    'backslash' => '42\\',
+    'escape' => '42\\22 \\',
+    'end of style' => '42</style><script>alert(1)</script>',
+    'comment' => '42/*',
+    'comment end' => '42*/ @import "//example.org/x.css";',
+    'markup' => '42<!-- ]]> {{}}',
+] as $what => $hostile) {
+    $page = $numbered($hostile);
+    $guard->check($page);
+    check(preg_match('/^\n@page \{@bottom-right\{content:"[A-Za-z0-9 \\\\]*" "   " "\\\\B7" "   " counter\(page\) "  \/  " counter\(pages\)\}\}\n@page :first\{[^"\\\\<]*"  \/  " counter\(pages\)\}\}\n$/D', $footerOf($page)) === 1 && str_starts_with($readable($footerOf($page)), 'Rechnung 42'), "print: a number with {$what} stays text of the footer");
+}
+$footerNumber = \OCA\Waxbill\Rendering\PrintFooter::number(...);
+check($footerNumber("A\nB\r\tC\u{2028}D\u{202E}E\u{0007}F") === 'A B C D E F', 'print: line breaks, control and direction characters become spaces');
+check($footerNumber(str_repeat('9', 40)) === str_repeat('9', 40) && $footerNumber(str_repeat('ä', 5000)) === str_repeat('ä', 39) . "\u{2026}", 'print: a number of 40 characters stays, a longer one is cut');
+check($footerNumber("\xC3\x28 7") !== '' && $footerNumber(" \u{200B}\u{00A0}") === '' && $footerNumber(null) === '', 'print: broken text does no harm, nothing visible is no number');
+check(\OCA\Waxbill\Rendering\PrintFooter::css(['']) === '', 'print: without a number the footer is the one of before');
+check(str_contains($readable($footerOf((new HtmlRenderer($german))->render($reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/own/GS-2026-10-0007.xml')), ['name' => 'x.xml'], 'light'))), 'Gutschrift GS-2026-10-0007'), 'print: a credit note is called one');
+// Several invoices in one file: each names its own number, never the first one's.
+$batchFooter = \OCA\Waxbill\Rendering\PrintFooter::css(['Rechnung A', '', 'Rechnung C']);
+check(str_contains($batchFooter, '@media print{.invoice:nth-child(3){page:invoice-3}}') && str_contains($batchFooter, '@page invoice-3{@bottom-right{content:"Rechnung C"') && str_contains($batchFooter, '@page invoice-1:first{') && !str_contains($batchFooter, 'invoice-2'), 'print: each invoice of a file has pages of its own');

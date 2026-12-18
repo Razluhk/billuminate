@@ -16,6 +16,7 @@ use OCA\Waxbill\Rendering\HtmlParts;
 use OCA\Waxbill\Rendering\LinesPart;
 use OCA\Waxbill\Rendering\OverviewPart;
 use OCA\Waxbill\Rendering\PaymentPart;
+use OCA\Waxbill\Rendering\PrintFooter;
 use OCA\Waxbill\Rendering\SupplementsPart;
 
 /**
@@ -23,8 +24,8 @@ use OCA\Waxbill\Rendering\SupplementsPart;
  * lines, supplements, attachments, reachable through a jump bar of anchors.
  *
  * Every value from the invoice is foreign text and leaves this class only
- * through e(); the page has no script, no external resource, and its only
- * style sheet is the embedded one. Multi-line free text keeps its line
+ * through e(), or as a CSS string through PrintFooter; the page has no
+ * script, no external resource, and its only style sheet is the embedded one. Multi-line free text keeps its line
  * breaks through CSS (white-space: pre-wrap), not through markup.
  */
 final class HtmlRenderer {
@@ -106,15 +107,23 @@ final class HtmlRenderer {
         $this->lineBudget = self::MAX_LINES;
         $body = '';
         $title = '';
+        $footers = [];
         $count = count($models);
         foreach ($models as $i => $model) {
             $this->anchor = $i === 0 ? '' : '-' . ($i + 1);
             [$heading, $html] = $this->invoice($model, $source, $i + 1, $count);
             $title = $title === '' ? $heading : $title;
+            $footers[] = $this->footer($model);
             $body .= $count === 1 ? $html : '<div class="invoice">' . $html . '</div>';
         }
         $this->anchor = '';
-        return $this->page($title, $body, $theme);
+        return $this->page($title, $body, $theme, PrintFooter::css($footers));
+    }
+
+    /** What the printed pages after the first call this invoice; empty without a number. */
+    private function footer(InvoiceModel $model): string {
+        $number = PrintFooter::number($model->value('BT-1'));
+        return $number === '' ? '' : $this->t(PaymentSummary::of($model)->credit ? 'Credit note %s' : 'Invoice %s', [$number]);
     }
 
     /**
@@ -174,14 +183,14 @@ final class HtmlRenderer {
         return $this->page($heading, $body, $theme);
     }
 
-    private function page(string $title, string $body, string $theme): string {
+    private function page(string $title, string $body, string $theme, string $css = ''): string {
         $primary = strtolower(substr($this->tr->language, 0, 2));
         $lang = in_array($primary, ['de', 'fr', 'nl', 'es', 'it', 'pl'], true) ? $primary : 'en';
         $theme = self::isKnownTheme($theme) ? $theme : self::THEME_LIGHT;
         return '<!DOCTYPE html><html lang="' . $lang . '" class="' . $theme . '"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>' . $this->e($title) . '</title>'
-            . '<style>' . Stylesheet::CSS . '</style></head><body>'
+            . '<style>' . Stylesheet::CSS . $css . '</style></head><body>'
             . $body . '</body></html>';
     }
 }

@@ -76,7 +76,8 @@ darunter zugeklappt, zum Scannen mit einem anderen Gerät.
 
 ### Drucken und Feldnummern
 
-- **Drucken** druckt die lesbare Rechnung.
+- **Drucken** druckt die lesbare Rechnung. Ab der zweiten Seite steht die
+  Rechnungsnummer unten neben der Seitenzahl.
 - **Feldnummern** blendet zu jedem Feld die Nummer der europäischen Norm ein
   (BT-1 für die Rechnungsnummer, BG-4 für den Verkäufer, ...). Praktisch, wenn
   Sie mit einem Lieferanten oder der IT über ein bestimmtes Feld sprechen.

@@ -87,7 +87,7 @@ keep the original file.
   its lines on the first screen.
 - Printing has its own A4 layout: title and amount due on one line, the totals
   right under the lines, payment details and GiroCode kept together, page
-  numbers in the footer.
+  numbers in the footer, from the second page on with the invoice number.
 - Light, dark and the two high contrast themes follow Nextcloud.
 - In English, German, French, Dutch, Spanish, Italian and Polish, with the
   number and date formats of each language.

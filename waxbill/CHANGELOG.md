@@ -25,6 +25,8 @@ All notable changes to this app are documented here. The format follows
   value to copy it, without gaps in the IBAN. The GiroCode is folded below them
   there, for scanning with another device. They are the values of the GiroCode,
   so a document that has none, such as a credit note, shows no such rows.
+- On paper, every page after the first names the invoice beside the page number,
+  in browsers that print page footers.
 
 ### Fixed
 

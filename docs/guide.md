@@ -76,7 +76,8 @@ scanning with another device.
 
 - **Print** prints the invoice on A4 with everything opened: title and amount
   due on one line, the totals right under the lines, payment details and
-  GiroCode together, page numbers in the footer.
+  GiroCode together, page numbers in the footer, from the second page on with
+  the invoice number.
 - **Field numbers** adds the numbers of the European standard to every field
   (BT-1 for the invoice number, BG-4 for the seller, ...). Useful when you
   talk to a supplier or to IT about one particular field.
