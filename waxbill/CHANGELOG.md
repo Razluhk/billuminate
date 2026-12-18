@@ -24,6 +24,8 @@ All notable changes to this app are documented here. The format follows
   attachments are one block per entry instead of a table: the amounts had
   squeezed the first column until its words broke letter by letter. "Seller" and "Buyer" stay whole on
   very small phones, too.
+- Going through the page with the Tab key no longer stops at a heading or link
+  that is hidden behind the tab bar.
 
 ## 1.5.0 - 2026-12-20
 

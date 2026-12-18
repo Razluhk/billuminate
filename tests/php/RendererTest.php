@@ -609,7 +609,7 @@ check(str_contains($calcPage, '<section id="overview"><h2>Summen &amp; Zahlung</
 check(str_contains($calcPage, '<a href="#attachments">Anlagen<span class="count">2</span></a>'), 'tabs: the number is a muted count, as in the lines heading');
 // Measured in every language at 320 to 480 pixels: four tabs run out of a
 // phone's bar in de, en, fr, nl and pl unless a tab may break its name.
-check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, "@media screen and (max-width:480px){\nnav.jump a{flex:0 1 auto;white-space:normal;"), 'tabs: on a phone a tab name may break onto two lines');
+check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, "@media screen and (max-width:480px){\nbody{--bar:54px}\nnav.jump a{flex:0 1 auto;white-space:normal;"), 'tabs: on a phone a tab name may break onto two lines');
 
 // Third external review 2026-12-18: the probe opens a file only when its
 // type can hold an invoice and its size is within the limit of that type
@@ -630,3 +630,10 @@ check(substr_count($blocksPage, '<table class="stack">') === 4, 'phone: VAT, all
 $noRate = (new HtmlRenderer($german))->render($reader->read(preg_replace('#<cbc:ID>E</cbc:ID>\s*<cbc:Percent>0(?:\.0+)?</cbc:Percent>#', '<cbc:ID>O</cbc:ID>', $maxUbl)), ['name' => 'x.xml'], 'light');
 check(str_contains($noRate, '<td class="num none"><span class="lbl"><span class="txt">Steuersatz</span></span>'), 'phone: a row without a rate marks the empty cell, so that the category leads the block');
 check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, ".narrow,.lbl{display:none}\n"), 'phone: the labels show on a phone only, not on a desktop or in print');
+
+// What the keyboard reaches stops below the tab bar, also where its tabs take
+// two lines: every place that names a scroll margin takes it from the height
+// of the bar (measured 48, 44 and up to 53.2 pixels; tests/layout/check.py).
+$css = \OCA\Waxbill\Service\Stylesheet::CSS;
+check(str_contains($css, 'main :is(summary,a,.scroll){scroll-margin-top:calc(var(--bar) + 8px)}') && preg_match('/scroll-margin-top:(?!calc\(var\(--bar\))/', $css) === 0, 'focus: no control comes to rest under the tab bar');
+check(preg_match('/body\{--measure:1184px;--bar:48px;/', $css) === 1 && str_contains($css, "(max-width:480px){\nbody{--bar:54px}\n"), 'focus: the bar is taller where a tab breaks onto two lines');

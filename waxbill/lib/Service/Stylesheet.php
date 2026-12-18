@@ -25,7 +25,7 @@ html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#b4b4b4;--line:#3a
 html.light-contrast{--bg:#fff;--fg:#000;--muted:#1f3647;--line:#4b6375;--head:#e8eff4;--accent:#004a70;--note:#eff4f7;--err:#6b0000;--mark:#7fcaf5;--mark-hi:#5cbcf0;--credit:#8ad8bb;--credit-hi:#66cca6;--credit-ink:#005040;--warn:#7a1f00;--tint:#e8f4fb;--tint-line:#2f6d94}
 html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#e6e6e6;--line:#9a9a9a;--head:#1a1a1a;--accent:#a3dcff;--note:#111;--err:#ffc7c7;--mark:#155a87;--mark-hi:#1a6da2;--credit:#166650;--credit-hi:#1b7a60;--credit-ink:#a6f0d8;--warn:#ffc7a8;--tint:#0b1822;--tint-line:#6fa6cc}
 *{box-sizing:border-box}
-body{--measure:1184px;--pad:clamp(20px,3vw,40px);margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+body{--measure:1184px;--bar:48px;--pad:clamp(20px,3vw,40px);margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
 .invoice,body:has(>header.top){--ink:var(--accent);--swash:var(--mark)}
 .invoice:has(>header .credit),body:has(>header .credit){--ink:var(--credit-ink);--swash:var(--credit)}
 .invoice+.invoice{border-top:6px solid var(--line)}
@@ -42,7 +42,9 @@ h2{font-size:21px;font-weight:650;letter-spacing:-.025em;margin:0 0 10px;padding
 h2 .count{color:var(--muted);font-size:14px;font-weight:400;letter-spacing:0;margin-left:8px;font-variant-numeric:tabular-nums}
 h3{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;margin:24px 0 8px;color:var(--muted)}
 main{padding-block:0 48px}
-section{padding-top:23px;scroll-margin-top:54px}
+section{padding-top:23px;scroll-margin-top:calc(var(--bar) + 6px)}
+/* The tab bar stays at the top (--bar is its height): what a jump or the keyboard brings into view stops below it. */
+main :is(summary,a,.scroll){scroll-margin-top:calc(var(--bar) + 8px)}
 dl.keyfacts{display:flex;flex-wrap:wrap;gap:7px clamp(18px,3vw,43px);margin:0;line-height:1.35}
 dl.keyfacts dt{color:var(--muted);font-size:13px}
 dl.keyfacts dd{margin:3px 0 0;font-weight:600;font-size:15px}
@@ -99,7 +101,7 @@ nav.jump .count{margin-left:6px;color:var(--muted);font-weight:400;font-variant-
 .meta{margin-left:auto;font-size:12px;letter-spacing:.01em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
 nav.jump:not(:has(+main section:target)) a:first-child,nav.jump:has(+main section[id^="overview"]:target) a[href^="#overview"],nav.jump:has(+main section[id^="lines"]:target) a[href^="#lines"],nav.jump:has(+main section[id^="supplements"]:target) a[href^="#supplements"],nav.jump:has(+main section[id^="attachments"]:target) a[href^="#attachments"]{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
 .copy{-webkit-user-select:all;user-select:all}
-.sum{scroll-margin-top:56px}
+.sum{scroll-margin-top:calc(var(--bar) + 8px)}
 .sum mark.amount{--stroke:var(--swash)}
 .back{font-size:12px;margin:0 0 8px}
 .back a{color:var(--accent)}
@@ -230,7 +232,7 @@ nav.jump{gap:20px;flex-wrap:wrap}
 }
 @media screen and (max-width:600px){dl.keyfacts>div.order{display:none}main{padding-bottom:30px}dl.fields{grid-template-columns:1fr}dl.fields dd{margin-bottom:6px}.cards,.blocks{grid-template-columns:1fr}}
 @media screen and (max-width:700px){
-body{--pad:clamp(12px,4vw,20px);font-size:14px}
+body{--pad:clamp(12px,4vw,20px);--bar:44px;font-size:14px}
 header.top{padding-block:17px 0}
 h1{font-size:clamp(20px,5.75vw,26px);margin:7px 0 12px}
 dl.keyfacts{gap:5px 25px}
@@ -238,7 +240,6 @@ dl.keyfacts dd{margin-top:1px}
 nav.jump{font-size:13px;gap:0 clamp(12px,4vw,20px);min-height:44px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 nav.jump a{padding-block:10px;min-height:44px}
 section{padding-top:15px}
-section,.sum{scroll-margin-top:48px}
 h2{font-size:19px;margin:0 0 7px}
 details.pay,div.pay,a.pay{padding:14px 16px;border-radius:12px}
 details.pay>summary mark.amount,div.pay mark.amount{font-size:28px;margin:1px 0 3px}
@@ -304,6 +305,7 @@ table.lines tbody tr:has(details.narrow:not([open])):hover td:last-child{text-de
 }
 /* Four tabs in a long language do not fit a phone in one line each: a tab may break its name onto two lines, the bar stays one row. */
 @media screen and (max-width:480px){
+body{--bar:54px}
 nav.jump a{flex:0 1 auto;white-space:normal;text-align:center;line-height:1.2;overflow-wrap:normal}
 nav.jump .count{white-space:nowrap}
 }
