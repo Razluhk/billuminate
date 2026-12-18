@@ -14,8 +14,10 @@ All notable changes to this app are documented here. The format follows
   screens the totals beside the VAT breakdown. A line of the table follows
   the pointer, the keyboard focus and its open details, and marks its amount.
 - On a phone the lines start higher (all four lines of a typical invoice on
-  the first screen at 390 pixels), and no table needs scrolling sideways, also
-  with the field IDs shown.
+  the first screen at 390 pixels). The table of lines needs no scrolling
+  sideways at any width, closed or with every line and its details open, also
+  with the field IDs shown; the VAT breakdown, with its many columns, still
+  scrolls within its frame on a phone.
 - The high contrast themes get palettes of their own in the same design:
   text at least 4.5:1, edges and the focus ring at least 3:1.
 - The page keeps the font of Nextcloud; printing keeps its A4 layout.

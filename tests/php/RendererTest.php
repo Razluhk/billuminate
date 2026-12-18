@@ -581,3 +581,9 @@ check((\OCA\Billuminate\Payment\GiroCode::fromInvoice($shortForms)['amount'] ?? 
 // marking even when its details stay open inside it (measured in Chromium:
 // open the line, open its details, close the line).
 check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, 'table.lines tbody tr:has(details.narrow:not([open])):not(:has(:focus-visible)) td:first-child{box-shadow:none'), 'P3.1: a closed line on a phone is not marked');
+
+// Second external review 2026-12-18 (P3.3): the labels of a line's details
+// take at most half the width and wrap beyond, so open lines with field ids
+// no longer widen the table between 701 and 800 pixels (measured: 28 cases
+// at 701 pixels before, none at any width after).
+check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, 'dl.details{display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);'), 'P3.3: the label column of line details is bounded');

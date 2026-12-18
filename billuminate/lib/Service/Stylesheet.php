@@ -158,7 +158,8 @@ p{margin:0 0 6px}
 dl.fields{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:2px 14px;margin:6px 0}
 dl.fields dt{color:var(--muted)}
 dl.fields dd{margin:0;overflow-wrap:anywhere}
-dl.details{display:grid;grid-template-columns:max-content 1fr;gap:0 10px;margin:4px 0 0;font-size:13px}
+/* The label column of a line's details takes at most half the width and wraps beyond: long labels with field numbers must not widen the table. */
+dl.details{display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);gap:0 10px;margin:4px 0 0;font-size:13px}
 dl.details dt{color:var(--muted)}
 dl.details dd{margin:0;overflow-wrap:anywhere}
 .scroll{overflow-x:auto;margin:6px 0 0}
@@ -439,6 +440,7 @@ table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td{
   table.lines tbody tr:is(:focus-within,:has(details[open])) td:last-child { text-decoration: none; }
   details.more>summary, details.more[open]>summary .desc { color: var(--muted); }
   details.more[open] dl.details { padding-left: 0; border-left: 0; }
+  dl.details { grid-template-columns: max-content 1fr; }
   .desc { line-height: inherit; margin-top: 0; }
   table.totals tr.due :is(th,td) { font-weight: 700; }
 }
