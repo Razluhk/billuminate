@@ -96,3 +96,26 @@ describe('field ids', () => {
 		expect(buttons.indexOf(idsButton)).toBeLessThan(buttons.indexOf(printButton))
 	})
 })
+
+describe('field ids with a refused storage (external review 2026-12-18, P7)', () => {
+	it('reads, stores and builds the component data when the browser refuses localStorage', () => {
+		const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+		Object.defineProperty(globalThis, 'localStorage', {
+			configurable: true,
+			get() {
+				throw new DOMException('The operation is insecure.', 'SecurityError')
+			},
+		})
+		try {
+			expect(readShowIds()).toBe(false)
+			expect(() => storeShowIds(true)).not.toThrow()
+			expect(component.data().showIds).toBe(false)
+		} finally {
+			if (original) {
+				Object.defineProperty(globalThis, 'localStorage', original)
+			} else {
+				delete globalThis.localStorage
+			}
+		}
+	})
+})
