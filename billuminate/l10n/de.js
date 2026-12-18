@@ -81,6 +81,7 @@ OC.L10N.register(
         "Display only, not a validation": "Anzeige, keine Prüfung",
         "Source: %1$s, %2$s, %3$s": "Quelle: %1$s, %2$s, %3$s",
         "Credit amount": "Gutschriftbetrag",
+        "Credit as of %s": "Gutschrift zum %s",
         "Overdue since %s": "Überfällig seit %s",
         "Due today": "Heute fällig",
         "Due tomorrow": "Morgen fällig",

@@ -27,6 +27,9 @@ All notable changes to this app are documented here. The format follows
 ### Fixed
 
 - The totals of a credit note end in "Credit amount", as its header says.
+- A credit note shows the date of the credit under its amount instead of a
+  countdown: it is never shown as overdue and offers no early payment
+  discount, since the reader has nothing to pay.
 - In the discount hint a number never parts from its unit at a line break.
 - KSeF: a part payment written with a plus sign ("+500.00") is taken off
   like one without; a part that cannot be read leaves the rest unknown, so no

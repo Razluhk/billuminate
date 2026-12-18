@@ -497,6 +497,20 @@ check($hints((new HtmlRenderer($german, '2018-10-26'))->render($skonto, ['name' 
 $creditPage = (new HtmlRenderer($german, '2018-10-25'))->render($reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_creditnote.xml')), ['name' => 'gs.xml'], 'light');
 check(str_contains($creditPage, '<details class="pay credit"><summary><span class="pay-label">Gutschriftbetrag</span>'), 'a credit note has its own mark and word');
 
+// Launch fix 2026-12-18: a credit note asks nothing of the reader, so no
+// countdown, never overdue, no discount; only the date of the credit.
+$creditDue = $reader->read(str_replace('<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>', '<cbc:InvoiceTypeCode>381</cbc:InvoiceTypeCode>', $maxUbl));
+check($hints((new HtmlRenderer($german, '2018-11-02'))->render($creditDue, ['name' => 'x.xml'], 'light')) === 'credit:Gutschrift zum 29.10.2018', 'a credit note past its date is not overdue');
+check($hints((new HtmlRenderer($german, '2018-10-25'))->render($creditDue, ['name' => 'x.xml'], 'light')) === 'credit:Gutschrift zum 29.10.2018', 'a credit note gets no countdown');
+check($hints((new HtmlRenderer($german))->render($creditDue, ['name' => 'x.xml'], 'light')) === 'credit:Gutschrift zum 29.10.2018', 'the date of a credit needs no date of today');
+$creditSkonto = $reader->read(str_replace(['<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>', '<cbc:Note>Zahlungsbedingungen gibt es nicht'], ['<cbc:InvoiceTypeCode>381</cbc:InvoiceTypeCode>', "<cbc:Note>#SKONTO#TAGE=10#PROZENT=2.00#\nZahlungsbedingungen gibt es nicht"], $maxUbl));
+check($hints((new HtmlRenderer($german, '2018-10-20'))->render($creditSkonto, ['name' => 'x.xml'], 'light')) === 'credit:Gutschrift zum 29.10.2018', 'a credit note offers no early payment discount');
+check($hints($creditPage) === '', 'a credit note without a date has no hint');
+$creditNoteXml = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_creditnote.xml');
+$creditNoteDue = $reader->read(str_replace('<cbc:PaymentID>Verwendungszweck</cbc:PaymentID>', '<cbc:PaymentDueDate>2018-10-29</cbc:PaymentDueDate><cbc:PaymentID>Verwendungszweck</cbc:PaymentID>', $creditNoteXml));
+check($hints((new HtmlRenderer($german, '2018-11-02'))->render($creditNoteDue, ['name' => 'gs.xml'], 'light')) === 'credit:Gutschrift zum 29.10.2018', 'a UBL CreditNote with a due date shows the date of the credit');
+check($hints((new HtmlRenderer($english, '2018-11-02'))->render($creditDue, ['name' => 'x.xml'], 'light')) === 'credit:Credit as of 2018-10-29', 'the credit hint in English');
+
 $copyPage = (new HtmlRenderer($german))->render($maxModel, ['name' => 'x.xml'], 'light');
 check(str_contains($copyPage, '<span class="mono copy">DE') && str_contains($copyPage, '<span class="copy">'), 'IBAN and remittance information are selected with one click');
 

@@ -81,6 +81,7 @@ OC.L10N.register(
         "Display only, not a validation": "Tylko podgląd, bez weryfikacji",
         "Source: %1$s, %2$s, %3$s": "Źródło: %1$s, %2$s, %3$s",
         "Credit amount": "Kwota korekty",
+        "Credit as of %s": "Uznanie na dzień %s",
         "Overdue since %s": "Po terminie od %s",
         "Due today": "Termin płatności dzisiaj",
         "Due tomorrow": "Termin płatności jutro",

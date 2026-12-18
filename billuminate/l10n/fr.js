@@ -81,6 +81,7 @@ OC.L10N.register(
         "Display only, not a validation": "Affichage seul, sans contrôle",
         "Source: %1$s, %2$s, %3$s": "Source : %1$s, %2$s, %3$s",
         "Credit amount": "Montant de l’avoir",
+        "Credit as of %s": "Avoir au %s",
         "Overdue since %s": "Échue depuis le %s",
         "Due today": "Échéance aujourd’hui",
         "Due tomorrow": "Échéance demain",

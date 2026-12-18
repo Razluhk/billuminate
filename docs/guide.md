@@ -29,7 +29,9 @@ purchasing), one for the people who run the Nextcloud.
   on it opens how it comes about (lines, allowances, charges, VAT, payments),
   ending in the same stroke, and a second click closes it. The card also says
   when the amount is due ("Due in 4 days", "Overdue since ...") and what an
-  early payment discount saves until when. A credit note gets a green card.
+  early payment discount saves until when. A credit note gets a green card
+  that only names the date of the credit ("Credit as of ..."): nothing to
+  pay, so no countdown and no discount.
 - **Seller and buyer:** compact cards with the name; a click opens address,
   identifiers and contact.
 - **"Display only, not a validation":** next to the format; click it to see

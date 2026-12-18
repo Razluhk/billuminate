@@ -149,11 +149,19 @@ trait HeaderPart {
      * and the last day of the early payment discount step still running.
      * Nothing when nothing is to be paid.
      *
+     * A credit note asks nothing of the reader: the money goes to them. So
+     * it gets no countdown, is never overdue and has no discount to take,
+     * only the date of the credit in plain words when it has one.
+     *
      * @return list<array{0: string, 1: string}> class, text
      */
     private function dueHints(PaymentSummary $payment): array {
         if (!$payment->somethingDue()) {
             return [];
+        }
+        if ($payment->credit) {
+            $date = count($payment->dueDates) === 1 && !$payment->instalments ? $this->format->date($payment->dueDates[0]) : '';
+            return trim($date) === '' ? [] : [['credit', $this->t('Credit as of %s', [$date])]];
         }
         $hints = [];
         $days = $payment->daysUntilDue($this->today);

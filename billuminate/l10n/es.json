@@ -80,6 +80,7 @@
         "Display only, not a validation": "Solo visualización, sin validación",
         "Source: %1$s, %2$s, %3$s": "Origen: %1$s, %2$s, %3$s",
         "Credit amount": "Importe del abono",
+        "Credit as of %s": "Abono a fecha de %s",
         "Overdue since %s": "Vencida desde el %s",
         "Due today": "Vence hoy",
         "Due tomorrow": "Vence mañana",

@@ -80,6 +80,7 @@
         "Display only, not a validation": "Alleen weergave, geen controle",
         "Source: %1$s, %2$s, %3$s": "Bron: %1$s, %2$s, %3$s",
         "Credit amount": "Creditbedrag",
+        "Credit as of %s": "Creditering per %s",
         "Overdue since %s": "Achterstallig sinds %s",
         "Due today": "Vandaag te betalen",
         "Due tomorrow": "Morgen te betalen",

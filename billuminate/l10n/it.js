@@ -81,6 +81,7 @@ OC.L10N.register(
         "Display only, not a validation": "Solo visualizzazione, nessuna verifica",
         "Source: %1$s, %2$s, %3$s": "Origine: %1$s, %2$s, %3$s",
         "Credit amount": "Importo della nota di credito",
+        "Credit as of %s": "Accredito al %s",
         "Overdue since %s": "Scaduta dal %s",
         "Due today": "Scade oggi",
         "Due tomorrow": "Scade domani",
