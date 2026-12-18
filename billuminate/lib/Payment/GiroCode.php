@@ -125,6 +125,11 @@ final class GiroCode {
             if (!in_array(trim((string)$means->value('BT-81')), self::TRANSFER_CODES, true)) {
                 continue;
             }
+            // Two remittance texts for the same accounts: which one the
+            // transfer has to carry is not known, so no code.
+            if (count(array_unique(self::values($means, 'BT-83'))) > 1) {
+                continue;
+            }
             foreach ($means->childrenOf('BG-17') as $account) {
                 foreach (self::values($account, 'BT-84') as $id) {
                     $iban = strtoupper(preg_replace('/\s+/', '', $id) ?? '');

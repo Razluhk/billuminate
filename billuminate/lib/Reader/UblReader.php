@@ -86,13 +86,31 @@ final class UblReader extends XrMapper {
 
     /**
      * cac:PaymentMeans grouped by payment means code: one BG-16 per code,
-     * holding the accounts, cards and mandates of all means with that code.
+     * holding the accounts, cards and mandates of all means with that code,
+     * as the KoSIT mapping does. Means of one code that name different
+     * remittance information (cbc:PaymentID) stay apart, one BG-16 each:
+     * merged, an account would no longer say which text belongs to it.
      *
      * @return list<Node>
      */
     private function paymentInstructions(\DOMNode $context): array {
-        $out = [];
+        $groups = [];
         foreach ($this->groupBy($this->select('cac:PaymentMeans', $context), 'cbc:PaymentMeansCode') as $group) {
+            $references = array_map(function (\DOMNode $means): string {
+                $ids = array_values(array_unique(array_map(static fn (\DOMNode $id): string => $id->textContent, $this->select('cbc:PaymentID', $means))));
+                sort($ids);
+                return implode("\n", $ids);
+            }, $group);
+            if (count(array_unique($references)) > 1) {
+                foreach ($group as $means) {
+                    $groups[] = [$means];
+                }
+            } else {
+                $groups[] = $group;
+            }
+        }
+        $out = [];
+        foreach ($groups as $group) {
             $first = $group[0];
             $children = [];
             foreach ($this->select('cbc:PaymentMeansCode', $first) as $code) {

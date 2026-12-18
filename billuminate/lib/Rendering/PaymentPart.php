@@ -34,8 +34,11 @@ trait PaymentPart {
             $rows = [
                 [$this->t('Payment means'), $this->code($code, CodeLists::PAYMENT_MEANS)
                     . ($text !== null && !$repeats ? ' ' . $this->e('(' . $text . ')') : ''), 'BT-81, BT-82'],
-                [$this->t('Remittance information'), '<span class="copy">' . $this->e($means->value('BT-83')) . '</span>', 'BT-83'],
             ];
+            // One instruction may name more than one remittance text; each is shown.
+            foreach ($this->values($means, 'BT-83') as $reference) {
+                $rows[] = [$this->t('Remittance information'), '<span class="copy">' . $this->e($reference) . '</span>', 'BT-83'];
+            }
             foreach ($means->childrenOf('BG-17') as $account) {
                 // CII can name the same account twice, as IBAN and as a
                 // proprietary account number; both are shown, the IBAN first.

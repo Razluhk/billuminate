@@ -66,3 +66,20 @@ check(!str_contains($usd, '<div class="girocode">'), 'no code on a page without 
 // code names the seller there, not the account name (KoSIT 03.06a names the
 // buyer as account name).
 check(($code($fixture('cii/03.06a-INVOICE_uncefact.xml'))['name'] ?? null) === 'Testverkäufer', 'CII: the payment account name is no payee');
+
+// External review 2026-12-18 (P1): an account and its remittance information
+// stay a pair. Two UBL instructions with the same code but their own
+// PaymentID must not be merged into one, or the code pays B's IBAN with A's text.
+$pair = static fn (string $means): string => preg_replace('#<cac:PaymentMeans>.*?</cac:PaymentMeans>#s', $means, $standard, 1);
+$meansA = '<cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cbc:PaymentID>REF-A</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>12345678</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>';
+$meansB = '<cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cbc:PaymentID>REF-B</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>DE79000000001234567890</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>';
+$twoRefs = $pair($meansA . $meansB);
+$twoRefsCode = $code($twoRefs);
+check($twoRefsCode !== null && str_contains($twoRefsCode['payload'], "\nDE79000000001234567890\n") && str_ends_with($twoRefsCode['payload'], "\nREF-B") && !str_contains($twoRefsCode['payload'], 'REF-A'), 'P1: the IBAN of instruction B is paid with the remittance information of B');
+$twoRefsPage = (new HtmlRenderer($german))->render($reader->read($twoRefs), ['name' => 'x.xml'], 'light');
+check(str_contains($twoRefsPage, '>REF-A</span>') && str_contains($twoRefsPage, '>REF-B</span>'), 'P1: the payment overview shows the remittance information of both instructions');
+$bWithoutRef = $code($pair($meansA . str_replace('<cbc:PaymentID>REF-B</cbc:PaymentID>', '', $meansB)));
+check($bWithoutRef !== null && !str_contains($bWithoutRef['payload'], 'REF-A') && str_ends_with($bWithoutRef['payload'], "\n123456XX"), 'P1: an instruction without remittance information does not take that of another');
+$twoIdsOneMeans = $pair(str_replace('<cbc:PaymentID>REF-B</cbc:PaymentID>', '<cbc:PaymentID>REF-B</cbc:PaymentID><cbc:PaymentID>REF-C</cbc:PaymentID>', $meansB));
+check($code($twoIdsOneMeans) === null, 'P1: no GiroCode when one instruction names two remittance texts for its account');
+check(str_contains((new HtmlRenderer($german))->render($reader->read($twoIdsOneMeans), ['name' => 'x.xml'], 'light'), '>REF-C</span>'), 'P1: both remittance texts of one instruction are shown');
