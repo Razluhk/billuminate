@@ -177,3 +177,8 @@ check($fpRiba->value('BG-16/BT-81') === null && $fpRiba->value('BG-16/BT-82') ==
 check($fpReader->read($fpOrdinary($instalment('60.10', '2027-01-15') . $instalment('39.90', '2027-02-15')))->find('BG-22')?->value('BT-115') === '100.00', 'P2: two readable instalments add up');
 check($fpReader->read($fpOrdinary($instalment('11.82', '2027-01-15') . $instalment('abc', '2027-02-15')))->find('BG-22')?->value('BT-115') === null, 'P2: an unreadable instalment amount gives no amount due');
 check($fpReader->read($fpOrdinary($instalment('11.82', '2027-01-15') . str_replace('<ImportoPagamento>1.00</ImportoPagamento>', '', $instalment('1.00', '2027-02-15'))))->find('BG-22')?->value('BT-115') === null, 'P2: an instalment without an amount gives no amount due');
+// P3: the amount of each instalment is shown, with its date and payment means.
+$fpTwoRows = array_map(static fn (Node $row): string => $row->name . '=' . $row->value, $fpTwo->find('NAT')?->childrenOf('NAT-ROW') ?? []);
+check(in_array('DettaglioPagamento=2027-01-15 60.10 MP05', $fpTwoRows, true) && in_array('DettaglioPagamento=2027-02-15 39.90 MP05', $fpTwoRows, true), 'P3: each instalment is listed with date, amount and payment means');
+check(str_contains($fpTwoPage, '2027-01-15 60.10 MP05'), 'P3: the page shows the instalments');
+check(!str_contains(implode("\n", array_map(static fn (Node $row): string => $row->name, $fpReader->read($fpOrdinary($instalment('100.00', '2027-01-15')))->find('NAT')?->childrenOf('NAT-ROW') ?? [])), 'DettaglioPagamento'), 'P3: a single payment needs no instalment list');

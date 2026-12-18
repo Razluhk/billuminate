@@ -465,6 +465,19 @@ final class FatturaPaReader {
             static fn (string $v): bool => $v !== '' && $v !== 'I',
         )));
         $rows[] = ['EsigibilitaIVA', implode(', ', $due)];
+        // Instalments with their amounts: EN 16931 has a due date per
+        // instalment, but no amount.
+        $instalments = $this->all('DatiPagamento/DettaglioPagamento', $body);
+        if (count($instalments) > 1) {
+            foreach ($instalments as $instalment) {
+                $mode = $this->text('ModalitaPagamento', $instalment);
+                $rows[] = ['DettaglioPagamento', $this->join([
+                    $this->text('DataScadenzaPagamento', $instalment),
+                    $this->text('ImportoPagamento', $instalment),
+                    $mode === null ? null : $this->join([$mode, self::PAYMENT_MEANS_NAMES[$mode] ?? null], ' '),
+                ], ' ')];
+            }
+        }
         $out = [];
         foreach ($rows as [$name, $value]) {
             if ($value !== null && $value !== '') {
