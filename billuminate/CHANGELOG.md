@@ -31,6 +31,20 @@ All notable changes to this app are documented here. The format follows
   countdown: it is never shown as overdue and offers no early payment
   discount, since the reader has nothing to pay.
 - In the discount hint a number never parts from its unit at a line break.
+- UBL: two payment instructions with their own remittance information keep
+  it; the payment code no longer pairs one instruction's IBAN with the other
+  one's reference, every reference is shown, and an instruction that names
+  two references for its account gets no payment code.
+- A document that binds one of the reader's namespace prefixes to another
+  namespace is still read completely (invoice number, amount due).
+- Amounts with white space around them (valid in XML) count in the
+  calculation; a sum with an amount that cannot be read is left unknown
+  instead of being shown without it; sums stay exact for any size.
+- FatturaPA: an instalment without a readable amount leaves the amount due
+  unknown, and several instalments are listed with date, amount and
+  payment means in the Italian block.
+- The viewer opens in a browser that refuses local storage, and printing a
+  file the server refuses no longer prints the refusal page.
 - KSeF: a part payment written with a plus sign ("+500.00") is taken off
   like one without; a part that cannot be read leaves the rest unknown, so no
   payment code over the full sum is offered. An invoice paid in full after
