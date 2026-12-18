@@ -20,6 +20,10 @@ namespace OCA\Files_Sharing\Event {
         public function getShare(): \OCP\Share\IShare {
             throw new \LogicException('stub');
         }
+
+        public function getScope(): ?string {
+            throw new \LogicException('stub');
+        }
     }
 }
 

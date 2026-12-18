@@ -40,7 +40,10 @@ final class PublicShareProbeListener implements IEventListener {
     }
 
     public function handle(Event $event): void {
-        if (!($event instanceof BeforeTemplateRenderedEvent)) {
+        // Only the share view itself: the same event renders the password
+        // page of a protected share (another scope), which must not tell
+        // anything about the file before the password was given.
+        if (!($event instanceof BeforeTemplateRenderedEvent) || $event->getScope() !== null) {
             return;
         }
         try {
