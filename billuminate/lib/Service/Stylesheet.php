@@ -202,9 +202,9 @@ details.party>summary:hover .name,details.fold>summary:hover h3{color:var(--ink)
 section[id^="overview"]:has(>.sum){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);column-gap:44px;align-items:start}
 section[id^="overview"]>*{grid-column:1 / -1;min-width:0}
 section[id^="overview"]>.sum{grid-column:2;grid-row:2}
-section[id^="overview"]>.sum+details.fold{grid-column:1;grid-row:2}
-section[id^="overview"]>.sum+details.fold table{font-size:14px}
-section[id^="overview"]>.sum+details.fold table :is(th,td){padding-inline:6px;white-space:normal}
+section[id^="overview"]>.sum+details.vat-breakdown{grid-column:1;grid-row:2}
+section[id^="overview"]>.sum+details.vat-breakdown table{font-size:14px}
+section[id^="overview"]>.sum+details.vat-breakdown table :is(th,td){padding-inline:6px;white-space:normal}
 }
 @media screen and (max-width:1019px){
 .head{gap:0 24px}

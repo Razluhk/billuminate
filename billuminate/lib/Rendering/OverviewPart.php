@@ -63,7 +63,8 @@ trait OverviewPart {
 
         // Totals, VAT, payment and notes start open; the rest is a click away.
         $html .= $this->totals($m);
-        $html .= $this->foldPart($this->vatBreakdown($m), true);
+        // The VAT breakdown has its own class: on wide screens it, and only it, stands beside the totals.
+        $html .= $this->foldPart($this->vatBreakdown($m), true, 'vat-breakdown');
         $html .= $this->foldPart($this->payment($m), true);
         $html .= $this->foldPart($this->notes($m), true);
         $html .= $this->foldPart($data, false);
@@ -108,12 +109,12 @@ trait OverviewPart {
      * One part of the overview as a fold: its heading opens and closes it.
      * Folds that a reader checks first start open; print opens all of them.
      */
-    private function foldPart(string $block, bool $open): string {
+    private function foldPart(string $block, bool $open, string $class = ''): string {
         $end = strpos($block, '</h3>');
         if (!str_starts_with($block, '<h3>') || $end === false) {
             return $block;
         }
-        return '<details class="fold"' . ($open ? ' open' : '') . '><summary>' . substr($block, 0, $end + 5) . '</summary>'
+        return '<details class="fold' . ($class === '' ? '' : ' ' . $class) . '"' . ($open ? ' open' : '') . '><summary>' . substr($block, 0, $end + 5) . '</summary>'
             . substr($block, $end + 5) . '</details>';
     }
 

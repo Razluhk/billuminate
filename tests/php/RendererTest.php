@@ -561,3 +561,10 @@ check(str_contains($html, '@bottom-right { content: counter(page)') && str_conta
 $spaced = $reader->read(preg_replace('#(<cac:LegalMonetaryTotal>\s*<cbc:LineExtensionAmount currencyID="EUR">)10000.00<#', '$1 10000.00 <', $maxUbl, 1, $spacedCount));
 $spacedPage = (new HtmlRenderer($german))->render($spaced, ['name' => 'x.xml'], 'light');
 check($spacedCount === 1 && str_contains($spacedPage, '<div class="calc"><span>Summe aller Positionen (netto)</span><span class="num">10.000,00 EUR</span></div>') && !str_contains($spacedPage, 'Weitere Anpassungen'), 'P4: an amount with white space around it counts in the calculation');
+
+// Second external review 2026-12-18 (P2.1): on wide screens only the VAT
+// breakdown stands beside the totals; without one, the payment part with the
+// GiroCode must not take its place and its table styles (the code was drawn
+// 492 by 164 pixels and could not be scanned).
+check(preg_match('#<details class="fold vat-breakdown" open><summary><h3>Aufschlüsselung der Umsatzsteuer#u', $calcPage) === 1, 'P2.1: the VAT breakdown fold carries its own class');
+check(!str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, '.sum+details.fold') && substr_count(\OCA\Billuminate\Service\Stylesheet::CSS, '.sum+details.vat-breakdown') === 3, 'P2.1: the two column overview places only the VAT breakdown beside the totals');
