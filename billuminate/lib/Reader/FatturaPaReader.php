@@ -326,8 +326,18 @@ final class FatturaPaReader {
         $out = [];
         $this->leaf($out, 'BT-112', $this->text('ImportoTotaleDocumento', $doc));
         $this->leaf($out, 'BT-114', $this->text('Arrotondamento', $doc));
-        $amounts = array_map(static fn (\DOMElement $e): string => trim($e->textContent), $this->all('DatiPagamento/DettaglioPagamento/ImportoPagamento', $body));
-        $this->leaf($out, 'BT-115', DecimalAmount::sum($amounts));
+        // The amount due is the sum of the instalments; one without a
+        // readable amount leaves it unknown rather than smaller.
+        $amounts = [];
+        foreach ($this->all('DatiPagamento/DettaglioPagamento', $body) as $instalment) {
+            $amount = $this->text('ImportoPagamento', $instalment);
+            if ($amount === null) {
+                $amounts = null;
+                break;
+            }
+            $amounts[] = $amount;
+        }
+        $this->leaf($out, 'BT-115', $amounts === null ? null : DecimalAmount::sum($amounts));
         return $out;
     }
 

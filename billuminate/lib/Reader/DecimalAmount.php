@@ -42,7 +42,7 @@ final class DecimalAmount {
             }
             $normal = self::normalize($amount);
             if ($normal === null) {
-                continue;
+                return null;
             }
             $valid[] = $normal;
         }

@@ -171,3 +171,9 @@ $fpBeneficiary = $fpReader->read($fpOrdinary(str_replace('<IBAN>', '<Beneficiari
 check($fpBeneficiary->value('BG-10/BT-59') === 'Factor Italia SpA' && (GiroCode::fromInvoice($fpBeneficiary)['name'] ?? null) === 'Factor Italia SpA', 'a beneficiary other than the seller is the payee of the GiroCode');
 $fpRiba = $fpReader->read($fpOrdinary(str_replace('MP05', 'MP12', $instalment('100.00', '2027-01-15'))));
 check($fpRiba->value('BG-16/BT-81') === null && $fpRiba->value('BG-16/BT-82') === 'MP12 RIBA' && GiroCode::fromInvoice($fpRiba) === null, 'MP12 keeps its own name and is no transfer');
+
+// External review 2026-12-18 (P2): an instalment without a readable amount
+// leaves the amount due unknown instead of summing the others.
+check($fpReader->read($fpOrdinary($instalment('60.10', '2027-01-15') . $instalment('39.90', '2027-02-15')))->find('BG-22')?->value('BT-115') === '100.00', 'P2: two readable instalments add up');
+check($fpReader->read($fpOrdinary($instalment('11.82', '2027-01-15') . $instalment('abc', '2027-02-15')))->find('BG-22')?->value('BT-115') === null, 'P2: an unreadable instalment amount gives no amount due');
+check($fpReader->read($fpOrdinary($instalment('11.82', '2027-01-15') . str_replace('<ImportoPagamento>1.00</ImportoPagamento>', '', $instalment('1.00', '2027-02-15'))))->find('BG-22')?->value('BT-115') === null, 'P2: an instalment without an amount gives no amount due');
