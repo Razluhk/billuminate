@@ -26,6 +26,17 @@ All notable changes to this app are documented here. The format follows
 
 - Printing from a dark theme marked the amount due in the header with the
   dark highlighter; it now uses the light one, as the totals do.
+- On wide screens an invoice without a VAT breakdown kept its GiroCode
+  square and scannable; only the VAT breakdown stands beside the totals.
+- Every decimal form of XML counts as an amount (".50", "1."): a rounding
+  amount written like that is named in the calculation, and the GiroCode
+  takes such an amount due.
+- The bar under the invoice wraps on a narrow screen instead of cutting off
+  its buttons, with the print notice on a line above them.
+- On a phone a line is no longer marked once it is closed again.
+- Printing prints the version of the file that was opened; when the file
+  has changed since, the bar says so instead of printing the new content.
+  A print notice, or a late answer, no longer stays with the next file.
 
 ## 1.4.0 - not published
 
