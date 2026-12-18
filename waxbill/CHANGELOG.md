@@ -26,6 +26,8 @@ All notable changes to this app are documented here. The format follows
   very small phones, too.
 - Going through the page with the Tab key no longer stops at a heading or link
   that is hidden behind the tab bar.
+- A row of the VAT breakdown follows the pointer, as the rows of the lines and
+  the totals do.
 
 ## 1.5.0 - 2026-12-20
 

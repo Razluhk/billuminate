@@ -637,3 +637,14 @@ check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, ".narrow,.lbl{display:n
 $css = \OCA\Waxbill\Service\Stylesheet::CSS;
 check(str_contains($css, 'main :is(summary,a,.scroll){scroll-margin-top:calc(var(--bar) + 8px)}') && preg_match('/scroll-margin-top:(?!calc\(var\(--bar\))/', $css) === 0, 'focus: no control comes to rest under the tab bar');
 check(preg_match('/body\{--measure:1184px;--bar:48px;/', $css) === 1 && str_contains($css, "(max-width:480px){\nbody{--bar:54px}\n"), 'focus: the bar is taller where a tab breaks onto two lines');
+
+// Every class the stylesheet names is one the page can carry: a rule for a
+// class that no longer exists does nothing, and nobody notices.
+$markup = '';
+foreach ([...(glob(APP_ROOT . '/lib/Rendering/*.php') ?: []), APP_ROOT . '/lib/Service/HtmlRenderer.php'] as $file) {
+    preg_match_all('/class="([^"]*)"|\'([a-z][a-z -]*)\'/', (string)file_get_contents($file), $written);
+    $markup .= ' ' . implode(' ', [...$written[1], ...$written[2]]);
+}
+preg_match_all('/\.([a-z][a-z0-9-]*)(?=[^{}]*\{)/', preg_replace('#/\*.*?\*/#s', '', $css) ?? '', $named);
+$unknown = array_filter(array_unique($named[1]), static fn (string $class): bool => !str_starts_with($class, 'depth') && preg_match('/(?<![\w-])' . preg_quote($class, '/') . '(?![\w-])/', $markup) !== 1);
+check($unknown === [], 'stylesheet: every class it names is in the markup, not ' . implode(', ', $unknown));

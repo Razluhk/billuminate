@@ -151,7 +151,7 @@ table.lines thead th .bt{display:block;width:max-content;max-width:110px;white-s
 table.lines thead th.num .bt{margin-left:auto}
 table.lines td:first-child{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
 table.lines td:last-child{font-size:15px;font-weight:600}
-table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td,table.vat tbody tr:hover td{background:var(--head)}
+table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td,.vat-breakdown tbody tr:hover td{background:var(--head)}
 /* Following the item across a wide table also marks its amount; focus and the open state give the same cue without a pointer. */
 table.lines tbody tr:is(:focus-within,:has(details[open])) td{background:var(--head)}
 table.lines tbody tr:is(:focus-within,:has(details[open])) td:first-child{box-shadow:inset 3px 0 var(--ink);color:var(--ink)}
@@ -272,6 +272,7 @@ details.narrow[open]~details.more>summary{padding-block:5px}
 .scroll:has(>table.stack){overflow:visible;margin:0}
 table.stack,table.stack tbody{display:block}
 table.stack thead,table.stack td.none{display:none}
+.vat-breakdown tbody tr:hover td{background:none}
 table.stack tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;padding:11px 0}
 table.stack tr+tr{border-top:1px solid var(--line)}
 table.stack td{display:flex;flex:1 0 100%;order:2;justify-content:space-between;align-items:baseline;gap:14px;min-width:0;padding:0;border:0;text-align:right}
@@ -333,7 +334,7 @@ main{max-width:none;padding:0}
 section{break-before:auto;padding-top:16px}
 h2,h3,summary{break-after:avoid}
 tr,.card,details.pay,.calc,.girocode{break-inside:avoid}
-table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td{background:none}
+table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td,.vat-breakdown tbody tr:hover td{background:none}
 }
 /* Print layout for A4: title and amount due on one line, parties side by side without cards, totals under the lines, payment and GiroCode kept together, page numbers in the footer. The calculation in the head is left out: the totals carry the same amounts. */
 @page {
