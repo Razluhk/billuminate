@@ -90,3 +90,19 @@ $peak = intdiv(memory_get_peak_usage(true), 1024 * 1024);
 check($peak < 320, "peak memory with the largest admitted line count: {$peak} MB (limit 320 MB)");
 check($seconds < 15.0, sprintf('the largest admitted line count read in %.2f s (limit 15 s)', $seconds));
 unset($model);
+
+// External review 2026-12-18 (P5): the reader's own prefixes win over those
+// the document declares. A UBL invoice that writes cbc as "b" and binds "cbc"
+// to another namespace keeps its invoice number and amount due; same for CII
+// with "ram" written as "r".
+$otherPrefix = preg_replace(['#<(/?)cbc:#', '#xmlns:cbc=#'], ['<$1b:', 'xmlns:cbc="urn:example:not-ubl" xmlns:b='], $source);
+$otherModel = $reader->read($otherPrefix);
+check($otherModel->value('BT-1') === '123456XX' && $otherModel->find('BG-22')?->value('BT-115') !== null, 'P5: UBL with another prefix for cbc and a foreign cbc binding still reads BT-1 and BT-115');
+$ciiSource = (string)file_get_contents(TESTS_ROOT . '/fixtures/cii/01.01a-INVOICE_uncefact.xml');
+$ciiOther = $reader->read(preg_replace(['#<(/?)ram:#', '#xmlns:ram=#'], ['<$1r:', 'xmlns:ram="urn:example:not-cii" xmlns:r='], $ciiSource));
+check($ciiOther->value('BT-1') === '123456XX' && $ciiOther->find('BG-22')?->value('BT-115') !== null, 'P5: CII with another prefix for ram and a foreign ram binding still reads BT-1 and BT-115');
+// The same for the readers with their own prefix (KSeF "f"): a document that binds "f" elsewhere.
+$ksefSource = (string)file_get_contents(TESTS_ROOT . '/fixtures/ksef/FV-2026-12-042.xml');
+$ksefPlain = $reader->read($ksefSource);
+$ksefOther = $reader->read(preg_replace('#<Faktura #', '<Faktura xmlns:f="urn:example:not-ksef" ', $ksefSource, 1));
+check($ksefPlain->value('BT-1') !== null && $ksefOther->value('BT-1') === $ksefPlain->value('BT-1') && $ksefOther->find('BG-22')?->value('BT-115') === $ksefPlain->find('BG-22')?->value('BT-115'), 'P5: KSeF with "f" bound to another namespace reads the same number and amount');

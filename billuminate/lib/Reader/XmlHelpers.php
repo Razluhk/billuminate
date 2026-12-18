@@ -35,7 +35,7 @@ trait XmlHelpers {
         if ($context === null) {
             return null;
         }
-        $nodes = $this->xpath->query($this->path($path), $context);
+        $nodes = $this->xpath->query($this->path($path), $context, false);
         $node = $nodes === false ? null : $nodes->item(0);
         return $node instanceof \DOMElement ? $node : null;
     }
@@ -46,7 +46,7 @@ trait XmlHelpers {
             return [];
         }
         $result = [];
-        foreach ($this->xpath->query($this->path($path), $context) ?: [] as $node) {
+        foreach ($this->xpath->query($this->path($path), $context, false) ?: [] as $node) {
             if ($node instanceof \DOMElement) {
                 $result[] = $node;
             }

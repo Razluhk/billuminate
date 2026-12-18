@@ -133,7 +133,7 @@ abstract class XrMapper {
             // key costs one walk over all same-named siblings per call, which
             // made reading an invoice quadratic in its number of lines.
             $set = [];
-            foreach ($this->xpath->query($expr) ?: [] as $hit) {
+            foreach ($this->xpath->query($expr, null, false) ?: [] as $hit) {
                 if ($hit instanceof \DOMNode) {
                     $set[spl_object_id($hit)] = $hit;
                 }
@@ -145,7 +145,7 @@ abstract class XrMapper {
 
     /** @return list<\DOMNode> */
     protected function select(string $expr, \DOMNode $context): array {
-        $result = $this->xpath->query($expr, $context);
+        $result = $this->xpath->query($expr, $context, false);
         if ($result === false) {
             throw new \LogicException("invalid XPath in mapping: {$expr}");
         }
