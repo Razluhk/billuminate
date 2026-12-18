@@ -41,6 +41,12 @@ All notable changes to this app are documented here. The format follows
 - Printing prints the version of the file that was opened; when the file
   has changed since, the bar says so instead of printing the new content.
   A print notice, or a late answer, no longer stays with the next file.
+- A public link to a single XML invoice opens the invoice view right away;
+  it opened the XML in the Text app before, because the share page opens the
+  file before the app could tell that it holds an invoice. The server now
+  gives that answer with the page (never on the password page of a
+  protected link). Other XML files keep opening in the Text app, a hybrid
+  PDF keeps opening as a PDF.
 
 ## 1.4.0 - not published
 
