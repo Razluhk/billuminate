@@ -113,8 +113,8 @@ trait HeaderPart {
         $rows = '';
         $parts = [];
         foreach ($steps as [$id, $label, $sign]) {
-            $value = $totals->value($id);
-            if ($value === null || !DecimalAmount::isAmount($value)) {
+            $value = DecimalAmount::normalize((string)$totals->value($id));
+            if ($value === null) {
                 continue;
             }
             // What the row adds to the amount due, with its real sign: a

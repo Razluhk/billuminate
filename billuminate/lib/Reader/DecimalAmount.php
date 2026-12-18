@@ -22,7 +22,7 @@ final class DecimalAmount {
      * is no decimal amount.
      */
     public static function normalize(string $amount): ?string {
-        $trimmed = $amount;
+        $trimmed = trim($amount, " \t\n\r");
         return preg_match('/^[+-]?\d+(\.\d+)?$/D', $trimmed) === 1 ? $trimmed : null;
     }
 

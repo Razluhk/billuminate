@@ -15,6 +15,10 @@ check(DecimalAmount::sum(['11.82', 'abc']) === null, 'P2: a sum with an unreadab
 check(DecimalAmount::sum(['11.82', '', '1.00']) === '12.82', 'P2: empty entries stand for absent values and are left out');
 check(DecimalAmount::sum(['', '']) === null, 'P2: a sum of nothing but absent values is unknown');
 
+// P4: xs:decimal collapses white space, so " 10000.00 " is a valid amount.
+check(DecimalAmount::isAmount(" 10000.00\n") && DecimalAmount::isAmount("\t+5"), 'P4: white space around a decimal is allowed');
+check(DecimalAmount::sum([' 1.00 ', "2\n"]) === '3.00' && DecimalAmount::negate(' 5.50 ') === '-5.50' && DecimalAmount::difference(' 10.00', '2.50 ') === '7.50', 'P4: white space is dropped before computing');
+check(!DecimalAmount::isAmount('1 000.00') && !DecimalAmount::isAmount('') && !DecimalAmount::isAmount(' '), 'P4: white space inside a number or alone is no amount');
 
 // P6: no overflow of a PHP integer, whatever the size or the number of decimals.
 check(DecimalAmount::sum(['9223372036854775807.99', '0.01']) === '9223372036854775808.00', 'P6: a sum beyond the largest PHP integer stays exact');

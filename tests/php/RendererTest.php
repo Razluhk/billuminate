@@ -554,3 +554,10 @@ $skontoPage = (new HtmlRenderer($german, '2018-10-20'))->render($skonto, ['name'
 check(str_contains($skontoPage, "2,00\u{00A0}% Skonto bis 25.10.2018, spart 166,40\u{00A0}EUR"), 'percent and amount stay with their unit at a line break');
 check(str_contains($creditPage, '<tr class="due"><th scope="row">Gutschriftbetrag</th>'), 'the totals of a credit note end in the credit amount');
 check(str_contains($html, '@bottom-right { content: counter(page)') && str_contains($html, '.head .calcs { display: none; }') && !str_contains($html, 'billuminate-print-source'), 'print: page numbers in the footer, no second calculation in the head, no file name in the style sheet');
+
+// External review 2026-12-18 (P4): white space around an amount is valid
+// (xs:decimal collapses it); the calculation keeps the line total instead of
+// moving it into "other adjustments".
+$spaced = $reader->read(preg_replace('#(<cac:LegalMonetaryTotal>\s*<cbc:LineExtensionAmount currencyID="EUR">)10000.00<#', '$1 10000.00 <', $maxUbl, 1, $spacedCount));
+$spacedPage = (new HtmlRenderer($german))->render($spaced, ['name' => 'x.xml'], 'light');
+check($spacedCount === 1 && str_contains($spacedPage, '<div class="calc"><span>Summe aller Positionen (netto)</span><span class="num">10.000,00 EUR</span></div>') && !str_contains($spacedPage, 'Weitere Anpassungen'), 'P4: an amount with white space around it counts in the calculation');
