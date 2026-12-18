@@ -119,7 +119,7 @@ keep the original file.
 **Deutsch (GoBD und Datenschutz):** Billuminate ist eine Lesehilfe. Die App
 verändert keine Datei, legt keine Kopie an und speichert keine
 Rechnungsinhalte; zwischengespeichert wird nur, welches Format eine Datei hat
-(je Dateiversion, 7 Tage). Es werden keine Daten an Dritte übertragen, eine
+(je Dateiversion, 7 Tage). Es werden keine Daten an Dritte übertragen;
 durch die App entsteht keine zusätzliche Auftragsverarbeitung. Die Aufbewahrung nach GoBD
 regelt weiterhin Ihr Archiv; die App ersetzt weder Archiv noch Prüfung.
 

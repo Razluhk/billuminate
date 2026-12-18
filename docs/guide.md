@@ -15,8 +15,9 @@ purchasing), one for the people who run the Nextcloud.
   the PDF. For the invoice view, open the file's menu (the three dots) and
   choose **Show e-invoice**.
 - **Public share link:** someone without an account (your tax adviser, for
-  example) opens the link and clicks the invoice, exactly as above. Links
-  with "hide download" show no invoice content.
+  example) opens the link. A link to a single XML invoice shows it right
+  away, in a folder one click on it is enough. Links with "hide download"
+  show no invoice content.
 - The entry appears only on files that really contain an e-invoice. If it is
   missing, the file holds none, or the format is not supported (see
   "When something looks wrong").

@@ -15,34 +15,42 @@ Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
   weiterhin das PDF. Für die Rechnungsansicht das Menü der Datei öffnen (die
   drei Punkte) und **E-Rechnung anzeigen** wählen.
 - **Öffentlicher Freigabe-Link:** Wer kein Konto hat (zum Beispiel die
-  Steuerberatung), öffnet den Link und klickt die Rechnung an, genau wie
-  oben. Links mit „Download verbergen“ zeigen keinen Rechnungsinhalt.
+  Steuerberatung), öffnet den Link. Ein Link auf eine einzelne XML-Rechnung
+  zeigt sie sofort, in einem Ordner genügt ein Klick darauf. Links mit „Download verbergen“ zeigen keinen Rechnungsinhalt.
 - Der Eintrag erscheint nur bei Dateien, die wirklich eine E-Rechnung
   enthalten. Fehlt er, enthält die Datei keine, oder das Format wird nicht
   unterstützt (siehe „Wenn etwas nicht stimmt“).
 
 ### Was Sie sehen
 
-- **Oben:** Rechnungsnummer mit einem Kurznamen des Formats (etwa
-  „XRechnung 3.0“), Rechnungsdatum, Fälligkeit und Verkäufer. Rechts steht der
-  Zahlbetrag mit einem Textmarker-Strich darunter; ein Klick darauf springt zu
-  den Gesamtbeträgen, wo derselbe Strich zeigt, wie er zustande kommt.
-  Unter dem Betrag steht, wann er fällig ist („Fällig in 4 Tagen“,
-  „Überfällig seit ...“) und bis wann Skonto gilt. Eine Gutschrift bekommt
-  einen grünen Strich. Dieser Teil bleibt beim Scrollen stehen.
-- **„Anzeige, keine Prüfung“:** ein Klick zeigt Datei, Syntax und
-  Spezifikation, aus denen die Seite gelesen wurde.
+- **Oben:** der Kurzname des Formats (etwa „XRechnung 3.0“), Rechnungsnummer,
+  Rechnungsdatum, Fälligkeit und Bestellnummer. Rechts steht der Zahlbetrag
+  als Karte mit einem Textmarker-Strich; ein Klick darauf zeigt, wie er
+  zustande kommt (Positionen, Nachlässe, Zuschläge, Umsatzsteuer, Zahlungen),
+  ein zweiter Klick schließt die Berechnung. Auf der Karte steht auch, wann
+  der Betrag fällig ist („Fällig in 4 Tagen“, „Überfällig seit ...“) und was
+  Skonto bis wann spart. Eine Gutschrift bekommt eine grüne Karte, die nur ihr
+  Datum nennt („Gutschrift zum ...“): Es ist nichts zu zahlen.
+- **Verkäufer und Käufer:** nebeneinander mit Namen; ein Klick öffnet
+  Anschrift, Kennungen und Ansprechpartner.
+- **„Anzeige, keine Prüfung“:** steht neben dem Format; ein Klick zeigt Datei,
+  Syntax und Spezifikation, aus denen die Seite gelesen wurde.
+- **Reiter:** Positionen, Summen & Zahlung, Weitere Angaben und, wenn die
+  Rechnung welche mitbringt, Anlagen mit ihrer Anzahl bleiben beim Scrollen
+  im Blick, rechts daneben steht der Dateiname.
 - **Kopieren:** ein Klick markiert die ganze IBAN, den Verwendungszweck oder
   den Zahlbetrag, fertig zum Einfügen ins Banking.
 - **Original-PDF:** bei einem PDF mit eingebetteter Rechnung öffnet der Knopf
   unter der Rechnung das PDF selbst im PDF-Betrachter.
-- **Übersicht:** Verkäufer und Käufer, Rechnungsdaten, Gesamtbeträge,
-  Aufschlüsselung der Umsatzsteuer, Nachlässe und Zuschläge, Zahlung und
-  Bemerkungen.
 - **Positionen:** jede Rechnungsposition mit Menge, Einzelpreis, USt. und
-  Nettobetrag; Beschreibung, Nachlässe und Hinweise einer Position stehen
-  darunter.
-- **Zusätze:** Kennungen wie Umsatzsteuer-ID, SIREN oder Leitweg-ID,
+  Nettobetrag; Beschreibung, Nachlässe und Hinweise einer Position öffnen sich
+  darunter. Auf dem Handy zeigt die Tabelle Nummer, Artikel und Nettobetrag;
+  ein Tippen auf den Artikel öffnet den Rest.
+- **Summen & Zahlung:** Abschnitte zum Auf- und Zuklappen. Gesamtbeträge,
+  Aufschlüsselung der Umsatzsteuer, Zahlung und Bemerkungen sind offen,
+  Rechnungsdaten, Nachlässe und Zuschläge auf Rechnungsebene und Zahlungen
+  Dritter zugeklappt.
+- **Weitere Angaben:** Kennungen wie Umsatzsteuer-ID, SIREN oder Leitweg-ID,
   elektronische Adressen, Lieferangaben und Referenzen.
 - **Anlagen:** Dokumente, auf die die Rechnung verweist oder die sie
   mitbringt. Sie werden aufgelistet, nicht geöffnet.
