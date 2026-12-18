@@ -1,0 +1,163 @@
+# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Layout of the invoice page in a real browser: what no unit test can see.
+
+    php tests/layout/render.php <dir>
+    python tests/layout/check.py <dir> [--only TEXT] [--workers 4] [--browser chromium]
+
+On every page, at phone and tablet widths, with every part open:
+  words    no label is broken inside a word (a column squeezed to one letter),
+           and no cell breaks a short word;
+  sideways neither the page nor a stacked table scrolls sideways;
+and on a few pages with every kind of control:
+  focus    no control the keyboard reaches, forwards or backwards, lies under
+           the tab bar that stays at the top.
+
+Needs Playwright (pip install playwright; playwright install chromium).
+Exit code 1 when something is found.
+"""
+import argparse
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+WIDTHS = [320, 390, 600, 700, 768]
+FOCUS_WIDTHS = [320, 390, 600, 768, 1024, 1400]
+FOCUS_PAGES = ('ubl__maxRechnung_ubl-', 'own__RE-2026-10-0042-', 'own__GS-2026-10-0007-', 'fatturapa__IT-FPR-2026-0044-')
+
+WORDS = r'''() => {
+  const bad = new Set();
+  const seen = e => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && e.getClientRects().length > 0; };
+  for (const el of document.querySelectorAll('th,td,dt,h2,h3,nav a,summary')) {
+    if (el.closest('.qr') || !seen(el)) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      const own = n.parentElement;
+      // Free text of the invoice may break anywhere; labels and codes may not.
+      if (own.closest('.bt,.mono,.ml,.desc,.name,.item') || !seen(own)) continue;
+      if (el.matches('td') && own.closest('dl')) continue; // seen again as dt
+      const label = !el.matches('td') || own.closest('.lbl');
+      for (const m of n.data.matchAll(/\p{L}{2,}/gu)) {
+        if (!label && m[0].length > 14) continue;
+        const r = document.createRange();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        const lines = new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top)));
+        // Half of the item column is little room for "Standaardidentificatie":
+        // there a word may break, but not into pieces of a few letters.
+        const most = el.matches('dl.details dt') ? Math.max(2, Math.ceil(m[0].length / 7)) : 1;
+        if (lines.size > most) bad.add(`${el.tagName.toLowerCase()} "${m[0]}" on ${lines.size} lines`);
+      }
+    }
+  }
+  return [...bad];
+}'''
+
+SIDEWAYS = r'''() => {
+  const bad = [];
+  const root = document.scrollingElement;
+  if (root.scrollWidth > root.clientWidth) bad.push(`the page is ${root.scrollWidth - root.clientWidth} px too wide`);
+  for (const box of document.querySelectorAll('.scroll:has(table.stack)')) {
+    if (innerWidth <= 700 && box.scrollWidth > box.clientWidth) {
+      bad.push(`"${box.closest('details').querySelector('h3').textContent}" is ${box.scrollWidth - box.clientWidth} px too wide`);
+    }
+  }
+  return bad;
+}'''
+
+FOCUS = r'''() => {
+  const e = document.activeElement;
+  if (!e || e === document.body || e === document.documentElement) return null;
+  const r = e.getBoundingClientRect();
+  let under = 0;
+  if (!e.closest('nav.jump')) {
+    for (const nav of document.querySelectorAll('nav.jump')) {
+      const b = nav.getBoundingClientRect();
+      under = Math.max(under, Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top));
+    }
+  }
+  return {
+    under: Math.round(under * 10) / 10,
+    off: r.bottom <= 0 || r.top >= innerHeight,
+    what: `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 30)}"`,
+  };
+}'''
+
+TO_THE_END = r'''() => {
+  const all = [...document.querySelectorAll('summary,a')].filter(e => e.getClientRects().length > 0);
+  all[all.length - 1].focus();
+  scrollTo(0, document.scrollingElement.scrollHeight);
+}'''
+
+
+def focus(page, html, width, key):
+    """Every stop of the Tab key through the page, and what hides it."""
+    page.set_viewport_size({'width': width, 'height': 640})
+    page.set_content(html)
+    if key == 'Shift+Tab':
+        page.evaluate(TO_THE_END)
+    for _ in range(150):
+        page.keyboard.press(key)
+        hit = page.evaluate(FOCUS)
+        if hit is None:
+            return
+        if hit['off']:
+            yield f"{key}: {hit['what']} off the screen"
+        elif hit['under'] > 0.5:
+            yield f"{key}: {hit['what']} {hit['under']} px under the tab bar"
+
+
+def check(job):
+    from playwright.sync_api import sync_playwright
+    files, browser = job
+    found, layouts = [], 0
+    with sync_playwright() as pw:
+        b = getattr(pw, browser).launch()
+        page = b.new_page(reduced_motion='reduce')
+        for i, f in enumerate(files):
+            if i % 50 == 49:  # a page that lives through hundreds of documents grows
+                page.close()
+                page = b.new_page(reduced_motion='reduce')
+            name, html = Path(f).stem, Path(f).read_text(encoding='utf-8')
+            page.set_content(html)
+            page.evaluate("document.querySelectorAll('details').forEach(d => { d.open = true })")
+            for width in WIDTHS:
+                page.set_viewport_size({'width': width, 'height': 800})
+                layouts += 1
+                found += [('words', name, width, x) for x in page.evaluate(WORDS)]
+                found += [('sideways', name, width, x) for x in page.evaluate(SIDEWAYS)]
+            if name.startswith(FOCUS_PAGES):
+                for width in FOCUS_WIDTHS:
+                    for key in ('Tab', 'Shift+Tab'):
+                        found += [('focus', name, width, x) for x in focus(page, html, width, key)]
+        b.close()
+    return found, layouts
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('dir')
+    ap.add_argument('--only', default='', help='part of the file name, for example --only=-de-')
+    ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--browser', default='chromium', choices=['chromium', 'firefox', 'webkit'])
+    ap.add_argument('--show', type=int, default=25)
+    args = ap.parse_args()
+    files = [str(f) for f in sorted(Path(args.dir).glob('*.html')) if args.only in f.name]
+    if not files:
+        sys.exit('no pages here: run tests/layout/render.php first')
+    jobs = [(files[i::args.workers], args.browser) for i in range(args.workers) if files[i::args.workers]]
+    with ProcessPoolExecutor(len(jobs)) as pool:
+        results = list(pool.map(check, jobs))
+    found = sorted(x for r in results for x in r[0])
+    for kind, name, width, text in found[:args.show]:
+        print(f'{kind:8} {width:5} {name}: {text}')
+    for kind in ('words', 'sideways', 'focus'):
+        hits = [x for x in found if x[0] == kind]
+        per_width = {w: sum(x[2] == w for x in hits) for w in sorted({x[2] for x in hits})}
+        print(f'{kind}: {len(hits)} findings on {len({x[1] for x in hits})} pages', per_width or '')
+    print(f'{len(files)} pages, {sum(r[1] for r in results)} layouts, {args.browser}:', 'FAILED' if found else 'ok')
+    sys.exit(1 if found else 0)
+
+
+if __name__ == '__main__':
+    main()

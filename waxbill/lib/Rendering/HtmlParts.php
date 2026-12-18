@@ -172,8 +172,15 @@ trait HtmlParts {
      *        label and ids of the terms
      * @param list<list<string>> $rows HTML cells
      * @param list<int> $numeric column indexes aligned right
+     * @param list<string> $stack what each column becomes on a phone, where a
+     *        row is a block of its own: "lead" (its first line), "side" (at
+     *        the right of that line), "row" (label and value), "strong" (the
+     *        amount, last of these) or "text" (label above a longer text).
+     *        Every cell then carries its label, which only a phone shows; a
+     *        table drawn as blocks is none for a screen reader, the labels
+     *        say there what the column heads said.
      */
-    private function table(array $head, array $rows, array $numeric = []): string {
+    private function table(array $head, array $rows, array $numeric = [], array $stack = []): string {
         // Wide tables scroll inside their own box; the page itself never
         // scrolls sideways on a phone.
         // A column that is empty in every row says nothing and only pushes the
@@ -187,7 +194,7 @@ trait HtmlParts {
                 }
             }
         }
-        $html = '<div class="scroll"><table><thead><tr>';
+        $html = '<div class="scroll"><table' . ($stack === [] ? '' : ' class="stack"') . '><thead><tr>';
         foreach ($keep as $i) {
             $class = in_array($i, $numeric, true) ? ' class="num"' : '';
             [$text, $ids] = is_array($head[$i]) ? $head[$i] : [$head[$i], ''];
@@ -197,8 +204,14 @@ trait HtmlParts {
         foreach ($rows as $row) {
             $html .= '<tr>';
             foreach ($keep as $i) {
-                $class = in_array($i, $numeric, true) ? ' class="num"' : '';
-                $html .= "<td{$class}>" . ($row[$i] ?? '') . '</td>';
+                $value = $row[$i] ?? '';
+                $classes = in_array($i, $numeric, true) ? ['num'] : [];
+                if ($stack !== []) {
+                    [$text, $ids] = is_array($head[$i]) ? $head[$i] : [$head[$i], ''];
+                    $classes[] = trim(strip_tags($value)) === '' ? 'none' : ($stack[$i] ?? 'row');
+                    $value = '<span class="lbl"><span class="txt">' . $this->e($text) . '</span>' . $this->bt($ids) . '</span><span class="val">' . $value . '</span>';
+                }
+                $html .= '<td' . ($classes === [] ? '' : ' class="' . implode(' ', $classes) . '"') . '>' . $value . '</td>';
             }
             $html .= '</tr>';
         }

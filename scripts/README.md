@@ -17,6 +17,11 @@ Run them from the repository root.
 | `check-fatturapa-stylesheet.php` | Compares the FatturaPA reader with the official stylesheets of the Agenzia delle Entrate on a local folder (needs ext-xsl; the stylesheets are not in the repository). |
 | `check-sample-package.php` | Reads every invoice of an official sample package (ZUGFeRD, Factur-X, KSeF, ...) and reports type, amounts, lines and GiroCode. |
 
+`tests/layout/check.py` looks at the rendered page in a browser: words broken
+by a squeezed column, sideways scrolling, and controls the tab bar covers, in
+every language and at phone and tablet widths. It needs Playwright; its head
+says how to run it. Run it after a change to the stylesheet or the markup.
+
 ## `mapping/`: the reference of the KoSIT
 
 Rebuild the field mapping and the golden files after a new XRechnung

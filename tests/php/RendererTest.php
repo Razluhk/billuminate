@@ -617,3 +617,16 @@ check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, "@media screen and (max
 check(\OCA\Waxbill\Service\DocumentPages::probeable('application/xml', 1024) && \OCA\Waxbill\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024) && \OCA\Waxbill\Service\DocumentPages::probeable('application/pkcs7-mime', 4096), 'probe: invoice types within their size limit are opened');
 check(!\OCA\Waxbill\Service\DocumentPages::probeable('image/jpeg', 1024) && !\OCA\Waxbill\Service\DocumentPages::probeable('application/zip', 1024), 'probe: a type that holds no invoice is not opened');
 check(!\OCA\Waxbill\Service\DocumentPages::probeable('application/xml', 20 * 1024 * 1024 + 1) && !\OCA\Waxbill\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024 + 1) && !\OCA\Waxbill\Service\DocumentPages::probeable('application/xml', 0), 'probe: a file over the limit of its type, or an empty one, is not opened');
+
+// On a phone the VAT breakdown, the allowances and charges and the attachments
+// are one block per row: as columns, the amounts squeezed the first one to
+// single letters. Every cell carries its label for that; tests/layout/check.py
+// measures the result in a browser.
+$blocksPage = (new HtmlRenderer($german))->render($reader->read($maxUbl), ['name' => 'x.xml'], 'light', true);
+preg_match('#<details class="fold vat-breakdown".*?</details>#s', $blocksPage, $vatFold);
+check(preg_match('#<table class="stack">.*?<td class="side"><span class="lbl"><span class="txt">Umsatzsteuerkategorie</span> <span class="bt">BT-118</span></span><span class="val"><span class="code">S</span> Normalsatz</span></td><td class="num lead"><span class="lbl"><span class="txt">Steuersatz</span> <span class="bt">BT-119</span></span><span class="val"><span class="num">7,00 %</span></span></td>#s', $vatFold[0] ?? '') === 1, 'phone: category and rate of a VAT row carry their labels and field numbers');
+check(preg_match('#<td class="num row"><span class="lbl"><span class="txt">Bemessungsgrundlage</span>.*?</td><td class="num strong"><span class="lbl"><span class="txt">Steuerbetrag</span>#s', $vatFold[0] ?? '') === 1, 'phone: the taxable amount is a row, the VAT amount the strong one');
+check(substr_count($blocksPage, '<table class="stack">') === 4, 'phone: VAT, allowances, charges and attachments are the tables that become blocks');
+$noRate = (new HtmlRenderer($german))->render($reader->read(preg_replace('#<cbc:ID>E</cbc:ID>\s*<cbc:Percent>0(?:\.0+)?</cbc:Percent>#', '<cbc:ID>O</cbc:ID>', $maxUbl)), ['name' => 'x.xml'], 'light');
+check(str_contains($noRate, '<td class="num none"><span class="lbl"><span class="txt">Steuersatz</span></span>'), 'phone: a row without a rate marks the empty cell, so that the category leads the block');
+check(str_contains(\OCA\Waxbill\Service\Stylesheet::CSS, ".narrow,.lbl{display:none}\n"), 'phone: the labels show on a phone only, not on a desktop or in print');

@@ -150,6 +150,8 @@ trait SupplementsPart {
         return $html . $this->table(
             [[$this->t('Reference'), 'BT-122'], [$this->t('Description'), 'BT-123'], [$this->t('Embedded file'), 'BT-125'], [$this->t('External location'), 'BT-124']],
             $rows,
+            [],
+            ['lead', 'text', 'text', 'text'],
         ) . '<p class="notice">' . $this->e($this->t('Embedded files are listed, not opened.')) . '</p></section>';
     }
 

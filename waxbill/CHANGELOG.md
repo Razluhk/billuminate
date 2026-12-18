@@ -18,6 +18,13 @@ All notable changes to this app are documented here. The format follows
 - A new icon, in the app list and in the file menu: the invoice is a small
   bird, with an eye and a beak.
 
+### Fixed
+
+- On a phone the VAT breakdown, allowances, charges, third party payments and
+  attachments are one block per entry instead of a table: the amounts had
+  squeezed the first column until its words broke letter by letter. "Seller" and "Buyer" stay whole on
+  very small phones, too.
+
 ## 1.5.0 - 2026-12-20
 
 ### Changed

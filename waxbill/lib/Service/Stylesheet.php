@@ -139,7 +139,7 @@ details.fold[open]>summary::after{content:"\2212"}
 details.fold[open]>summary{color:var(--ink)}
 details.fold[open]{padding-bottom:14px}
 section>details.fold:last-child,section>.sum:last-child{border-bottom:1px solid var(--line)}
-.narrow{display:none}
+.narrow,.lbl{display:none}
 .nw{white-space:nowrap}
 table.lines{font-size:14px}
 table.lines td{padding-block:11px}
@@ -217,6 +217,7 @@ details.party>summary{display:grid;grid-template-columns:24% minmax(0,1fr);align
 details.party>summary h3{margin:0}
 table.lines td,table.lines th{padding-inline:6px}
 details.pay>summary mark.amount,div.pay mark.amount{font-size:29px}
+table.stack{overflow-wrap:break-word}
 }
 @media screen and (max-width:760px){
 body{--pad:18px}
@@ -266,6 +267,24 @@ details.narrow[open] .mini{margin:0 0 10px 14px}
 details.narrow~*{margin-left:14px}
 details.narrow[open]~*{margin-bottom:11px}
 details.narrow[open]~details.more>summary{padding-block:5px}
+/* A table of several amounts is one block per row here: side by side, the amounts would squeeze the first column to single letters. */
+.scroll:has(>table.stack){overflow:visible;margin:0}
+table.stack,table.stack tbody{display:block}
+table.stack thead,table.stack td.none{display:none}
+table.stack tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;padding:11px 0}
+table.stack tr+tr{border-top:1px solid var(--line)}
+table.stack td{display:flex;flex:1 0 100%;order:2;justify-content:space-between;align-items:baseline;gap:14px;min-width:0;padding:0;border:0;text-align:right}
+table.stack .lbl .bt{display:inline-block;white-space:nowrap}
+table.stack .val{text-wrap:balance}
+table.stack .lbl{display:block;color:var(--muted);font-weight:400;text-align:left;white-space:normal;overflow-wrap:normal}
+table.stack td.lead{flex:0 1 auto;order:0;font-size:16px;font-weight:650;color:var(--ink);text-align:left}
+table.stack td.side{flex:1 1 9em;order:1;justify-content:flex-end;color:var(--muted)}
+table.stack tr:not(:has(>td.lead:not(.none)))>td.side{justify-content:flex-start;text-align:left;font-weight:650;color:var(--ink)}
+table.stack td:is(.lead,.side){gap:0;flex-wrap:wrap}
+table.stack td:is(.lead,.side) .lbl{order:1}
+table.stack td:is(.lead,.side) .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+table.stack td.strong{order:3;font-weight:700}
+table.stack td.text{order:4;display:block;text-align:left}
 tr.depth1 td:nth-child(2){padding-left:16px}tr.depth2 td:nth-child(2){padding-left:26px}tr.depth3 td:nth-child(2),tr.depth4 td:nth-child(2),tr.depth5 td:nth-child(2){padding-left:36px}
 dl.details{grid-template-columns:minmax(90px,max-content) 1fr}
 details.more[open] dl.details{grid-template-columns:minmax(0,1fr);gap:1px}
@@ -292,8 +311,8 @@ nav.jump .count{white-space:nowrap}
 nav.jump{gap:0 10px;font-size:12px}
 details.pay,div.pay,a.pay{padding-inline:12px}
 details.pay>summary mark.amount,div.pay mark.amount{font-size:26px}
-details.party>summary{grid-template-columns:21% minmax(0,1fr)}
-details.party>summary h3{font-size:12px}
+details.party>summary{grid-template-columns:minmax(min-content,21%) minmax(0,1fr)}
+details.party>summary h3{font-size:12px;overflow-wrap:normal}
 table.totals :is(th,td){font-size:12.5px}
 table.lines th,table.lines td{padding-inline:4px}
 }

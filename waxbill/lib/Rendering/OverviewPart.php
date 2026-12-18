@@ -203,6 +203,7 @@ trait OverviewPart {
             [[$this->t('VAT category'), 'BT-118'], [$this->t('VAT rate'), 'BT-119'], [$this->t('Taxable amount'), 'BT-116'], [$this->t('VAT amount'), 'BT-117'], [$this->t('Exemption reason'), 'BT-121, BT-120']],
             $rows,
             [1, 2, 3],
+            ['side', 'lead', 'row', 'strong', 'text'],
         );
     }
 
@@ -229,6 +230,7 @@ trait OverviewPart {
             [[$this->t('Reason'), "{$code}, {$reason}"], [$this->t('Base amount'), $base], [$this->t('Percentage'), $pct], [$this->t('Amount'), $amount], [$this->t('VAT'), "{$cat}, {$rate}"]],
             $rows,
             [1, 2, 3],
+            ['lead', 'row', 'row', 'strong', 'row'],
         );
     }
 
@@ -244,7 +246,7 @@ trait OverviewPart {
             '<span class="num">' . $this->e($this->format->amount($g->value('BT-DEX-002'), $this->currency)) . '</span>',
         ], $groups);
         return $this->h3($this->t('Third party payments'), 'BG-DEX-09')
-            . $this->table([[$this->t('Type'), 'BT-DEX-001'], [$this->t('Description'), 'BT-DEX-003'], [$this->t('Amount'), 'BT-DEX-002']], $rows, [2]);
+            . $this->table([[$this->t('Type'), 'BT-DEX-001'], [$this->t('Description'), 'BT-DEX-003'], [$this->t('Amount'), 'BT-DEX-002']], $rows, [2], ['row', 'lead', 'strong']);
     }
 
     private function notes(InvoiceModel $m): string {
