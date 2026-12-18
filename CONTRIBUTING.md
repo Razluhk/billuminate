@@ -31,6 +31,19 @@ fields, translations and focused pull requests are all welcome.
   `py -3.11 scripts/l10n.py sync` writes the `.js` files.
 - New source files carry an SPDX header (`AGPL-3.0-or-later`).
 
+## Commit messages
+
+Subjects follow [Conventional Commits](https://www.conventionalcommits.org)
+with a scope, in the imperative, lower case, without a full stop and at most
+72 characters: `fix(print): drop a print once the viewer is closed`. The types
+are feat, fix, docs, test, refactor, perf, build, ci and chore; scopes name the
+part of the app, such as viewer, print, share, girocode, reader or l10n.
+
+In two to five lines, the body says what was wrong for the user and why it is
+solved this way. One topic per commit, with its tests and its line in
+`waxbill/CHANGELOG.md`. Nothing checks this automatically, and a pull request
+is not turned down over its wording.
+
 ## Licence
 
 Contributions are published under the AGPL-3.0-or-later, like the rest of
