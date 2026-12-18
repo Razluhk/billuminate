@@ -610,3 +610,10 @@ check(str_contains($calcPage, '<a href="#attachments">Anlagen<span class="count"
 // Measured in every language at 320 to 480 pixels: four tabs run out of a
 // phone's bar in de, en, fr, nl and pl unless a tab may break its name.
 check(str_contains(\OCA\Billuminate\Service\Stylesheet::CSS, "@media screen and (max-width:480px){\nnav.jump a{flex:0 1 auto;white-space:normal;"), 'tabs: on a phone a tab name may break onto two lines');
+
+// Third external review 2026-12-18: the probe opens a file only when its
+// type can hold an invoice and its size is within the limit of that type
+// (a JPEG or ZIP was read for 64 KiB, a file over the limit still opened).
+check(\OCA\Billuminate\Service\DocumentPages::probeable('application/xml', 1024) && \OCA\Billuminate\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024) && \OCA\Billuminate\Service\DocumentPages::probeable('application/pkcs7-mime', 4096), 'probe: invoice types within their size limit are opened');
+check(!\OCA\Billuminate\Service\DocumentPages::probeable('image/jpeg', 1024) && !\OCA\Billuminate\Service\DocumentPages::probeable('application/zip', 1024), 'probe: a type that holds no invoice is not opened');
+check(!\OCA\Billuminate\Service\DocumentPages::probeable('application/xml', 20 * 1024 * 1024 + 1) && !\OCA\Billuminate\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024 + 1) && !\OCA\Billuminate\Service\DocumentPages::probeable('application/xml', 0), 'probe: a file over the limit of its type, or an empty one, is not opened');

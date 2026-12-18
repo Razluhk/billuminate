@@ -114,6 +114,15 @@ final class DocumentPages {
     }
 
     /**
+     * Whether the probe may open a file of this type and size: a type that
+     * can hold an invoice, not empty and within the size limit of the type.
+     * Anything else is no invoice without reading a byte of it.
+     */
+    public static function probeable(string $mime, int|float $size): bool {
+        return InvoiceSource::isCandidate($mime) && $size > 0 && $size <= InvoiceSource::maxBytes($mime);
+    }
+
+    /**
      * The invoice page of a file the caller has already found readable.
      *
      * @param bool $downloadAllowed false for a file shared without the right
@@ -218,6 +227,11 @@ final class DocumentPages {
             // Checked before the cache: the cache is per file, not per user
             // or per share.
             if (!$downloadAllowed) {
+                return Detector::NONE;
+            }
+            // Every caller gets the same guard, also the share page of one
+            // file: no type without invoices and no file over the limit is opened.
+            if (!self::probeable(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $file->getSize())) {
                 return Detector::NONE;
             }
             // The app version is part of the key: an update that recognises
