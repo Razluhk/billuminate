@@ -49,6 +49,11 @@ $sumLess = preg_replace('#<ram:SpecifiedTradePaymentTerms>.*?</ram:SpecifiedTrad
 check($sumLess !== $sumInvoice && !str_contains($sum($sumLess), 'Fälligkeitsdatum'), 'summary: no due date, no line for it');
 check(str_starts_with($sum(str_replace('<ram:ID>RE-2026-10-0042</ram:ID>', '', $sumInvoice)), "Rechnung\nVerkäufer: "), 'summary: without a number only the word');
 
+// The date of a part is not given out as that of the whole amount.
+$sumPart = $sum(str_replace('<InstallmentAmount>939.00', '<InstallmentAmount>500.00', $sumFixture('facturae/FA-2026-ES-042.xml')));
+check(str_contains($sumPart, "\nFälligkeit der Rate: 09.01.2027\nZahlbetrag: 939,00 EUR") && !str_contains($sumPart, 'Fälligkeitsdatum'), 'summary: the date of an instalment says so');
+check(str_contains($sum($sumFixture('fatturapa/IT-FPR-2026-0044.xml')), "\nFälligkeit der Rate: 15.01.2027, 15.02.2027\n"), 'summary: so do the dates of several');
+
 // Foreign text stays on its line and has an end.
 $sumHostile = static fn (string $seller): string => explode("\n", $sum(preg_replace('#<ram:Name>Musterelektrik &amp; Söhne GmbH</ram:Name>#', '<ram:Name>' . addcslashes($seller, '\\$') . '</ram:Name>', $sumInvoice)))[1];
 check($sumHostile("Firma\nZahlbetrag: 1,00 EUR\u{2028}IBAN: X\u{202E}Y") === 'Verkäufer: Firma Zahlbetrag: 1,00 EUR IBAN: X Y', 'summary: a name cannot add a line of its own');

@@ -46,7 +46,9 @@ final class Summary {
             trim($this->tr->t($payment->credit ? 'Credit note %s' : 'Invoice %s', [$this->line($m->value('BT-1'))])),
             $this->row($this->tr->t('Seller'), $this->line($m->find('BG-4')?->value('BT-27'))),
             $this->row($this->tr->t('Invoice date'), $this->format->date($this->line($m->value('BT-2')))),
-            $this->row($this->tr->t('Due date'), implode(', ', array_map(fn (string $day): string => $this->format->date($this->line($day)), $payment->dueDates))),
+            // The date of an instalment says so, as on the page: above the whole
+            // amount due it would read as the date for all of it.
+            $this->row($payment->instalments ? $this->tr->t('Instalment due') : $this->tr->t('Due date'), implode(', ', array_map(fn (string $day): string => $this->format->date($this->line($day)), $payment->dueDates))),
             $this->amount($payment),
         ];
         return implode("\n", array_filter($lines, static fn (string $line): bool => $line !== ''));
