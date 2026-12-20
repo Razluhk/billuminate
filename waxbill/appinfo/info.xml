@@ -347,7 +347,7 @@ e non archivia nulla. ZUGFeRD 1.0 viene
 riconosciuto e indicato, ma non visualizzato. Gli allegati vengono elencati,
 non aperti. L'app Viewer, inclusa in Nextcloud, deve essere attivata.
 ]]></description>
-    <version>1.6.0</version>
+    <version>1.7.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Razluhk</author>
     <namespace>Waxbill</namespace>
