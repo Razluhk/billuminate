@@ -294,14 +294,18 @@ table.stack thead,table.stack td.none{display:none}
 .vat-breakdown tbody tr:hover td{background:none}
 table.stack tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;padding:11px 0}
 table.stack tr+tr{border-top:1px solid var(--line)}
-table.stack td{display:flex;flex:1 0 100%;order:2;justify-content:space-between;align-items:baseline;gap:14px;min-width:0;padding:0;border:0;text-align:right}
+table.stack td{display:flex;flex-wrap:wrap;flex:1 0 100%;order:2;justify-content:space-between;align-items:baseline;gap:0 14px;min-width:0;padding:0;border:0;text-align:right}
 table.stack .lbl .bt{display:inline-block;white-space:nowrap}
-table.stack .val{text-wrap:balance}
+/* With large text a value moves below its label, and breaks only when a line of its own is too short for it. */
+table.stack .val{min-width:0;margin-inline-start:auto;text-wrap:balance;overflow-wrap:anywhere}
+table.stack :is(td.lead,td.text) .val{margin-inline-start:0}
+table.stack td.num,table.stack .val .num{white-space:normal}
 table.stack .lbl{display:block;color:var(--muted);font-weight:400;text-align:left;white-space:normal;overflow-wrap:normal}
 table.stack td.lead{flex:0 1 auto;order:0;font-size:16px;font-weight:650;color:var(--ink);text-align:left}
 table.stack td.side{flex:1 1 9em;order:1;justify-content:flex-end;color:var(--muted)}
+table.stack tr:not(:has(>td.lead:not(.none)))>td.side .val{margin-inline-start:0}
 table.stack tr:not(:has(>td.lead:not(.none)))>td.side{justify-content:flex-start;text-align:left;font-weight:650;color:var(--ink)}
-table.stack td:is(.lead,.side){gap:0;flex-wrap:wrap}
+table.stack td:is(.lead,.side){gap:0}
 table.stack td:is(.lead,.side) .lbl{order:1}
 table.stack td:is(.lead,.side) .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 table.stack td.strong{order:3;font-weight:700}

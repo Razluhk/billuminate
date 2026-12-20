@@ -36,8 +36,9 @@ All notable changes to this app are documented here. The format follows
   with more bytes than the code holds.
 - On a phone the VAT breakdown, allowances, charges, third party payments and
   attachments are one block per entry instead of a table: the amounts had
-  squeezed the first column until its words broke letter by letter. "Seller" and "Buyer" stay whole on
-  very small phones, too.
+  squeezed the first column until its words broke letter by letter. With large
+  text an amount moves below its label. "Seller" and "Buyer" stay whole on very
+  small phones, too.
 - Going through the page with the Tab key no longer stops at a heading or link
   that is hidden behind the tab bar.
 - A row of the VAT breakdown follows the pointer, as the rows of the lines and

@@ -684,3 +684,7 @@ check(str_contains($readable($footerOf((new HtmlRenderer($german))->render($read
 // Several invoices in one file: each names its own number, never the first one's.
 $batchFooter = \OCA\Waxbill\Rendering\PrintFooter::css(['Rechnung A', '', 'Rechnung C']);
 check(str_contains($batchFooter, '@media print{.invoice:nth-child(3){page:invoice-3}}') && str_contains($batchFooter, '@page invoice-3{@bottom-right{content:"Rechnung C"') && str_contains($batchFooter, '@page invoice-1:first{') && !str_contains($batchFooter, 'invoice-2'), 'print: each invoice of a file has pages of its own');
+
+// With the text enlarged on the phone, label and amount no longer fit side by
+// side: the amount moves below its label and stays inside the block.
+check(str_contains($css, 'table.stack td{display:flex;flex-wrap:wrap;') && str_contains($css, 'table.stack .val{min-width:0;margin-inline-start:auto;') && str_contains($css, 'table.stack td.num,table.stack .val .num{white-space:normal}'), 'phone: amounts wrap below their label when the text is large');

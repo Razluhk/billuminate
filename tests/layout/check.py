@@ -9,6 +9,8 @@ On every page, at phone and tablet widths, with every part open:
   words    no label is broken inside a word (a column squeezed to one letter),
            and no cell breaks a short word;
   sideways neither the page nor a stacked table scrolls sideways;
+  text     the same with larger text, as a reader sets it on the phone: no value
+           of a stacked table or of the rows to copy runs out of its row;
 and on a few pages with every kind of control:
   focus    no control the keyboard reaches, forwards or backwards, lies under
            the tab bar that stays at the top.
@@ -23,6 +25,8 @@ from pathlib import Path
 
 WIDTHS = [320, 390, 600, 700, 768]
 FOCUS_WIDTHS = [320, 390, 600, 768, 1024, 1400]
+TEXT_WIDTHS = [320, 390]
+TEXT_SCALES = [1.3, 1.45, 2]
 FOCUS_PAGES = ('ubl__maxRechnung_ubl-', 'own__RE-2026-10-0042-', 'own__GS-2026-10-0007-', 'fatturapa__IT-FPR-2026-0044-')
 
 WORDS = r'''() => {
@@ -67,6 +71,23 @@ SIDEWAYS = r'''() => {
   return bad;
 }'''
 
+ENLARGE = r'''scale => {
+  const all = [...document.querySelectorAll('body, body *')].filter(e => !e.closest('.qr'));
+  const sizes = all.map(e => parseFloat(e.dataset.size ??= getComputedStyle(e).fontSize));
+  all.forEach((e, i) => { e.style.fontSize = `${sizes[i] * scale}px`; });
+}'''
+
+OUT_OF_ROW = r'''() => {
+  const bad = new Set();
+  for (const part of document.querySelectorAll('table.stack :is(.val,.lbl), .transfer dd > *')) {
+    const row = part.closest('tr,.transfer dl > div').getBoundingClientRect();
+    const box = part.getBoundingClientRect();
+    const over = Math.max(box.right - row.right, row.left - box.left, part.scrollWidth - part.clientWidth > 1 && part.clientWidth ? part.scrollWidth - part.clientWidth : 0);
+    if (box.width > 1 && over > 1) bad.add(`"${part.textContent.trim().slice(0, 30)}" runs ${Math.round(over)} px out of its row`);
+  }
+  return [...bad];
+}'''
+
 FOCUS = r'''() => {
   const e = document.activeElement;
   if (!e || e === document.body || e === document.documentElement) return null;
@@ -109,31 +130,52 @@ def focus(page, html, width, key):
             yield f"{key}: {hit['what']} {hit['under']} px under the tab bar"
 
 
-def check(job):
-    from playwright.sync_api import sync_playwright
-    files, browser = job
+def measure(browser, file):
+    """All findings of one file, in a page of its own."""
+    name, html = Path(file).stem, Path(file).read_text(encoding='utf-8')
     found, layouts = [], 0
-    with sync_playwright() as pw:
-        b = getattr(pw, browser).launch()
-        page = b.new_page(reduced_motion='reduce')
-        for i, f in enumerate(files):
-            if i % 50 == 49:  # a page that lives through hundreds of documents grows
-                page.close()
-                page = b.new_page(reduced_motion='reduce')
-            name, html = Path(f).stem, Path(f).read_text(encoding='utf-8')
-            page.set_content(html)
-            page.evaluate("document.querySelectorAll('details').forEach(d => { d.open = true })")
-            for width in WIDTHS:
-                page.set_viewport_size({'width': width, 'height': 800})
-                layouts += 1
-                found += [('words', name, width, x) for x in page.evaluate(WORDS)]
-                found += [('sideways', name, width, x) for x in page.evaluate(SIDEWAYS)]
-            if name.startswith(FOCUS_PAGES):
-                for width in FOCUS_WIDTHS:
-                    for key in ('Tab', 'Shift+Tab'):
-                        found += [('focus', name, width, x) for x in focus(page, html, width, key)]
-        b.close()
+    page = browser.new_page(reduced_motion='reduce')
+    page.set_content(html)
+    page.evaluate("document.querySelectorAll('details').forEach(d => { d.open = true })")
+    for width in WIDTHS:
+        page.set_viewport_size({'width': width, 'height': 800})
+        layouts += 1
+        found += [('words', name, width, x) for x in page.evaluate(WORDS)]
+        found += [('sideways', name, width, x) for x in page.evaluate(SIDEWAYS)]
+    for width in TEXT_WIDTHS:
+        page.set_viewport_size({'width': width, 'height': 800})
+        for scale in TEXT_SCALES:
+            page.evaluate(ENLARGE, scale)
+            layouts += 1
+            found += [('text', name, width, f'text x{scale}: {x}') for x in page.evaluate(OUT_OF_ROW)]
+    if name.startswith(FOCUS_PAGES):
+        for width in FOCUS_WIDTHS:
+            for key in ('Tab', 'Shift+Tab'):
+                found += [('focus', name, width, x) for x in focus(page, html, width, key)]
+    page.close()
     return found, layouts
+
+
+def check(job):
+    from playwright.sync_api import Error, sync_playwright
+    files, engine = job
+    results = []
+    with sync_playwright() as pw:
+        browser = getattr(pw, engine).launch()
+        for file in files:
+            try:
+                results.append(measure(browser, file))
+            except Error as error:
+                # Several browsers at once may run a tab out of memory. The file
+                # is measured again from the start; a second crash ends the run.
+                if 'crashed' not in str(error):
+                    raise
+                print(f'{Path(file).stem}: the tab crashed, once more in a fresh browser', file=sys.stderr)
+                browser.close()
+                browser = getattr(pw, engine).launch()
+                results.append(measure(browser, file))
+        browser.close()
+    return [x for r in results for x in r[0]], sum(r[1] for r in results)
 
 
 def main():
@@ -153,7 +195,7 @@ def main():
     found = sorted(x for r in results for x in r[0])
     for kind, name, width, text in found[:args.show]:
         print(f'{kind:8} {width:5} {name}: {text}')
-    for kind in ('words', 'sideways', 'focus'):
+    for kind in ('words', 'sideways', 'text', 'focus'):
         hits = [x for x in found if x[0] == kind]
         per_width = {w: sum(x[2] == w for x in hits) for w in sorted({x[2] for x in hits})}
         print(f'{kind}: {len(hits)} findings on {len({x[1] for x in hits})} pages', per_width or '')
