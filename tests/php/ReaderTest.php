@@ -63,6 +63,17 @@ $ublDated = static fn (string $date): string => str_replace('<cbc:InvoiceTypeCod
 check(PaymentSummary::of($reader->read($ublDated('2026-12-310')))->daysUntilDue('2026-12-30') === null, 'a due date with a digit too many counts no days');
 check(PaymentSummary::of($reader->read($ublDated('2026-12-31')))->daysUntilDue('2026-12-30') === 1, 'the same date written correctly does');
 
+// Charge or allowance: UBL and CII type the indicator as xs:boolean, which is
+// also written "1" and "0" and may stand between white space.
+$groups = static fn (string $xml): array => array_filter((array)$reader->read($xml)->flatten(), static fn (string $path): bool => preg_match('/^BG-2[01]|BG-2[78]|BT-14[78]/', $path) === 1, ARRAY_FILTER_USE_KEY);
+foreach (['ubl/maxRechnung_ubl.xml' => 'cbc:ChargeIndicator', 'ubl/maxRechnung_creditnote.xml' => 'cbc:ChargeIndicator', 'cii/01.01_comprehensive_test_uncefact.xml' => 'udt:Indicator'] as $file => $tag) {
+    $plain = (string)file_get_contents(TESTS_ROOT . '/fixtures/' . $file);
+    $stated = $groups($plain);
+    check(count(array_filter(array_keys($stated), static fn (string $p): bool => str_starts_with($p, 'BG-21'))) > 0 && count(array_filter(array_keys($stated), static fn (string $p): bool => str_contains($p, 'BG-28'))) > 0, "{$file} has charges on the document and on a line");
+    check($groups(str_replace(["<{$tag}>true<", "<{$tag}>false<"], ["<{$tag}>1<", "<{$tag}>0<"], $plain)) === $stated, "{$file}: indicators written 1 and 0 lose no charge and no allowance");
+    check($groups(str_replace(["<{$tag}>true<", "<{$tag}>false<"], ["<{$tag}>\n true <", "<{$tag}> false\t<"], $plain)) === $stated, "{$file}: nor do indicators between white space");
+}
+
 // Large invoices: reading is linear in the number of lines and notes, and a
 // document above the element limit is refused before the model is built.
 // (The reader once took a node path per source node, which is a walk over all

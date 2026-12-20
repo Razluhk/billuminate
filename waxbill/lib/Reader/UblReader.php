@@ -22,6 +22,8 @@ use OCA\Waxbill\Reader\Mapping\UblInvoiceMap;
  * (BG-16).
  */
 final class UblReader extends XrMapper {
+    protected const INDICATORS = '//cbc:ChargeIndicator';
+
     public function __construct(bool $creditNote) {
         if ($creditNote) {
             parent::__construct(UblCreditNoteMap::NAMESPACES, UblCreditNoteMap::ROOT, UblCreditNoteMap::TEMPLATES);

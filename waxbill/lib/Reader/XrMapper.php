@@ -27,6 +27,9 @@ use OCA\Waxbill\Service\ReaderException;
  * @phpstan-type Entry array{match: ?string, inline: string}|array{match: ?string, id: string, name: string, children?: list<array{0: string, 1: string}>, call?: string, param?: string}
  */
 abstract class XrMapper {
+    /** XPath of the elements that say whether an amount is a charge or an allowance. */
+    protected const INDICATORS = '';
+
     protected \DOMXPath $xpath;
 
     /** @var array<string, array<int, \DOMNode>> match pattern => the matching nodes by object id */
@@ -69,8 +72,29 @@ abstract class XrMapper {
         if ($root === null) {
             throw new ReaderException(ReaderException::MALFORMED, 'document without root element');
         }
+        $this->normalizeIndicators($doc);
         $children = $this->run($this->root, $root);
         return new InvoiceModel($format, new Node('invoice', 'invoice', null, [], $children));
+    }
+
+    /**
+     * Writes every charge indicator as "true" or "false" before the mapping
+     * looks at it. The schemas of UBL and CII type it as xs:boolean, which is
+     * also written "1" and "0" and may stand between white space; the
+     * templates of the reference compare the text, and a charge written "1"
+     * was neither a charge nor an allowance to them. Any other text stays.
+     */
+    private function normalizeIndicators(\DOMDocument $doc): void {
+        foreach ($this->select(static::INDICATORS, $doc) as $indicator) {
+            $value = match (trim($indicator->textContent)) {
+                'true', '1' => 'true',
+                'false', '0' => 'false',
+                default => null,
+            };
+            if ($value !== null && $value !== $indicator->textContent) {
+                $indicator->textContent = $value;
+            }
+        }
     }
 
     /**

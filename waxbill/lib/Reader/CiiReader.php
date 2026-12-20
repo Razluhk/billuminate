@@ -23,6 +23,8 @@ use OCA\Waxbill\Reader\Mapping\CiiMap;
  * the net or the gross price (BT-149, BT-150).
  */
 final class CiiReader extends XrMapper {
+    protected const INDICATORS = '//ram:ChargeIndicator/udt:Indicator';
+
     private const SETTLEMENT = './rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement';
 
     public function __construct() {
