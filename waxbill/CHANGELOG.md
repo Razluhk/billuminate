@@ -42,6 +42,8 @@ All notable changes to this app are documented here. The format follows
 - A signed invoice renamed to another type (`.xsig`, `.p7m`) and back within a
   moment keeps its "Show e-invoice" action; an answer about the other type is no
   longer taken for it.
+- A PDF opened right after its folder could lose its toolbar settings: Nextcloud's
+  viewer mixed it up with an invoice the app had just found in the same folder.
 - Going through the page with the Tab key no longer stops at a heading or link
   that is hidden behind the tab bar.
 - A row of the VAT breakdown follows the pointer, as the rows of the lines and

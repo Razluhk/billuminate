@@ -153,6 +153,21 @@ describe('file actions', () => {
 		expect(action.enabled({ nodes: [file] })).toBe(true)
 	})
 
+	// The Viewer takes the event for a file that is not in its list as news
+	// about the last one that is, and the PDF viewer loses its file
+	// (reproduced in Nextcloud 33).
+	it('keeps the redraw back while the Viewer is open', async () => {
+		globalThis.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ formats: { 778: 'cii' } }) })
+		window.OCA.Viewer.file = '/other.pdf'
+		byId('waxbill:view').enabled({ nodes: [node('application/xml', 778, { size: 1234 })] })
+		await vi.advanceTimersByTimeAsync(5000)
+		expect(globalThis.fetch).toHaveBeenCalledTimes(1)
+		expect(mocks.emit).not.toHaveBeenCalled()
+		window.OCA.Viewer.file = ''
+		await vi.advanceTimersByTimeAsync(1000)
+		expect(mocks.emit).toHaveBeenCalledTimes(1)
+	})
+
 	it('does not take a failed answer for "no invoice"', async () => {
 		globalThis.fetch.mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({}) })
 		const action = byId('waxbill:view')

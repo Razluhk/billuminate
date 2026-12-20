@@ -78,8 +78,22 @@ async function fetchFormats(ids) {
 // renders once for all of them.
 let redraw = []
 
-/** Emits the collected nodes once, so Files redraws their rows together. */
+/** How long to wait before looking again whether the Viewer was closed. */
+const VIEWER_OPEN_RETRY_MS = 500
+
+/**
+ * Emits the collected nodes once, so Files redraws their rows together.
+ *
+ * Not while the Viewer is open: it listens to the same event and, for a file
+ * that is not in its own list, replaces the last entry of that list
+ * (handleFileUpdated in Nextcloud 33 to 35). The PDF viewer then loses the
+ * file it is showing. The rows are behind the Viewer anyway.
+ */
 function flushRedraw() {
+	if (window.OCA?.Viewer?.file || window.OCA?.Viewer?.fileInfo) {
+		setTimeout(flushRedraw, VIEWER_OPEN_RETRY_MS)
+		return
+	}
 	const nodes = redraw
 	redraw = []
 	for (const node of nodes) {
