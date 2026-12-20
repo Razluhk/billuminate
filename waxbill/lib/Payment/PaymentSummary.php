@@ -16,9 +16,11 @@ use OCA\Waxbill\Service\Detector;
 
 /**
  * What an invoice says about paying it, decided once for every part that
- * needs it: the header (amount due, due date, discount), the payment block
- * and the GiroCode. The readers have already worked out what is due
- * (BT-115, after payments made); this class only reads the model.
+ * needs it: what is due and when, and whether the page helps to pay it, with
+ * whom, on which account and how much (Transfer). The header, the totals, the
+ * payment block with its GiroCode and its rows to copy on a phone, and the
+ * copied summary only read it. The readers have already worked out what is
+ * due (BT-115, after payments made); this class only reads the model.
  */
 final class PaymentSummary {
     /**
@@ -29,11 +31,14 @@ final class PaymentSummary {
      * @param list<string> $dueDates the due dates (BT-9), YYYY-MM-DD
      * @param bool $instalments paid in several parts without one amount per
      *        date: what the reader says (InvoiceModel::$instalments), or
-     *        several due dates
+     *        several due dates. The due dates are those of parts then, not
+     *        that of the amount due
      * @param bool $noPayment the document says no payment is required
      * @param list<array{until: \DateTimeImmutable, percent: string, base: ?string}> $discounts
      *        the early payment discount steps with their last day, in the
      *        order the terms give them
+     * @param ?Transfer $transfer the transfer to help with, or null when the
+     *        invoice asks for none, or not for one amount at one date
      */
     private function __construct(
         public readonly bool $credit,
@@ -44,6 +49,7 @@ final class PaymentSummary {
         public readonly bool $instalments,
         public readonly bool $noPayment,
         public readonly array $discounts,
+        public readonly ?Transfer $transfer,
     ) {
     }
 
@@ -59,15 +65,21 @@ final class PaymentSummary {
                 }
             }
         }
+        $credit = $m->format === Detector::UBL_CREDITNOTE || in_array($type, CodeLists::CREDIT_TYPES, true);
+        $selfBilled = $m->selfBilled || $type === '389';
+        $instalments = $m->instalments || count($dueDates) > 1;
+        $amountDue = $m->find('BG-22')?->value('BT-115');
+        $currency = strtoupper(trim((string)$m->value('BT-5')));
         return new self(
-            credit: $m->format === Detector::UBL_CREDITNOTE || in_array($type, CodeLists::CREDIT_TYPES, true),
-            selfBilled: $m->selfBilled || $type === '389',
-            amountDue: $m->find('BG-22')?->value('BT-115'),
-            currency: strtoupper(trim((string)$m->value('BT-5'))),
+            credit: $credit,
+            selfBilled: $selfBilled,
+            amountDue: $amountDue,
+            currency: $currency,
             dueDates: $dueDates,
-            instalments: $m->instalments || count($dueDates) > 1,
+            instalments: $instalments,
             noPayment: $m->noPayment,
             discounts: $discounts,
+            transfer: self::rulesTransferOut($credit, $selfBilled, $instalments, $m->noPayment) ? null : Transfer::from($m, $amountDue, $currency),
         );
     }
 
@@ -80,20 +92,32 @@ final class PaymentSummary {
      * Whether a code that fills in a credit transfer to the seller would be
      * wrong for this invoice whatever its account: a credit note moves the
      * money the other way, a self-billed invoice is issued by the buyer
-     * itself, and instalments have no one amount for one date. The GiroCode
-     * also needs euro and an account; it checks those itself.
+     * itself, and instalments (FatturaPA instalments summed into the amount
+     * due, or several due dates) have no one amount for one date: a transfer
+     * over the whole amount would invite exactly the wrong payment. A transfer
+     * also needs euro and an account; that is up to Transfer.
      */
     public function transferRuledOut(): bool {
-        return $this->credit || $this->selfBilled || $this->instalments || $this->noPayment;
+        return self::rulesTransferOut($this->credit, $this->selfBilled, $this->instalments, $this->noPayment);
+    }
+
+    private static function rulesTransferOut(bool $credit, bool $selfBilled, bool $instalments, bool $noPayment): bool {
+        return $credit || $selfBilled || $instalments || $noPayment;
     }
 
     /**
-     * Days from $today (YYYY-MM-DD) to the one due date; null without both,
-     * and for instalments, where one date says nothing about the whole sum.
+     * The one due date of the whole amount due, as the model has it; null
+     * without one, and for instalments, where one date says nothing about the
+     * whole sum.
      */
+    public function wholeDueDate(): ?string {
+        return count($this->dueDates) === 1 && !$this->instalments ? $this->dueDates[0] : null;
+    }
+
+    /** Days from $today (YYYY-MM-DD) to the due date of the whole amount; null without both. */
     public function daysUntilDue(?string $today): ?int {
         $from = self::day($today);
-        $due = count($this->dueDates) === 1 && !$this->instalments ? self::day($this->dueDates[0]) : null;
+        $due = self::day($this->wholeDueDate());
         return $from === null || $due === null ? null : (int)$from->diff($due)->format('%r%a');
     }
 
