@@ -51,6 +51,8 @@ All notable changes to this app are documented here. The format follows
   day that nobody wrote, and counts no days to the due date.
 - Charges and allowances marked with 1 and 0 instead of true and false, as UBL and
   CII allow, are shown; they were missing from the page.
+- The scheme of an object identifier in a CII invoice is read where the standard puts
+  it.
 - The release archive comes out the same from any checkout. Built on a Windows
   drive, it had marked every file as executable.
 - With large text the names of the items no longer fall apart into pieces of a few

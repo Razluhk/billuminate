@@ -21,6 +21,16 @@ $reader = new InvoiceReader();
 $filter = (string)getenv('ERL_GOLDEN_FILTER');
 $verbose = getenv('ERL_GOLDEN_VERBOSE') === '1';
 
+// What the reader takes from an invoice although the reference loses it. Each
+// value is listed with its file: one more or one less is a failure.
+// BT-128-1, the scheme of an object identifier on a line: these samples write
+// it into ReferenceTypeCode, as the CII binding of EN 16931 says; the template
+// of the reference looks there only beside a schemeID attribute.
+$beyond = array_fill_keys([
+    '01.01_comprehensive_test_uncefact', '01.02_comprehensive_test_uncefact', '01.03_comprehensive_test_uncefact',
+    '01.04_comprehensive_test_uncefact', '02.01a-cvd_INVOICE_uncefact', '03.07a-INVOICE_uncefact',
+], ['BG-25[1]/BT-128@scheme_identifier' => 'ABZ']);
+
 $stats = ['ubl' => [0, 0], 'cii' => [0, 0]]; // [files, files with differences]
 $slowest = [0.0, ''];
 $fieldDiffs = [];
@@ -47,6 +57,12 @@ foreach (glob(TESTS_ROOT . '/golden/*.xr.xml') ?: [] as $goldenFile) {
     }
 
     $expected = Golden::flattenFile($goldenFile);
+    foreach ($beyond[$name] ?? [] as $path => $value) {
+        if (array_key_exists($path, $expected)) {
+            check(false, "{$name}: the reference has {$path} itself now, take it off the list");
+        }
+        $expected[$path] = $value;
+    }
     $actual = $model->flatten();
     $diffs = [];
     foreach ($expected as $path => $value) {

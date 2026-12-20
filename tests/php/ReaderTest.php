@@ -74,6 +74,15 @@ foreach (['ubl/maxRechnung_ubl.xml' => 'cbc:ChargeIndicator', 'ubl/maxRechnung_c
     check($groups(str_replace(["<{$tag}>true<", "<{$tag}>false<"], ["<{$tag}>\n true <", "<{$tag}> false\t<"], $plain)) === $stated, "{$file}: nor do indicators between white space");
 }
 
+// CII keeps the scheme of an object identifier (BT-18, BT-128) in the element
+// beside it. The reference reads that only when the number has a schemeID
+// attribute, which the CII binding of EN 16931 does not use there.
+$objectScheme = static fn (string $id, string $type): ?string => $reader->read(str_replace('<ram:ApplicableHeaderTradeAgreement>', '<ram:ApplicableHeaderTradeAgreement><ram:AdditionalReferencedDocument>' . $id . '<ram:TypeCode>130</ram:TypeCode>' . $type . '</ram:AdditionalReferencedDocument>', (string)file_get_contents(TESTS_ROOT . '/fixtures/cii/pdf_factur-x-en16931.xml')))->find('BT-18')?->attrs['scheme_identifier'] ?? null;
+check($objectScheme('<ram:IssuerAssignedID>OBJ-1</ram:IssuerAssignedID>', '<ram:ReferenceTypeCode>ABT</ram:ReferenceTypeCode>') === 'ABT', 'BT-18: the scheme comes from ReferenceTypeCode');
+check($objectScheme('<ram:IssuerAssignedID schemeID="XX">OBJ-1</ram:IssuerAssignedID>', '<ram:ReferenceTypeCode>ABT</ram:ReferenceTypeCode>') === 'ABT', 'BT-18: ReferenceTypeCode goes before an attribute, as in the reference');
+check($objectScheme('<ram:IssuerAssignedID schemeID="XX">OBJ-1</ram:IssuerAssignedID>', '') === 'XX', 'BT-18: the attribute alone counts');
+check($objectScheme('<ram:IssuerAssignedID>OBJ-1</ram:IssuerAssignedID>', '') === null, 'BT-18: without either there is no scheme');
+
 // Large invoices: reading is linear in the number of lines and notes, and a
 // document above the element limit is refused before the model is built.
 // (The reader once took a node path per source node, which is a walk over all

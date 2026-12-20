@@ -203,14 +203,16 @@ abstract class XrMapper {
                 }
                 return [$text, $attrs];
             case 'identifier-with-scheme':
-                if ($node->hasAttribute('schemeID')) {
-                    $fromParam = $param !== null ? ($this->select($param, $node)[0] ?? null) : null;
-                    $scheme = $fromParam !== null
-                        ? $fromParam->textContent
-                        : self::firstAttr($node, ['listID', 'schemeID']);
-                    if ($scheme !== null) {
-                        $attrs['scheme_identifier'] = $scheme;
-                    }
+                // The element named by the mapping (ReferenceTypeCode in CII)
+                // holds the scheme. The reference looks at it only when the
+                // number has a schemeID attribute as well, and so loses the
+                // scheme of an invoice that writes it where it belongs.
+                $fromParam = $param !== null ? ($this->select($param, $node)[0] ?? null) : null;
+                $scheme = $fromParam !== null && trim($fromParam->textContent) !== ''
+                    ? $fromParam->textContent
+                    : ($node->hasAttribute('schemeID') ? self::firstAttr($node, ['listID', 'schemeID']) : null);
+                if ($scheme !== null) {
+                    $attrs['scheme_identifier'] = $scheme;
                 }
                 return [$text, $attrs];
             case 'binary_object':
