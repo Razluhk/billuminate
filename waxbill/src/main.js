@@ -163,17 +163,8 @@ function invoiceEnabled(mimes) {
  * @return {Promise<null>} null: the action reports no success or failure of its own
  */
 async function exec({ nodes }) {
-	// The Viewer's own action pushes a history entry and closes the viewer
-	// when it is popped. Without that, the browser's back button would change
-	// the Files route behind an open invoice. Closing on popstate gives the
-	// same result and leaves the route alone.
-	const onPopState = () => window.OCA.Viewer.close()
-	window.addEventListener('popstate', onPopState)
 	// openWith pins our handler; the file's own mime belongs to others.
-	window.OCA.Viewer.openWith(APP_ID, {
-		path: nodes[0].path,
-		onClose: () => window.removeEventListener('popstate', onPopState),
-	})
+	window.OCA.Viewer.openWith(APP_ID, { path: nodes[0].path })
 	return null
 }
 

@@ -7,6 +7,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { closeComparison, foldPdfSidebar, openComparison, startsBesidePdf, viewerCompares } from '../../src/compare.js'
+import component from '../../src/InvoiceViewerComponent.js'
 
 const info = { fileid: 154, filename: '/a.pdf', permissions: 'RGDNVW' }
 
@@ -59,5 +60,29 @@ describe('PDF beside the invoice', () => {
 		vi.runAllTimers()
 		expect(viewer.openWith).toHaveBeenCalledWith('waxbill', { fileInfo: info })
 		expect(startsBesidePdf('154')).toBe(false)
+	})
+})
+
+describe('the back button of the browser', () => {
+	afterEach(() => vi.unstubAllGlobals())
+
+	it('closes the Viewer once, alone, beside the PDF and after leaving that view', () => {
+		const listening = new Set()
+		const close = vi.fn()
+		vi.stubGlobal('addEventListener', (type, fn) => type === 'popstate' && listening.add(fn))
+		vi.stubGlobal('removeEventListener', (type, fn) => type === 'popstate' && listening.delete(fn))
+		vi.stubGlobal('document', { addEventListener() {}, removeEventListener() {} })
+		vi.stubGlobal('OCA', { Viewer: { close } })
+		// The Viewer makes a new instance for each of the three.
+		for (const beside of [false, true, false]) {
+			const self = { documentUrl: '/x', beside, copyRun: 0, printRun: 0 }
+			component.mounted.call(self)
+			expect(listening.size).toBe(1)
+			close.mockClear()
+			listening.forEach((fn) => fn())
+			expect(close).toHaveBeenCalledTimes(1)
+			component.beforeDestroy.call(self)
+			expect(listening.size).toBe(0)
+		}
 	})
 })

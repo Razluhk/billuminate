@@ -188,16 +188,14 @@ describe('file actions', () => {
 		expect(action.enabled({ nodes: [file] })).toBe(true)
 	})
 
-	it('closes the viewer when the history is popped and stops listening when it is closed', async () => {
+	it('opens the file with the handler of the app and leaves the back button to the invoice view', async () => {
 		const action = byId('waxbill:view')
 		await action.exec({ nodes: [node('application/xml', 5)] })
 		const call = window.OCA.Viewer.openWith.mock.calls.at(-1)
 		expect(call[0]).toBe('waxbill')
 		expect(call[1].path).toBe('/x')
-		expect(listeners.has('popstate')).toBe(true)
-		listeners.get('popstate')()
-		expect(window.OCA.Viewer.close).toHaveBeenCalledTimes(1)
-		call[1].onClose()
+		// The view listens itself while it is there (see compare.test.js): a
+		// listener added here was lost on the way back from the comparison.
 		expect(listeners.has('popstate')).toBe(false)
 	})
 })

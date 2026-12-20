@@ -254,12 +254,14 @@ export default {
 			this.wide = event.matches
 		}
 		this.wideQuery?.addEventListener('change', this.onWide)
+		// The Viewer's own action pushes a history entry and closes the Viewer
+		// when it is popped. Without that, the browser's back button would
+		// change the folder behind an open invoice. The view listens for as
+		// long as it is there, however it was opened: from the file list,
+		// beside the PDF, or back from there.
+		this.onPopState = () => globalThis.OCA?.Viewer?.close()
+		globalThis.addEventListener?.('popstate', this.onPopState)
 		if (this.beside) {
-			// As for the invoice view alone (exec() in main.js): the browser's
-			// back button closes the Viewer instead of changing the folder
-			// behind it. compare() takes no callback for closing.
-			this.onPopState = () => globalThis.OCA?.Viewer?.close()
-			globalThis.addEventListener('popstate', this.onPopState)
 			this.onPdfStart = (event) => {
 				foldPdfSidebar(event)
 				// The PDF viewer takes the focus when it comes up. It goes back
@@ -313,8 +315,8 @@ export default {
 		this.printRun += 1
 		resetCopy(this)
 		this.wideQuery?.removeEventListener('change', this.onWide)
-		if (this.onPopState) {
-			globalThis.removeEventListener('popstate', this.onPopState)
+		globalThis.removeEventListener?.('popstate', this.onPopState)
+		if (this.onPdfStart) {
 			document.removeEventListener('webviewerloaded', this.onPdfStart)
 		}
 		if (this.themeObserver) {
