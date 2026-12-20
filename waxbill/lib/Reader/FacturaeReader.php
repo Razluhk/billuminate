@@ -374,21 +374,30 @@ final class FacturaeReader {
     }
 
     /**
-     * Paid in several parts: more than one instalment, or one whose amount is
-     * not the amount due (a factor paid 500 of 939 is paid a part). Either
-     * way no one transfer over the amount due is offered.
+     * Paid in several parts: more than one instalment, or one that is not the
+     * amount due (a factor paid 500 of 939 is paid a part). Either way no one
+     * transfer over the amount due is offered.
      */
     private function paidInParts(?\DOMElement $root, \DOMElement $invoice): bool {
         $installments = $this->installments($root, $invoice)[0];
         if (count($installments) > 1) {
             return true;
         }
-        $amount = $installments === [] ? null : $this->text('InstallmentAmount', $installments[0]);
+        return $installments !== [] && $this->isPart($installments[0], $invoice);
+    }
+
+    /**
+     * Whether an instalment is not the whole amount due. One that leaves out
+     * its amount, against the schema, counts as a part: nothing says that it
+     * is the whole.
+     */
+    private function isPart(\DOMElement $installment, \DOMElement $invoice): bool {
         $due = $this->text('InvoiceTotals/TotalExecutableAmount', $invoice);
-        if ($amount === null || $due === null) {
+        if ($due === null) {
             return false;
         }
-        $difference = DecimalAmount::difference($amount, $due);
+        $amount = $this->text('InstallmentAmount', $installment);
+        $difference = $amount === null ? null : DecimalAmount::difference($amount, $due);
         return $difference === null || (float)$difference != 0.0;
     }
 
@@ -420,9 +429,10 @@ final class FacturaeReader {
         $corrective = $this->first('InvoiceHeader/Corrective', $invoice);
         $rows[] = ['Corrective TaxPeriod', $this->join([$this->text('TaxPeriod/StartDate', $corrective), $this->text('TaxPeriod/EndDate', $corrective)], ' - ')];
         // The invoice's own instalments with their amounts: EN 16931 has a
-        // due date per instalment, but no amount.
+        // due date per instalment, but no amount. A single one over the whole
+        // amount due says nothing new.
         $own = $this->all('PaymentDetails/Installment', $invoice);
-        if (count($own) > 1) {
+        if (count($own) > 1 || ($own !== [] && $this->isPart($own[0], $invoice))) {
             foreach ($own as $installment) {
                 $rows[] = ['Installment', $this->join([$this->text('InstallmentDueDate', $installment), $this->text('InstallmentAmount', $installment)], ' ')];
             }

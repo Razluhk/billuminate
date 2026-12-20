@@ -40,7 +40,7 @@ trait OverviewPart {
             [$this->t('Invoice date'), $this->e($this->format->date($m->value('BT-2'))), 'BT-2'],
             [$this->t('Invoice type'), $this->code($type, CodeLists::INVOICE_TYPES), 'BT-3'],
             [$this->t('Currency'), $this->e($m->value('BT-5')), 'BT-5'],
-            [$this->t('Due date'), $this->e($this->dates($m->value('BT-9'))), 'BT-9'],
+            [$this->dueLabel($m), $this->e($this->dates($m->value('BT-9'))), 'BT-9'],
             [$this->t('Buyer reference'), $this->e($m->value('BT-10')), 'BT-10'],
             [$this->t('Purchase order reference'), $this->e($m->value('BT-13')), 'BT-13'],
             [$this->t('Sales order reference'), $this->e($m->value('BT-14')), 'BT-14'],

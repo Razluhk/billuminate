@@ -95,6 +95,7 @@ OC.L10N.register(
         "Invoice type": "Rechnungsart",
         "Currency": "Währung",
         "Due date": "Fälligkeitsdatum",
+        "Instalment due": "Fälligkeit der Rate",
         "Buyer reference": "Käuferreferenz",
         "Purchase order reference": "Bestellnummer",
         "Sales order reference": "Auftragsnummer",

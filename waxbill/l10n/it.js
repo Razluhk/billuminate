@@ -95,6 +95,7 @@ OC.L10N.register(
         "Invoice type": "Tipo di fattura",
         "Currency": "Valuta",
         "Due date": "Data di scadenza",
+        "Instalment due": "Scadenza della rata",
         "Buyer reference": "Riferimento acquirente",
         "Purchase order reference": "Riferimento ordine d’acquisto",
         "Sales order reference": "Riferimento ordine di vendita",

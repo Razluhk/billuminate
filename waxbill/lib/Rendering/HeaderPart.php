@@ -31,7 +31,7 @@ trait HeaderPart {
     private function keyFacts(InvoiceModel $m): string {
         $rows = [
             [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), 'BT-2'],
-            [$this->t('Due date'), $this->dates($m->value('BT-9')), 'BT-9'],
+            [$this->dueLabel($m), $this->dates($m->value('BT-9')), 'BT-9'],
             [$this->t('Purchase order reference'), (string)$m->value('BT-13'), 'BT-13', 'order'],
         ];
         // Each label and value form a group (a div inside dl is valid HTML),
@@ -46,6 +46,14 @@ trait HeaderPart {
             $html .= (isset($row[3]) ? '<div class="' . $row[3] . '">' : '<div>') . '<dt>' . $this->e($label) . $this->bt($ids) . '</dt><dd>' . $this->e($value) . '</dd></div>';
         }
         return $html === '' ? '' : '<dl class="keyfacts">' . $html . '</dl>';
+    }
+
+    /**
+     * The name of the due date. The date of an instalment says so: beside the
+     * amount due it would read as the date of the whole.
+     */
+    private function dueLabel(InvoiceModel $m): string {
+        return PaymentSummary::of($m)->instalments ? $this->t('Instalment due') : $this->t('Due date');
     }
 
     /**

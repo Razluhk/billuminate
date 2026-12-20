@@ -42,6 +42,9 @@ All notable changes to this app are documented here. The format follows
 - An invoice that is paid to somebody else without naming them, such as one
   assigned to a factor, offers no transfer: the GiroCode and the rows to copy
   had put the seller's name to the factor's account.
+- The due date of an instalment is called that. Beside the whole amount due it read
+  as the date for all of it. A Facturae with one instalment below the amount due
+  also lists that instalment with its amount.
 - The release archive comes out the same from any checkout. Built on a Windows
   drive, it had marked every file as executable.
 - With large text the names of the items no longer fall apart into pieces of a few

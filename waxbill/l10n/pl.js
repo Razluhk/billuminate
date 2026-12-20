@@ -95,6 +95,7 @@ OC.L10N.register(
         "Invoice type": "Rodzaj faktury",
         "Currency": "Waluta",
         "Due date": "Termin płatności",
+        "Instalment due": "Termin płatności raty",
         "Buyer reference": "Referencja nabywcy",
         "Purchase order reference": "Numer zamówienia",
         "Sales order reference": "Numer zamówienia sprzedawcy",

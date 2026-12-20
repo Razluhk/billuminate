@@ -95,6 +95,7 @@ OC.L10N.register(
         "Invoice type": "Factuursoort",
         "Currency": "Valuta",
         "Due date": "Vervaldatum",
+        "Instalment due": "Vervaldatum van de termijn",
         "Buyer reference": "Referentie koper",
         "Purchase order reference": "Referentie inkooporder",
         "Sales order reference": "Referentie verkooporder",

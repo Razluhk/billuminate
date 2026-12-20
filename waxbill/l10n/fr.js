@@ -95,6 +95,7 @@ OC.L10N.register(
         "Invoice type": "Type de facture",
         "Currency": "Devise",
         "Due date": "Date d’échéance",
+        "Instalment due": "Échéance du versement",
         "Buyer reference": "Référence acheteur",
         "Purchase order reference": "Référence du bon de commande",
         "Sales order reference": "Référence de commande du vendeur",
