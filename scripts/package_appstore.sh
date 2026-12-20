@@ -82,9 +82,12 @@ fi
 # Reproducible: the same commit always gives the same bytes, so the App Store
 # signature made for one build also holds for a rebuild. Order, times, owner,
 # mode and the gzip header do not depend on the machine or the moment.
-STAMP=$(git -C "$ROOT" log -1 --format=%ct)
+# The time is that of the last commit to the app itself, so a commit to the
+# documents around it leaves the archive as it is. The modes are set, not taken
+# over: a Windows drive in WSL reports every file as executable.
+STAMP=$(git -C "$ROOT" log -1 --format=%ct -- "$APP")
 tar --format=gnu --sort=name --mtime="@$STAMP" --owner=0 --group=0 --numeric-owner \
-    --mode='u+rwX,go+rX,go-w' -cf - -C "$ROOT" \
+    --mode='a-x,u=rwX,go=rX' -cf - -C "$ROOT" \
     "$APP/appinfo" \
     "$APP/lib" \
     "$APP/l10n" \
@@ -101,6 +104,11 @@ tar --format=gnu --sort=name --mtime="@$STAMP" --owner=0 --group=0 --numeric-own
 FILES=$(tar -tzf "$OUT" | grep -v '/$' | wc -l)
 if tar -tzf "$OUT" | grep -qE '(^|/)(tests|node_modules|src|fixtures|golden)/'; then
     echo "ERROR: development files in the tarball" >&2
+    exit 1
+fi
+
+if tar -tvzf "$OUT" | grep -vE '^(drwxr-xr-x|-rw-r--r--) ' > /dev/null; then
+    echo "ERROR: the modes in the tarball are not 755 for folders and 644 for files" >&2
     exit 1
 fi
 
