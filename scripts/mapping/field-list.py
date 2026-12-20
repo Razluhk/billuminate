@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Derives the field table (BT/BG id, XR element name, source XPath per syntax)
-# from the golden XR files and writes docs/felder.md. The golden files carry
+# from the golden XR files and writes docs/fields.md. The golden files carry
 # xr:id and xr:src on every element, so this is the mapping the KoSIT
 # stylesheets implement, without reading the stylesheets.
 #
@@ -45,16 +45,16 @@ def key(i):
     m = re.match(r'(B[GT])-(DEX-)?(\d+)', i)
     return (m.group(2) or '', 0 if m.group(1) == 'BG' else 1, int(m.group(3))) if m else ('z', 9, 0)
 
-out = ['# Felder (abgeleitet aus tests/golden, nicht von Hand ändern)', '',
-       'Erzeugt mit `py -3.11 scripts/mapping/field-list.py`. Je Feld: XR-Elementname, Elterngruppe(n), Attribute, Anzahl Golden Files mit dem Feld, Quellpfade je Syntax (Positionsprädikate entfernt).', '']
+out = ['# Fields (derived from tests/golden, do not edit by hand)', '',
+       'Generated with `py -3.11 scripts/mapping/field-list.py`. For each field: XR element name, parent group(s), attributes, number of golden files with the field, source paths per syntax (positional predicates removed).', '']
 for fid in sorted(fields, key=key):
     f = fields[fid]
     out.append(f"## {fid} {f['name']}")
     out.append('')
-    out.append(f"- Eltern: {', '.join(sorted(f['parents'], key=key))}; in {len(f['files'])} Golden Files" + (f"; Attribute: {', '.join(sorted(f['attrs']))}" if f['attrs'] else ''))
+    out.append(f"- Parents: {', '.join(sorted(f['parents'], key=key))}; in {len(f['files'])} golden files" + (f"; attributes: {', '.join(sorted(f['attrs']))}" if f['attrs'] else ''))
     for syntax in ('ubl', 'cii'):
         for s in sorted(f['src'].get(syntax, ())):
             out.append(f"- {syntax.upper()}: `{s}`")
     out.append('')
-open(os.path.join(ROOT, 'docs', 'felder.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
-print(len(fields), 'fields written to docs/felder.md')
+open(os.path.join(ROOT, 'docs', 'fields.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
+print(len(fields), 'fields written to docs/fields.md')

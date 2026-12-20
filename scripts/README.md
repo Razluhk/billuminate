@@ -34,7 +34,7 @@ and reportlab.
 | `gen-mapping.py` | Generates `waxbill/lib/Reader/Mapping/*.php` from the KoSIT stylesheets. |
 | `make-golden.sh` | Generates `tests/golden/` with the KoSIT stylesheets. |
 | `make-sample-pdfs.py` | Generates the hybrid sample PDFs in `tests/fixtures/`. |
-| `field-list.py` | Writes `docs/felder.md`, the list of every field the golden files carry. |
+| `field-list.py` | Writes `docs/fields.md`, the list of every field the golden files carry. |
 
 ## `pdf-oracle/`: the PDF reader against a library
 
