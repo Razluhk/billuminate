@@ -60,6 +60,16 @@ trait XmlHelpers {
         return $value === '' ? null : $value;
     }
 
+    /**
+     * A date as the model holds it: YYYY-MM-DD, or the words for one that
+     * cannot be read. The same rule as in UBL and CII (XrMapper::date), so
+     * that no format shows a wrong date as if it were a day.
+     */
+    private function date(string $path, ?\DOMNode $context): ?string {
+        $value = $this->text($path, $context);
+        return $value === null ? null : XrMapper::date($value);
+    }
+
     /** @param list<?string> $parts */
     private function join(array $parts, string $glue): ?string {
         $parts = array_values(array_filter($parts, static fn (?string $p): bool => $p !== null && $p !== ''));

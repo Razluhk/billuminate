@@ -109,7 +109,7 @@ final class KsefReader {
         $kind = $this->text('RodzajFaktury', $fa);
         $out = [];
         $this->leaf($out, 'BT-1', $this->text('P_2', $fa));
-        $this->leaf($out, 'BT-2', $this->text('P_1', $fa));
+        $this->leaf($out, 'BT-2', $this->date('P_1', $fa));
         $type = $kind === null ? null : (self::DOCUMENT_TYPES[$kind] ?? '380');
         // A self-billed invoice is 389; corrections and advance invoices keep their code.
         $this->leaf($out, 'BT-3', $selfBilled && $type === '380' ? '389' : $type);
@@ -122,7 +122,7 @@ final class KsefReader {
 
         // Several due dates are kept together, as CII writes them (";").
         $dates = array_values(array_filter(array_map(
-            fn (\DOMElement $term): ?string => $this->text('Termin', $term),
+            fn (\DOMElement $term): ?string => $this->date('Termin', $term),
             $this->all('Platnosc/TerminPlatnosci', $fa),
         )));
         $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
@@ -145,7 +145,7 @@ final class KsefReader {
         foreach ($this->all('DaneFaKorygowanej', $fa) as $corrected) {
             $children = [];
             $this->leaf($children, 'BT-25', $this->text('NrFaKorygowanej', $corrected));
-            $this->leaf($children, 'BT-26', $this->text('DataWystFaKorygowanej', $corrected));
+            $this->leaf($children, 'BT-26', $this->date('DataWystFaKorygowanej', $corrected));
             $this->group($out, 'BG-3', $children);
         }
 
@@ -153,8 +153,8 @@ final class KsefReader {
         $this->group($out, 'BG-7', $this->party($this->first('Podmiot2', $root), 'buyer', $root));
         $this->group($out, 'BG-10', $this->payee($root));
         $period = [];
-        $this->leaf($period, 'BT-73', $this->text('OkresFa/P_6_Od', $fa));
-        $this->leaf($period, 'BT-74', $this->text('OkresFa/P_6_Do', $fa));
+        $this->leaf($period, 'BT-73', $this->date('OkresFa/P_6_Od', $fa));
+        $this->leaf($period, 'BT-74', $this->date('OkresFa/P_6_Do', $fa));
         $this->group($out, 'BG-14', $period);
         $this->group($out, 'BG-13', $this->delivery($fa));
         foreach ($this->payments($fa, $root) as $payment) {
@@ -263,7 +263,7 @@ final class KsefReader {
     /** @return list<Node> */
     private function delivery(?\DOMElement $fa): array {
         $out = [];
-        $this->leaf($out, 'BT-72', $this->text('P_6', $fa));
+        $this->leaf($out, 'BT-72', $this->date('P_6', $fa));
         $this->group($out, 'BG-15', $this->address($this->first('WarunkiTransakcji/Transport/WysylkaDo', $fa), 'delivery'));
         return $out;
     }

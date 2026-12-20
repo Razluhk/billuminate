@@ -56,10 +56,10 @@ final class EbInterfaceReader {
         $type = $root?->getAttribute('DocumentType') ?: null;
         $out = [];
         $this->leaf($out, 'BT-1', $this->text('InvoiceNumber', $root));
-        $this->leaf($out, 'BT-2', $this->text('InvoiceDate', $root));
+        $this->leaf($out, 'BT-2', $this->date('InvoiceDate', $root));
         $this->leaf($out, 'BT-3', $type === null ? null : (self::DOCUMENT_TYPES[$type] ?? '380'));
         $this->leaf($out, 'BT-5', $root?->getAttribute('InvoiceCurrency') ?: null);
-        $this->leaf($out, 'BT-9', $this->text('PaymentConditions/DueDate', $root));
+        $this->leaf($out, 'BT-9', $this->date('PaymentConditions/DueDate', $root));
         $this->leaf($out, 'BT-13', $this->text('InvoiceRecipient/OrderReference/OrderID', $root));
         $this->leaf($out, 'BT-14', $this->text('Biller/OrderReference/OrderID', $root));
         $this->leaf($out, 'BT-16', $this->text('Delivery/DeliveryID', $root));
@@ -81,7 +81,7 @@ final class EbInterfaceReader {
         foreach ([...$this->all('CancelledOriginalDocument', $root), ...$this->all('RelatedDocument', $root)] as $related) {
             $children = [];
             $this->leaf($children, 'BT-25', $this->text('InvoiceNumber', $related));
-            $this->leaf($children, 'BT-26', $this->text('InvoiceDate', $related));
+            $this->leaf($children, 'BT-26', $this->date('InvoiceDate', $related));
             $this->group($out, 'BG-3', $children);
         }
 
@@ -98,8 +98,8 @@ final class EbInterfaceReader {
         }
         $this->group($out, 'BG-7', $this->party($this->first('InvoiceRecipient', $root), 'buyer'));
         $period = [];
-        $this->leaf($period, 'BT-73', $this->text('Delivery/Period/FromDate', $root));
-        $this->leaf($period, 'BT-74', $this->text('Delivery/Period/ToDate', $root));
+        $this->leaf($period, 'BT-73', $this->date('Delivery/Period/FromDate', $root));
+        $this->leaf($period, 'BT-74', $this->date('Delivery/Period/ToDate', $root));
         $this->group($out, 'BG-14', $period);
         $this->group($out, 'BG-13', $this->delivery($this->first('Delivery', $root)));
         $this->group($out, 'BG-16', $this->payment($this->first('PaymentMethod', $root)));
@@ -192,7 +192,7 @@ final class EbInterfaceReader {
             $scheme = ['GLN' => '0088', 'DUNS' => '0060'][$id->getAttribute('AddressIdentifierType')] ?? null;
             $out[] = new Node('BT-71', 'identifier', trim($id->textContent), $scheme === null ? [] : ['scheme_identifier' => $scheme]);
         }
-        $this->leaf($out, 'BT-72', $this->text('Date', $delivery));
+        $this->leaf($out, 'BT-72', $this->date('Date', $delivery));
         $this->group($out, 'BG-15', $this->address($this->first('Address', $delivery), 'delivery'));
         return $out;
     }

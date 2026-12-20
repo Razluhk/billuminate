@@ -112,15 +112,15 @@ final class FatturaPaReader {
         $type = $this->text('TipoDocumento', $doc);
         $out = [];
         $this->leaf($out, 'BT-1', $this->text('Numero', $doc));
-        $this->leaf($out, 'BT-2', $this->text('Data', $doc));
+        $this->leaf($out, 'BT-2', $this->date('Data', $doc));
         $this->leaf($out, 'BT-3', $type === null ? null : (self::DOCUMENT_TYPES[$type] ?? '380'));
         $this->leaf($out, 'BT-5', $this->text('Divisa', $doc));
 
         // Every due date of the instalments, kept together as CII writes them
         // (";"), so that no single date stands for the whole sum.
         $dates = array_values(array_unique(array_filter(array_map(
-            fn (\DOMElement $e): string => trim($e->textContent),
-            $this->all('DatiPagamento/DettaglioPagamento/DataScadenzaPagamento', $body),
+            fn (\DOMElement $e): ?string => $this->date('DataScadenzaPagamento', $e),
+            $this->all('DatiPagamento/DettaglioPagamento', $body),
         ))));
         $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
         $this->leaf($out, 'BT-10', $this->text('DatiOrdineAcquisto/CodiceCommessaConvenzione', $general));
@@ -148,7 +148,7 @@ final class FatturaPaReader {
         foreach ($this->all('DatiFattureCollegate', $general) as $preceding) {
             $children = [];
             $this->leaf($children, 'BT-25', $this->text('IdDocumento', $preceding));
-            $this->leaf($children, 'BT-26', $this->text('Data', $preceding));
+            $this->leaf($children, 'BT-26', $this->date('Data', $preceding));
             if ($children !== []) {
                 $out[] = new Node('BG-3', 'PRECEDING_INVOICE_REFERENCE', null, [], $children);
             }
@@ -275,8 +275,7 @@ final class FatturaPaReader {
             return [];
         }
         $out = [];
-        $when = $this->text('DataOraConsegna', $transport);
-        $this->leaf($out, 'BT-72', $when === null ? null : substr($when, 0, 10));
+        $this->leaf($out, 'BT-72', $this->date('DataOraConsegna', $transport));
         $this->group($out, 'BG-15', $this->address($this->first('IndirizzoResa', $transport), 'delivery'));
         return $out;
     }
@@ -380,8 +379,8 @@ final class FatturaPaReader {
         $this->leaf($out, 'BT-131', $this->text('PrezzoTotale', $line));
         $this->leaf($out, 'BT-133', $this->text('RiferimentoAmministrazione', $line));
         $period = [];
-        $this->leaf($period, 'BT-134', $this->text('DataInizioPeriodo', $line));
-        $this->leaf($period, 'BT-135', $this->text('DataFinePeriodo', $line));
+        $this->leaf($period, 'BT-134', $this->date('DataInizioPeriodo', $line));
+        $this->leaf($period, 'BT-135', $this->date('DataFinePeriodo', $line));
         $this->group($out, 'BG-26', $period);
         foreach ($this->all('ScontoMaggiorazione', $line) as $adjust) {
             $isCharge = $this->text('Tipo', $adjust) === 'MG';

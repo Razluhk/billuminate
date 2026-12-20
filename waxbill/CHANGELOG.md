@@ -24,6 +24,8 @@ All notable changes to this app are documented here. The format follows
 
 - Attached documents of a Facturae and the attachment of a KSeF invoice are
   listed; the page said that there were none.
+- A date that cannot be read is said to be one in KSeF, Facturae, FatturaPA and
+  ebInterface too; 30 February was shown like any other day there.
 
 ## 1.6.0 - 2026-12-18
 

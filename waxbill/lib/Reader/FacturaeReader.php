@@ -87,7 +87,7 @@ final class FacturaeReader {
         $kind = $this->text('InvoiceDocumentType', $header);
         $out = [];
         $this->leaf($out, 'BT-1', $this->join([$this->text('InvoiceSeriesCode', $header), $this->text('InvoiceNumber', $header)], ''));
-        $this->leaf($out, 'BT-2', $this->text('IssueDate', $issue));
+        $this->leaf($out, 'BT-2', $this->date('IssueDate', $issue));
         // A correction stays 384 when it is self-billed; the model says
         // self-billed on its own (InvoiceModel::$selfBilled).
         $this->leaf($out, 'BT-3', match (true) {
@@ -108,7 +108,7 @@ final class FacturaeReader {
         // get the factor's account: without the name of the factor it stays
         // in the national block only.
         [$installments, $withAccount] = $this->installments($root, $invoice);
-        $dates = array_values(array_filter(array_map(fn (\DOMElement $i): ?string => $this->text('InstallmentDueDate', $i), $installments)));
+        $dates = array_values(array_filter(array_map(fn (\DOMElement $i): ?string => $this->date('InstallmentDueDate', $i), $installments)));
         $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
         $this->leaf($out, 'BT-12', $this->text('ReceiverContractReference', $issue));
         $this->leaf($out, 'BT-13', $this->text('ReceiverTransactionReference', $issue));
@@ -121,7 +121,7 @@ final class FacturaeReader {
             $this->leaf($preceding, 'BT-25', $this->join([$this->text('InvoiceSeriesCode', $corrective), $this->text('InvoiceNumber', $corrective)], ''));
             // The date of the corrected invoice; TaxPeriod is the tax period
             // it belongs to, listed in the national block.
-            $this->leaf($preceding, 'BT-26', $this->text('InvoiceIssueDate', $corrective));
+            $this->leaf($preceding, 'BT-26', $this->date('InvoiceIssueDate', $corrective));
             $this->group($out, 'BG-3', $preceding);
         }
         foreach ($this->all('LegalLiterals/LegalReference', $invoice) as $legal) {
@@ -138,11 +138,11 @@ final class FacturaeReader {
         $this->leaf($payee, 'BT-59', $this->name($this->first('FileHeader/FactoringAssignmentData/Assignee', $root)));
         $this->group($out, 'BG-10', $payee);
         $period = [];
-        $this->leaf($period, 'BT-73', $this->text('InvoicingPeriod/StartDate', $issue));
-        $this->leaf($period, 'BT-74', $this->text('InvoicingPeriod/EndDate', $issue));
+        $this->leaf($period, 'BT-73', $this->date('InvoicingPeriod/StartDate', $issue));
+        $this->leaf($period, 'BT-74', $this->date('InvoicingPeriod/EndDate', $issue));
         $this->group($out, 'BG-14', $period);
         $delivery = [];
-        $this->leaf($delivery, 'BT-72', $this->text('OperationDate', $issue));
+        $this->leaf($delivery, 'BT-72', $this->date('OperationDate', $issue));
         $this->group($out, 'BG-13', $delivery);
 
         foreach ($installments as $installment) {
@@ -336,8 +336,8 @@ final class FacturaeReader {
             $this->group($out, 'BG-28', $children);
         }
         $period = [];
-        $this->leaf($period, 'BT-134', $this->text('LineItemPeriod/StartDate', $line));
-        $this->leaf($period, 'BT-135', $this->text('LineItemPeriod/EndDate', $line));
+        $this->leaf($period, 'BT-134', $this->date('LineItemPeriod/StartDate', $line));
+        $this->leaf($period, 'BT-135', $this->date('LineItemPeriod/EndDate', $line));
         $this->group($out, 'BG-26', $period);
         $price = [];
         $this->leaf($price, 'BT-146', $this->text('UnitPriceWithoutTax', $line));
