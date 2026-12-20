@@ -53,7 +53,7 @@ $html = (new HtmlRenderer($german))->render($model, ['name' => '01.01a-INVOICE_u
 check(str_contains($html, '<details class="source"><summary><span class="format">XRechnung 3.0</span><span class="srcnote">Anzeige, keine Prüfung</span></summary><p class="notice">Quelle: 01.01a-INVOICE_ubl.xml, UBL Invoice, urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</p></details>'),
     'banner names display-only, file, syntax and specification');
 check(strpos($html, '<span class="format">XRechnung 3.0</span>') < strpos($html, '<h1>Rechnung 123456XX</h1>'), 'the caption line above the title names the format in short');
-foreach (['id="overview"', 'id="lines"', 'id="supplements"', 'id="attachments"', 'href="#lines"'] as $needle) {
+foreach (['id="overview"', 'id="lines"', 'id="supplements"', 'href="#lines"'] as $needle) {
     check(str_contains($html, $needle), "page has {$needle}");
 }
 check(str_contains($html, '<title>Rechnung 123456XX</title>'), 'title is "Rechnung <number>"');
@@ -172,8 +172,10 @@ $minimal = $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/0
 $html = (new HtmlRenderer($german))->render($minimal, ['name' => 'min.xml'], 'light');
 check(!str_contains($html, '<h3>Fremdforderungen</h3>'), 'no heading for absent third party payments');
 check(!str_contains($html, '<dl class="fields"></dl>'), 'no empty definition list');
-check(str_contains($html, 'Die Rechnung führt keine rechnungsbegründenden Unterlagen auf.') || str_contains($html, 'Eingebettete Datei'),
-    'attachments section says when there are none');
+// Spec change 1.7.0: without attachments there is no section at all. Before
+// that it stood there with the sentence that there were none.
+check(!str_contains($html, 'id="attachments"') && !str_contains($html, '<h2>Anlagen') && !str_contains($html, 'rechnungsbegründenden Unterlagen'),
+    'no attachments section without attachments');
 
 // Sub invoice lines are rendered nested.
 $sub = $reader->read((string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/sub-invoice-lines-deep-nesting_ubl.xml'));
@@ -721,3 +723,14 @@ check(substr_count($css, $noStick) === 4 && preg_match_all('/@container page \(m
 // goes below its label; wider screens let the table scroll in its box.
 check(preg_match('#<td class="num"><span class="lbl">Gesamt \(netto\)</span><span class="val">[\d.,]+ EUR</span></td></tr>#', $calcPage) === 1, 'large text: the amount of a line carries its name, which only shows below the item');
 check(str_contains($css, "@container lines (max-width:19em){\ntable.lines,table.lines tbody{display:block}") && str_contains($css, "@container page (max-width:22em){\ntable.totals,table.totals tbody{display:block}") && str_contains($css, "@media screen and (min-width:701px){\ntable.lines{min-width:46em}\n}"), 'large text: lines and totals change by the room the text has, not by the width of the screen alone');
+// Attachments: nothing without any, but every document the invoice names
+// stays, also one without a file, without a name, or with a file that is empty.
+$docsOf = static function (string $reference) use ($reader, $german): string {
+    $xml = preg_replace('#<cac:AccountingSupplierParty>#', $reference . '$0', (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml'), 1);
+    $page = (new HtmlRenderer($german))->render($reader->read($xml), ['name' => 'x.xml'], 'light');
+    return preg_match('#<section id="attachments">.*?</section>#s', $page, $found) === 1 ? html_entity_decode(strip_tags($found[0])) : '';
+};
+check($docsOf('') === '', 'attachments: none, no section');
+check(str_contains($docsOf('<cac:AdditionalDocumentReference><cbc:ID>LV-7</cbc:ID></cac:AdditionalDocumentReference>'), 'LV-7'), 'attachments: a document that is only referred to stays listed');
+check(str_contains($docsOf('<cac:AdditionalDocumentReference><cbc:ID>LV-8</cbc:ID><cac:Attachment><cac:ExternalReference><cbc:URI>https://example.org/lv8</cbc:URI></cac:ExternalReference></cac:Attachment></cac:AdditionalDocumentReference>'), 'https://example.org/lv8'), 'attachments: a document at another place stays listed');
+check(str_contains($docsOf('<cac:AdditionalDocumentReference><cbc:ID>LV-9</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject mimeCode="application/pdf" filename="leer.pdf"></cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference>'), 'LV-9'), 'attachments: one whose file is empty stays listed');

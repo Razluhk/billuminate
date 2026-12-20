@@ -196,7 +196,6 @@ OC.L10N.register(
         "Business process": "Geschäftsprozess",
         "Specification identifier": "Spezifikation",
         "No supplements.": "Keine Zusätze.",
-        "The invoice lists no supporting documents.": "Die Rechnung führt keine rechnungsbegründenden Unterlagen auf.",
         "Reference": "Kennung",
         "Embedded file": "Eingebettete Datei",
         "External location": "Externer Verweis",

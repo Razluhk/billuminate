@@ -196,7 +196,6 @@ OC.L10N.register(
         "Business process": "Bedrijfsproces",
         "Specification identifier": "Specificatie-identificatie",
         "No supplements.": "Geen aanvullende gegevens.",
-        "The invoice lists no supporting documents.": "De factuur vermeldt geen ondersteunende documenten.",
         "Reference": "Referentie",
         "Embedded file": "Ingesloten bestand",
         "External location": "Externe locatie",

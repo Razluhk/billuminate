@@ -196,7 +196,6 @@ OC.L10N.register(
         "Business process": "Processus métier",
         "Specification identifier": "Identifiant de spécification",
         "No supplements.": "Aucun complément.",
-        "The invoice lists no supporting documents.": "La facture ne mentionne aucune pièce justificative.",
         "Reference": "Référence",
         "Embedded file": "Fichier intégré",
         "External location": "Emplacement externe",

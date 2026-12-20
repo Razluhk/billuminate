@@ -5,6 +5,11 @@ All notable changes to this app are documented here. The format follows
 
 ## 1.7.0 - unreleased
 
+### Changed
+
+- An invoice without attachments no longer carries an empty attachments section,
+  on the page and on paper.
+
 ### Fixed
 
 - Attached documents of a Facturae and the attachment of a KSeF invoice are

@@ -196,7 +196,6 @@ OC.L10N.register(
         "Business process": "Proces biznesowy",
         "Specification identifier": "Identyfikator specyfikacji",
         "No supplements.": "Brak informacji dodatkowych.",
-        "The invoice lists no supporting documents.": "Faktura nie wymienia dokumentów uzupełniających.",
         "Reference": "Oznaczenie",
         "Embedded file": "Plik osadzony",
         "External location": "Lokalizacja zewnętrzna",

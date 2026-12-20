@@ -122,12 +122,13 @@ trait SupplementsPart {
         )));
     }
 
+    /** The list of attachments; nothing at all, on paper too, for an invoice without any. */
     private function attachments(InvoiceModel $m): string {
         $docs = $this->attachmentDocs($m);
-        $html = '<section id="attachments' . $this->anchor . '"><h2>' . $this->e($this->t('Attachments')) . $this->bt('BG-24') . '</h2>';
         if ($docs === []) {
-            return $html . '<p class="empty">' . $this->e($this->t('The invoice lists no supporting documents.')) . '</p></section>';
+            return '';
         }
+        $html = '<section id="attachments' . $this->anchor . '"><h2>' . $this->e($this->t('Attachments')) . $this->bt('BG-24') . '</h2>';
         $rows = [];
         foreach ($docs as $doc) {
             $embedded = $doc->child('BT-125');
