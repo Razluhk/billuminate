@@ -12,6 +12,7 @@ namespace OCA\Waxbill\Rendering;
 use OCA\Waxbill\Model\InvoiceModel;
 use OCA\Waxbill\Payment\GiroCode;
 use OCA\Waxbill\Payment\PaymentTerms;
+use OCA\Waxbill\Payment\Transfer;
 use OCA\Waxbill\Service\CodeLists;
 use OCA\Waxbill\Service\QrCode;
 
@@ -24,10 +25,11 @@ use OCA\Waxbill\Service\QrCode;
 trait PaymentPart {
     private function payment(InvoiceModel $m): string {
         $html = '';
-        $transfer = GiroCode::transfer($m);
+        $transfer = $this->payment->transfer;
+        $payload = $transfer === null ? null : GiroCode::payload($transfer);
         foreach ($m->all('BG-16') as $instruction => $means) {
             // What the transfer rows of a phone show already, it hides here.
-            $shown = $transfer !== null && $transfer['instruction'] === $instruction ? [$transfer['iban'], $transfer['remittance']] : [];
+            $shown = $transfer !== null && $transfer->instruction === $instruction ? [$transfer->iban, $transfer->remittance] : [];
             $code = (string)$means->value('BT-81');
             $text = $means->value('BT-82');
             // The free text (BT-82) often just repeats the name of the code;
@@ -69,7 +71,7 @@ trait PaymentPart {
             $html .= $this->dl($this->paymentTerms($terms));
         }
         return $html === '' ? '' : $this->h3($this->t('Payment'), 'BG-16')
-            . ($transfer === null ? $html : $this->transfer($transfer) . $html . $this->giroCode($m));
+            . ($transfer === null ? $html : $this->transfer($transfer, $payload) . $html . $this->giroCode($transfer, $payload));
     }
 
     /**
@@ -84,18 +86,18 @@ trait PaymentPart {
      * What is copied fits a form field: the gaps in the IBAN and the marks
      * between the thousands are drawn by the stylesheet and are no text.
      *
-     * @param array{payload: ?string, name: string, iban: string, amount: string, remittance: string, terms: array{name: string, remittance: string}} $transfer
+     * @param ?string $payload that of its GiroCode, null when it has no room
      */
-    private function transfer(array $transfer): string {
-        $iban = implode('', array_map(fn (string $four): string => '<span class="four">' . $this->e($four) . '</span>', str_split($transfer['iban'], 4)));
-        $amount = implode('<span class="thousands"></span>', array_map($this->e(...), explode($this->format->groupSeparator(), $this->format->amount($transfer['amount']))));
+    private function transfer(Transfer $transfer, ?string $payload): string {
+        $iban = implode('', array_map(fn (string $four): string => '<span class="four">' . $this->e($four) . '</span>', str_split($transfer->iban, 4)));
+        $amount = implode('<span class="thousands"></span>', array_map($this->e(...), explode($this->format->groupSeparator(), $this->format->amount($transfer->amount))));
         $rows = '';
         foreach ([
-            [$this->t('Payee'), $transfer['terms']['name'], '<span class="copy">' . $this->e($transfer['name']) . '</span>'],
+            [$this->t('Payee'), $transfer->payeeTerm, '<span class="copy">' . $this->e($transfer->payee) . '</span>'],
             ['IBAN', 'BT-84', '<span class="mono copy">' . $iban . '</span>'],
             [$this->t('Amount'), 'BT-115', '<span class="copy">' . $amount . '</span> EUR'],
-            [$this->t('Remittance information'), $transfer['terms']['remittance'], '<span class="copy">' . $this->e($transfer['remittance']) . '</span>'
-                . ($transfer['payload'] === null ? '<span class="limit">' . $this->e($this->noRoom($transfer['remittance'])) . '</span>' : '')],
+            [$this->t('Remittance information'), $transfer->remittanceTerm, '<span class="copy">' . $this->e($transfer->remittance) . '</span>'
+                . ($payload === null ? '<span class="limit">' . $this->e($this->noRoom($transfer->remittance)) . '</span>' : '')],
         ] as [$label, $id, $value]) {
             $rows .= '<div><dt>' . $this->e($label) . $this->bt($id) . '</dt><dd>' . $value . '</dd></div>';
         }
@@ -118,20 +120,20 @@ trait PaymentPart {
      * On a phone it is folded behind its own heading, which nothing else shows.
      * Where it has no room for the transfer, the reason takes its place; a
      * phone has that beside the row to copy.
+     *
+     * @param ?string $payload null when the code has no room for the transfer
      */
-    private function giroCode(InvoiceModel $m): string {
-        $code = GiroCode::fromInvoice($m);
-        if ($code === null) {
-            $transfer = GiroCode::transfer($m);
-            return $transfer === null ? '' : '<p class="notice wide">' . $this->e($this->noRoom($transfer['remittance'])) . '</p>';
+    private function giroCode(Transfer $transfer, ?string $payload): string {
+        if ($payload === null) {
+            return '<p class="notice wide">' . $this->e($this->noRoom($transfer->remittance)) . '</p>';
         }
         $rows = '';
-        foreach (QrCode::encode($code['payload'])['modules'] as $row) {
+        foreach (QrCode::encode($payload)['modules'] as $row) {
             $rows .= '<tr>' . strtr($row, ['1' => '<td class="k"></td>', '0' => '<td></td>']) . '</tr>';
         }
         $text = $this->t('GiroCode: scan it with a banking app to fill in the transfer of %1$s to %2$s. Check payee, IBAN and amount against the invoice before you pay.', [
-            $this->format->amount($code['amount'], 'EUR'),
-            $code['name'],
+            $this->format->amount($transfer->amount, 'EUR'),
+            GiroCode::name($transfer),
         ]);
         return '<details class="narrow"><summary>' . $this->e($this->t('GiroCode to scan with another device')) . '</summary></details>'
             . '<div class="girocode"><div class="qr" aria-hidden="true"><table><tbody>' . $rows . '</tbody></table></div>'

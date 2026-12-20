@@ -11,7 +11,6 @@ namespace OCA\Waxbill\Rendering;
 
 use OCA\Waxbill\Model\InvoiceModel;
 use OCA\Waxbill\Model\Node;
-use OCA\Waxbill\Payment\PaymentSummary;
 use OCA\Waxbill\Service\CodeLists;
 
 /**
@@ -40,7 +39,7 @@ trait OverviewPart {
             [$this->t('Invoice date'), $this->e($this->format->date($m->value('BT-2'))), 'BT-2'],
             [$this->t('Invoice type'), $this->code($type, CodeLists::INVOICE_TYPES), 'BT-3'],
             [$this->t('Currency'), $this->e($m->value('BT-5')), 'BT-5'],
-            [$this->dueLabel($m), $this->e($this->dates($m->value('BT-9'))), 'BT-9'],
+            [$this->dueLabel(), $this->e($this->dates($m->value('BT-9'))), 'BT-9'],
             [$this->t('Buyer reference'), $this->e($m->value('BT-10')), 'BT-10'],
             [$this->t('Purchase order reference'), $this->e($m->value('BT-13')), 'BT-13'],
             [$this->t('Sales order reference'), $this->e($m->value('BT-14')), 'BT-14'],
@@ -166,7 +165,7 @@ trait OverviewPart {
             ['BT-113', $this->t('Paid amount'), $this->currency],
             ['BT-114', $this->t('Rounding amount'), $this->currency],
             // A credit note ends in the credit amount, as its header says.
-            ['BT-115', PaymentSummary::of($m)->credit ? $this->t('Credit amount') : $this->t('Amount due for payment'), $this->currency],
+            ['BT-115', $this->payment->credit ? $this->t('Credit amount') : $this->t('Amount due for payment'), $this->currency],
         ];
         $html = $this->h3($this->t('Totals'), 'BG-22') . '<table class="totals"><tbody>';
         foreach ($rows as [$id, $label, $currency]) {

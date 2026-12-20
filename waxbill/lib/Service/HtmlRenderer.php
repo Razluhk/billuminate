@@ -54,6 +54,9 @@ final class HtmlRenderer {
     private Format $format;
     private string $currency = '';
 
+    /** What the invoice being written says about paying it, decided once for all its parts. */
+    private PaymentSummary $payment;
+
     /** Whether labels carry the ids of the EN 16931 terms ("BT-1"). */
     private bool $showIds = false;
 
@@ -111,6 +114,7 @@ final class HtmlRenderer {
         $count = count($models);
         foreach ($models as $i => $model) {
             $this->anchor = $i === 0 ? '' : '-' . ($i + 1);
+            $this->payment = PaymentSummary::of($model);
             [$heading, $html] = $this->invoice($model, $source, $i + 1, $count);
             $title = $title === '' ? $heading : $title;
             $footers[] = $this->footer($model);
@@ -123,7 +127,7 @@ final class HtmlRenderer {
     /** What the printed pages after the first call this invoice; empty without a number. */
     private function footer(InvoiceModel $model): string {
         $number = PrintFooter::number($model->value('BT-1'));
-        return $number === '' ? '' : $this->t(PaymentSummary::of($model)->credit ? 'Credit note %s' : 'Invoice %s', [$number]);
+        return $number === '' ? '' : $this->t($this->payment->credit ? 'Credit note %s' : 'Invoice %s', [$number]);
     }
 
     /**
@@ -134,9 +138,7 @@ final class HtmlRenderer {
      */
     private function invoice(InvoiceModel $model, array $source, int $position, int $count): array {
         $this->currency = (string)$model->value('BT-5');
-        $payment = PaymentSummary::of($model);
-        $isCredit = $payment->credit;
-        $title = $this->t($isCredit ? 'Credit note %s' : 'Invoice %s', [(string)$model->value('BT-1')]);
+        $title = $this->t($this->payment->credit ? 'Credit note %s' : 'Invoice %s', [(string)$model->value('BT-1')]);
 
         $label = $this->formatLabel($model, $source);
         // The head: one caption line (format, and the source behind "display
@@ -152,7 +154,7 @@ final class HtmlRenderer {
             . '<p class="notice">' . $this->e($this->notice($model, $source)) . '</p></details>'
             . '<h1>' . $this->e($title) . '</h1>'
             . $this->keyFacts($model)
-            . '</div>' . $this->amountDue($payment, $model->find('BG-22')) . $this->parties($model) . '</div>'
+            . '</div>' . $this->amountDue($this->payment, $model->find('BG-22')) . $this->parties($model) . '</div>'
             . ($count > 1 ? '<p class="notice">' . $this->e($this->t('Invoice %1$s of %2$s in this file', [(string)$position, (string)$count])) . '</p>' : '')
             . ($this->profile($model) === 'extended'
                 ? '<p class="notice">' . $this->e($this->t('Profile EXTENDED: details beyond the European standard EN 16931 are not shown.')) . '</p>'
