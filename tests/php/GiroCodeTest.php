@@ -38,6 +38,13 @@ check($plain !== null && explode("\n", $plain['payload'])[4] === '', 'a missing 
 // A creditor reference goes into the structured field, not the free text.
 $rf = $code(preg_replace('#<cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>#', '$0<cbc:PaymentID>RF18 5390 0754 7034</cbc:PaymentID>', $standard, 1));
 check($rf !== null && str_ends_with($rf['payload'], "\n\nRF18539007547034\n"), 'an RF creditor reference goes into the reference field');
+// Only one whose check digits are right (ISO 11649) is a reference; anything
+// that merely looks like one stays the text it is.
+$rfText = static fn (string $text): ?string => $code(preg_replace('#<cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>#', '$0<cbc:PaymentID>' . $text . '</cbc:PaymentID>', $standard, 1))['payload'] ?? null;
+check(str_ends_with((string)$rfText('rf18 5390 0754 7034'), "\n\nRF18539007547034\n"), 'a valid RF reference in small letters is one too');
+foreach (['rf00 Test', 'RF19 5390 0754 7034', 'RF18 5390 0754 7035', 'RF18', 'RF Auftrag 12'] as $likeRf) {
+    check(str_ends_with((string)$rfText($likeRf), "\n\n\n{$likeRf}"), "\"{$likeRf}\" stays the free text it is");
+}
 
 // No code when the invoice does not ask for a credit transfer in euro.
 check($code(str_replace('<cbc:DocumentCurrencyCode>EUR<', '<cbc:DocumentCurrencyCode>USD<', $standard)) === null, 'no GiroCode for another currency');

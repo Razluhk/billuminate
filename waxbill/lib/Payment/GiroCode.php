@@ -113,13 +113,15 @@ final class GiroCode {
         }
 
         // The remittance information as the invoice gives it (BT-83): a
-        // creditor reference (ISO 11649, "RF..") goes into its own field, any
-        // other text is free text. Without one, the invoice number.
+        // creditor reference (ISO 11649, "RF..", with check digits like an
+        // IBAN) goes into its own field, any other text is free text and
+        // stays as it is. Without one, the invoice number.
         $remittance = self::clean((string)$remittanceInfo);
         $reference = '';
         $remittanceTerm = 'BT-83';
-        if (preg_match('/^RF\d{2}[A-Z0-9]{1,21}$/D', strtoupper(str_replace(' ', '', $remittance))) === 1) {
-            $reference = strtoupper(str_replace(' ', '', $remittance));
+        $compact = strtoupper(str_replace(' ', '', $remittance));
+        if (preg_match('/^RF\d{2}[A-Z0-9]{1,21}$/D', $compact) === 1 && self::checkDigitsValid($compact)) {
+            $reference = $compact;
             $remittance = '';
         } elseif ($remittance === '') {
             $remittance = self::clean((string)$m->value('BT-1'));
@@ -207,7 +209,12 @@ final class GiroCode {
      * checksum says nothing about whom the account belongs to.
      */
     public static function ibanChecksumValid(string $iban): bool {
-        $rearranged = substr($iban, 4) . substr($iban, 0, 4);
+        return self::checkDigitsValid($iban);
+    }
+
+    /** The check digits in places 3 and 4 of an IBAN or an RF reference (ISO 7064, mod 97-10). */
+    private static function checkDigitsValid(string $code): bool {
+        $rearranged = substr($code, 4) . substr($code, 0, 4);
         $remainder = 0;
         foreach (str_split($rearranged) as $char) {
             $digits = ctype_digit($char) ? $char : (string)(ord($char) - 55);

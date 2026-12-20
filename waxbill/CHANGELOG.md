@@ -45,6 +45,8 @@ All notable changes to this app are documented here. The format follows
 - The due date of an instalment is called that. Beside the whole amount due it read
   as the date for all of it. A Facturae with one instalment below the amount due
   also lists that instalment with its amount.
+- A remittance text that only looks like a creditor reference ("RF00 ...") goes into
+  the GiroCode as it stands; its check digits decide.
 - The release archive comes out the same from any checkout. Built on a Windows
   drive, it had marked every file as executable.
 - With large text the names of the items no longer fall apart into pieces of a few
