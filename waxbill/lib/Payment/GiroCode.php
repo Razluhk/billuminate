@@ -100,7 +100,13 @@ final class GiroCode {
         // with the IBAN of another. In UBL and CII, BT-85 is only the name of
         // the account and may be a label ("business account").
         $owner = in_array($m->format, self::OWNER_FORMATS, true) ? $holder : null;
-        $payee = $m->find('BG-10')?->value('BT-59');
+        $party = $m->find('BG-10');
+        $payee = $party?->value('BT-59');
+        if ($party !== null && self::clean((string)$payee) === '') {
+            // Somebody else is paid, but the invoice does not say who: the
+            // account is theirs, and the seller's name does not belong to it.
+            return null;
+        }
         $name = self::clean((string)($payee ?? $owner ?? $m->find('BG-4')?->value('BT-27')));
         if ($name === '') {
             return null;

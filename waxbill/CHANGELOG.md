@@ -39,6 +39,9 @@ All notable changes to this app are documented here. The format follows
   squeezed the first column until its words broke letter by letter. With large
   text an amount moves below its label. "Seller" and "Buyer" stay whole on very
   small phones, too.
+- An invoice that is paid to somebody else without naming them, such as one
+  assigned to a factor, offers no transfer: the GiroCode and the rows to copy
+  had put the seller's name to the factor's account.
 - The release archive comes out the same from any checkout. Built on a Windows
   drive, it had marked every file as executable.
 - With large text the names of the items no longer fall apart into pieces of a few

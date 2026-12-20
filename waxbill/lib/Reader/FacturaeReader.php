@@ -104,7 +104,9 @@ final class FacturaeReader {
         // more than one invoice in it they are no instruction for this one,
         // so its own instalments are kept without an account (the factor's
         // accounts stay listed in the national block) and no payment code
-        // pairs the factor with an account of the seller.
+        // pairs the factor with an account of the seller. Nor does the seller
+        // get the factor's account: without the name of the factor it stays
+        // in the national block only.
         [$installments, $withAccount] = $this->installments($root, $invoice);
         $dates = array_values(array_filter(array_map(fn (\DOMElement $i): ?string => $this->text('InstallmentDueDate', $i), $installments)));
         $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
@@ -358,7 +360,8 @@ final class FacturaeReader {
      * The instalments that say how this invoice is paid, and whether their
      * accounts apply: the factor's when the file is assigned to one and holds
      * only this invoice, else the invoice's own, without accounts when a
-     * factor's terms cover several invoices.
+     * factor's terms cover several invoices. The account of a factor without
+     * a name does not apply either: whom it pays is not known.
      *
      * @return array{0: list<\DOMElement>, 1: bool}
      */
@@ -366,7 +369,7 @@ final class FacturaeReader {
         $factoring = $this->first('FileHeader/FactoringAssignmentData', $root);
         $single = count($this->all('Invoices/Invoice', $root)) === 1;
         return $factoring !== null && $single
-            ? [$this->all('PaymentDetails/Installment', $factoring), true]
+            ? [$this->all('PaymentDetails/Installment', $factoring), $this->name($this->first('Assignee', $factoring)) !== null]
             : [$this->all('PaymentDetails/Installment', $invoice), $factoring === null];
     }
 

@@ -26,6 +26,8 @@ $max = $code($fixture('ubl/maxRechnung_ubl.xml'));
 check(($max['name'] ?? null) === 'Abweichender Zahlungsempfänger', 'the payee is paid when the invoice names one');
 check(($max['amount'] ?? null) === '8320.00' && str_contains($max['payload'], "\nEUR8320.00\n"), 'amount with two decimals');
 check(str_ends_with($max['payload'] ?? '', "\nVerwendungszweck"), 'remittance information of the invoice is the free text');
+$unnamed = (string)preg_replace('#<cac:PayeeParty>.*?</cac:PayeeParty>#s', '<cac:PayeeParty><cac:PartyIdentification><cbc:ID>4711</cbc:ID></cac:PartyIdentification></cac:PayeeParty>', $fixture('ubl/maxRechnung_ubl.xml'), 1);
+check($code($unnamed) === null && GiroCode::transfer($reader->read($unnamed)) === null, 'a payee without a name: no code that pays their account under the name of the seller');
 
 // Without remittance information the invoice number is the text.
 $standard = $fixture('ubl/01.01a-INVOICE_ubl.xml');
