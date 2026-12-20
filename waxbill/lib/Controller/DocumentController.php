@@ -96,11 +96,13 @@ final class DocumentController extends Controller {
         // part of a lookup.
         $folder = $this->userFolder();
         foreach ($list as $id) {
-            $file = $this->resolve($id, $folder, $ignored);
-            if ($file === null) {
-                continue;
-            }
+            // A storage that fails for one file says nothing about the
+            // others, and nothing about this one: it is asked about later.
             try {
+                $file = $this->resolve($id, $folder, $ignored);
+                if ($file === null) {
+                    continue;
+                }
                 $allowed = $this->downloadAllowed($file);
             } catch (\Throwable) {
                 $formats[$id] = self::PROBE_LATER;

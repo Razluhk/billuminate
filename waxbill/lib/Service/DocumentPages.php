@@ -222,7 +222,6 @@ final class DocumentPages {
      *        is answered as "no invoice", so the action is not offered
      */
     public function probe(File $file, bool $downloadAllowed): string {
-        $cache = $this->probeCache ??= $this->cacheFactory->createDistributed(Application::APP_ID . '-probe');
         try {
             // Checked before the cache: the cache is per file, not per user
             // or per share.
@@ -240,7 +239,7 @@ final class DocumentPages {
             // (.p7m to .xsig) while Nextcloud keeps the etag.
             $key = $this->appManager->getAppVersion(Application::APP_ID) . ':' . $file->getId() . ':' . $file->getEtag()
                 . ':' . InvoiceSource::mimeOf($file->getMimeType(), $file->getName());
-            $cached = $cache->get($key);
+            $cached = $this->withCache($file, static fn (ICache $cache): mixed => $cache->get($key));
             if (is_string($cached)) {
                 return $cached;
             }
@@ -259,8 +258,23 @@ final class DocumentPages {
             $this->logFailure('Probing a file failed, answer not cached', $file, $storage, false);
             return self::PROBE_LATER;
         }
-        $cache->set($key, $format, self::PROBE_TTL);
+        $this->withCache($file, static fn (ICache $cache): bool => $cache->set($key, $format, self::PROBE_TTL));
         return $format;
+    }
+
+    /**
+     * Uses the probe cache. It only saves work: when it fails, the answer is
+     * worked out again, not lost.
+     *
+     * @param callable(ICache): mixed $use
+     */
+    private function withCache(File $file, callable $use): mixed {
+        try {
+            return $use($this->probeCache ??= $this->cacheFactory->createDistributed(Application::APP_ID . '-probe'));
+        } catch (Throwable $failure) {
+            $this->logFailure('The probe cache failed, going on without it', $file, $failure, false);
+            return null;
+        }
     }
 
     /**

@@ -53,6 +53,8 @@ All notable changes to this app are documented here. The format follows
   CII allow, are shown; they were missing from the page.
 - The scheme of an object identifier in a CII invoice is read where the standard puts
   it.
+- One file the storage cannot look up no longer keeps "Show e-invoice" away from the
+  other files of a folder, nor does a cache that fails.
 - The release archive comes out the same from any checkout. Built on a Windows
   drive, it had marked every file as executable.
 - With large text the names of the items no longer fall apart into pieces of a few
