@@ -5,6 +5,7 @@
 
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { closeComparison, COMPARE_MIN_WIDTH, foldPdfSidebar, openComparison, startsBesidePdf, viewerCompares } from './compare.js'
 import { copyWhenReady, fetchSummary } from './copy.js'
 import { printInvoice } from './print.js'
 import { PDF_MIME } from './probe.js'
@@ -164,6 +165,11 @@ export default {
 			type: String,
 			default: '',
 		},
+		// The files the Viewer pages through, as it describes them.
+		fileList: {
+			type: Array,
+			default: () => [],
+		},
 		// The version of the file as the Viewer lists it; print asks for it.
 		etag: {
 			type: String,
@@ -194,6 +200,10 @@ export default {
 			// The ids of the terms next to the labels, for people who work
 			// with the standard; the page is rendered again when it changes.
 			showIds: readShowIds(),
+			// Whether the PDF stands at the left, and whether there is room
+			// for it.
+			beside: false,
+			wide: false,
 		}
 	},
 
@@ -214,6 +224,16 @@ export default {
 			return this.mime === PDF_MIME && (globalThis.OCA?.Viewer?.mimetypes ?? []).includes(PDF_MIME)
 		},
 
+		/** The file as the Viewer describes it, to open it again. */
+		fileInfo() {
+			return (this.fileList ?? []).find((file) => String(file?.fileid) === String(this.fileid)) ?? null
+		},
+
+		/** Whether the PDF can be shown beside the invoice. */
+		canCompare() {
+			return this.canShowPdf && this.wide && this.fileInfo !== null && viewerCompares()
+		},
+
 		frameTitle() {
 			// The title is an attribute, which Vue sets as plain text. t() would
 			// escape the name for HTML on top of that and a screen reader would
@@ -224,9 +244,30 @@ export default {
 
 	created() {
 		this.theme = detectTheme()
+		this.beside = startsBesidePdf(this.fileid)
 	},
 
 	mounted() {
+		this.wideQuery = globalThis.matchMedia?.(`(min-width: ${COMPARE_MIN_WIDTH}px)`) ?? null
+		this.wide = this.wideQuery?.matches ?? false
+		this.onWide = (event) => {
+			this.wide = event.matches
+		}
+		this.wideQuery?.addEventListener('change', this.onWide)
+		if (this.beside) {
+			// As for the invoice view alone (exec() in main.js): the browser's
+			// back button closes the Viewer instead of changing the folder
+			// behind it. compare() takes no callback for closing.
+			this.onPopState = () => globalThis.OCA?.Viewer?.close()
+			globalThis.addEventListener('popstate', this.onPopState)
+			this.onPdfStart = (event) => {
+				foldPdfSidebar(event)
+				// The PDF viewer takes the focus when it comes up. It goes back
+				// to the button the reader has just pressed.
+				this.$el?.querySelector?.('.erechnung-viewer__compare')?.focus()
+			}
+			document.addEventListener('webviewerloaded', this.onPdfStart)
+		}
 		if (this.documentUrl === null) {
 			// Nothing will load, so there is nothing to wait for.
 			this.reportReady()
@@ -271,6 +312,11 @@ export default {
 		// A print still loading belongs to a viewer that is gone.
 		this.printRun += 1
 		resetCopy(this)
+		this.wideQuery?.removeEventListener('change', this.onWide)
+		if (this.onPopState) {
+			globalThis.removeEventListener('popstate', this.onPopState)
+			document.removeEventListener('webviewerloaded', this.onPdfStart)
+		}
 		if (this.themeObserver) {
 			this.themeObserver.disconnect()
 			this.themeObserver = null
@@ -389,6 +435,15 @@ export default {
 			}
 		},
 
+		/** Opens the PDF beside the invoice, or leaves that view. */
+		onCompare() {
+			if (this.beside) {
+				closeComparison(this.fileInfo ?? { filename: this.filename })
+			} else {
+				openComparison(this.fileInfo)
+			}
+		},
+
 		/** Prints the invoice page; print always uses the light palette. */
 		async onPrint() {
 			if (this.printing) {
@@ -427,7 +482,7 @@ export default {
 				h('p', { class: 'erechnung-viewer__notice' }, t(APP_ID, 'This file cannot be displayed.')),
 			])
 		}
-		return h('div', { class: 'erechnung-viewer' }, [
+		return h('div', { class: this.beside ? 'erechnung-viewer erechnung-viewer--beside' : 'erechnung-viewer' }, [
 			h('iframe', {
 				key: this.documentUrl,
 				class: 'erechnung-viewer__frame',
@@ -456,7 +511,17 @@ export default {
 								: t(APP_ID, 'Printing did not work. Please try again.'))
 					: null,
 				copyNotice(this, h),
-				this.canShowPdf
+				this.beside
+					? h('p', { class: 'erechnung-viewer__beside-note' }, t(APP_ID, 'Shown side by side, not checked against each other.'))
+					: null,
+				this.beside || this.canCompare
+					? h('button', {
+							class: 'erechnung-viewer__compare',
+							attrs: { type: 'button' },
+							on: { click: this.onCompare },
+						}, this.beside ? t(APP_ID, 'Invoice only') : t(APP_ID, 'Compare with PDF'))
+					: null,
+				this.canShowPdf && !this.beside
 					? h('button', {
 							class: 'erechnung-viewer__pdf',
 							attrs: { type: 'button' },

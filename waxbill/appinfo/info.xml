@@ -41,6 +41,8 @@ the national formats of Italy, Poland, Austria and Spain.
   and "Show e-invoice" appears only on files that really contain an invoice.
   A PDF keeps opening as a PDF and offers the invoice view in its menu. It
   works on public share links too, for people without an account.
+* **Invoice and PDF side by side:** on a wide screen a hybrid invoice stands
+  next to its PDF. And **copy a summary** as plain text for a mail or a ticket.
 * **Nothing to install, nothing leaves your server:** no Java, no helper
   programs, no external service, no subscription. The app changes no file and
   stores no invoice content, so the original stays exactly as it was received.
@@ -93,6 +95,9 @@ Polens, Österreichs und Spaniens.
   wirklich eine Rechnung enthalten. Eine PDF öffnet weiter als PDF und bietet
   die Rechnungsansicht in ihrem Menü an. Auch über öffentliche Freigabe-Links,
   für Personen ohne Konto.
+* **Rechnung und PDF nebeneinander:** Auf einem breiten Bildschirm steht eine
+  Hybrid-Rechnung neben ihrem PDF. Und eine **Zusammenfassung** lässt sich als
+  reiner Text für eine Mail oder ein Ticket kopieren.
 * **Nichts zu installieren, nichts verlässt den Server:** kein Java, keine
   Hilfsprogramme, kein externer Dienst, kein Abo. Die App verändert keine
   Datei und speichert keine Rechnungsinhalte, das Original bleibt genau so,
@@ -147,6 +152,9 @@ l'Autriche et de l'Espagne.
   fichiers qui contiennent réellement une facture. Un PDF s'ouvre toujours
   comme un PDF et propose la vue de la facture dans son menu. Fonctionne aussi
   via les liens de partage publics, pour les personnes sans compte.
+* **Facture et PDF côte à côte :** sur un grand écran, une facture hybride
+  s'affiche à côté de son PDF. Et un **résumé** se copie en texte brut pour un
+  e-mail ou un ticket.
 * **Rien à installer, rien ne quitte votre serveur :** pas de Java, pas de
   programme auxiliaire, pas de service externe, pas d'abonnement.
   L'application ne modifie aucun fichier et ne conserve aucun contenu de
@@ -200,6 +208,9 @@ landen die deze norm gebruiken, en de nationale formaten van Italië, Polen, Oos
   die echt een factuur bevatten. Een PDF opent nog steeds als PDF en biedt de
   factuurweergave in het menu aan. Werkt ook via openbare deellinks, voor
   mensen zonder account.
+* **Factuur en pdf naast elkaar:** op een breed scherm staat een hybride factuur
+  naast haar pdf. En een **samenvatting** kopieert u als platte tekst voor een
+  e-mail of een ticket.
 * **Niets te installeren, niets verlaat uw server:** geen Java, geen
   hulpprogramma's, geen externe dienst, geen abonnement. De app wijzigt geen
   bestand en bewaart geen factuurinhoud: het origineel blijft precies zoals
@@ -253,6 +264,9 @@ utilizan, y los formatos nacionales de Italia, Polonia, Austria y España.
   verdad contienen una factura. Un PDF se sigue abriendo como PDF y ofrece la
   vista de la factura en su menú. También funciona con enlaces públicos de
   compartición, para personas sin cuenta.
+* **Factura y PDF juntos:** en una pantalla ancha, una factura híbrida se muestra
+  al lado de su PDF. Y un **resumen** se copia como texto sin formato para un
+  correo o un tique.
 * **Nada que instalar, nada sale de su servidor:** sin Java, sin programas
   auxiliares, sin servicios externos, sin suscripción. La aplicación no
   modifica ningún archivo ni guarda contenido de facturas: el original queda
@@ -306,6 +320,9 @@ nazionali di Italia, Polonia, Austria e Spagna.
   davvero una fattura. Un PDF continua ad aprirsi come PDF e offre la vista
   della fattura nel suo menu. Funziona anche tramite link di condivisione
   pubblici, per chi non ha un account.
+* **Fattura e PDF affiancati:** su uno schermo largo una fattura ibrida sta
+  accanto al suo PDF. E un **riepilogo** si copia come testo semplice per una
+  mail o un ticket.
 * **Niente da installare, niente lascia il Suo server:** niente Java, nessun
   programma ausiliario, nessun servizio esterno, nessun abbonamento. L'app
   non modifica alcun file e non conserva contenuti delle fatture: l'originale

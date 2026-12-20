@@ -78,6 +78,8 @@ keep the original file.
 - Works on public share links, with the password and "hide download" of the
   share respected, in team folders, on external storage and with server-side
   encryption.
+- "Compare with PDF" shows a hybrid invoice next to its PDF on a wide screen. The
+  two are shown side by side, not checked against each other.
 - "Copy summary" puts the invoice into a few lines of plain text for a mail or
   a ticket: kind and number, seller, dates and amount, without bank details.
 - Payment terms in the machine form of the German rule BR-DE-18

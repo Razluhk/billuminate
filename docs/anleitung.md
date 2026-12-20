@@ -42,6 +42,9 @@ Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
   den Zahlbetrag, fertig zum Einfügen ins Banking.
 - **Original-PDF:** bei einem PDF mit eingebetteter Rechnung öffnet der Knopf
   unter der Rechnung das PDF selbst im PDF-Betrachter.
+- **Mit PDF vergleichen:** Ist der Bildschirm mindestens 1200 Pixel breit, steht
+  links das PDF und rechts die Rechnung. So sehen Sie, ob beide dasselbe sagen;
+  die App prüft das nicht. **Nur Rechnung** führt zurück.
 - **Positionen:** jede Rechnungsposition mit Menge, Einzelpreis, USt. und
   Nettobetrag; Beschreibung, Nachlässe und Hinweise einer Position öffnen sich
   darunter. Auf dem Handy zeigt die Tabelle Nummer, Artikel und Nettobetrag;

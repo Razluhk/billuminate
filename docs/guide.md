@@ -44,6 +44,9 @@ purchasing), one for the people who run the Nextcloud.
   the amount due, ready to copy into your banking app.
 - **Original PDF:** for a PDF with an embedded invoice, the button below the
   invoice opens the PDF itself in the PDF viewer.
+- **Compare with PDF:** on a screen at least 1200 pixels wide, the PDF stands at
+  the left and the invoice at the right. This way you see whether both say the
+  same; the app does not check that for you. **Invoice only** leads back.
 - **Lines:** every invoice line with quantity, unit price, VAT and net amount;
   descriptions, allowances and notes of a line open under it. On a phone the
   table shows number, item and net amount; a tap on the item opens the rest.

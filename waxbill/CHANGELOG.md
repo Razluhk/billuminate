@@ -7,6 +7,10 @@ All notable changes to this app are documented here. The format follows
 
 ### Added
 
+- "Compare with PDF" shows a hybrid invoice (ZUGFeRD, Factur-X) next to its PDF:
+  the PDF at the left, the invoice at the right. On screens from 1200 pixels, and
+  where Nextcloud's PDF viewer is enabled. Waxbill shows both side by side; it
+  does not check them against each other.
 - "Copy summary" below the invoice copies it as a few lines of plain text, for a
   mail or a ticket: kind and number, seller, invoice date, due date and the
   amount due or the credit amount, in your language. Bank details stay out.

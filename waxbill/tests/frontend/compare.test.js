@@ -1,0 +1,63 @@
+/*!
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The PDF beside the invoice: what is asked of the Viewer, and when.
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { closeComparison, foldPdfSidebar, openComparison, startsBesidePdf, viewerCompares } from '../../src/compare.js'
+
+const info = { fileid: 154, filename: '/a.pdf', permissions: 'RGDNVW' }
+
+describe('PDF beside the invoice', () => {
+	beforeEach(() => vi.useFakeTimers())
+	afterEach(() => vi.useRealTimers())
+
+	it('needs a PDF handler and the comparison of the Viewer', () => {
+		const viewer = { compare() {}, openWith() {}, availableHandlers: [{ id: 'pdf' }] }
+		expect(viewerCompares(viewer)).toBe(true)
+		expect(viewerCompares({ ...viewer, availableHandlers: [{ id: 'images' }] })).toBe(false)
+		expect(viewerCompares({ ...viewer, compare: undefined })).toBe(false)
+		expect(viewerCompares(undefined)).toBe(false)
+	})
+
+	it('closes first, then asks for the invoice handler and the PDF as the second file', () => {
+		const calls = []
+		const viewer = { close: () => calls.push(['close']), openWith: (...a) => calls.push(['openWith', ...a]), compare: (...a) => calls.push(['compare', ...a]) }
+		openComparison(info, viewer)
+		expect(calls).toEqual([['close']])
+		vi.advanceTimersByTime(0)
+		expect(calls[1]).toEqual(['openWith', 'waxbill', { fileInfo: info }])
+		const [, current, pdf] = calls[2]
+		expect(current).toBe(info)
+		// The PDF viewer finds its file only in fileList, and may not draw into it.
+		expect(pdf.fileList).toHaveLength(1)
+		expect(pdf.fileList[0].fileid).toBe(154)
+		expect(pdf.fileList[0].permissions).not.toContain('W')
+		// The invoice view of this file starts beside the PDF, once.
+		expect(startsBesidePdf('154')).toBe(true)
+		expect(startsBesidePdf('154')).toBe(false)
+	})
+
+	it('forgets about the comparison when the invoice view never came up', () => {
+		openComparison(info, { close() {}, openWith() {}, compare() {} })
+		vi.runAllTimers()
+		expect(startsBesidePdf('154')).toBe(false)
+	})
+
+	it('keeps the attachment list of the PDF folded, and does not mind another viewer', () => {
+		const set = vi.fn()
+		foldPdfSidebar({ detail: { source: { PDFViewerApplicationOptions: { set } } } })
+		expect(set).toHaveBeenCalledWith('sidebarViewOnLoad', 0)
+		expect(() => foldPdfSidebar({ detail: {} })).not.toThrow()
+	})
+
+	it('goes back to the invoice alone', () => {
+		const viewer = { close: vi.fn(), openWith: vi.fn() }
+		closeComparison(info, viewer)
+		vi.runAllTimers()
+		expect(viewer.openWith).toHaveBeenCalledWith('waxbill', { fileInfo: info })
+		expect(startsBesidePdf('154')).toBe(false)
+	})
+})
