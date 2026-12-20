@@ -45,6 +45,8 @@ All notable changes to this app are documented here. The format follows
 - The due date of an instalment is called that. Beside the whole amount due it read
   as the date for all of it. A Facturae with one instalment below the amount due
   also lists that instalment with its amount.
+- A ZUGFeRD or Factur-X invoice of the profile EXTENDED that gives its due date only
+  a part of the amount no longer offers a transfer over all of it.
 - A remittance text that only looks like a creditor reference ("RF00 ...") goes into
   the GiroCode as it stands; its check digits decide.
 - A date with a typing error, such as 2026-12-310, is shown as what it is, not as a

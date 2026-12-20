@@ -49,6 +49,23 @@ final class CiiReader extends XrMapper {
     }
 
     /**
+     * The profile EXTENDED may give payment terms an amount of their own
+     * (PartialPaymentAmount). EN 16931 has no term for it, so the page does
+     * not show it; but terms over another amount than the one due, or over
+     * one that cannot be read, ask for a part of it.
+     */
+    protected function paidInParts(\DOMElement $root): bool {
+        $due = $this->select(self::SETTLEMENT . '/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:DuePayableAmount', $root)[0] ?? null;
+        foreach ($this->select(self::SETTLEMENT . '/ram:SpecifiedTradePaymentTerms/ram:PartialPaymentAmount', $root) as $part) {
+            $difference = $due === null ? null : DecimalAmount::difference(trim($part->textContent), trim($due->textContent));
+            if ($difference === null || (float)$difference != 0.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * BT-7 may be given per VAT breakdown; the distinct dates are joined.
      *
      * @return list<Node>

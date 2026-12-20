@@ -74,7 +74,12 @@ abstract class XrMapper {
         }
         $this->normalizeIndicators($doc);
         $children = $this->run($this->root, $root);
-        return new InvoiceModel($format, new Node('invoice', 'invoice', null, [], $children));
+        return new InvoiceModel($format, new Node('invoice', 'invoice', null, [], $children), instalments: $this->paidInParts($root));
+    }
+
+    /** Whether the document says, outside the mapped terms, that only a part of the amount due is paid at a time. */
+    protected function paidInParts(\DOMElement $root): bool {
+        return false;
     }
 
     /**

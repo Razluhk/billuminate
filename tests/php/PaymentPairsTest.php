@@ -78,6 +78,10 @@ $ppTruth = static function (string $xml, int $index = 0): array {
                 }
             }
             $dates = array_map(static fn (\DOMNode $d): string => trim($d->textContent), $all($trade . 'SpecifiedTradePaymentTerms/DueDateDateTime/DateTimeString'));
+            // The profile EXTENDED may give a term an amount of its own.
+            $stated = array_map(static fn (\DOMNode $a): string => trim($a->textContent), $all($trade . 'SpecifiedTradePaymentTerms/PartialPaymentAmount'));
+            $parts = $stated === [] ? null : $stated;
+            $due = $text($trade . 'SpecifiedTradeSettlementHeaderMonetarySummation/DuePayableAmount');
             break;
         case 'Facturae':
             $invoice = $all('Invoices/Invoice')[$index];
@@ -234,6 +238,7 @@ $ppCiiRow = [
     'credit note' => [$ppCiiType('381'), null, 'Due date'],
 ];
 $ppCii = $ppSample('cii/pdf_factur-x-en16931.xml');
+$ppCiiPart = static fn (string $amount): array => ['</ram:DueDateDateTime>' => '</ram:DueDateDateTime><ram:PartialPaymentAmount>' . $amount . '</ram:PartialPaymentAmount>'];
 
 $ppEsPart = static fn (string $date, string $amount, string $iban = ''): string => '<Installment><InstallmentDueDate>' . $date . '</InstallmentDueDate>'
     . ($amount === '' ? '' : '<InstallmentAmount>' . $amount . '</InstallmentAmount>') . '<PaymentMeans>04</PaymentMeans>'
@@ -258,6 +263,9 @@ $ppTable = [
     'XRechnung UBL' => [$ppSample('ubl/01.01a-INVOICE_ubl.xml'), $ppUblRow],
     'XRechnung CII' => [str_replace('urn:cen.eu:en16931:2017<', 'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0<', $ppCii), $ppCiiRow],
     'ZUGFeRD / Factur-X' => [$ppCii, $ppCiiRow],
+    'ZUGFeRD / Factur-X EXTENDED' => [str_replace('urn:cen.eu:en16931:2017<', 'urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended<', $ppCii), array_replace($ppCiiRow, [
+        'one instalment below the amount due' => [$ppCiiPart('500.00'), null, 'Instalment due'],
+    ])],
     'Facturae' => [$ppSample('facturae/FA-2026-ES-042.xml'), [
         'ordinary' => [[], ['Servicios Ejemplo S.L.', $ppEsIban, '939.00'], 'Due date'],
         'paid in part before' => [['<TotalExecutableAmount>939.00' => '<TotalPaymentsOnAccount>100.00</TotalPaymentsOnAccount><TotalExecutableAmount>839.00', '<InstallmentAmount>939.00' => '<InstallmentAmount>839.00'], ['Servicios Ejemplo S.L.', $ppEsIban, '839.00'], 'Due date'],
@@ -329,6 +337,12 @@ foreach ($ppTable as $ppFormat => [$ppXml, $ppRow]) {
 
 // The UBL credit note is a document of its own: the money goes to the buyer, whatever it says.
 check(GiroCode::transfer($ppReader->read($ppSample('ubl/maxRechnung_creditnote.xml'))) === null, 'UBL CreditNote: no transfer is offered');
+
+// EXTENDED: a term over exactly the amount due is the whole, however it is written; one that cannot be read is not.
+$ppExtended = static fn (string $amount): array => [$ppReader->read(strtr($ppCii, $ppCiiPart($amount))), $ppTruth(strtr($ppCii, $ppCiiPart($amount)))];
+[$ppWholeTerm, $ppWholeTruth] = $ppExtended('1402.720');
+check((GiroCode::transfer($ppWholeTerm)['amount'] ?? null) === '1402.72' && $ppBroken($ppWholeTerm, $ppWholeTruth) === '', 'EXTENDED: a term over the whole amount due keeps its transfer and its due date');
+check(GiroCode::transfer($ppExtended('abc')[0]) === null, 'EXTENDED: a term with an amount that cannot be read offers no transfer');
 
 // An assignment that leaves out the amount: whether the factor gets all of it is not known.
 $ppEs = $ppSample('facturae/FA-2026-ES-042.xml');
