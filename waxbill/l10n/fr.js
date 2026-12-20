@@ -96,6 +96,7 @@ OC.L10N.register(
         "Currency": "Devise",
         "Due date": "Date d’échéance",
         "Instalment due": "Échéance du versement",
+        "Unreadable date: \"%s\"": "Date illisible : « %s »",
         "Buyer reference": "Référence acheteur",
         "Purchase order reference": "Référence du bon de commande",
         "Sales order reference": "Référence de commande du vendeur",

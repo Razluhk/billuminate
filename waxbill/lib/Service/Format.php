@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Waxbill\Service;
 
+use OCA\Waxbill\Reader\XrMapper;
+
 /**
  * Display formatting of raw invoice values.
  *
@@ -36,6 +38,9 @@ final class Format {
     /** @var array{0: non-empty-string, 1: string, 2: ?string} */
     private array $style;
 
+    /** For the one thing that is said in words: a date that cannot be read. */
+    private ?Translator $tr = null;
+
     /** German or English formatting; forLanguage() knows more languages. */
     public function __construct(bool $german) {
         $this->style = self::STYLES[$german ? 'de' : 'en'];
@@ -45,8 +50,9 @@ final class Format {
      * The formatting of a Nextcloud language code ("fr", "nl_BE", "de_DE");
      * a language without its own style is formatted the English way.
      */
-    public static function forLanguage(string $language): self {
+    public static function forLanguage(string $language, ?Translator $tr = null): self {
         $format = new self(false);
+        $format->tr = $tr;
         $format->style = self::STYLES[strtolower(substr($language, 0, 2))] ?? self::STYLES['en'];
         return $format;
     }
@@ -85,7 +91,11 @@ final class Format {
         return $this->decimal($raw, 2) . ' %';
     }
 
-    /** "2026-10-06" => "06.10.2026" in German, "06/10/2026" in French; English keeps ISO. */
+    /**
+     * "2026-10-06" => "06.10.2026" in German, "06/10/2026" in French; English
+     * keeps ISO. A date the reader could not read is named as such, with the
+     * value the invoice has.
+     */
     public function date(?string $iso): string {
         if ($iso === null) {
             return '';
@@ -93,6 +103,10 @@ final class Format {
         $pattern = $this->style[2];
         if ($pattern !== null && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $iso, $m)) {
             return strtr($pattern, ['d' => $m[3], 'm' => $m[2], 'Y' => $m[1]]);
+        }
+        if ($this->tr !== null && str_starts_with($iso, XrMapper::UNREADABLE_DATE)) {
+            $value = substr($iso, strlen(XrMapper::UNREADABLE_DATE));
+            return $this->tr->t('Unreadable date: "%s"', [str_ends_with($value, '".') ? substr($value, 0, -2) : $value]);
         }
         return $iso;
     }

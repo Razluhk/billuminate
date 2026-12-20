@@ -222,6 +222,27 @@ check($de->number('45.0') === '45,0', 'quantity keeps its decimals');
 check($de->date('2026-10-06') === '06.10.2026' && $en->date('2026-10-06') === '2026-10-06', 'date per language');
 check($de->date('ILLEGAL DATE FORMAT of "x".') === 'ILLEGAL DATE FORMAT of "x".', 'reported bad date passes through');
 
+// A date that cannot be read is said in the language of the page, with the
+// value as the invoice has it. The model keeps the words of the reference,
+// which the golden files hold.
+$badDate = static fn (string $value): string => str_replace('<cbc:InvoiceTypeCode>', '<cbc:DueDate>' . $value . '</cbc:DueDate><cbc:InvoicePeriod><cbc:StartDate>' . $value . '</cbc:StartDate></cbc:InvoicePeriod><cbc:InvoiceTypeCode>', (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml'));
+$badDateModel = $reader->read($badDate('2026-12-310'));
+check($badDateModel->value('BT-9') === 'ILLEGAL DATE FORMAT of "2026-12-310".', 'the model says it in the words of the reference');
+foreach ([
+    'en' => 'Unreadable date: &quot;2026-12-310&quot;', 'de' => 'Datum nicht lesbar: „2026-12-310“', 'fr' => "Date illisible : «\u{00A0}2026-12-310\u{00A0}»",
+    'nl' => 'Onleesbare datum: ‘2026-12-310’', 'es' => 'Fecha ilegible: «2026-12-310»', 'it' => 'Data non leggibile: «2026-12-310»', 'pl' => 'Nieczytelna data: „2026-12-310”',
+] as $language => $said) {
+    $translator = $language === 'en' ? Translator::english() : Translator::fromJsonFile(APP_ROOT . "/l10n/{$language}.json", $language);
+    $facts = preg_match('#<dl class="keyfacts">.*?</dl>#s', (new HtmlRenderer($translator))->render($badDateModel, ['name' => 'x.xml'], 'light'), $match) === 1 ? $match[0] : '';
+    check(str_contains($facts, $said), "{$language}: the page says that the date cannot be read, and shows it");
+    foreach (['wrong-date-with-text-uncefact', 'wrong-date-with-zeros-uncefact'] as $name) {
+        $page = (new HtmlRenderer($translator))->render($reader->read((string)file_get_contents(TESTS_ROOT . "/fixtures/cii/{$name}.xml")), ['name' => 'x.xml'], 'light');
+        check(!str_contains($page, 'ILLEGAL') && str_contains($page, $name === 'wrong-date-with-text-uncefact' ? 'Dies ist kein Datum' : '00000000'), "{$language}, {$name}: no text of the reference is left on the page, the value is");
+    }
+}
+$badDateHtml = (new HtmlRenderer(Translator::english()))->render($reader->read($badDate('&lt;b&gt;100%s&lt;/b&gt;')), ['name' => 'x.xml'], 'light');
+check(str_contains($badDateHtml, 'Unreadable date: &quot;&lt;b&gt;100%s&lt;/b&gt;&quot;') && !str_contains($badDateHtml, '<b>100'), 'a value with markup or a placeholder stays text');
+
 // French and Dutch: their own separators and dates; unknown languages go English.
 $fr = Format::forLanguage('fr');
 $nl = Format::forLanguage('nl_BE');

@@ -96,6 +96,7 @@ OC.L10N.register(
         "Currency": "Valuta",
         "Due date": "Vervaldatum",
         "Instalment due": "Vervaldatum van de termijn",
+        "Unreadable date: \"%s\"": "Onleesbare datum: ‘%s’",
         "Buyer reference": "Referentie koper",
         "Purchase order reference": "Referentie inkooporder",
         "Sales order reference": "Referentie verkooporder",

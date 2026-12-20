@@ -79,7 +79,7 @@ final class HtmlRenderer {
         private readonly Translator $tr,
         private readonly ?string $today = null,
     ) {
-        $this->format = Format::forLanguage($tr->language);
+        $this->format = Format::forLanguage($tr->language, $tr);
     }
 
     public static function isKnownTheme(string $theme): bool {

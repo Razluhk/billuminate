@@ -96,6 +96,7 @@ OC.L10N.register(
         "Currency": "Währung",
         "Due date": "Fälligkeitsdatum",
         "Instalment due": "Fälligkeit der Rate",
+        "Unreadable date: \"%s\"": "Datum nicht lesbar: „%s“",
         "Buyer reference": "Käuferreferenz",
         "Purchase order reference": "Bestellnummer",
         "Sales order reference": "Auftragsnummer",

@@ -50,7 +50,8 @@ All notable changes to this app are documented here. The format follows
 - A remittance text that only looks like a creditor reference ("RF00 ...") goes into
   the GiroCode as it stands; its check digits decide.
 - A date with a typing error, such as 2026-12-310, is shown as what it is, not as a
-  day that nobody wrote, and counts no days to the due date.
+  day that nobody wrote, and counts no days to the due date. The page says that it
+  cannot be read in its own language; the message was English everywhere.
 - Charges and allowances marked with 1 and 0 instead of true and false, as UBL and
   CII allow, are shown; they were missing from the page.
 - The scheme of an object identifier in a CII invoice is read where the standard puts

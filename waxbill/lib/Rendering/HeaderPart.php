@@ -168,7 +168,8 @@ trait HeaderPart {
             return [];
         }
         if ($payment->credit) {
-            $date = count($payment->dueDates) === 1 && !$payment->instalments ? $this->format->date($payment->dueDates[0]) : '';
+            // "Credit as of" needs a day; a date that cannot be read stands above.
+            $date = count($payment->dueDates) === 1 && !$payment->instalments && PaymentSummary::day($payment->dueDates[0]) !== null ? $this->format->date($payment->dueDates[0]) : '';
             return trim($date) === '' ? [] : [['credit', $this->t('Credit as of %s', [$date])]];
         }
         $hints = [];

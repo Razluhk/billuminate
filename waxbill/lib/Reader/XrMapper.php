@@ -27,6 +27,13 @@ use OCA\Waxbill\Service\ReaderException;
  * @phpstan-type Entry array{match: ?string, inline: string}|array{match: ?string, id: string, name: string, children?: list<array{0: string, 1: string}>, call?: string, param?: string}
  */
 abstract class XrMapper {
+    /**
+     * How the model writes a date that cannot be read: these words of the
+     * KoSIT reference, the value, then '".'. Format::date() says it in the
+     * language of the page.
+     */
+    public const UNREADABLE_DATE = 'ILLEGAL DATE FORMAT of "';
+
     /** XPath of the elements that say whether an amount is a charge or an allowance. */
     protected const INDICATORS = '';
 
@@ -258,7 +265,7 @@ abstract class XrMapper {
             && checkdate((int)$m[3], (int)$m[4], (int)$m[1])) {
             return "{$m[1]}-{$m[3]}-{$m[4]}";
         }
-        return 'ILLEGAL DATE FORMAT of "' . $raw . '".';
+        return self::UNREADABLE_DATE . $raw . '".';
     }
 
     /**

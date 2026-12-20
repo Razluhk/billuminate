@@ -96,6 +96,7 @@ OC.L10N.register(
         "Currency": "Waluta",
         "Due date": "Termin płatności",
         "Instalment due": "Termin płatności raty",
+        "Unreadable date: \"%s\"": "Nieczytelna data: „%s”",
         "Buyer reference": "Referencja nabywcy",
         "Purchase order reference": "Numer zamówienia",
         "Sales order reference": "Numer zamówienia sprzedawcy",
