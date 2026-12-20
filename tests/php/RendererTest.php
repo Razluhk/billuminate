@@ -694,3 +694,9 @@ check(str_contains($css, 'table.stack td{display:flex;flex-wrap:wrap;') && str_c
 // instead of cutting a tab off. The rule exists for every screen width.
 $noStick = 'nav.jump{position:static;flex-wrap:wrap;overflow:visible;';
 check(substr_count($css, $noStick) === 4 && preg_match_all('/@container page \(max-width:\d+em\)\{nav\.jump\{position:static/', $css) === 4, 'large text: the tab bar wraps and scrolls away, measured against the size of the text');
+
+// With large text an item of the lines table was left with two letters a line
+// beside its amount. The amount then goes below it, with its name, as a total
+// goes below its label; wider screens let the table scroll in its box.
+check(preg_match('#<td class="num"><span class="lbl">Gesamt \(netto\)</span><span class="val">[\d.,]+ EUR</span></td></tr>#', $calcPage) === 1, 'large text: the amount of a line carries its name, which only shows below the item');
+check(str_contains($css, "@container lines (max-width:19em){\ntable.lines,table.lines tbody{display:block}") && str_contains($css, "@container page (max-width:22em){\ntable.totals,table.totals tbody{display:block}") && str_contains($css, "@media screen and (min-width:701px){\ntable.lines{min-width:46em}\n}"), 'large text: lines and totals change by the room the text has, not by the width of the screen alone');

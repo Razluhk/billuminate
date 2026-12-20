@@ -108,7 +108,7 @@ trait LinesPart {
             . $this->cell($this->e($quantity), true)
             . $this->cell($this->e($unitPrice), true)
             . $this->cell($vatCell, true)
-            . $this->cell($this->e($this->format->amount($line->value('BT-131'), $this->currency)), true)
+            . $this->cell('<span class="lbl">' . $this->e($this->lineLabels[5]) . '</span><span class="val">' . $this->e($this->format->amount($line->value('BT-131'), $this->currency)) . '</span>', true)
             . '</tr>';
         foreach ($line->childrenOf('BG-DEX-01') as $child) {
             $html .= $this->lineRows($child, $depth + 1, $count);

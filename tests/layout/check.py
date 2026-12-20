@@ -10,10 +10,15 @@ On every page, at phone and tablet widths, with every part open:
            and no cell breaks a short word;
   sideways neither the page nor a stacked table scrolls sideways;
   text     the same with larger text, as a reader sets it on the phone: no value
-           of a stacked table or of the rows to copy runs out of its row;
+           runs out of its row, the name of an item does not fall apart into
+           pieces of a few letters, and every tab can be read;
 and on a few pages with every kind of control:
   focus    no control the keyboard reaches, forwards or backwards, lies under
-           the tab bar that stays at the top.
+           the tab bar that stays at the top, also with larger text.
+
+Larger text is imitated by multiplying every font size. That is how Firefox's
+"Zoom Text Only" works, too; what a phone does with its own setting differs
+and is not covered.
 
 Needs Playwright (pip install playwright; playwright install chromium).
 Exit code 1 when something is found.
@@ -25,7 +30,8 @@ from pathlib import Path
 
 WIDTHS = [320, 390, 600, 700, 768]
 FOCUS_WIDTHS = [320, 390, 600, 768, 1024, 1400]
-TEXT_WIDTHS = [320, 390]
+TEXT_WIDTHS = [320, 390, 600, 768, 1024]
+TEXT_FOCUS_WIDTHS = [320, 390, 600, 1024]
 TEXT_SCALES = [1.3, 1.45, 2]
 FOCUS_PAGES = ('ubl__maxRechnung_ubl-', 'own__RE-2026-10-0042-', 'own__GS-2026-10-0007-', 'fatturapa__IT-FPR-2026-0044-')
 
@@ -73,17 +79,36 @@ SIDEWAYS = r'''() => {
 
 ENLARGE = r'''scale => {
   const all = [...document.querySelectorAll('body, body *')].filter(e => !e.closest('.qr'));
-  const sizes = all.map(e => parseFloat(e.dataset.size ??= getComputedStyle(e).fontSize));
+  // Measured afresh every time: the sizes differ from width to width.
+  all.forEach(e => { e.style.fontSize = ''; });
+  const sizes = all.map(e => parseFloat(getComputedStyle(e).fontSize));
   all.forEach((e, i) => { e.style.fontSize = `${sizes[i] * scale}px`; });
 }'''
 
 OUT_OF_ROW = r'''() => {
   const bad = new Set();
-  for (const part of document.querySelectorAll('table.stack :is(.val,.lbl), .transfer dd > *')) {
+  const phone = innerWidth <= 700;
+  for (const part of document.querySelectorAll(phone ? 'table.stack :is(.val,.lbl), table.lines td > *, .transfer dd > *' : 'none')) {
     const row = part.closest('tr,.transfer dl > div').getBoundingClientRect();
     const box = part.getBoundingClientRect();
     const over = Math.max(box.right - row.right, row.left - box.left, part.scrollWidth - part.clientWidth > 1 && part.clientWidth ? part.scrollWidth - part.clientWidth : 0);
     if (box.width > 1 && over > 1) bad.add(`"${part.textContent.trim().slice(0, 30)}" runs ${Math.round(over)} px out of its row`);
+  }
+  for (const item of document.querySelectorAll('table.lines :is(.item,th), table.totals th')) {
+    const walk = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      for (const m of n.data.matchAll(/\p{L}{2,}/gu)) {
+        const r = document.createRange();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        const lines = new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top)));
+        if (lines.size > Math.ceil(m[0].length / 7)) bad.add(`word "${m[0]}" on ${lines.size} lines`);
+      }
+    }
+  }
+  for (const tab of document.querySelectorAll('nav.jump a')) {
+    const box = tab.getBoundingClientRect();
+    if (box.right > innerWidth + 1 || box.left < -1) bad.add(`tab "${tab.textContent}" is cut off by ${Math.round(Math.max(box.right - innerWidth, -box.left))} px`);
   }
   return [...bad];
 }'''
@@ -113,10 +138,12 @@ TO_THE_END = r'''() => {
 }'''
 
 
-def focus(page, html, width, key):
+def focus(page, html, width, key, scale=1):
     """Every stop of the Tab key through the page, and what hides it."""
     page.set_viewport_size({'width': width, 'height': 640})
     page.set_content(html)
+    if scale != 1:
+        page.evaluate(ENLARGE, scale)
     if key == 'Shift+Tab':
         page.evaluate(TO_THE_END)
     for _ in range(150):
@@ -148,10 +175,15 @@ def measure(browser, file):
             page.evaluate(ENLARGE, scale)
             layouts += 1
             found += [('text', name, width, f'text x{scale}: {x}') for x in page.evaluate(OUT_OF_ROW)]
+            found += [('text', name, width, f'text x{scale}: {x}') for x in page.evaluate(SIDEWAYS)]
     if name.startswith(FOCUS_PAGES):
         for width in FOCUS_WIDTHS:
             for key in ('Tab', 'Shift+Tab'):
                 found += [('focus', name, width, x) for x in focus(page, html, width, key)]
+        for width in TEXT_FOCUS_WIDTHS if name.endswith('-0') else []:
+            for scale in TEXT_SCALES:
+                for key in ('Tab', 'Shift+Tab'):
+                    found += [('focus', name, width, f'text x{scale}: {x}') for x in focus(page, html, width, key, scale)]
     page.close()
     return found, layouts
 

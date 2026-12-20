@@ -209,6 +209,10 @@ table.lines tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--ink);colo
 table.lines tbody tr:hover td:last-child{text-decoration:underline var(--swash) 4px;text-underline-offset:3px;text-decoration-skip-ink:none}
 details.party>summary:hover .name,details.fold>summary:hover h3{color:var(--ink)}
 }
+/* With large text six columns need more room than there is: the table then scrolls in its box instead of breaking every word. At the usual size it is wider than this anyway. */
+@media screen and (min-width:701px){
+table.lines{min-width:46em}
+}
 @media screen and (min-width:1020px){
 section[id^="overview"]:has(>.sum){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);column-gap:44px;align-items:start}
 section[id^="overview"]>*{grid-column:1 / -1;min-width:0}
@@ -346,12 +350,41 @@ table.lines th,table.lines td{padding-inline:4px}
 @media screen{
 html{background:var(--bg)}
 body{container:page/inline-size}
+.scroll:has(>table.lines){container:lines/inline-size}
 }
 /* A bar whose tabs need several rows would cover what the keyboard reaches and take a third of the screen: it scrolls away with the page then, and no tab is cut off. How much room the tabs need differs with their size and gaps at each width. */
 @media screen and (max-width:360px){@container page (max-width:22em){nav.jump{position:static;flex-wrap:wrap;overflow:visible;gap:0 1.2em}nav.jump a{flex:none;max-width:100%}}}
 @media screen and (min-width:361px) and (max-width:480px){@container page (max-width:25em){nav.jump{position:static;flex-wrap:wrap;overflow:visible;gap:0 1.2em}nav.jump a{flex:none;max-width:100%}}}
 @media screen and (min-width:481px) and (max-width:700px){@container page (max-width:32em){nav.jump{position:static;flex-wrap:wrap;overflow:visible;gap:0 1.2em}nav.jump a{flex:none;max-width:100%}}}
 @media screen and (min-width:701px){@container page (max-width:40em){nav.jump{position:static;flex-wrap:wrap;overflow:visible;gap:0 1.2em}nav.jump a{flex:none;max-width:100%}}}
+/* A total that does not fit beside its label goes below it. */
+@media screen{@container page (max-width:22em){
+table.totals,table.totals tbody{display:block}
+table.totals tr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;border-bottom:1px solid var(--line)}
+table.totals tr.due{border-top:2px solid var(--fg);border-bottom:0}
+table.totals tr :is(th,td){border:0;padding-right:0}
+table.totals th{overflow-wrap:normal}
+table.totals td{margin-inline-start:auto}
+}}
+/* Long amounts and field numbers may not take the room of the item either. */
+@media screen and (min-width:701px) and (max-width:1019px){@container lines (max-width:43em){table.lines td:nth-child(2){min-width:17em}}}
+@media screen and (min-width:1020px){@container lines (max-width:56em){table.lines td:nth-child(2){min-width:17em}}}
+/* Totals and VAT breakdown stand side by side only while both have room. */
+@media screen and (min-width:1020px){@container page (max-width:48em){section[id^="overview"]:has(>.sum){display:block}}}
+@media screen and (max-width:700px){
+/* Number and item in one line, the amount below them with its name: beside it, the item would be left with a few letters. */
+@container lines (max-width:19em){
+table.lines,table.lines tbody{display:block}
+table.lines thead{display:none}
+table.lines tr{display:grid;grid-template-columns:fit-content(30%) minmax(0,1fr);border-bottom:1px solid var(--line)}
+table.lines td{border:0}
+table.lines td:first-child{white-space:normal;overflow-wrap:anywhere}
+table.lines td:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;padding-block:0 13px;white-space:normal}
+table.lines tbody tr td:last-child{text-decoration:none}
+table.lines td:last-child .lbl{display:block;font-weight:400;font-size:12px;color:var(--muted);text-align:left}
+table.lines td:last-child .val{margin-inline-start:auto}
+}
+}
 @media print{
 .scroll{overflow:visible}
 html.dark,html.light,html.dark-contrast,html.light-contrast{--bg:#fff;--fg:#000;--muted:#444;--line:#bbb;--head:#eee;--accent:#000;--note:#fff}

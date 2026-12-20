@@ -39,6 +39,9 @@ All notable changes to this app are documented here. The format follows
   squeezed the first column until its words broke letter by letter. With large
   text an amount moves below its label. "Seller" and "Buyer" stay whole on very
   small phones, too.
+- With large text the names of the items no longer fall apart into pieces of a few
+  letters: on a phone the amount goes below the item, on a wider screen the table
+  scrolls in its own box.
 - With large text the tab bar no longer covers what the Tab key reaches: once its
   tabs need more than one row it scrolls away with the page, and every tab can be
   read in full.
