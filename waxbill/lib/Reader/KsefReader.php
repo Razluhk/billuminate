@@ -164,6 +164,14 @@ final class KsefReader {
         foreach (self::VAT_GROUPS as $suffix => [$category, $rates]) {
             $this->group($out, 'BG-23', $this->vat($fa, (string)$suffix, $category, $rates));
         }
+        // The attachment of FA(3) is no file but blocks of text and tables
+        // inside the invoice. The page names each block; it does not show it.
+        foreach ($this->all('Zalacznik/BlokDanych', $root) as $block) {
+            $attachment = [];
+            $this->leaf($attachment, 'BT-122', 'Załącznik');
+            $this->leaf($attachment, 'BT-123', $this->text('ZNaglowek', $block) ?? $this->text('Tekst/Akapit', $block));
+            $this->group($out, 'BG-24', $attachment);
+        }
         foreach ($this->all('FaWiersz', $fa) as $line) {
             $this->group($out, 'BG-25', $this->line($line));
         }

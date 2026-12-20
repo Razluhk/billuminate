@@ -159,12 +159,32 @@ final class FacturaeReader {
         foreach ($this->all('TaxesOutputs/Tax', $invoice) as $tax) {
             $this->group($out, 'BG-23', $this->vat($tax));
         }
+        foreach ($this->all('AdditionalData/RelatedDocuments/Attachment', $invoice) as $attachment) {
+            $this->group($out, 'BG-24', $this->attachment($attachment));
+        }
         $position = 0;
         foreach ($this->all('Items/InvoiceLine', $invoice) as $line) {
             $position++;
             $this->group($out, 'BG-25', $this->line($line, $position));
         }
         $this->group($out, 'NAT', $this->national($root, $invoice, $issue, $kind, $class));
+        return $out;
+    }
+
+    /**
+     * An attached document. Facturae gives it no name, only a description, a
+     * format ("pdf") and how it is packed and written. Its size can be told
+     * from base64 alone; for any other encoding it is left out.
+     *
+     * @return list<Node>
+     */
+    private function attachment(\DOMElement $attachment): array {
+        $out = [];
+        $this->leaf($out, 'BT-123', $this->text('AttachmentDescription', $attachment));
+        $packing = $this->text('AttachmentCompressionAlgorithm', $attachment);
+        $kind = $this->join([$this->text('AttachmentFormat', $attachment), in_array($packing, [null, 'NONE'], true) ? null : $packing], ', ');
+        $base64 = in_array($this->text('AttachmentEncoding', $attachment), [null, 'BASE64'], true);
+        $out[] = new Node('BT-125', 'Attached_document', $base64 ? (string)$this->text('AttachmentData', $attachment) : '', $kind === null ? [] : ['mime_code' => $kind]);
         return $out;
     }
 

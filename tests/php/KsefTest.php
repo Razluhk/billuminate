@@ -144,3 +144,13 @@ check(\OCA\Waxbill\Reader\DecimalAmount::negate('+500.00') === '-500.00' && \OCA
     && \OCA\Waxbill\Reader\DecimalAmount::difference('1496.00', '+500.00') === '996.00' && \OCA\Waxbill\Reader\DecimalAmount::difference('1496.00', '') === null, 'signs are read in one place; text that is no amount gives no result');
 $ksCalcPage = (new HtmlRenderer(Translator::english()))->render($ksReader->read($ksEuroXml), ['name' => 'x.xml'], 'light');
 check(str_contains($ksCalcPage, '<div class="calc"><span>Total without VAT</span>') && !str_contains($ksCalcPage, 'Other adjustments'), 'KSeF: the calculation starts at the net total and invents no adjustment');
+
+// The attachment of FA(3): blocks of text and tables inside the invoice. The
+// page names every block; it used to say that there was no attachment.
+$ksBlocks = '<Zalacznik><BlokDanych><ZNaglowek>Zestawienie zużycia energii</ZNaglowek><MetaDane><ZKlucz>Licznik</ZKlucz><ZWartosc>77</ZWartosc></MetaDane></BlokDanych>'
+    . '<BlokDanych><MetaDane><ZKlucz>A</ZKlucz><ZWartosc>B</ZWartosc></MetaDane><Tekst><Akapit>Opis bez nagłówka</Akapit></Tekst></BlokDanych>'
+    . '<BlokDanych><MetaDane><ZKlucz>C</ZKlucz><ZWartosc>D</ZWartosc></MetaDane></BlokDanych></Zalacznik></Faktura>';
+$ksWith = $ksReader->read(str_replace('</Faktura>', $ksBlocks, $ksXml));
+$ksNames = array_map(static fn ($doc): string => $doc->value('BT-122') . ': ' . $doc->value('BT-123'), $ksWith->all('BG-24'));
+check($ksNames === ['Załącznik: Zestawienie zużycia energii', 'Załącznik: Opis bez nagłówka', 'Załącznik: '], 'every block of the attachment is named, with its heading or first paragraph');
+check($ks->all('BG-24') === [], 'an invoice without an attachment lists none');

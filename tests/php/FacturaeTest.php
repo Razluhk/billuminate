@@ -106,3 +106,17 @@ $esFactorPart = $esReader->read(str_replace('</Batch>', '</Batch>' . str_replace
 check($esFactorPart->instalments && GiroCode::fromInvoice($esFactorPart) === null, 'a factor instalment that is not the amount due: no transfer over the amount due');
 $esPlanRows = array_map(static fn ($row): string => $row->name . '=' . $row->value, $esTwoInstalments->find('NAT')->childrenOf('NAT-ROW'));
 check(count(array_filter($esPlanRows, static fn (string $r): bool => str_starts_with($r, 'Installment='))) === 2 && in_array('Installment=2027-02-09 100.00', $esPlanRows, true), 'each instalment of the invoice is listed with its amount');
+
+// Attached documents (RelatedDocuments): named with description, format,
+// packing and size. The page used to say that there were none.
+$esAttach = static fn (string $attachments): string => preg_replace('#<AdditionalData>.*?</AdditionalData>#s', '', $esXml) === $esXml
+    ? str_replace('</Invoice>', '<AdditionalData><RelatedDocuments>' . $attachments . '</RelatedDocuments></AdditionalData></Invoice>', $esXml)
+    : (string)preg_replace('#<AdditionalData>(<RelatedInvoice>.*?</RelatedInvoice>)?#s', '$0<RelatedDocuments>' . $attachments . '</RelatedDocuments>', $esXml, 1);
+$esWith = $esReader->read($esAttach(
+    '<Attachment><AttachmentCompressionAlgorithm>ZIP</AttachmentCompressionAlgorithm><AttachmentFormat>pdf</AttachmentFormat><AttachmentEncoding>BASE64</AttachmentEncoding><AttachmentDescription>Parte de trabajo</AttachmentDescription><AttachmentData>' . base64_encode(str_repeat('x', 3000)) . '</AttachmentData></Attachment>'
+    . '<Attachment><AttachmentFormat>xml</AttachmentFormat><AttachmentEncoding>NONE</AttachmentEncoding><AttachmentData>texto</AttachmentData></Attachment>',
+));
+check(count($esWith->all('BG-24')) === 2, 'both attached documents are read');
+$esWithPage = (new HtmlRenderer(Translator::english()))->render($esWith, ['name' => 'x.xml'], 'light');
+check(str_contains($esWithPage, 'Parte de trabajo') && str_contains($esWithPage, 'pdf, ZIP, 2.9 KB') && preg_match('#<span class="val">xml</span>#', $esWithPage) === 1, 'the page names description, format, packing and size, and no size that it cannot tell');
+check(!str_contains($esWithPage, 'lists no supporting documents'), 'the page does not deny them');

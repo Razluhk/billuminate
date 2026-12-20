@@ -3,6 +3,13 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.7.0 - unreleased
+
+### Fixed
+
+- Attached documents of a Facturae and the attachment of a KSeF invoice are
+  listed; the page said that there were none.
+
 ## 1.6.0 - 2026-12-18
 
 ### Changed
