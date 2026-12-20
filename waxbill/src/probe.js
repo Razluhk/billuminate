@@ -122,8 +122,28 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 	// Newest key per file id, to drop answers for a version that is gone.
 	const newestKey = new Map()
 	const pending = new Set()
+	// Keys inside the running request, and those of them whose file took
+	// another type or version meanwhile: nobody knows which of the two the
+	// server looked at, so their answer is worth nothing.
+	const inFlight = new Set()
+	const outdated = new Set()
 	let timer = null
 	let chain = Promise.resolve()
+
+	/**
+	 * Notes under which key Files shows a file now.
+	 *
+	 * @param {object} node a Files node
+	 * @param {string} key its probe key
+	 */
+	const noteNewest = (node, key) => {
+		const id = String(node.fileid)
+		const before = newestKey.get(id)
+		if (before !== undefined && before !== key && inFlight.has(before)) {
+			outdated.add(before)
+		}
+		newestKey.set(id, key)
+	}
 
 	const runBatch = async () => {
 		// The server answers for a file as it is now, by id. Only the newest
@@ -142,6 +162,7 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 		for (let i = 0; i < batch.length; i += MAX_PROBE_IDS) {
 			const chunk = batch.slice(i, i + MAX_PROBE_IDS)
 			let answer
+			chunk.forEach((key) => inFlight.add(key))
 			try {
 				answer = await fetchFormats(chunk.map((key) => String(outstanding.get(key).fileid)))
 				if (answer === null || typeof answer !== 'object') {
@@ -154,13 +175,25 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 				for (const key of batch.slice(i)) {
 					failedAt.set(key, now)
 					outstanding.delete(key)
+					inFlight.delete(key)
+					outdated.delete(key)
 				}
 				return
 			}
 			for (const key of chunk) {
 				const node = outstanding.get(key)
-				outstanding.delete(key)
 				const id = String(node.fileid)
+				inFlight.delete(key)
+				if (outdated.delete(key) || newestKey.get(id) !== key) {
+					if (newestKey.get(id) === key) {
+						// Renamed and back again: asked once more.
+						pending.add(key)
+					} else {
+						outstanding.delete(key)
+					}
+					continue
+				}
+				outstanding.delete(key)
 				if (answer[id] === PROBE_LATER) {
 					// The server could not read this file just now: like a
 					// failed request, but for this one file only.
@@ -170,28 +203,37 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 				const format = typeof answer[id] === 'string' ? answer[id] : 'none'
 				formats.set(key, format)
 				failedAt.delete(key)
-				if (newestKey.get(id) === key) {
-					try {
-						onResult(node, format)
-					} catch (error) {
-						// A failing listener must not leave the rest of the
-						// batch in limbo.
-						// eslint-disable-next-line no-console -- the browser console is where an admin looks
-						console.error('waxbill: probe listener failed', error)
-					}
+				try {
+					onResult(node, format)
+				} catch (error) {
+					// A failing listener must not leave the rest of the
+					// batch in limbo.
+					// eslint-disable-next-line no-console -- the browser console is where an admin looks
+					console.error('waxbill: probe listener failed', error)
 				}
 			}
 		}
 	}
 
-	const schedule = () => {
-		timer = null
-		// At most one probe request in flight: the next batch waits for the
-		// previous one, whatever Files does in the meantime.
-		chain = chain.then(runBatch).catch((error) => {
-			// eslint-disable-next-line no-console -- the browser console is where an admin looks
-			console.error('waxbill: probe batch failed', error)
-		})
+	/** Plans a batch for what is pending, unless one is planned already. */
+	const plan = () => {
+		if (timer !== null) {
+			return
+		}
+		timer = setTimeout(() => {
+			timer = null
+			// At most one probe request in flight: the next batch waits for the
+			// previous one, whatever Files does in the meantime.
+			chain = chain.then(runBatch).catch((error) => {
+				// eslint-disable-next-line no-console -- the browser console is where an admin looks
+				console.error('waxbill: probe batch failed', error)
+			}).then(() => {
+				// A file the batch put back, to be asked about once more.
+				if (pending.size > 0) {
+					plan()
+				}
+			})
+		}, delay)
 	}
 
 	return {
@@ -201,6 +243,7 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 				return undefined
 			}
 			const id = String(node.fileid)
+			noteNewest(node, key)
 			if (!formats.has(key) && presets.has(id)) {
 				formats.set(key, presets.get(id))
 				presets.delete(id)
@@ -221,7 +264,11 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 
 		request(node) {
 			const key = probeKey(node)
-			if (key === null || formats.has(key)) {
+			if (key === null) {
+				return
+			}
+			noteNewest(node, key)
+			if (formats.has(key)) {
 				return
 			}
 			if (outstanding.has(key)) {
@@ -233,11 +280,8 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 				return
 			}
 			outstanding.set(key, node)
-			newestKey.set(String(node.fileid), key)
 			pending.add(key)
-			if (timer === null) {
-				timer = setTimeout(schedule, delay)
-			}
+			plan()
 		},
 	}
 }

@@ -85,6 +85,66 @@ describe('createProber', () => {
 		expect(prober.formatOf(asXml)).toBeUndefined()
 	})
 
+	// One file, read as the type its name gives it; a rename keeps the etag.
+	const named = (basename) => ({ fileid: 7, attributes: { etag: 'e' }, mime: 'application/octet-stream', basename })
+
+	it('answers for the first type again when a rename is taken back before the request', async () => {
+		const fetchFormats = vi.fn(async () => ({ 7: 'facturae' }))
+		const onResult = vi.fn()
+		const prober = createProber({ fetchFormats, onResult })
+		const back = named('a.xsig')
+		prober.request(named('a.xsig'))
+		prober.request(named('a.p7m'))
+		prober.request(back)
+		await vi.runAllTimersAsync()
+		expect(fetchFormats.mock.calls).toEqual([[['7']]])
+		expect(onResult.mock.calls).toEqual([[back, 'facturae']])
+		expect(prober.formatOf(named('a.p7m'))).toBe(undefined)
+	})
+
+	it('drops the answer to a file renamed while the request was running and asks for the new type', async () => {
+		const answers = []
+		const fetchFormats = vi.fn(() => new Promise((resolve) => answers.push(resolve)))
+		const onResult = vi.fn()
+		const prober = createProber({ fetchFormats, onResult })
+		prober.request(named('a.xsig'))
+		await vi.runAllTimersAsync()
+		const renamed = named('a.p7m')
+		prober.request(renamed)
+		// The server looked after the rename: "none", but for the new type.
+		answers[0]({ 7: 'none' })
+		await vi.runAllTimersAsync()
+		expect(onResult).not.toHaveBeenCalled()
+		answers[1]({ 7: 'fatturapa' })
+		await vi.runAllTimersAsync()
+		expect(onResult.mock.calls).toEqual([[renamed, 'fatturapa']])
+		// Nothing was kept under the old type: it is asked about again.
+		expect(prober.formatOf(named('a.xsig'))).toBe(undefined)
+		prober.request(named('a.xsig'))
+		await vi.runAllTimersAsync()
+		expect(fetchFormats).toHaveBeenCalledTimes(3)
+	})
+
+	it('asks once more when a rename is taken back while the request was running', async () => {
+		const answers = []
+		const fetchFormats = vi.fn(() => new Promise((resolve) => answers.push(resolve)))
+		const onResult = vi.fn()
+		const prober = createProber({ fetchFormats, onResult })
+		prober.request(named('a.xsig'))
+		await vi.runAllTimersAsync()
+		prober.request(named('a.p7m'))
+		const back = named('a.xsig')
+		prober.request(back)
+		// Nobody knows under which name the server looked.
+		answers[0]({ 7: 'none' })
+		await vi.runAllTimersAsync()
+		expect(onResult).not.toHaveBeenCalled()
+		answers[1]({ 7: 'facturae' })
+		await vi.runAllTimersAsync()
+		expect(fetchFormats).toHaveBeenCalledTimes(2)
+		expect(onResult.mock.calls).toEqual([[back, 'facturae']])
+	})
+
 	it('asks again when the file changed', async () => {
 		const fetchFormats = vi.fn(async (ids) => Object.fromEntries(ids.map((id) => [id, 'cii'])))
 		const prober = createProber({ fetchFormats, onResult: () => {} })

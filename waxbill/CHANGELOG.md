@@ -39,6 +39,9 @@ All notable changes to this app are documented here. The format follows
   squeezed the first column until its words broke letter by letter. With large
   text an amount moves below its label. "Seller" and "Buyer" stay whole on very
   small phones, too.
+- A signed invoice renamed to another type (`.xsig`, `.p7m`) and back within a
+  moment keeps its "Show e-invoice" action; an answer about the other type is no
+  longer taken for it.
 - Going through the page with the Tab key no longer stops at a heading or link
   that is hidden behind the tab bar.
 - A row of the VAT breakdown follows the pointer, as the rows of the lines and
