@@ -138,7 +138,9 @@ final class HtmlRenderer {
      */
     private function invoice(InvoiceModel $model, array $source, int $position, int $count): array {
         $this->currency = (string)$model->value('BT-5');
-        $title = $this->t($this->payment->credit ? 'Credit note %s' : 'Invoice %s', [(string)$model->value('BT-1')]);
+        // A plain variable: scripts/l10n.py finds both texts in this form.
+        $isCredit = $this->payment->credit;
+        $title = $this->t($isCredit ? 'Credit note %s' : 'Invoice %s', [(string)$model->value('BT-1')]);
 
         $label = $this->formatLabel($model, $source);
         // The head: one caption line (format, and the source behind "display
