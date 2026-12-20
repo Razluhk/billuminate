@@ -69,107 +69,107 @@ def q(v) -> Decimal:
 
 SELLER = {
     "name": "Musterelektrik GmbH",
-    "strasse": "Musterweg 1",
-    "plz": "12345",
-    "ort": "Musterstadt",
-    "ustid": "DE123456789",
-    "kontakt": "Max Mustermann",
-    "telefon": "0123 4567890",
+    "street": "Musterweg 1",
+    "postcode": "12345",
+    "city": "Musterstadt",
+    "vat_id": "DE123456789",
+    "contact": "Max Mustermann",
+    "phone": "0123 4567890",
     "email": "rechnung@musterelektrik.example",
     "iban": "DE89370400440532013000",
     "bic": "COBADEFFXXX",
 }
 BUYER = {
     "name": "Beispielbäckerei e.K.",
-    "strasse": "Beispielstraße 2",
-    "plz": "54321",
-    "ort": "Beispielstadt",
+    "street": "Beispielstraße 2",
+    "postcode": "54321",
+    "city": "Beispielstadt",
     "email": "buero@beispielbaeckerei.example",
 }
 
 INVOICE_EN16931 = {
-    "nummer": "MU-2026-0001",
-    "typ": "380",
+    "number": "MU-2026-0001",
+    "type_code": "380",
     "guideline": GUIDELINE_EN16931,
-    "datum": date(2026, 10, 20),
-    "leistung_von": date(2026, 10, 13),
-    "leistung_bis": date(2026, 10, 15),
-    "lieferdatum": date(2026, 10, 15),
-    "faellig": date(2026, 11, 3),
-    "kundenreferenz": "KUNDE-0001",
-    "bestellung": "B-2026-001",
-    "notizen": [
+    "issue_date": date(2026, 10, 20),
+    "period_start": date(2026, 10, 13),
+    "period_end": date(2026, 10, 15),
+    "delivery_date": date(2026, 10, 15),
+    "due_date": date(2026, 11, 3),
+    "buyer_reference": "KUNDE-0001",
+    "order_reference": "B-2026-001",
+    "notes": [
         "Vielen Dank für Ihren Auftrag. Gewährleistung 24 Monate ab Abnahme.",
         "Musterelektrik GmbH, Sitz Musterstadt, Amtsgericht Musterstadt HRB 12345, Geschäftsführer Max Mustermann.",
     ],
-    "zahlungsbedingung": "Zahlbar bis 03.11.2026 ohne Abzug.",
-    "positionen": [
-        {"nr": "1", "name": "Elektroinstallation Backstube, Monteurstunden",
-         "beschreibung": "Einsatz 13. bis 15.10.2026, zwei Monteure",
-         "menge": Decimal("12.5"), "einheit": "HUR", "einzelpreis": Decimal("68.00"), "ust": Decimal("19.00")},
-        {"nr": "2", "name": "Kabel NYM-J 5x2,5 mm²",
-         "beschreibung": "Mantelleitung grau, Ring 100 m angebrochen",
-         "menge": Decimal("120"), "einheit": "MTR", "einzelpreis": Decimal("1.85"), "ust": Decimal("19.00")},
-        {"nr": "3", "name": "Fachbuch Elektroinstallation (gedruckt)",
-         "beschreibung": "Fachliteratur, ermäßigter Steuersatz",
-         "menge": Decimal("2"), "einheit": "C62", "einzelpreis": Decimal("39.90"), "ust": Decimal("7.00")},
+    "payment_terms": "Zahlbar bis 03.11.2026 ohne Abzug.",
+    "lines": [
+        {"line_id": "1", "name": "Elektroinstallation Backstube, Monteurstunden",
+         "description": "Einsatz 13. bis 15.10.2026, zwei Monteure",
+         "quantity": Decimal("12.5"), "unit_code": "HUR", "unit_price": Decimal("68.00"), "vat_rate": Decimal("19.00")},
+        {"line_id": "2", "name": "Kabel NYM-J 5x2,5 mm²",
+         "description": "Mantelleitung grau, Ring 100 m angebrochen",
+         "quantity": Decimal("120"), "unit_code": "MTR", "unit_price": Decimal("1.85"), "vat_rate": Decimal("19.00")},
+        {"line_id": "3", "name": "Fachbuch Elektroinstallation (gedruckt)",
+         "description": "Fachliteratur, ermäßigter Steuersatz",
+         "quantity": Decimal("2"), "unit_code": "C62", "unit_price": Decimal("39.90"), "vat_rate": Decimal("7.00")},
     ],
-    "zuschlag": {"betrag": Decimal("35.00"), "grund": "Anfahrtspauschale", "ust": Decimal("19.00")},
+    "charge": {"amount": Decimal("35.00"), "reason": "Anfahrtspauschale", "vat_rate": Decimal("19.00")},
 }
 
 # The corrected version that the incremental update puts in place of the first one.
 INVOICE_EN16931_CORRECTED = copy.deepcopy(INVOICE_EN16931)
-INVOICE_EN16931_CORRECTED["notizen"] = INVOICE_EN16931["notizen"] + [
+INVOICE_EN16931_CORRECTED["notes"] = INVOICE_EN16931["notes"] + [
     "Korrigierte Fassung: die Anfahrtspauschale wurde ergänzt.",
 ]
 
 INVOICE_XRECHNUNG = {
-    "nummer": "MU-2026-0002",
-    "typ": "380",
+    "number": "MU-2026-0002",
+    "type_code": "380",
     "guideline": GUIDELINE_XRECHNUNG,
-    "datum": date(2026, 10, 21),
-    "leistung_von": date(2026, 10, 19),
-    "leistung_bis": date(2026, 10, 20),
-    "lieferdatum": date(2026, 10, 20),
-    "faellig": date(2026, 11, 4),
-    "kundenreferenz": "04011000-12345-34",
-    "bestellung": "B-2026-002",
-    "notizen": [
+    "issue_date": date(2026, 10, 21),
+    "period_start": date(2026, 10, 19),
+    "period_end": date(2026, 10, 20),
+    "delivery_date": date(2026, 10, 20),
+    "due_date": date(2026, 11, 4),
+    "buyer_reference": "04011000-12345-34",
+    "order_reference": "B-2026-002",
+    "notes": [
         "Vielen Dank für Ihren Auftrag.",
         "Musterelektrik GmbH, Sitz Musterstadt, Amtsgericht Musterstadt HRB 12345, Geschäftsführer Max Mustermann.",
     ],
-    "zahlungsbedingung": "Zahlbar bis 04.11.2026. Bei Zahlung innerhalb von 7 Tagen 2 % Skonto.\n#SKONTO#TAGE=7#PROZENT=2.00#\n",
-    "positionen": [
-        {"nr": "1", "name": "Schaltschrank Typ SK-400, geliefert und montiert",
-         "beschreibung": "inkl. FI/LS-Kombinationen, Hauptschalter, Beschriftung",
-         "menge": Decimal("1"), "einheit": "C62", "einzelpreis": Decimal("1240.00"), "ust": Decimal("19.00"),
-         "notiz": "Stundennachweis liegt als Anlage bei."},
-        {"nr": "2", "name": "Leitungsschutzschalter B16",
-         "beschreibung": "Einbaugerät, einpolig",
-         "menge": Decimal("10"), "einheit": "C62", "einzelpreis": Decimal("6.50"), "ust": Decimal("19.00"),
-         "nachlass": {"betrag": Decimal("6.50"), "grund": "Mengenrabatt 10 %"}},
+    "payment_terms": "Zahlbar bis 04.11.2026. Bei Zahlung innerhalb von 7 Tagen 2 % Skonto.\n#SKONTO#TAGE=7#PROZENT=2.00#\n",
+    "lines": [
+        {"line_id": "1", "name": "Schaltschrank Typ SK-400, geliefert und montiert",
+         "description": "inkl. FI/LS-Kombinationen, Hauptschalter, Beschriftung",
+         "quantity": Decimal("1"), "unit_code": "C62", "unit_price": Decimal("1240.00"), "vat_rate": Decimal("19.00"),
+         "note": "Stundennachweis liegt als Anlage bei."},
+        {"line_id": "2", "name": "Leitungsschutzschalter B16",
+         "description": "Einbaugerät, einpolig",
+         "quantity": Decimal("10"), "unit_code": "C62", "unit_price": Decimal("6.50"), "vat_rate": Decimal("19.00"),
+         "allowance": {"amount": Decimal("6.50"), "reason": "Mengenrabatt 10 %"}},
     ],
-    "nachlass": {"betrag": Decimal("50.00"), "grund": "Treuerabatt", "ust": Decimal("19.00")},
+    "allowance": {"amount": Decimal("50.00"), "reason": "Treuerabatt", "vat_rate": Decimal("19.00")},
 }
 
 CREDIT_NOTE = {
-    "nummer": "MU-2026-0003",
-    "typ": "381",
+    "number": "MU-2026-0003",
+    "type_code": "381",
     "guideline": GUIDELINE_EN16931,
-    "datum": date(2026, 10, 22),
-    "leistung_von": date(2026, 10, 15),
-    "leistung_bis": date(2026, 10, 15),
-    "lieferdatum": date(2026, 10, 15),
-    "faellig": date(2026, 11, 3),
-    "kundenreferenz": "KUNDE-0001",
-    "bestellung": "B-2026-001",
-    "bezug": ("MU-2026-0001", date(2026, 10, 20)),
-    "notizen": ["Gutschrift zur Rechnung MU-2026-0001: Rücknahme von 20 m Kabelrest."],
-    "zahlungsbedingung": "Der Betrag wird mit der nächsten Rechnung verrechnet.",
-    "positionen": [
-        {"nr": "1", "name": "Rücknahme Kabel NYM-J 5x2,5 mm²",
-         "beschreibung": "Restlänge aus Position 2 der Rechnung MU-2026-0001",
-         "menge": Decimal("20"), "einheit": "MTR", "einzelpreis": Decimal("1.85"), "ust": Decimal("19.00")},
+    "issue_date": date(2026, 10, 22),
+    "period_start": date(2026, 10, 15),
+    "period_end": date(2026, 10, 15),
+    "delivery_date": date(2026, 10, 15),
+    "due_date": date(2026, 11, 3),
+    "buyer_reference": "KUNDE-0001",
+    "order_reference": "B-2026-001",
+    "preceding_invoice": ("MU-2026-0001", date(2026, 10, 20)),
+    "notes": ["Gutschrift zur Rechnung MU-2026-0001: Rücknahme von 20 m Kabelrest."],
+    "payment_terms": "Der Betrag wird mit der nächsten Rechnung verrechnet.",
+    "lines": [
+        {"line_id": "1", "name": "Rücknahme Kabel NYM-J 5x2,5 mm²",
+         "description": "Restlänge aus Position 2 der Rechnung MU-2026-0001",
+         "quantity": Decimal("20"), "unit_code": "MTR", "unit_price": Decimal("1.85"), "vat_rate": Decimal("19.00")},
     ],
 }
 
@@ -197,17 +197,17 @@ def small_pdf(title: str, lines: list[str]) -> bytes:
 
 def party(p, target, with_contact: bool):
     target.name = p["name"]
-    target.address.line_one = p["strasse"]
-    target.address.postcode = p["plz"]
-    target.address.city_name = p["ort"]
+    target.address.line_one = p["street"]
+    target.address.postcode = p["postcode"]
+    target.address.city_name = p["city"]
     target.address.country_id = "DE"
     target.electronic_address.uri_ID = ("EM", p["email"])
     if with_contact:
-        target.contact.person_name = p["kontakt"]
-        target.contact.telephone.number = p["telefon"]
+        target.contact.person_name = p["contact"]
+        target.contact.telephone.number = p["phone"]
         target.contact.email.address = p["email"]
         reg = TaxRegistration()
-        reg.id = ("VA", p["ustid"])
+        reg.id = ("VA", p["vat_id"])
         target.tax_registrations.add(reg)
 
 
@@ -215,18 +215,18 @@ def build(inv: dict, attachment: tuple[str, bytes] | None) -> tuple[Document, di
     doc = Document()
     doc.context.business_parameter.id = BUSINESS_PROCESS
     doc.context.guideline_parameter.id = inv["guideline"]
-    doc.header.id = inv["nummer"]
-    doc.header.type_code = inv["typ"]
-    doc.header.issue_date_time = inv["datum"]
-    for text in inv["notizen"]:
+    doc.header.id = inv["number"]
+    doc.header.type_code = inv["type_code"]
+    doc.header.issue_date_time = inv["issue_date"]
+    for text in inv["notes"]:
         n = IncludedNote()
         n.content = text
         doc.header.notes.add(n)
 
     party(SELLER, doc.trade.agreement.seller, True)
     party(BUYER, doc.trade.agreement.buyer, False)
-    doc.trade.agreement.buyer_reference = inv["kundenreferenz"]
-    doc.trade.agreement.buyer_order.issuer_assigned_id = inv["bestellung"]
+    doc.trade.agreement.buyer_reference = inv["buyer_reference"]
+    doc.trade.agreement.buyer_order.issuer_assigned_id = inv["order_reference"]
     if attachment:
         name, data = attachment
         ref = AdditionalReferencedDocument()
@@ -236,16 +236,16 @@ def build(inv: dict, attachment: tuple[str, bytes] | None) -> tuple[Document, di
         ref.attached_object = ("application/pdf", name, base64.b64encode(data).decode("ascii"))
         doc.trade.agreement.additional_references.add(ref)
 
-    doc.trade.delivery.event.occurrence = inv["lieferdatum"]
+    doc.trade.delivery.event.occurrence = inv["delivery_date"]
 
     st = doc.trade.settlement
     st.currency_code = "EUR"
-    st.payment_reference = inv["nummer"]
-    st.period.start = inv["leistung_von"]
-    st.period.end = inv["leistung_bis"]
-    if "bezug" in inv:
-        st.invoice_referenced_document.issuer_assigned_id = inv["bezug"][0]
-        st.invoice_referenced_document.issue_date_time = inv["bezug"][1]
+    st.payment_reference = inv["number"]
+    st.period.start = inv["period_start"]
+    st.period.end = inv["period_end"]
+    if "preceding_invoice" in inv:
+        st.invoice_referenced_document.issuer_assigned_id = inv["preceding_invoice"][0]
+        st.invoice_referenced_document.issue_date_time = inv["preceding_invoice"][1]
 
     means = PaymentMeans()
     means.type_code = "58"
@@ -256,60 +256,60 @@ def build(inv: dict, attachment: tuple[str, bytes] | None) -> tuple[Document, di
     st.payment_means.add(means)
 
     terms = PaymentTerms()
-    terms.description = inv["zahlungsbedingung"]
-    terms.due = inv["faellig"]
+    terms.description = inv["payment_terms"]
+    terms.due = inv["due_date"]
     st.terms.add(terms)
 
     basis: dict[Decimal, Decimal] = {}
     line_total = Decimal("0.00")
-    for p in inv["positionen"]:
+    for p in inv["lines"]:
         li = LineItem()
-        li.document.line_id = p["nr"]
-        if p.get("notiz"):
+        li.document.line_id = p["line_id"]
+        if p.get("note"):
             n = IncludedNote()
-            n.content = p["notiz"]
+            n.content = p["note"]
             li.document.notes.add(n)
         li.product.name = p["name"]
-        li.product.description = p["beschreibung"]
-        li.agreement.net.amount = p["einzelpreis"]
-        li.agreement.net.basis_quantity = (Decimal("1"), p["einheit"])
-        li.delivery.billed_quantity = (p["menge"], p["einheit"])
+        li.product.description = p["description"]
+        li.agreement.net.amount = p["unit_price"]
+        li.agreement.net.basis_quantity = (Decimal("1"), p["unit_code"])
+        li.delivery.billed_quantity = (p["quantity"], p["unit_code"])
         li.settlement.trade_tax.type_code = "VAT"
         li.settlement.trade_tax.category_code = "S"
-        li.settlement.trade_tax.rate_applicable_percent = p["ust"]
-        zeile = q(p["menge"] * p["einzelpreis"])
-        if p.get("nachlass"):
+        li.settlement.trade_tax.rate_applicable_percent = p["vat_rate"]
+        line_net = q(p["quantity"] * p["unit_price"])
+        if p.get("allowance"):
             ac = LineAllowanceCharge()
             ac.indicator = False
-            ac.actual_amount = p["nachlass"]["betrag"]
-            ac.reason = p["nachlass"]["grund"]
+            ac.actual_amount = p["allowance"]["amount"]
+            ac.reason = p["allowance"]["reason"]
             li.settlement.allowance_charge.add(ac)
-            zeile = q(zeile - p["nachlass"]["betrag"])
-        li.settlement.monetary_summation.total_amount = zeile
+            line_net = q(line_net - p["allowance"]["amount"])
+        li.settlement.monetary_summation.total_amount = line_net
         doc.trade.items.add(li)
-        line_total += zeile
-        basis[p["ust"]] = basis.get(p["ust"], Decimal("0.00")) + zeile
+        line_total += line_net
+        basis[p["vat_rate"]] = basis.get(p["vat_rate"], Decimal("0.00")) + line_net
 
     allowance_total = Decimal("0.00")
     charge_total = Decimal("0.00")
-    for key, is_charge in (("nachlass", False), ("zuschlag", True)):
+    for key, is_charge in (("allowance", False), ("charge", True)):
         if key in inv:
             ac = TradeAllowanceCharge()
             ac.indicator = is_charge
-            ac.actual_amount = inv[key]["betrag"]
-            ac.reason = inv[key]["grund"]
+            ac.actual_amount = inv[key]["amount"]
+            ac.reason = inv[key]["reason"]
             ctt = CategoryTradeTax()
             ctt.type_code = "VAT"
             ctt.category_code = "S"
-            ctt.rate_applicable_percent = inv[key]["ust"]
+            ctt.rate_applicable_percent = inv[key]["vat_rate"]
             ac.trade_tax.add(ctt)
             st.allowance_charge.add(ac)
             if is_charge:
-                charge_total += inv[key]["betrag"]
-                basis[inv[key]["ust"]] += inv[key]["betrag"]
+                charge_total += inv[key]["amount"]
+                basis[inv[key]["vat_rate"]] += inv[key]["amount"]
             else:
-                allowance_total += inv[key]["betrag"]
-                basis[inv[key]["ust"]] -= inv[key]["betrag"]
+                allowance_total += inv[key]["amount"]
+                basis[inv[key]["vat_rate"]] -= inv[key]["amount"]
 
     tax_total = Decimal("0.00")
     for rate, b in sorted(basis.items(), reverse=True):
@@ -333,7 +333,7 @@ def build(inv: dict, attachment: tuple[str, bytes] | None) -> tuple[Document, di
     ms.grand_total = tax_basis + tax_total
     ms.due_amount = tax_basis + tax_total
 
-    summary = {"netto": f"{tax_basis:.2f}", "steuer": f"{tax_total:.2f}", "brutto": f"{tax_basis + tax_total:.2f}"}
+    summary = {"net": f"{tax_basis:.2f}", "tax": f"{tax_total:.2f}", "gross": f"{tax_basis + tax_total:.2f}"}
     return doc, summary
 
 
@@ -342,12 +342,12 @@ def invoice_pdf(inv: dict, attachment: tuple[str, bytes] | None, level: str) -> 
     doc, s = build(inv, attachment)
     xml = doc.serialize(schema="FACTUR-X_EN16931")
     etree.fromstring(xml)  # well-formed, beyond what the schema check did
-    title = ("Rechnung " if inv["typ"] == "380" else "Gutschrift ") + inv["nummer"]
+    title = ("Rechnung " if inv["type_code"] == "380" else "Gutschrift ") + inv["number"]
     page = small_pdf(title, [
-        f"{SELLER['name']}, {SELLER['strasse']}, {SELLER['plz']} {SELLER['ort']}",
-        f"an {BUYER['name']}, {BUYER['strasse']}, {BUYER['plz']} {BUYER['ort']}",
-        f"Datum {inv['datum']:%d.%m.%Y}, Kundenreferenz {inv['kundenreferenz']}",
-        f"Netto {s['netto']} EUR, USt {s['steuer']} EUR, Gesamt {s['brutto']} EUR",
+        f"{SELLER['name']}, {SELLER['street']}, {SELLER['postcode']} {SELLER['city']}",
+        f"an {BUYER['name']}, {BUYER['street']}, {BUYER['postcode']} {BUYER['city']}",
+        f"Datum {inv['issue_date']:%d.%m.%Y}, Kundenreferenz {inv['buyer_reference']}",
+        f"Netto {s['net']} EUR, USt {s['tax']} EUR, Gesamt {s['gross']} EUR",
         "Diese PDF enthält die Rechnung als strukturiertes XML (Factur-X / ZUGFeRD).",
     ])
     return attach_xml(page, xml, level=level), xml
@@ -501,8 +501,8 @@ def zugferd1_pdf() -> bytes:
     xml = ZUGFERD1_XML.encode("utf-8")
     etree.fromstring(xml)
     page = small_pdf("Rechnung MU-2026-0100", [
-        f"{SELLER['name']}, {SELLER['strasse']}, {SELLER['plz']} {SELLER['ort']}",
-        f"an {BUYER['name']}, {BUYER['strasse']}, {BUYER['plz']} {BUYER['ort']}",
+        f"{SELLER['name']}, {SELLER['street']}, {SELLER['postcode']} {SELLER['city']}",
+        f"an {BUYER['name']}, {BUYER['street']}, {BUYER['postcode']} {BUYER['city']}",
         "Diese PDF enthält die Rechnung als ZUGFeRD 1.0 (nur zum Testen der Erkennung).",
     ])
     out = io.BytesIO()
@@ -517,11 +517,11 @@ def zugferd1_pdf() -> bytes:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    stunden = small_pdf("Stundennachweis Oktober 2026", [
+    timesheet = small_pdf("Stundennachweis Oktober 2026", [
         "19.10.2026  2 Monteure  je 4,0 h", "20.10.2026  2 Monteure  je 4,5 h", "Summe 17,0 h"])
 
     en16931, xml = invoice_pdf(INVOICE_EN16931, None, "EN 16931")
-    xrechnung, _ = invoice_pdf(INVOICE_XRECHNUNG, ("Stundennachweis_Oktober_2026.pdf", stunden), "XRECHNUNG")
+    xrechnung, _ = invoice_pdf(INVOICE_XRECHNUNG, ("Stundennachweis_Oktober_2026.pdf", timesheet), "XRECHNUNG")
     credit, _ = invoice_pdf(CREDIT_NOTE, None, "EN 16931")
 
     corrected_doc, _ = build(INVOICE_EN16931_CORRECTED, None)
