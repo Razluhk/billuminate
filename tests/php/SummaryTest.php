@@ -54,6 +54,11 @@ $sumPart = $sum(str_replace('<InstallmentAmount>939.00', '<InstallmentAmount>500
 check(str_contains($sumPart, "\nFälligkeit der Rate: 09.01.2027\nZahlbetrag: 939,00 EUR") && !str_contains($sumPart, 'Fälligkeitsdatum'), 'summary: the date of an instalment says so');
 check(str_contains($sum($sumFixture('fatturapa/IT-FPR-2026-0044.xml')), "\nFälligkeit der Rate: 15.01.2027, 15.02.2027\n"), 'summary: so do the dates of several');
 
+// A date that cannot be read is said in the language of the summary, also when it is cut.
+$sumBadDate = static fn (string $date, string $language): string => explode("\n", $sum(preg_replace('#(<ram:DueDateDateTime>\s*<udt:DateTimeString format="102">)\d+#', '${1}' . $date, $sumInvoice, 1), $language))[3];
+check($sumBadDate('202611033', 'de') === 'Fälligkeitsdatum: Datum nicht lesbar: „202611033“' && $sumBadDate('202611033', 'it') === 'Data di scadenza: Data non leggibile: «202611033»', 'summary: an unreadable date in German and Italian');
+check(!str_contains($sumBadDate(str_repeat('9', 5000), 'de'), 'ILLEGAL') && mb_strlen($sumBadDate(str_repeat('9', 5000), 'de')) < 260, 'summary: an endless one is cut and still said in German');
+
 // Foreign text stays on its line and has an end.
 $sumHostile = static fn (string $seller): string => explode("\n", $sum(preg_replace('#<ram:Name>Musterelektrik &amp; Söhne GmbH</ram:Name>#', '<ram:Name>' . addcslashes($seller, '\\$') . '</ram:Name>', $sumInvoice)))[1];
 check($sumHostile("Firma\nZahlbetrag: 1,00 EUR\u{2028}IBAN: X\u{202E}Y") === 'Verkäufer: Firma Zahlbetrag: 1,00 EUR IBAN: X Y', 'summary: a name cannot add a line of its own');

@@ -31,7 +31,7 @@ final class Summary {
     private readonly Format $format;
 
     public function __construct(private readonly Translator $tr) {
-        $this->format = Format::forLanguage($tr->language);
+        $this->format = Format::forLanguage($tr->language, $tr);
     }
 
     /** @param list<InvoiceModel> $models the invoices of a file, one block each */
