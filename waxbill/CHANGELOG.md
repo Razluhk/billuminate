@@ -39,6 +39,9 @@ All notable changes to this app are documented here. The format follows
   squeezed the first column until its words broke letter by letter. With large
   text an amount moves below its label. "Seller" and "Buyer" stay whole on very
   small phones, too.
+- With large text the tab bar no longer covers what the Tab key reaches: once its
+  tabs need more than one row it scrolls away with the page, and every tab can be
+  read in full.
 - A signed invoice renamed to another type (`.xsig`, `.p7m`) and back within a
   moment keeps its "Show e-invoice" action; an answer about the other type is no
   longer taken for it.

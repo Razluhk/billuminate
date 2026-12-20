@@ -635,7 +635,7 @@ check(preg_match('/^\.narrow,\.lbl[^{]*\{display:none\}$/m', \OCA\Waxbill\Servic
 // two lines: every place that names a scroll margin takes it from the height
 // of the bar (measured 48, 44 and up to 53.2 pixels; tests/layout/check.py).
 $css = \OCA\Waxbill\Service\Stylesheet::CSS;
-check(str_contains($css, 'main :is(summary,a,.scroll){scroll-margin-top:calc(var(--bar) + 8px)}') && preg_match('/scroll-margin-top:(?!calc\(var\(--bar\))/', $css) === 0, 'focus: no control comes to rest under the tab bar');
+check(str_contains($css, 'main :is(summary,a,.scroll){scroll-margin-top:max(calc(var(--bar) + 8px),4em)}') && preg_match('/scroll-margin-top:(?!calc\(var\(--bar\)|max\(calc\(var\(--bar\))/', $css) === 0, 'focus: no control comes to rest under the tab bar, which grows with the text');
 check(preg_match('/body\{--measure:1184px;--bar:48px;/', $css) === 1 && str_contains($css, "(max-width:480px){\nbody{--bar:54px}\n"), 'focus: the bar is taller where a tab breaks onto two lines');
 
 // Every class the stylesheet names is one the page can carry: a rule for a
@@ -688,3 +688,9 @@ check(str_contains($batchFooter, '@media print{.invoice:nth-child(3){page:invoic
 // With the text enlarged on the phone, label and amount no longer fit side by
 // side: the amount moves below its label and stays inside the block.
 check(str_contains($css, 'table.stack td{display:flex;flex-wrap:wrap;') && str_contains($css, 'table.stack .val{min-width:0;margin-inline-start:auto;') && str_contains($css, 'table.stack td.num,table.stack .val .num{white-space:normal}'), 'phone: amounts wrap below their label when the text is large');
+
+// With large text the tabs need several rows. The bar then is no longer kept
+// at the top, where it covered the focus and a third of a phone, and it wraps
+// instead of cutting a tab off. The rule exists for every screen width.
+$noStick = 'nav.jump{position:static;flex-wrap:wrap;overflow:visible;';
+check(substr_count($css, $noStick) === 4 && preg_match_all('/@container page \(max-width:\d+em\)\{nav\.jump\{position:static/', $css) === 4, 'large text: the tab bar wraps and scrolls away, measured against the size of the text');

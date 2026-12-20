@@ -44,7 +44,7 @@ h3{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;
 main{padding-block:0 48px}
 section{padding-top:23px;scroll-margin-top:calc(var(--bar) + 6px)}
 /* The tab bar stays at the top (--bar is its height): what a jump or the keyboard brings into view stops below it. */
-main :is(summary,a,.scroll){scroll-margin-top:calc(var(--bar) + 8px)}
+main :is(summary,a,.scroll){scroll-margin-top:max(calc(var(--bar) + 8px),4em)}
 dl.keyfacts{display:flex;flex-wrap:wrap;gap:7px clamp(18px,3vw,43px);margin:0;line-height:1.35}
 dl.keyfacts dt{color:var(--muted);font-size:13px}
 dl.keyfacts dd{margin:3px 0 0;font-weight:600;font-size:15px}
@@ -342,6 +342,16 @@ details.party>summary h3{font-size:12px;overflow-wrap:normal}
 table.totals :is(th,td){font-size:12.5px}
 table.lines th,table.lines td{padding-inline:4px}
 }
+/* Large text. The widths in the container rules are in em, so they compare the room with the size the text really has. None of them applies at the usual size. */
+@media screen{
+html{background:var(--bg)}
+body{container:page/inline-size}
+}
+/* A bar whose tabs need several rows would cover what the keyboard reaches and take a third of the screen: it scrolls away with the page then, and no tab is cut off. How much room the tabs need differs with their size and gaps at each width. */
+@media screen and (max-width:360px){@container page (max-width:22em){nav.jump{position:static;flex-wrap:wrap;overflow:visible;gap:0 1.2em}nav.jump a{flex:none;max-width:100%}}}
+@media screen and (min-width:361px) and (max-width:480px){@container page (max-width:25em){nav.jump{position:static;flex-wrap:wrap;overflow:visible;gap:0 1.2em}nav.jump a{flex:none;max-width:100%}}}
+@media screen and (min-width:481px) and (max-width:700px){@container page (max-width:32em){nav.jump{position:static;flex-wrap:wrap;overflow:visible;gap:0 1.2em}nav.jump a{flex:none;max-width:100%}}}
+@media screen and (min-width:701px){@container page (max-width:40em){nav.jump{position:static;flex-wrap:wrap;overflow:visible;gap:0 1.2em}nav.jump a{flex:none;max-width:100%}}}
 @media print{
 .scroll{overflow:visible}
 html.dark,html.light,html.dark-contrast,html.light-contrast{--bg:#fff;--fg:#000;--muted:#444;--line:#bbb;--head:#eee;--accent:#000;--note:#fff}
