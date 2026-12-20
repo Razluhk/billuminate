@@ -215,25 +215,17 @@ abstract class XrMapper {
     }
 
     /**
-     * Date normalisation of the KoSIT "date" template: hyphens dropped,
-     * whitespace normalised, then YYYYMMDD read into an ISO date. Anything
-     * else is reported, not guessed.
+     * A date as an ISO date: YYYYMMDD or YYYY-MM-DD, with what xs:date and
+     * xs:dateTime allow after it (a time, a time zone) and white space
+     * around it. Anything else is reported in the words of the KoSIT "date"
+     * template, not guessed. That template is laxer: it reads the first eight
+     * digits and ignores what follows, so "2026-12-310" became the 31st, a
+     * due date that nobody wrote.
      */
     public static function date(string $raw): string {
-        $normalized = trim((string)preg_replace('/\s+/', ' ', str_replace('-', '', $raw)));
-        $part = static function (int $start, int $len, int $max) use ($normalized): int {
-            $s = substr($normalized, $start, $len);
-            if (!preg_match('/^[0-9]{' . $len . '}/', $s)) {
-                return 0;
-            }
-            $n = (int)$s;
-            return ($n > 0 && $n <= $max) ? $n : 0;
-        };
-        $year = $part(0, 4, PHP_INT_MAX);
-        $month = $part(4, 2, 12);
-        $day = $part(6, 2, 31);
-        if ($year > 0 && $month > 0 && $day > 0 && checkdate($month, $day, $year)) {
-            return sprintf('%04d-%02d-%02d', $year, $month, $day);
+        if (preg_match('/^(\d{4})(-?)(\d{2})\2(\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/D', trim($raw), $m) === 1
+            && checkdate((int)$m[3], (int)$m[4], (int)$m[1])) {
+            return "{$m[1]}-{$m[3]}-{$m[4]}";
         }
         return 'ILLEGAL DATE FORMAT of "' . $raw . '".';
     }

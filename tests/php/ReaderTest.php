@@ -7,6 +7,7 @@
 
 declare(strict_types=1);
 
+use OCA\Waxbill\Payment\PaymentSummary;
 use OCA\Waxbill\Reader\XrMapper;
 use OCA\Waxbill\Service\InvoiceReader;
 use OCA\Waxbill\Service\ReaderException;
@@ -49,6 +50,18 @@ check(XrMapper::date('2016-04-04') === '2016-04-04', 'ISO date unchanged');
 check(XrMapper::date('00000000') === 'ILLEGAL DATE FORMAT of "00000000".', 'zero date reported, not guessed');
 check(XrMapper::date('20160230') === 'ILLEGAL DATE FORMAT of "20160230".', 'impossible day reported');
 check(XrMapper::date('heute') === 'ILLEGAL DATE FORMAT of "heute".', 'text date reported');
+// Stricter than the reference on purpose: it reads the first eight digits and
+// ignores the rest, so a typing error became a day that nobody wrote.
+foreach (['2026-12-310', '20261231x', '2026123', '2026-12-3', '2026-1231', '202612311', '2026-12-31 10:00', '2026-12-31T25'] as $wrongDate) {
+    check(XrMapper::date($wrongDate) === 'ILLEGAL DATE FORMAT of "' . $wrongDate . '".', "date {$wrongDate}: the whole value counts, not its first eight digits");
+}
+// What the schemas allow beside the plain day: a time zone (xs:date), a time, white space around it.
+foreach (['2026-12-31Z', '2026-12-31+01:00', '2026-12-31-05:00', '2026-12-31T00:00:00', '2026-12-31T10:20:30.5+01:00', "\n  2026-12-31 "] as $rightDate) {
+    check(XrMapper::date($rightDate) === '2026-12-31', 'date ' . trim($rightDate) . ' is the 31st');
+}
+$ublDated = static fn (string $date): string => str_replace('<cbc:InvoiceTypeCode>', '<cbc:DueDate>' . $date . '</cbc:DueDate><cbc:InvoiceTypeCode>', (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml'));
+check(PaymentSummary::of($reader->read($ublDated('2026-12-310')))->daysUntilDue('2026-12-30') === null, 'a due date with a digit too many counts no days');
+check(PaymentSummary::of($reader->read($ublDated('2026-12-31')))->daysUntilDue('2026-12-30') === 1, 'the same date written correctly does');
 
 // Large invoices: reading is linear in the number of lines and notes, and a
 // document above the element limit is refused before the model is built.

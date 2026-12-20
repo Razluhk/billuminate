@@ -47,6 +47,8 @@ All notable changes to this app are documented here. The format follows
   also lists that instalment with its amount.
 - A remittance text that only looks like a creditor reference ("RF00 ...") goes into
   the GiroCode as it stands; its check digits decide.
+- A date with a typing error, such as 2026-12-310, is shown as what it is, not as a
+  day that nobody wrote, and counts no days to the due date.
 - The release archive comes out the same from any checkout. Built on a Windows
   drive, it had marked every file as executable.
 - With large text the names of the items no longer fall apart into pieces of a few
