@@ -45,8 +45,37 @@
 	color: var(--color-error-text, #c9302c);
 }
 
+.erechnung-viewer__bar-notice--done {
+	color: var(--color-success-text, #2d7b41);
+}
+
+.erechnung-viewer__bar-notice--plain {
+	color: var(--color-main-text, #222);
+	text-align: start;
+}
+
+.erechnung-viewer__copy-text {
+	display: block;
+	width: 100%;
+	height: auto;
+	min-height: 0;
+	margin: 4px 0 0;
+	resize: none;
+}
+
+/* Only for screen readers: says "Copied" in a place that was there before. */
+.erechnung-viewer__live {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .erechnung-viewer__pdf,
 .erechnung-viewer__ids,
+.erechnung-viewer__copy,
 .erechnung-viewer__print {
 	margin: 0;
 	min-height: var(--default-clickable-area, 34px);
@@ -63,6 +92,8 @@
 .erechnung-viewer__pdf:focus-visible,
 .erechnung-viewer__ids:hover,
 .erechnung-viewer__ids:focus-visible,
+.erechnung-viewer__copy:hover:not(:disabled),
+.erechnung-viewer__copy:focus-visible,
 .erechnung-viewer__print:hover:not(:disabled),
 .erechnung-viewer__print:focus-visible {
 	background: var(--color-background-hover, #f2f2f2);
@@ -70,6 +101,7 @@
 
 .erechnung-viewer__pdf:focus-visible,
 .erechnung-viewer__ids:focus-visible,
+.erechnung-viewer__copy:focus-visible,
 .erechnung-viewer__print:focus-visible {
 	outline: 2px solid var(--color-primary-element, #00679e);
 	outline-offset: 2px;
@@ -87,6 +119,7 @@
 	color: var(--color-primary-element-light-text, #00679e);
 }
 
+.erechnung-viewer__copy:disabled,
 .erechnung-viewer__print:disabled {
 	cursor: wait;
 	opacity: 0.6;
@@ -97,7 +130,19 @@
 	padding: 16px;
 }
 
+.erechnung-viewer__short {
+	display: none;
+}
+
 @media (max-width: 700px) {
+	.erechnung-viewer__long {
+		display: none;
+	}
+
+	.erechnung-viewer__short {
+		display: inline;
+	}
+
 	.erechnung-viewer {
 		width: 100%;
 		height: 100%;

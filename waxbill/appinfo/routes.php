@@ -17,16 +17,27 @@ return [
             'verb' => 'GET',
         ],
         [
+            // The same invoice in a few lines of plain text, for copying.
+            'name' => 'document#summary',
+            'url' => '/document/{fileId}/summary',
+            'verb' => 'GET',
+        ],
+        [
             // ?ids=1,2,3 => which of these files hold an e-invoice.
             'name' => 'document#probe',
             'url' => '/probe',
             'verb' => 'GET',
         ],
         [
-            // The same two on a public share link; the token is checked by
+            // The same three on a public share link; the token is checked by
             // the core's PublicShareMiddleware before the controller runs.
             'name' => 'public_document#show',
             'url' => '/s/{token}/document/{fileId}',
+            'verb' => 'GET',
+        ],
+        [
+            'name' => 'public_document#summary',
+            'url' => '/s/{token}/document/{fileId}/summary',
             'verb' => 'GET',
         ],
         [

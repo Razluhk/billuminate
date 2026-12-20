@@ -72,6 +72,27 @@ final class DocumentController extends Controller {
         return $this->pages->show($file, $theme, $fields === '1', $allowed, $version);
     }
 
+    /**
+     * The invoice in a few lines of plain text, see DocumentPages::summary().
+     * Asked for by the button below the invoice with the request token.
+     *
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     */
+    #[NoAdminRequired]
+    #[UserRateLimit(limit: 60, period: 60)]
+    public function summary(string $fileId, string $version = ''): JSONResponse {
+        $file = $this->resolve($fileId, $this->userFolder(), $error);
+        if ($file === null) {
+            return DocumentPages::noSummary($error[1]);
+        }
+        try {
+            $allowed = $this->downloadAllowed($file);
+        } catch (\Throwable) {
+            return DocumentPages::noSummary(Http::STATUS_NOT_FOUND);
+        }
+        return $this->pages->summary($file, $allowed, $version);
+    }
+
     /** See DocumentPages::sharesAllowDownload(). */
     private function downloadAllowed(File $file): bool {
         return DocumentPages::sharesAllowDownload($file);
@@ -131,7 +152,7 @@ final class DocumentController extends Controller {
      *
      * @param ?Folder $folder the user's folder, null when nobody is logged in
      * @param mixed $error set to [message, status] when null is returned
-     * @param-out array{0: string, 1: int} $error
+     * @param-out array{0: string, 1: Http::STATUS_*} $error
      */
     private function resolve(string $fileId, ?Folder $folder, mixed &$error): ?File {
         if (!DocumentPages::validId($fileId)) {

@@ -78,6 +78,9 @@ scanning with another device.
   due on one line, the totals right under the lines, payment details and
   GiroCode together, page numbers in the footer, from the second page on with
   the invoice number.
+- **Copy summary** copies kind and number, seller, dates and amount as plain
+  text, for a mail or a ticket. Bank details are left out. On a phone the button
+  is called **Copy**.
 - **Field numbers** adds the numbers of the European standard to every field
   (BT-1 for the invoice number, BG-4 for the seller, ...). Useful when you
   talk to a supplier or to IT about one particular field.

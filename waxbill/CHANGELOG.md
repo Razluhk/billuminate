@@ -5,6 +5,12 @@ All notable changes to this app are documented here. The format follows
 
 ## 1.7.0 - unreleased
 
+### Added
+
+- "Copy summary" below the invoice copies it as a few lines of plain text, for a
+  mail or a ticket: kind and number, seller, invoice date, due date and the
+  amount due or the credit amount, in your language. Bank details stay out.
+
 ### Changed
 
 - An invoice without attachments no longer carries an empty attachments section,

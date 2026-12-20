@@ -78,6 +78,8 @@ keep the original file.
 - Works on public share links, with the password and "hide download" of the
   share respected, in team folders, on external storage and with server-side
   encryption.
+- "Copy summary" puts the invoice into a few lines of plain text for a mail or
+  a ticket: kind and number, seller, dates and amount, without bank details.
 - Payment terms in the machine form of the German rule BR-DE-18
   (`#SKONTO#TAGE=7#PROZENT=2.00#`) are shown as a readable line.
 - Usable on a phone: the line table keeps number, item and net amount; a tap

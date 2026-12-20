@@ -11,10 +11,13 @@ namespace OCA\Waxbill\Service;
 
 use OCA\Waxbill\AppInfo\Application;
 use OCA\Waxbill\Http\SandboxPolicy;
+use OCA\Waxbill\Model\InvoiceModel;
+use OCA\Waxbill\Rendering\Summary;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\File;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
@@ -150,14 +153,7 @@ final class DocumentPages {
                     $theme,
                 );
             }
-            // The viewer asks for the version it opened: printing loads the page
-            // again, and must not print a file that was replaced meanwhile.
-            if (self::versionChanged($version, $file->getEtag())) {
-                return $this->refusal($renderer, self::REFUSAL_CHANGED, $theme);
-            }
-            if ($file->getSize() > InvoiceSource::maxBytes(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()))) {
-                return $this->refusal($renderer, ReaderException::TOO_LARGE, $theme);
-            }
+            self::checkReadable($file, $version);
 
             // The page is a pure function of the file version, the app version,
             // the language, the theme, the field ids and the reader's date; an
@@ -177,7 +173,7 @@ final class DocumentPages {
                 return $this->page('', Http::STATUS_NOT_MODIFIED, $etag);
             }
 
-            $loaded = (new InvoiceSource())->load(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $file->getContent());
+            $loaded = self::load($file);
             $html = $renderer->renderAll($loaded['models'], ['name' => $file->getName(), 'embedded' => $loaded['embedded']], $theme, $showIds);
             (new OutputGuard())->check($html);
         } catch (ReaderException $refused) {
@@ -192,6 +188,82 @@ final class DocumentPages {
         }
 
         return $this->page($html, Http::STATUS_OK, $etag);
+    }
+
+    /**
+     * The invoice in a few lines of plain text, for the copy button: {"text":
+     * "..."}, under the same rules as the page. What cannot be shown has no
+     * summary either and is answered like the page's refusals with 200 and
+     * the reason, {"refusal": "changed"}; a forbidden download and a failure
+     * have their status.
+     *
+     * @param bool $downloadAllowed see show()
+     *
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     */
+    public function summary(File $file, bool $downloadAllowed, string $version = ''): JSONResponse {
+        try {
+            if (!$downloadAllowed) {
+                return self::noSummary(Http::STATUS_FORBIDDEN);
+            }
+            self::checkReadable($file, $version);
+            return self::summaryAnswer(['text' => (new Summary($this->translator()))->text(self::load($file)['models'])]);
+        } catch (ReaderException $refused) {
+            return self::summaryAnswer(['refusal' => $refused->reason]);
+        } catch (NotPermittedException | NotFoundException) {
+            return self::noSummary(Http::STATUS_NOT_FOUND);
+        } catch (LockedException) {
+            return self::noSummary(Http::STATUS_LOCKED);
+        } catch (Throwable $failure) {
+            $this->logFailure('Summing up the e-invoice failed', $file, $failure);
+            return self::noSummary(Http::STATUS_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * An answer of summary() without a text.
+     *
+     * @param Http::STATUS_* $status
+     *
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     */
+    public static function noSummary(int $status): JSONResponse {
+        return self::summaryAnswer([], $status);
+    }
+
+    /**
+     * @param array{text?: string, refusal?: string} $data
+     * @param Http::STATUS_* $status
+     *
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     */
+    private static function summaryAnswer(array $data, int $status = Http::STATUS_OK): JSONResponse {
+        return new JSONResponse($data, $status);
+    }
+
+    /**
+     * What every answer with content of the file checks before it reads any.
+     *
+     * The viewer asks for the version it opened: printing and copying come
+     * after the page, and must not take a file that was replaced meanwhile.
+     *
+     * @throws ReaderException
+     */
+    private static function checkReadable(File $file, string $version): void {
+        if (self::versionChanged($version, $file->getEtag())) {
+            throw new ReaderException(self::REFUSAL_CHANGED);
+        }
+        if ($file->getSize() > InvoiceSource::maxBytes(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()))) {
+            throw new ReaderException(ReaderException::TOO_LARGE);
+        }
+    }
+
+    /**
+     * @return array{models: non-empty-list<InvoiceModel>, embedded: ?string}
+     * @throws ReaderException
+     */
+    private static function load(File $file): array {
+        return (new InvoiceSource())->load(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $file->getContent());
     }
 
     /**

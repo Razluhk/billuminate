@@ -5,6 +5,7 @@
 
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { copyWhenReady, fetchSummary } from './copy.js'
 import { printInvoice } from './print.js'
 import { PDF_MIME } from './probe.js'
 import { endpointBase, publicShareToken } from './share.js'
@@ -38,6 +39,68 @@ export function documentPath(fileId, theme, showIds = false, token = publicShare
 		throw new Error('invalid file id')
 	}
 	return `${endpointBase(token)}/document/${id}?theme=${encodeURIComponent(theme)}${showIds ? '&fields=1' : ''}${version ? `&version=${encodeURIComponent(version)}` : ''}`
+}
+
+/**
+ * @param {number|string} fileId the file to sum up
+ * @param {string} [version] the etag of the file as it was opened
+ * @param {string|null} [token] the share token on a public share page
+ * @return {string} path of the plain text summary below the Nextcloud root
+ */
+export function summaryPath(fileId, version = '', token = publicShareToken()) {
+	const id = String(fileId ?? '')
+	if (!/^[1-9][0-9]*$/.test(id)) {
+		throw new Error('invalid file id')
+	}
+	return `${endpointBase(token)}/document/${id}/summary${version ? `?version=${encodeURIComponent(version)}` : ''}`
+}
+
+/** How long "Copied" stays. */
+const COPIED_MS = 4000
+
+/**
+ * Drops a running copy and what the last one said.
+ *
+ * @param {object} view the viewer component
+ */
+function resetCopy(view) {
+	view.copyRun += 1
+	view.copyState = ''
+	view.copyText = ''
+	clearTimeout(view.copyTimer)
+}
+
+/**
+ * What the copy button has to say, if anything.
+ *
+ * @param {object} view the viewer component
+ * @param {function(string, object, (string|Array)): object} h the render function
+ * @return {object|null} a line above the buttons
+ */
+function copyNotice(view, h) {
+	const name = 'erechnung-viewer__bar-notice'
+	switch (view.copyState) {
+		case 'copied':
+			// Read out by the live region below, which is there before the text is.
+			return h('span', { class: `${name} ${name}--done`, attrs: { 'aria-hidden': 'true' } }, t(APP_ID, 'Copied'))
+		case 'manual':
+			return h('div', { class: `${name} ${name}--plain` }, [
+				h('span', { attrs: { role: 'status' } }, t(APP_ID, 'The browser does not allow copying here. Copy the text yourself:')),
+				h('textarea', {
+					class: 'erechnung-viewer__copy-text',
+					attrs: { readonly: true, rows: Math.min(6, view.copyText.split('\n').length), 'aria-label': t(APP_ID, 'Summary') },
+					domProps: { value: view.copyText },
+				}),
+			])
+		case 'changed':
+			return h('span', { class: name, attrs: { role: 'status' } }, t(APP_ID, 'The file has changed since it was opened. Open it again to copy its summary.'))
+		case 'refused':
+			return h('span', { class: name, attrs: { role: 'status' } }, t(APP_ID, 'This file cannot be displayed.'))
+		case 'failed':
+			return h('span', { class: name, attrs: { role: 'status' } }, t(APP_ID, 'Copying did not work. Please try again.'))
+		default:
+			return null
+	}
 }
 
 /**
@@ -122,6 +185,12 @@ export default {
 			// Counts print requests and file changes: an answer that belongs
 			// to an earlier one is dropped.
 			printRun: 0,
+			// The copy button: '', busy, copied, manual (the reader copies the
+			// text below by hand), failed, changed or refused. copyRun works
+			// like printRun.
+			copyState: '',
+			copyText: '',
+			copyRun: 0,
 			// The ids of the terms next to the labels, for people who work
 			// with the standard; the page is rendered again when it changes.
 			showIds: readShowIds(),
@@ -201,6 +270,7 @@ export default {
 	beforeDestroy() {
 		// A print still loading belongs to a viewer that is gone.
 		this.printRun += 1
+		resetCopy(this)
 		if (this.themeObserver) {
 			this.themeObserver.disconnect()
 			this.themeObserver = null
@@ -221,6 +291,7 @@ export default {
 			this.printFailed = false
 			this.printRefused = false
 			this.printChanged = false
+			resetCopy(this)
 			if (this.documentUrl === null) {
 				this.reportReady()
 			}
@@ -277,11 +348,53 @@ export default {
 			setTimeout(() => viewer.open({ path }), 0)
 		},
 
+		/**
+		 * Copies the invoice as a few lines of text. The server writes them,
+		 * from the same data and under the same rules as the page. Nothing may
+		 * be awaited before copyWhenReady(), or the click is lost.
+		 */
+		async onCopy() {
+			if (this.copyState === 'busy') {
+				return
+			}
+			resetCopy(this)
+			this.printFailed = false
+			const run = this.copyRun
+			this.copyState = 'busy'
+			try {
+				const text = fetchSummary(generateUrl(summaryPath(this.fileid, this.etag)))
+				const copied = await copyWhenReady(text)
+				if (run !== this.copyRun) {
+					return
+				}
+				if (copied) {
+					this.copyState = 'copied'
+					this.copyTimer = setTimeout(() => resetCopy(this), COPIED_MS)
+					return
+				}
+				this.copyText = await text
+				this.copyState = 'manual'
+				this.$nextTick?.(() => {
+					const field = this.$el?.querySelector?.('.erechnung-viewer__copy-text')
+					field?.focus()
+					field?.select()
+				})
+			} catch (error) {
+				if (run !== this.copyRun) {
+					return
+				}
+				this.copyState = error?.refusal === 'changed' ? 'changed' : error?.refusal ? 'refused' : 'failed'
+				// eslint-disable-next-line no-console -- the browser console is where an admin looks
+				console.error('waxbill: copying the summary failed', error)
+			}
+		},
+
 		/** Prints the invoice page; print always uses the light palette. */
 		async onPrint() {
 			if (this.printing) {
 				return
 			}
+			resetCopy(this)
 			const run = ++this.printRun
 			this.printing = true
 			this.printFailed = false
@@ -342,6 +455,7 @@ export default {
 								? t(APP_ID, 'This file cannot be displayed.')
 								: t(APP_ID, 'Printing did not work. Please try again.'))
 					: null,
+				copyNotice(this, h),
 				this.canShowPdf
 					? h('button', {
 							class: 'erechnung-viewer__pdf',
@@ -355,11 +469,21 @@ export default {
 					on: { click: this.onToggleIds },
 				}, t(APP_ID, 'Field numbers')),
 				h('button', {
+					class: 'erechnung-viewer__copy',
+					// A phone has room for the short word only; the name stays whole.
+					attrs: { type: 'button', disabled: this.copyState === 'busy', 'aria-label': t(APP_ID, 'Copy summary') },
+					on: { click: this.onCopy },
+				}, [
+					h('span', { class: 'erechnung-viewer__long' }, t(APP_ID, 'Copy summary')),
+					h('span', { class: 'erechnung-viewer__short' }, t(APP_ID, 'Copy')),
+				]),
+				h('button', {
 					class: 'erechnung-viewer__print',
 					attrs: { type: 'button', disabled: this.printing },
 					on: { click: this.onPrint },
 				}, t(APP_ID, 'Print')),
 			]),
+			h('span', { class: 'erechnung-viewer__live', attrs: { role: 'status' } }, this.copyState === 'copied' ? t(APP_ID, 'Copied') : ''),
 		])
 	},
 }

@@ -1,0 +1,73 @@
+/*!
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/**
+ * Asks the server for the invoice in a few lines of plain text.
+ *
+ * @param {string} url the summary of the file, in the version that is shown
+ * @param {object} [env] for tests
+ * @param {function(string, object): Promise<Response>} [env.fetchImpl] fetch
+ * @param {string} [env.token] the request token; Nextcloud keeps the current
+ *        one at the head of the page
+ * @return {Promise<string>} the text; rejects with the property refusal when
+ *         the server does not show the file, for example "changed"
+ */
+export async function fetchSummary(url, { fetchImpl = globalThis.fetch, token = globalThis.document?.head?.dataset?.requesttoken ?? '' } = {}) {
+	const response = await fetchImpl(url, {
+		credentials: 'same-origin',
+		headers: { requesttoken: token, Accept: 'application/json' },
+	})
+	if (!response.ok) {
+		throw new Error(`summary answered ${response.status}`)
+	}
+	const answer = await response.json()
+	if (answer?.refusal) {
+		throw Object.assign(new Error(`summary refused: ${answer.refusal}`), { refusal: answer.refusal })
+	}
+	if (typeof answer?.text !== 'string' || answer.text === '') {
+		throw new Error('summary answer has no text')
+	}
+	return answer.text
+}
+
+/**
+ * Puts a text that is still on its way onto the clipboard.
+ *
+ * Browsers allow that only as part of a click. Waiting for the text first
+ * would lose the click (Safari refuses then, others after a while), so the
+ * clipboard gets the promise of the text at once. Call this in the click
+ * itself, without anything awaited before it.
+ *
+ * @param {Promise<string>} text the text
+ * @param {object} [env] for tests
+ * @param {Clipboard} [env.clipboard] missing on a page without HTTPS
+ * @param {typeof ClipboardItem} [env.Item] missing in older browsers
+ * @return {Promise<boolean>} false when the browser did not allow it; rejects
+ *         when there is no text
+ */
+export async function copyWhenReady(text, { clipboard = globalThis.navigator?.clipboard, Item = globalThis.ClipboardItem } = {}) {
+	if (typeof clipboard?.write === 'function' && typeof Item === 'function') {
+		const blob = text.then((value) => new Blob([value], { type: 'text/plain' }))
+		// Whoever reads the promise reports its failure; nobody may, when the
+		// browser refuses before that.
+		blob.catch(() => {})
+		try {
+			await clipboard.write([new Item({ 'text/plain': blob })])
+			return true
+		} catch {
+			// No text, no permission, or a browser that takes no promise here.
+		}
+	}
+	const value = await text
+	try {
+		if (typeof clipboard?.writeText === 'function') {
+			await clipboard.writeText(value)
+			return true
+		}
+	} catch {
+		// Refused: the reader copies by hand.
+	}
+	return false
+}

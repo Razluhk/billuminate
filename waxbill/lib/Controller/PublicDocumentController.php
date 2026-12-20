@@ -90,6 +90,27 @@ final class PublicDocumentController extends PublicShareController {
     }
 
     /**
+     * Same answer as DocumentController::summary(), for a file of this share.
+     *
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     */
+    #[PublicPage]
+    #[AnonRateLimit(limit: 30, period: 60)]
+    public function summary(string $token, string $fileId, string $version = ''): JSONResponse {
+        $share = $this->share();
+        $file = $share === null ? null : $this->resolve($share, $fileId);
+        if ($file === null) {
+            return DocumentPages::noSummary(Http::STATUS_NOT_FOUND);
+        }
+        try {
+            $allowed = self::downloadAllowed($share, $file);
+        } catch (Throwable) {
+            return DocumentPages::noSummary(Http::STATUS_NOT_FOUND);
+        }
+        return $this->pages->summary($file, $allowed, $version);
+    }
+
+    /**
      * Same answer as DocumentController::probe(), for files of this share.
      * The request token of the share page is required (no NoCSRFRequired).
      *
