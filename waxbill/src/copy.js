@@ -40,16 +40,28 @@ export async function fetchSummary(url, { fetchImpl = globalThis.fetch, token = 
  * clipboard gets the promise of the text at once. Call this in the click
  * itself, without anything awaited before it.
  *
+ * The reader may have gone on to the next invoice before the text arrives, and
+ * may have copied that one. A text that is no longer wanted is not written,
+ * whichever way the browser takes: it would replace the later one.
+ *
  * @param {Promise<string>} text the text
- * @param {object} [env] for tests
+ * @param {object} [env] what surrounds the copy
+ * @param {function(): boolean} [env.isCurrent] whether the text is still wanted,
+ *        asked right before it is handed over
  * @param {Clipboard} [env.clipboard] missing on a page without HTTPS
  * @param {typeof ClipboardItem} [env.Item] missing in older browsers
- * @return {Promise<boolean>} false when the browser did not allow it; rejects
- *         when there is no text
+ * @return {Promise<boolean>} false when the browser did not allow it or the
+ *         text is no longer wanted; rejects when there is no text
  */
-export async function copyWhenReady(text, { clipboard = globalThis.navigator?.clipboard, Item = globalThis.ClipboardItem } = {}) {
+export async function copyWhenReady(text, { isCurrent = () => true, clipboard = globalThis.navigator?.clipboard, Item = globalThis.ClipboardItem } = {}) {
 	if (typeof clipboard?.write === 'function' && typeof Item === 'function') {
-		const blob = text.then((value) => new Blob([value], { type: 'text/plain' }))
+		const blob = text.then((value) => {
+			if (!isCurrent()) {
+				// The browser drops a write whose content fails.
+				throw new Error('the text is no longer wanted')
+			}
+			return new Blob([value], { type: 'text/plain' })
+		})
 		// Whoever reads the promise reports its failure; nobody may, when the
 		// browser refuses before that.
 		blob.catch(() => {})
@@ -61,6 +73,9 @@ export async function copyWhenReady(text, { clipboard = globalThis.navigator?.cl
 		}
 	}
 	const value = await text
+	if (!isCurrent()) {
+		return false
+	}
 	try {
 		if (typeof clipboard?.writeText === 'function') {
 			await clipboard.writeText(value)

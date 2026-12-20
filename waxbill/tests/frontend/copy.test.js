@@ -73,6 +73,120 @@ describe('copyWhenReady', () => {
 	})
 })
 
+/**
+ * Two copies that overlap: the first text arrives last. Whatever way the
+ * browser writes, what is in the clipboard at the end belongs to the invoice
+ * on the screen.
+ */
+describe('overlapping copies', () => {
+	const viewer = (data) => {
+		const self = { documentUrl: '/x', fileid: 5, etag: 'a', copyState: '', copyText: '', copyRun: 0, printRun: 0, ...data }
+		for (const [name, method] of Object.entries(component.methods)) {
+			self[name] = method.bind(self)
+		}
+		return self
+	}
+	const settle = async () => {
+		for (let i = 0; i < 20; i++) {
+			await Promise.resolve()
+		}
+	}
+
+	/** A clipboard as browsers have it, with all that was ever put into it. */
+	const clipboards = {
+		'writeText alone': () => {
+			const written = []
+			return { written, Item: undefined, clipboard: { writeText: async (text) => void written.push(text) } }
+		},
+		'ClipboardItem with a promise': () => {
+			const written = []
+			return {
+				written,
+				Item,
+				clipboard: { write: async ([item]) => void written.push(await (await item.data['text/plain']).text()), writeText: async (text) => void written.push(text) },
+			}
+		},
+		'ClipboardItem refused, then writeText': () => {
+			const written = []
+			return { written, Item, clipboard: { write: async () => Promise.reject(new Error('NotAllowedError')), writeText: async (text) => void written.push(text) } }
+		},
+	}
+
+	/** The server: each address answers when the test says so. */
+	const server = () => {
+		const waiting = new Map()
+		vi.stubGlobal('fetch', vi.fn((url) => new Promise((resolve) => {
+			waiting.set(url, (text) => resolve({ ok: true, status: 200, json: async () => ({ text }) }))
+		})))
+		return (part, text) => waiting.get([...waiting.keys()].find((url) => url.includes(part)))(text)
+	}
+
+	afterEach(() => {
+		vi.unstubAllGlobals()
+		vi.restoreAllMocks()
+	})
+
+	const changes = {
+		'to another file': (self) => {
+			self.fileid = 6
+			component.watch.fileid.call(self)
+		},
+		'to another version of the file': (self) => {
+			self.etag = 'b'
+			component.watch.etag.call(self)
+		},
+	}
+	for (const [how, make] of Object.entries(clipboards)) {
+		for (const [where, change] of Object.entries(changes)) {
+			it(`${how}: A, then ${where}, then B, and A arrives last`, async () => {
+				const { written, Item: ItemClass, clipboard } = make()
+				vi.stubGlobal('navigator', { clipboard })
+				vi.stubGlobal('ClipboardItem', ItemClass)
+				const answerWith = server()
+				const self = viewer()
+				const first = self.onCopy()
+				await settle()
+				change(self)
+				const second = self.onCopy()
+				await settle()
+				answerWith(where === 'to another file' ? '/6/' : 'version=b', 'Invoice B')
+				await second
+				answerWith(where === 'to another file' ? '/5/' : 'version=a', 'Invoice A')
+				await first
+				expect(written).toEqual(['Invoice B'])
+				expect(self.copyState).toBe('copied')
+				clearTimeout(self.copyTimer)
+			})
+		}
+
+		it(`${how}: nothing is written for a viewer that was closed`, async () => {
+			const { written, Item: ItemClass, clipboard } = make()
+			vi.stubGlobal('navigator', { clipboard })
+			vi.stubGlobal('ClipboardItem', ItemClass)
+			const answerWith = server()
+			const self = viewer()
+			const running = self.onCopy()
+			await settle()
+			component.beforeDestroy.call(self)
+			answerWith('/5/', 'Invoice A')
+			await running
+			expect(written).toEqual([])
+			expect(self.copyState).toBe('')
+		})
+	}
+
+	it('takes away the text to copy by hand when the file has a new version', async () => {
+		vi.stubGlobal('navigator', {})
+		vi.stubGlobal('fetch', answer({ text: 'Invoice A' }))
+		const self = viewer()
+		await self.onCopy()
+		expect(self.copyText).toBe('Invoice A')
+		component.watch.etag.call(self)
+		expect(self.copyText).toBe('')
+		expect(self.copyState).toBe('')
+	})
+})
+
 describe('copy button', () => {
 	const h = (tag, data, children) => ({ tag, data, children })
 	const viewer = (data = {}) => {

@@ -342,6 +342,12 @@ export default {
 				this.reportReady()
 			}
 		},
+
+		// The same file in a new version: the frame loads it, and a text of
+		// the version before is not copied any more.
+		etag() {
+			resetCopy(this)
+		},
 	},
 
 	methods: {
@@ -409,7 +415,7 @@ export default {
 			this.copyState = 'busy'
 			try {
 				const text = fetchSummary(generateUrl(summaryPath(this.fileid, this.etag)))
-				const copied = await copyWhenReady(text)
+				const copied = await copyWhenReady(text, { isCurrent: () => run === this.copyRun })
 				if (run !== this.copyRun) {
 					return
 				}
