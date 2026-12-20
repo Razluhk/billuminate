@@ -85,6 +85,10 @@ fi
 # The time is that of the last commit to the app itself, so a commit to the
 # documents around it leaves the archive as it is. The modes are set, not taken
 # over: a Windows drive in WSL reports every file as executable.
+if [ "$(git -C "$ROOT" rev-parse --is-shallow-repository)" != false ]; then
+    echo "ERROR: a shallow clone does not know the last commit to $APP/ - run 'git fetch --unshallow' first" >&2
+    exit 1
+fi
 STAMP=$(git -C "$ROOT" log -1 --format=%ct -- "$APP")
 tar --format=gnu --sort=name --mtime="@$STAMP" --owner=0 --group=0 --numeric-owner \
     --mode='a-x,u=rwX,go=rX' -cf - -C "$ROOT" \

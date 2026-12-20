@@ -122,6 +122,31 @@ jobs:
           npm run build
           git diff --exit-code -- js/
 
+  package:
+    name: Release archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the archive carries the date of the last commit to the app
+
+      # The second build sees the files as a Windows drive or another user
+      # would show them: all executable, newer, with another umask.
+      - name: Does not depend on the checkout
+        env:
+          PYTHON: python3
+        run: |
+          touch waxbill/js/main.js
+          bash scripts/package_appstore.sh
+          mv dist/waxbill-*.tar.gz "$RUNNER_TEMP/first.tar.gz"
+          umask 077
+          chmod -R 777 waxbill
+          find waxbill -exec touch {} +
+          touch waxbill/js/main.js
+          bash scripts/package_appstore.sh
+          cmp dist/waxbill-*.tar.gz "$RUNNER_TEMP/first.tar.gz"
+
   appinfo:
     name: info.xml
     runs-on: ubuntu-latest
