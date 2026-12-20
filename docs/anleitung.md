@@ -161,9 +161,9 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
 ### Aufbewahrung und Datenschutz
 
 Die App liest nur. Sie verändert keine Datei, speichert keine
-Rechnungsinhalte und überträgt nichts an Dritte. Die Aufbewahrung nach GoBD
-regelt weiterhin Ihr Archiv; die App ist eine Lesehilfe, kein Archiv und kein
-Prüfwerkzeug.
+Rechnungsinhalte und überträgt nichts an Dritte; durch die App entsteht keine
+zusätzliche Auftragsverarbeitung. Die Aufbewahrung nach GoBD regelt weiterhin
+Ihr Archiv; die App ist eine Lesehilfe, kein Archiv und kein Prüfwerkzeug.
 
 ### Wenn etwas hakt
 

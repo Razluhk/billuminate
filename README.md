@@ -13,9 +13,6 @@
 **A viewer for e-invoices from all over Europe, right in Nextcloud Files.** Display
 only, no validation, and the invoice never leaves your server.
 
-**Ein Betrachter für E-Rechnungen aus ganz Europa, direkt in Nextcloud Dateien.** Nur
-Anzeige, keine Prüfung, und die Rechnung verlässt den eigenen Server nicht.
-
 ![An XRechnung in German: the amount due as a marked card with due date and discount, seller and buyer side by side, then the lines](docs/screenshots/invoice-de.png)
 
 | Country | Format | Read |
@@ -28,19 +25,19 @@ Anzeige, keine Prüfung, und die Rechnung verlässt den eigenen Server nicht.
 | Austria | ebInterface 6.1 | |
 | Spain | Facturae 3.2, 3.2.1, 3.2.2 | also signed as `.xsig` |
 
-The interface speaks English, Deutsch, Français, Nederlands, Español,
-Italiano and Polski. App id: `waxbill`. Up to version 1.5.0 the app was called
+The interface speaks English, German, French, Dutch, Spanish, Italian and
+Polish. App id: `waxbill`. Up to version 1.5.0 the app was called
 Billuminate (`billuminate`).
 
 Guide for accounting and administrators: [English](docs/guide.md),
-[Deutsch](docs/anleitung.md).
+[German](docs/anleitung.md).
 
 <details>
 <summary>More screenshots</summary>
 
 | | |
 |---|---|
-| ![Facture en français](docs/screenshots/invoice-fr.png) | ![Payment details with a GiroCode](docs/screenshots/invoice-payment.png) |
+| ![The invoice in French](docs/screenshots/invoice-fr.png) | ![Payment details with a GiroCode](docs/screenshots/invoice-payment.png) |
 | ![The same invoice in Nextcloud's dark theme](docs/screenshots/invoice-dark.png) | ![The calculation under the amount due, opened, in English](docs/screenshots/invoice-light.png) |
 
 </details>
@@ -125,18 +122,15 @@ keep the original file.
 - Errors are logged with the file ID and the kind of error, never with the
   content of the invoice.
 
-**Deutsch (GoBD und Datenschutz):** Waxbill ist eine Lesehilfe. Die App
-verändert keine Datei, legt keine Kopie an und speichert keine
-Rechnungsinhalte; zwischengespeichert wird nur, welches Format eine Datei hat
-(je Dateiversion, 7 Tage). Es werden keine Daten an Dritte übertragen;
-durch die App entsteht keine zusätzliche Auftragsverarbeitung. Die Aufbewahrung nach GoBD
-regelt weiterhin Ihr Archiv; die App ersetzt weder Archiv noch Prüfung.
+**Germany (GoBD and data protection):** Waxbill is a reading aid. Keeping
+invoices as the GoBD rules require stays the job of your archive; the app
+replaces neither the archive nor a validation. It passes no data to third
+parties, so it adds no further processing on behalf of a controller.
 
-**Français (rôle face à la plateforme agréée) :** Waxbill sert
-uniquement à lire une facture électronique déjà reçue. L'application ne
-remplace pas votre plateforme agréée (PA) : elle ne transmet pas de statut
-de cycle de vie, ne valide pas la facture et ne l'archive pas. Aucune donnée
-ne quitte votre serveur.
+**France (role next to the approved platform):** Waxbill only displays an
+e-invoice that you have already received. It does not replace your approved
+platform (*plateforme agréée*, PA): it sends no life cycle status, does not
+validate the invoice and does not archive it.
 
 ## Requirements
 
