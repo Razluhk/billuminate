@@ -106,6 +106,9 @@ $fpOrdinary = static fn (string $payments): string => $fpXml('<DatiGenerali><Dat
     . '<DatiPagamento><CondizioniPagamento>TP01</CondizioniPagamento>' . $payments . '</DatiPagamento>');
 $instalment = static fn (string $amount, string $date): string => '<DettaglioPagamento><ModalitaPagamento>MP05</ModalitaPagamento><DataScadenzaPagamento>' . $date . '</DataScadenzaPagamento><ImportoPagamento>' . $amount . '</ImportoPagamento><IBAN>IT60X0542811101000000123456</IBAN></DettaglioPagamento>';
 check(GiroCode::fromInvoice($fpReader->read($fpOrdinary($instalment('60.10', '2027-01-15') . $instalment('39.90', '2027-02-15')))) === null, 'no GiroCode over the sum of two instalments');
+$fpNoAmount = $fpReader->read($fpOrdinary($instalment('60.10', '2027-01-15') . str_replace('<ImportoPagamento>39.90</ImportoPagamento>', '', $instalment('39.90', '2027-02-15'))));
+check($fpNoAmount->dueUnclear && $fpNoAmount->value('BG-22/BT-115') === null, 'review 2026-12-21: an instalment without its amount leaves the sum due unclear');
+check(!$fpReader->read($fpOrdinary(''))->dueUnclear, 'without any instalment nothing is unclear, only not stated');
 $single = GiroCode::fromInvoice($fpReader->read($fpOrdinary($instalment('100.00', '2027-01-15'))));
 check(($single['iban'] ?? null) === 'IT60X0542811101000000123456' && ($single['amount'] ?? null) === '100.00', 'one instalment keeps its GiroCode');
 check(str_contains((new HtmlRenderer($fpEnglish))->render($fpCredit, ['name' => 'x.xml'], 'light'), '<title>Credit note NC-7</title>'), 'the page calls a TD04 a credit note');

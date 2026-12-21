@@ -102,6 +102,9 @@ $prPages = static fn (\OCP\ICacheFactory $cache, \Psr\Log\LoggerInterface $logge
         public function t(string $text, array $parameters = []): string {
             return $text;
         }
+        public function getLanguageCode(): string {
+            return 'en';
+        }
     },
     new class implements \OCP\App\IAppManager {
         public function getAppVersion(string $appId): string {
@@ -121,7 +124,7 @@ $prPages = static fn (\OCP\ICacheFactory $cache, \Psr\Log\LoggerInterface $logge
  * @param array<int, \OCP\Files\File|\Throwable> $nodes
  * @return array<int|string, string>
  */
-$prAsk = static function (array $nodes, ?\OCP\ICacheFactory $cache = null) use ($prCache, $prLogger, $prPages): array {
+$prAsk = static function (array $nodes, ?\OCP\ICacheFactory $cache = null, ?\Closure $act = null) use ($prCache, $prLogger, $prPages): mixed {
     $folder = new class($nodes) implements \OCP\Files\Folder, \OCP\Files\IRootFolder {
         public function __construct(private readonly array $nodes) {
         }
@@ -159,9 +162,13 @@ $prAsk = static function (array $nodes, ?\OCP\ICacheFactory $cache = null) use (
         public function t(string $text, array $parameters = []): string {
             return $text;
         }
+        public function getLanguageCode(): string {
+            return 'en';
+        }
     };
     $controller = new DocumentController('waxbill', $request, $folder, $session, $l, $prPages($cache ?? $prCache(), $prLogger()));
-    return (array)$controller->probe(implode(',', array_keys($nodes)))->getData()['formats'];
+    // $act asks another endpoint of the same controller instead of the probe.
+    return $act !== null ? $act($controller) : (array)$controller->probe(implode(',', array_keys($nodes)))->getData()['formats'];
 };
 
 $prUbl = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml');
@@ -172,6 +179,16 @@ check($prAsk([11 => $prFile(11, $prUbl), 12 => $prFile(12, '<a/>'), 13 => $prFil
 check($prAsk([11 => $prFile(11, $prUbl), 12 => $prAway, 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 12 => DocumentPages::PROBE_LATER, 13 => Detector::CII], 'a lookup that fails for the second file: it is asked about later, the others keep their answer');
 check($prAsk([11 => $prFile(11, $prUbl), 12 => $prFile(12, $prUbl, $prAway), 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 12 => DocumentPages::PROBE_LATER, 13 => Detector::CII], 'the same for a file whose type cannot be read');
 check($prAsk([11 => $prFile(11, $prUbl), 12 => new \OCP\Files\NotFoundException(), 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 13 => Detector::CII], 'a file that is not there has no answer, as before');
+
+// Review 2026-12-21, P2.8: the same failing storage when the file is opened
+// or summed up gives the answer of an unreadable file, not an exception the
+// framework turns into its own error page.
+$prShow = $prAsk([12 => $prAway], null, static fn (DocumentController $c): mixed => $c->show('12'));
+check($prShow->getStatus() === 404 && str_contains($prShow->getData(), 'The file could not be read.'), 'a storage that fails while the file is opened: the page says the file could not be read');
+$prSummary = $prAsk([12 => $prAway], null, static fn (DocumentController $c): mixed => $c->summary('12'));
+check($prSummary->getStatus() === 404 && $prSummary->getData() === [], 'the same for the summary: no text, the button says copying did not work');
+$prGone = $prAsk([12 => new \OCP\Files\NotFoundException()], null, static fn (DocumentController $c): mixed => $c->show('12'));
+check($prGone->getStatus() === 404 && str_contains($prGone->getData(), 'File not found.'), 'a file that is not there is still not found');
 
 foreach (['create', 'get', 'set'] as $prCall) {
     check($prAsk([11 => $prFile(11, $prUbl), 13 => $prFile(13, $prCii)], $prCache([$prCall])) === [11 => Detector::UBL_INVOICE, 13 => Detector::CII], "a cache that fails ({$prCall}) costs no answer");

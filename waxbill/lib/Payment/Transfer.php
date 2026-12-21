@@ -163,8 +163,11 @@ final class Transfer {
                 continue;
             }
             // Two remittance texts for the same accounts: which one the
-            // transfer has to carry is not known, so there is none.
-            if (count(array_unique(self::values($means, 'BT-83'))) > 1) {
+            // transfer has to carry is not known, so there is none. Empty
+            // ones and ones of white space only say nothing and do not count;
+            // the text checked here is the one the transfer carries.
+            $texts = array_values(array_unique(array_filter(array_map(self::clean(...), self::values($means, 'BT-83')), static fn (string $t): bool => $t !== '')));
+            if (count($texts) > 1) {
                 continue;
             }
             foreach ($means->childrenOf('BG-17') as $account) {
@@ -179,7 +182,7 @@ final class Transfer {
                         $bic = '';
                     }
                     $holder = trim((string)$account->value('BT-85'));
-                    return [$iban, $bic, $means->value('BT-83'), $holder === '' ? null : $holder, $instruction];
+                    return [$iban, $bic, $texts[0] ?? null, $holder === '' ? null : $holder, $instruction];
                 }
             }
         }

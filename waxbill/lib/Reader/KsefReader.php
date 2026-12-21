@@ -100,7 +100,11 @@ final class KsefReader {
         // Several payment terms, with a date (Termin) or described
         // (TerminOpis, "30 days after delivery"), split the amount due.
         $instalments = count($this->all('Platnosc/TerminPlatnosci', $fa)) > 1;
-        return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root, $selfBilled)), $selfBilled, $instalments);
+        // A known amount to pay with no amount due left: the payments the
+        // invoice lists leave the rest open (see paidAndDue).
+        $base = $this->text('Rozliczenie/DoZaplaty', $fa) ?? $this->text('P_15', $fa);
+        $dueUnclear = $base !== null && $this->paidAndDue($fa, $this->text('P_15', $fa))[1] === null;
+        return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root, $selfBilled)), $selfBilled, $instalments, dueUnclear: $dueUnclear);
     }
 
     /** @return list<Node> */
@@ -354,6 +358,11 @@ final class KsefReader {
      * with the parts listed. A part that also stands among the deductions
      * would count twice; with both, the rest is not known and no amount is
      * given as due, so no payment code over the full sum is offered either.
+     * The same holds where the parts and their state do not fit together:
+     * parts listed without the state, or with a state the schema does not
+     * know, a state of payment in part without any part, and a part below
+     * zero on an invoice to pay. Taking the full amount there would offer
+     * the payment once more; the rest is not known.
      *
      * @return array{0: ?string, 1: ?string} paid, due
      */
@@ -375,8 +384,15 @@ final class KsefReader {
         if ($this->text('Rozliczenie/DoRozliczenia', $fa) !== null) {
             return [null, '0.00'];
         }
-        if ($mark !== '1') {
+        if ($mark === null && $partValues === []) {
             return [null, $base];
+        }
+        if ($mark !== '1' || $partValues === []) {
+            return [$parts, null];
+        }
+        $negative = array_filter($partValues, static fn (string $v): bool => str_starts_with((string)DecimalAmount::normalize($v), '-'));
+        if ($negative !== [] && $base !== null && !str_starts_with((string)DecimalAmount::normalize($base), '-')) {
+            return [$parts, null];
         }
         if ($parts === null || $base === null || $this->all('Rozliczenie/Odliczenia', $fa) !== []) {
             return [$parts, null];

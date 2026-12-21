@@ -108,7 +108,7 @@ export function probeKey(node) {
  * @param {function(object, string): void} options.onResult called per node with its format
  * @param {number} [options.delay] milliseconds to collect a batch
  * @param {number} [options.retryAfter] milliseconds before a failed file is asked about again
- * @return {{formatOf: function(object): (string|undefined), request: function(object): void}}
+ * @return {{formatOf: function(object): (string|undefined), request: function(object): void, isNewest: function(object): boolean}}
  */
 export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, retryAfter = PROBE_RETRY_MS }) {
 	const formats = new Map()
@@ -260,6 +260,18 @@ export function createProber({ fetchFormats, onResult, delay = PROBE_DELAY_MS, r
 		 */
 		preset(fileId, format) {
 			presets.set(String(fileId), format)
+		},
+
+		/**
+		 * Whether a node is the file as Files shows it now: same version and
+		 * same type. A row is drawn again only from such a node.
+		 *
+		 * @param {object} node a Files node
+		 * @return {boolean} false for a node of a version or type that is gone
+		 */
+		isNewest(node) {
+			const key = probeKey(node)
+			return key !== null && newestKey.get(String(node.fileid)) === key
 		},
 
 		request(node) {

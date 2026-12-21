@@ -286,7 +286,7 @@ OC.L10N.register(
         "Original PDF": "Originele pdf",
         "Compare with PDF": "Met pdf vergelijken",
         "Invoice only": "Alleen factuur",
-        "Shown side by side, not checked against each other.": "Alleen naast elkaar getoond, niet gecontroleerd.",
+        "Original PDF and invoice data, not checked against each other.": "Originele pdf en factuurgegevens, niet gecontroleerd.",
         "Field numbers": "Veldnummers",
         "Copy": "Kopiëren",
         "Copy summary": "Samenvatting kopiëren",
@@ -344,6 +344,13 @@ OC.L10N.register(
         "Hide calculation": "Berekening verbergen",
         "Other adjustments": "Overige aanpassingen",
         "%1$s early payment discount until %2$s, saves %3$s": "%1$s betalingskorting tot %2$s, bespaart %3$s",
-        "Details": "Details"
+        "Details": "Details",
+        "Remaining amount unclear": "Openstaand bedrag onduidelijk",
+        "The payments listed in the invoice do not show what is still due.": "Uit de vermelde betalingen blijkt niet wat nog openstaat.",
+        "Show the figures": "Bedragen tonen",
+        "Hide the figures": "Bedragen verbergen",
+        "No transfer is suggested. Ask the seller for the amount still due.": "Er wordt geen overschrijving voorgesteld. Vraag het openstaande bedrag na bij de verkoper.",
+        "Close": "Sluiten",
+        "Print invoice data": "Factuurgegevens afdrukken"
     },
 "nplurals=2; plural=(n != 1);");

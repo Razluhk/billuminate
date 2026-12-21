@@ -286,7 +286,7 @@ OC.L10N.register(
         "Original PDF": "PDF original",
         "Compare with PDF": "Comparar con el PDF",
         "Invoice only": "Solo factura",
-        "Shown side by side, not checked against each other.": "Solo se muestran juntos, no se cotejan.",
+        "Original PDF and invoice data, not checked against each other.": "PDF original y datos de la factura, no se cotejan.",
         "Field numbers": "Números de campo",
         "Copy": "Copiar",
         "Copy summary": "Copiar resumen",
@@ -344,6 +344,13 @@ OC.L10N.register(
         "Hide calculation": "Ocultar el cálculo",
         "Other adjustments": "Otros ajustes",
         "%1$s early payment discount until %2$s, saves %3$s": "Descuento por pronto pago del %1$s hasta el %2$s, ahorra %3$s",
-        "Details": "Detalles"
+        "Details": "Detalles",
+        "Remaining amount unclear": "Importe pendiente no claro",
+        "The payments listed in the invoice do not show what is still due.": "Los pagos indicados en la factura no muestran cuánto queda por pagar.",
+        "Show the figures": "Mostrar los importes",
+        "Hide the figures": "Ocultar los importes",
+        "No transfer is suggested. Ask the seller for the amount still due.": "No se propone ninguna transferencia. Consulte al vendedor el importe pendiente.",
+        "Close": "Cerrar",
+        "Print invoice data": "Imprimir datos de factura"
     },
 "nplurals=2; plural=(n != 1);");

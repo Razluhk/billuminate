@@ -95,11 +95,16 @@ final class FatturaPaReader {
         $buyerIssued = $this->text('SoggettoEmittente', $header) === 'CC';
         foreach ($bodies as $body) {
             $type = $this->text('DatiGenerali/DatiGeneraliDocumento/TipoDocumento', $body);
+            $invoice = new Node('invoice', 'invoice', null, [], $this->invoice($header, $body, $root));
+            $instalments = $this->all('DatiPagamento/DettaglioPagamento', $body);
             $models[] = new InvoiceModel(
                 Detector::FATTURAPA,
-                new Node('invoice', 'invoice', null, [], $this->invoice($header, $body, $root)),
+                $invoice,
                 $buyerIssued || in_array($type, self::SELF_ISSUED, true),
-                count($this->all('DatiPagamento/DettaglioPagamento', $body)) > 1,
+                count($instalments) > 1,
+                // Instalments, one of them without a readable amount: the sum
+                // due is not known (see totals).
+                dueUnclear: $instalments !== [] && $invoice->value('BG-22/BT-115') === null,
             );
         }
         return $models;

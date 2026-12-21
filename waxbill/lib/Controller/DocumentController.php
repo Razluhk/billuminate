@@ -57,12 +57,15 @@ final class DocumentController extends Controller {
     #[NoAdminRequired]
     #[NoCSRFRequired]
     public function show(string $fileId, string $theme = '', string $fields = '', string $version = ''): DataDisplayResponse {
-        $file = $this->resolve($fileId, $this->userFolder(), $error);
-        if ($file === null) {
-            [$message, $status] = $error;
-            return $this->pages->error($message, $status, $theme);
-        }
+        // A storage that fails while the file is looked up fails like one
+        // that fails while its share is checked: the page says the file
+        // could not be read, and opening it again may work.
         try {
+            $file = $this->resolve($fileId, $this->userFolder(), $error);
+            if ($file === null) {
+                [$message, $status] = $error;
+                return $this->pages->error($message, $status, $theme);
+            }
             $allowed = $this->downloadAllowed($file);
         } catch (\Throwable) {
             return $this->pages->error($this->l->t('The file could not be read.'), Http::STATUS_NOT_FOUND, $theme);
@@ -81,11 +84,12 @@ final class DocumentController extends Controller {
     #[NoAdminRequired]
     #[UserRateLimit(limit: 60, period: 60)]
     public function summary(string $fileId, string $version = ''): JSONResponse {
-        $file = $this->resolve($fileId, $this->userFolder(), $error);
-        if ($file === null) {
-            return DocumentPages::noSummary($error[1]);
-        }
+        // As in show(): a failing storage is one answer, wherever it fails.
         try {
+            $file = $this->resolve($fileId, $this->userFolder(), $error);
+            if ($file === null) {
+                return DocumentPages::noSummary($error[1]);
+            }
             $allowed = $this->downloadAllowed($file);
         } catch (\Throwable) {
             return DocumentPages::noSummary(Http::STATUS_NOT_FOUND);

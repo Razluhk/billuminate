@@ -168,6 +168,39 @@ describe('file actions', () => {
 		expect(mocks.emit).toHaveBeenCalledTimes(1)
 	})
 
+	// Review 2026-12-21, P2.7: what Files shows of a file changes while the
+	// Viewer holds the redraw back. Closing it must not put back a version or
+	// an answer that is gone.
+	it('does not draw an answer that a later one of the same file replaced', async () => {
+		globalThis.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ formats: { 779: 'cii' } }) })
+		window.OCA.Viewer.file = '/other.pdf'
+		const action = byId('waxbill:view')
+		action.enabled({ nodes: [node('application/xml', 779, { size: 1234, attributes: { etag: 'a' } })] })
+		await vi.advanceTimersByTimeAsync(5000)
+		globalThis.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ formats: { 779: 'none' } }) })
+		action.enabled({ nodes: [node('application/xml', 779, { size: 1234, attributes: { etag: 'b' } })] })
+		await vi.advanceTimersByTimeAsync(5000)
+		expect(globalThis.fetch).toHaveBeenCalledTimes(2)
+		window.OCA.Viewer.file = ''
+		await vi.advanceTimersByTimeAsync(1000)
+		expect(mocks.emit).not.toHaveBeenCalled()
+	})
+
+	it('does not draw a version that Files replaced before its answer came', async () => {
+		globalThis.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ formats: { 780: 'cii' } }) })
+		window.OCA.Viewer.file = '/other.pdf'
+		const action = byId('waxbill:view')
+		action.enabled({ nodes: [node('application/xml', 780, { size: 1234, attributes: { etag: 'a' } })] })
+		await vi.advanceTimersByTimeAsync(5000)
+		// Version b is shown, but the server cannot answer for it now.
+		globalThis.fetch.mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({}) })
+		action.enabled({ nodes: [node('application/xml', 780, { size: 1234, attributes: { etag: 'b' } })] })
+		await vi.advanceTimersByTimeAsync(5000)
+		window.OCA.Viewer.file = ''
+		await vi.advanceTimersByTimeAsync(1000)
+		expect(mocks.emit).not.toHaveBeenCalled()
+	})
+
 	it('does not take a failed answer for "no invoice"', async () => {
 		globalThis.fetch.mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({}) })
 		const action = byId('waxbill:view')

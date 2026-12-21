@@ -29,6 +29,11 @@ final class InvoiceModel {
      *        terms, also terms without a date)
      * @param bool $noPayment the document says that no payment is required
      *        (ebInterface NoPayment), whatever amount it states
+     * @param bool $dueUnclear the document lists payments made, but they do
+     *        not leave one amount that is still due (KSeF part payments
+     *        without a clear state, an instalment without a readable
+     *        amount): BT-115 is left out, and the page says so instead of
+     *        offering any amount to pay
      */
     public function __construct(
         public readonly string $format,
@@ -36,6 +41,7 @@ final class InvoiceModel {
         public readonly bool $selfBilled = false,
         public readonly bool $instalments = false,
         public readonly bool $noPayment = false,
+        public readonly bool $dueUnclear = false,
     ) {
     }
 

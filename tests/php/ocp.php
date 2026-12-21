@@ -62,10 +62,35 @@ namespace OCP\AppFramework\Bootstrap {
 
 namespace OCP\AppFramework\Http {
     class JSONResponse {
-        public function __construct(private readonly mixed $data) {
+        public function __construct(private readonly mixed $data, private readonly int $status = 200) {
         }
         public function getData(): mixed {
             return $this->data;
+        }
+        public function getStatus(): int {
+            return $this->status;
+        }
+    }
+    class EmptyContentSecurityPolicy {
+    }
+    class DataDisplayResponse {
+        /** @var array<string, string> */
+        private array $headers;
+        public function __construct(private readonly string $data, private readonly int $status = 200, array $headers = []) {
+            $this->headers = $headers;
+        }
+        public function getData(): string {
+            return $this->data;
+        }
+        public function getStatus(): int {
+            return $this->status;
+        }
+        public function setContentSecurityPolicy(EmptyContentSecurityPolicy $policy): void {
+        }
+        public function addHeader(string $name, string $value): void {
+            $this->headers[$name] = $value;
+        }
+        public function setETag(string $etag): void {
         }
     }
 }

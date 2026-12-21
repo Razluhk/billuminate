@@ -285,7 +285,7 @@
         "Original PDF": "Oryginalny PDF",
         "Compare with PDF": "Porównaj z PDF",
         "Invoice only": "Tylko faktura",
-        "Shown side by side, not checked against each other.": "Tylko obok siebie, bez sprawdzania zgodności.",
+        "Original PDF and invoice data, not checked against each other.": "Oryginalny PDF i dane faktury, bez sprawdzania zgodności.",
         "Field numbers": "Numery pól",
         "Copy": "Kopiuj",
         "Copy summary": "Kopiuj podsumowanie",
@@ -343,7 +343,14 @@
         "Hide calculation": "Ukryj obliczenie",
         "Other adjustments": "Inne korekty",
         "%1$s early payment discount until %2$s, saves %3$s": "Skonto %1$s do %2$s, oszczędność %3$s",
-        "Details": "Szczegóły"
+        "Details": "Szczegóły",
+        "Remaining amount unclear": "Pozostała kwota niejasna",
+        "The payments listed in the invoice do not show what is still due.": "Z płatności podanych na fakturze nie wynika, ile pozostało do zapłaty.",
+        "Show the figures": "Pokaż kwoty",
+        "Hide the figures": "Ukryj kwoty",
+        "No transfer is suggested. Ask the seller for the amount still due.": "Nie proponujemy przelewu. Zapytaj sprzedawcę o pozostałą kwotę.",
+        "Close": "Zamknij",
+        "Print invoice data": "Drukuj dane faktury"
     },
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }

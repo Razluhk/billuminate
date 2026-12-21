@@ -247,6 +247,25 @@ describe('copy button', () => {
 		expect(field.data.attrs.rows).toBe(2)
 	})
 
+	// Review 2026-12-21, P2.5: with large text the field can fill the viewer;
+	// it closes on its own, and the keyboard goes back to the button.
+	it('closes the text to copy by hand and puts the focus back on the button', async () => {
+		vi.stubGlobal('fetch', answer({ text: 'Invoice 1\nSeller: A' }))
+		vi.stubGlobal('navigator', {})
+		const button = { focus: vi.fn() }
+		const self = viewer()
+		self.$el = { querySelector: (selector) => (selector === '.erechnung-viewer__copy' ? button : null) }
+		self.$nextTick = (fn) => fn()
+		await self.onCopy()
+		const close = bar(self)[0].children[2]
+		expect(close.tag).toBe('button')
+		expect(close.children).toBe('Close')
+		close.data.on.click()
+		expect(self.copyState).toBe('')
+		expect(self.copyText).toBe('')
+		expect(button.focus).toHaveBeenCalled()
+	})
+
 	it('tells a changed file, a refused one and a failure apart', async () => {
 		vi.stubGlobal('navigator', {})
 		const said = async (fetchImpl) => {

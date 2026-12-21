@@ -102,6 +102,25 @@ $ksSplitOver = $ksReader->read($ksPart(1, ['1000.00', '500.00']));
 check($ksSplitOver->value('BG-22/BT-115') === '0.00' && GiroCode::fromInvoice($ksSplitOver) === null, 'parts beyond the total: nothing due, no code');
 $ksSplitDeduct = $ksReader->read(str_replace('<Platnosc>', '<Rozliczenie><Odliczenia><Kwota>500.00</Kwota><Powod>zaliczka</Powod></Odliczenia><SumaOdliczen>500.00</SumaOdliczen><DoZaplaty>996.00</DoZaplaty></Rozliczenie><Platnosc>', $ksPart(1, ['500.00'])));
 check($ksSplitDeduct->value('BG-22/BT-115') === null && GiroCode::fromInvoice($ksSplitDeduct) === null, 'part payments and deductions together: the rest is not known, no amount due, no code');
+
+// Review 2026-12-21, P1.1: parts and a state that do not fit together leave
+// the rest open; the full sum (or more) is never offered.
+$ksUnclear = [
+    'a part without the state' => str_replace('<ZnacznikZaplatyCzesciowej>1</ZnacznikZaplatyCzesciowej>', '', $ksPart(1, ['500.00'])),
+    'a part with a state the schema does not know' => $ksPart(3, ['500.00']),
+    'a part below zero' => $ksPart(1, ['-500.00']),
+    'paid in part, without any part' => $ksPart(1, []),
+];
+foreach ($ksUnclear as $ksCase => $ksCaseXml) {
+    $ksCaseModel = $ksReader->read($ksCaseXml);
+    check($ksCaseModel->dueUnclear && $ksCaseModel->value('BG-22/BT-115') === null && GiroCode::fromInvoice($ksCaseModel) === null, "{$ksCase}: the rest is unclear, no amount due, no code");
+}
+check($ksSplitDeduct->dueUnclear && !$ks->dueUnclear && !$ksSplit1->dueUnclear && !$ksSplit2->dueUnclear, 'unclear only where the rest is not known: not for an ordinary invoice or clear parts');
+$ksUnclearPage = (new HtmlRenderer(Translator::english()))->render($ksReader->read($ksUnclear['a part without the state']), ['name' => 'x.xml'], 'light');
+(new OutputGuard())->check($ksUnclearPage);
+check(substr_count($ksUnclearPage, 'Remaining amount unclear') === 2 && str_contains($ksUnclearPage, '<details class="pay unclear">') && str_contains($ksUnclearPage, 'No transfer is suggested.'), 'the card and the totals say that the rest is unclear');
+check(!str_contains($ksUnclearPage, 'class="transfer"') && !str_contains($ksUnclearPage, 'class="girocode"') && !str_contains($ksUnclearPage, '<mark class="amount'), 'no rows to pay on the phone, no GiroCode and no marked amount');
+check(str_contains((new \OCA\Waxbill\Rendering\Summary(Translator::english()))->text([$ksReader->read($ksUnclear['a part below zero'])]), 'Amount due for payment: Remaining amount unclear'), 'the copied summary says so too');
 $ksOverpaid = $ksReader->read(str_replace('<Platnosc>', '<Rozliczenie><Odliczenia><Kwota>1500.00</Kwota><Powod>TEST</Powod></Odliczenia><SumaOdliczen>1500.00</SumaOdliczen><DoRozliczenia>4.00</DoRozliczenia></Rozliczenie><Platnosc>', $ksEuroXml));
 check($ksOverpaid->value('BG-22/BT-115') === '0.00' && GiroCode::fromInvoice($ksOverpaid) === null, 'overpaid (DoRozliczenia): nothing due, no code');
 $ksSelf = $ksReader->read(str_replace('<P_17>2</P_17>', '<P_17>1</P_17>', $ksEuroXml));

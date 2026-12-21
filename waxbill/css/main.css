@@ -28,6 +28,10 @@
 .erechnung-viewer__bar {
 	display: flex;
 	flex: 0 0 auto;
+	/* Large text or a text to copy by hand never takes the invoice's place:
+	   the bar scrolls instead. */
+	max-height: 60%;
+	overflow-y: auto;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: flex-end;
@@ -59,8 +63,14 @@
 	width: 100%;
 	height: auto;
 	min-height: 0;
+	max-height: 25vh;
+	overflow-y: auto;
 	margin: 4px 0 0;
 	resize: none;
+}
+
+.erechnung-viewer__copy-close {
+	margin-top: 4px;
 }
 
 /* Only for screen readers: says "Copied" in a place that was there before. */

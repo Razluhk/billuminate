@@ -131,7 +131,8 @@ trait LinesPart {
             }
         }
         $rows[] = [$this->t('Note'), '<span class="ml">' . $this->e(implode("\n", $this->values($line, 'BT-127'))) . '</span>', 'BT-127'];
-        $rows[] = [$this->t('Object identifier'), $this->e($line->value('BT-128')), 'BT-128'];
+        // The scheme belongs to the identifier, as for the one of the invoice (BT-18).
+        $rows[] = [$this->t('Object identifier'), $this->e($this->withScheme($line->child('BT-128'))), 'BT-128'];
         $rows[] = [$this->t('Order line reference'), $this->e($line->value('BT-132')), 'BT-132'];
         $rows[] = [$this->t('Buyer accounting reference'), $this->e($line->value('BT-133')), 'BT-133'];
         $rows[] = [$this->t('Period'), $this->e($this->period($line->child($sub ? 'BG-DEX-05' : 'BG-26'), 'BT-134', 'BT-135')), 'BT-134, BT-135'];

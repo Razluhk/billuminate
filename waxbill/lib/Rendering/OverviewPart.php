@@ -39,7 +39,7 @@ trait OverviewPart {
             [$this->t('Invoice date'), $this->e($this->format->date($m->value('BT-2'))), 'BT-2'],
             [$this->t('Invoice type'), $this->code($type, CodeLists::INVOICE_TYPES), 'BT-3'],
             [$this->t('Currency'), $this->e($m->value('BT-5')), 'BT-5'],
-            [$this->dueLabel(), $this->e($this->dates($m->value('BT-9'))), 'BT-9'],
+            [$this->dueLabel(), $this->e($this->dueDates()), 'BT-9'],
             [$this->t('Buyer reference'), $this->e($m->value('BT-10')), 'BT-10'],
             [$this->t('Purchase order reference'), $this->e($m->value('BT-13')), 'BT-13'],
             [$this->t('Sales order reference'), $this->e($m->value('BT-14')), 'BT-14'],
@@ -170,6 +170,11 @@ trait OverviewPart {
         $html = $this->h3($this->t('Totals'), 'BG-22') . '<table class="totals"><tbody>';
         foreach ($rows as [$id, $label, $currency]) {
             $value = $t->value($id);
+            if ($id === 'BT-115' && $this->payment->dueUnclear) {
+                // Where the amount due would stand, why there is none.
+                $html .= '<tr class="due"><th scope="row">' . $this->e($label) . $this->bt($id) . '</th><td class="num">' . $this->e($this->t('Remaining amount unclear')) . '</td></tr>';
+                continue;
+            }
             if ($value === null) {
                 continue;
             }

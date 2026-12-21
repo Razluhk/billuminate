@@ -52,16 +52,17 @@ check(XrMapper::date('20160230') === 'ILLEGAL DATE FORMAT of "20160230".', 'impo
 check(XrMapper::date('heute') === 'ILLEGAL DATE FORMAT of "heute".', 'text date reported');
 // Stricter than the reference on purpose: it reads the first eight digits and
 // ignores the rest, so a typing error became a day that nobody wrote.
-foreach (['2026-12-310', '20261231x', '2026123', '2026-12-3', '2026-1231', '202612311', '2026-12-31 10:00', '2026-12-31T25'] as $wrongDate) {
+foreach (['2026-12-310', '20261231x', '2026123', '2026-12-3', '2026-1231', '202612311', '2026-12-31 10:00', '2026-12-31T25', '2026-12-31T99:75:70', '2026-12-31T23:60:00', '2026-12-31T24:00:01', '2026-12-31+25:00', '2026-12-31+14:30', '2026-12-31-05:60'] as $wrongDate) {
     check(XrMapper::date($wrongDate) === 'ILLEGAL DATE FORMAT of "' . $wrongDate . '".', "date {$wrongDate}: the whole value counts, not its first eight digits");
 }
 // What the schemas allow beside the plain day: a time zone (xs:date), a time, white space around it.
-foreach (['2026-12-31Z', '2026-12-31+01:00', '2026-12-31-05:00', '2026-12-31T00:00:00', '2026-12-31T10:20:30.5+01:00', "\n  2026-12-31 "] as $rightDate) {
+foreach (['2026-12-31Z', '2026-12-31+01:00', '2026-12-31-05:00', '2026-12-31T00:00:00', '2026-12-31T10:20:30.5+01:00', "\n  2026-12-31 ", '2026-12-31T23:59:59+14:00', '2026-12-31T24:00:00', '2026-12-31-05:30'] as $rightDate) {
     check(XrMapper::date($rightDate) === '2026-12-31', 'date ' . trim($rightDate) . ' is the 31st');
 }
 $ublDated = static fn (string $date): string => str_replace('<cbc:InvoiceTypeCode>', '<cbc:DueDate>' . $date . '</cbc:DueDate><cbc:InvoiceTypeCode>', (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.xml'));
 check(PaymentSummary::of($reader->read($ublDated('2026-12-310')))->daysUntilDue('2026-12-30') === null, 'a due date with a digit too many counts no days');
 check(PaymentSummary::of($reader->read($ublDated('2026-12-31')))->daysUntilDue('2026-12-30') === 1, 'the same date written correctly does');
+check(PaymentSummary::of($reader->read($ublDated('2026-12-31T99:75:70')))->daysUntilDue('2026-12-30') === null && PaymentSummary::of($reader->read($ublDated('2026-12-31+25:00')))->daysUntilDue('2026-12-30') === null, 'review 2026-12-21: an impossible time or zone counts no days either');
 
 // Charge or allowance: UBL and CII type the indicator as xs:boolean, which is
 // also written "1" and "0" and may stand between white space.

@@ -17,11 +17,39 @@ All notable changes to this app are documented here. The format follows
 
 ### Changed
 
+- Up to 1.5.0 the app was called Billuminate (`billuminate`); see 1.6.0 below. If
+  you installed Billuminate by hand, remove it (`occ app:remove billuminate`)
+  before you enable Waxbill.
 - An invoice without attachments no longer carries an empty attachments section,
   on the page and on paper.
+- Beside the PDF the bar names both sides, "Original PDF and invoice data", and
+  its print button says "Print invoice data": the PDF viewer prints too.
 
 ### Fixed
 
+- A KSeF invoice whose part payments do not fit their state (no state, one the
+  schema does not know, a part below zero, or paid in part without any part)
+  no longer offers the full sum or more to pay. The card says "Remaining amount
+  unclear" and opens the figures the invoice gives; there is no GiroCode and
+  no row to copy. The same for a FatturaPA instalment without its amount.
+- On paper a large GiroCode no longer covers a long remittance text: its column
+  is as wide as the code.
+- An empty remittance text before the real one no longer puts the invoice number
+  into the GiroCode.
+- Printing a file that gets a new version while the print is loading no longer
+  opens the version before in the print dialog.
+- With large text on a small phone, the text to copy by hand no longer pushes the
+  invoice out of the viewer: the bar scrolls, and the text has its own "Close".
+- A UBL document with a due date per payment instruction names every date, not
+  only the first, and offers no transfer over all of it.
+- The file list no longer gets an outdated answer back for a file that changed
+  while the viewer was open.
+- A storage that fails while an invoice is opened or summed up gives the page
+  that says the file could not be read.
+- A time or time zone that cannot be (25:00, +25:00) makes a date unreadable
+  instead of counting days to it.
+- The object identifier of a line is shown with its scheme.
+- A large GiroCode keeps square modules on phones of 320 pixels.
 - Attached documents of a Facturae and the attachment of a KSeF invoice are
   listed; the page said that there were none.
 - A date that cannot be read is said to be one in KSeF, Facturae, FatturaPA and

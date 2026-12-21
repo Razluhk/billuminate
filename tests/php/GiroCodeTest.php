@@ -91,6 +91,12 @@ $bWithoutRef = $code($pair($meansA . str_replace('<cbc:PaymentID>REF-B</cbc:Paym
 check($bWithoutRef !== null && !str_contains($bWithoutRef['payload'], 'REF-A') && str_ends_with($bWithoutRef['payload'], "\n123456XX"), 'P1: an instruction without remittance information does not take that of another');
 $twoIdsOneMeans = $pair(str_replace('<cbc:PaymentID>REF-B</cbc:PaymentID>', '<cbc:PaymentID>REF-B</cbc:PaymentID><cbc:PaymentID>REF-C</cbc:PaymentID>', $meansB));
 check($code($twoIdsOneMeans) === null, 'P1: no GiroCode when one instruction names two remittance texts for its account');
+// Review 2026-12-21, P2.3: an empty text before the real one says nothing;
+// the transfer carries the text that was checked, not the invoice number.
+foreach (['', '   '] as $emptyRef) {
+    $emptyFirst = $code($pair(str_replace('<cbc:PaymentID>REF-B</cbc:PaymentID>', '<cbc:PaymentID>' . $emptyRef . '</cbc:PaymentID><cbc:PaymentID>REF-B</cbc:PaymentID>', $meansB)));
+    check($emptyFirst !== null && str_ends_with($emptyFirst['payload'], "\nREF-B"), 'P2.3: an empty remittance text (' . strlen($emptyRef) . ' spaces) before REF-B: the code carries REF-B');
+}
 check(str_contains((new HtmlRenderer($german))->render($reader->read($twoIdsOneMeans), ['name' => 'x.xml'], 'light'), '>REF-C</span>'), 'P1: both remittance texts of one instruction are shown');
 
 // On the phone that shows the invoice the same transfer stands as rows to
@@ -188,3 +194,14 @@ check(($rowsOf($longPage)[0][3] ?? null) === 'Kunde 4711 & <b>Rechnung</b> 42' &
 $creditLong = preg_replace('#<cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>#', '$0<cbc:PaymentID>' . str_repeat('A', 200) . '</cbc:PaymentID>', str_replace('<cbc:InvoiceTypeCode>380<', '<cbc:InvoiceTypeCode>381<', $standard), 1);
 $creditPage = (new HtmlRenderer($german))->render($reader->read($creditLong), ['name' => 'x.xml'], 'light');
 check(!str_contains($creditPage, 'class="transfer"') && !str_contains($creditPage, 'class="limit"') && !str_contains($creditPage, 'class="notice wide"'), 'long texts: a credit note shows no rows and no reason, however long its text');
+
+// Review 2026-12-21, P1.2: on paper the code takes the width it needs. A
+// fixed column of 108 pt held codes up to 37 modules; larger ones reached
+// into the remittance text (24 of 40 long texts touched the code or its
+// quiet zone in Chromium, none with the column as wide as the code).
+check(str_contains($css, 'grid-template-columns:minmax(0,1fr) max-content;') && !str_contains($css, 'minmax(0,1fr) 108pt'), 'P1.2: the printed code has a column as wide as itself');
+// P3.11: a large code keeps square modules on the narrowest phones.
+$longRef = $code(preg_replace('#<cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>#', '$0<cbc:PaymentID>' . str_repeat('Ä', 116) . '</cbc:PaymentID>', $standard, 1));
+$longPage = (new HtmlRenderer($german))->render($reader->read(preg_replace('#<cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>#', '$0<cbc:PaymentID>' . str_repeat('Ä', 116) . '</cbc:PaymentID>', $standard, 1)), ['name' => 'x.xml'], 'light');
+check($longRef !== null && str_contains($longPage, '<div class="qr large"') && str_contains((new HtmlRenderer($german))->render($reader->read($standard), ['name' => 'x.xml'], 'light'), '<div class="qr"'), 'P3.11: only a large code gets the smaller modules');
+check(str_contains($css, '@media screen and (max-width:360px){.qr.large{padding:12px}.qr.large td{width:3px;height:3px}}'), 'P3.11: 3 px modules with a quiet zone of four modules');

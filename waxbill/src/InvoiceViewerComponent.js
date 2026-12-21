@@ -72,6 +72,31 @@ function resetCopy(view) {
 }
 
 /**
+ * Drops a running print or copy and what they said: they belong to the
+ * file, or the version of it, that was shown before.
+ *
+ * @param {object} view the viewer component
+ */
+function forgetRuns(view) {
+	view.printRun += 1
+	view.printing = false
+	view.printFailed = false
+	view.printRefused = false
+	view.printChanged = false
+	resetCopy(view)
+}
+
+/**
+ * Closes the text to copy by hand; the keyboard goes back to the button.
+ *
+ * @param {object} view the viewer component
+ */
+function closeManualCopy(view) {
+	resetCopy(view)
+	view.$nextTick?.(() => view.$el?.querySelector?.('.erechnung-viewer__copy')?.focus())
+}
+
+/**
  * What the copy button has to say, if anything.
  *
  * @param {object} view the viewer component
@@ -92,6 +117,12 @@ function copyNotice(view, h) {
 					attrs: { readonly: true, rows: Math.min(6, view.copyText.split('\n').length), 'aria-label': t(APP_ID, 'Summary') },
 					domProps: { value: view.copyText },
 				}),
+				// Large text leaves little room: the reader closes it when done.
+				h('button', {
+					class: 'erechnung-viewer__copy-close',
+					attrs: { type: 'button' },
+					on: { click: () => closeManualCopy(view) },
+				}, t(APP_ID, 'Close')),
 			])
 		case 'changed':
 			return h('span', { class: name, attrs: { role: 'status' } }, t(APP_ID, 'The file has changed since it was opened. Open it again to copy its summary.'))
@@ -334,21 +365,16 @@ export default {
 		// A page that can be framed reports ready when its frame has loaded.
 		fileid() {
 			// A notice or a running print belongs to the file before.
-			this.printRun += 1
-			this.printing = false
-			this.printFailed = false
-			this.printRefused = false
-			this.printChanged = false
-			resetCopy(this)
+			forgetRuns(this)
 			if (this.documentUrl === null) {
 				this.reportReady()
 			}
 		},
 
-		// The same file in a new version: the frame loads it, and a text of
-		// the version before is not copied any more.
+		// The same file in a new version: the frame loads it, and neither a
+		// print nor a text of the version before goes on.
 		etag() {
-			resetCopy(this)
+			forgetRuns(this)
 		},
 	},
 
@@ -520,7 +546,7 @@ export default {
 					: null,
 				copyNotice(this, h),
 				this.beside
-					? h('p', { class: 'erechnung-viewer__beside-note' }, t(APP_ID, 'Shown side by side, not checked against each other.'))
+					? h('p', { class: 'erechnung-viewer__beside-note' }, t(APP_ID, 'Original PDF and invoice data, not checked against each other.'))
 					: null,
 				this.beside || this.canCompare
 					? h('button', {
@@ -554,7 +580,8 @@ export default {
 					class: 'erechnung-viewer__print',
 					attrs: { type: 'button', disabled: this.printing },
 					on: { click: this.onPrint },
-				}, t(APP_ID, 'Print')),
+				// Beside the PDF, whose viewer prints too, it says what it prints.
+				}, this.beside ? t(APP_ID, 'Print invoice data') : t(APP_ID, 'Print')),
 			]),
 			h('span', { class: 'erechnung-viewer__live', attrs: { role: 'status' } }, this.copyState === 'copied' ? t(APP_ID, 'Copied') : ''),
 		])

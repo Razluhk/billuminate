@@ -72,6 +72,22 @@ describe('print and the file shown', () => {
 		expect(options.isCurrent()).toBe(false)
 	})
 
+	// Review 2026-12-21, P2.4: the same file in a new version while its
+	// print is still loading: the dialog would show the version before.
+	it('drops a print of the version before when the file changes', async () => {
+		let done
+		printInvoice.mockImplementationOnce(() => new Promise((resolve) => {
+			done = resolve
+		}))
+		const state = { ...self({ printFailed: true }), documentUrl: '/x', reportReady() {} }
+		const running = component.methods.onPrint.call(state)
+		component.watch.etag.call(state)
+		expect(printInvoice.mock.calls.at(-1)[1].isCurrent()).toBe(false)
+		expect([state.printing, state.printFailed]).toEqual([false, false])
+		done()
+		await running
+	})
+
 	it('drops a print that is still loading when the viewer is closed (third review 2026-12-18)', async () => {
 		let finish
 		printInvoice.mockImplementationOnce(() => new Promise((resolve) => {

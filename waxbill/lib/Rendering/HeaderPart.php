@@ -31,7 +31,7 @@ trait HeaderPart {
     private function keyFacts(InvoiceModel $m): string {
         $rows = [
             [$this->t('Invoice date'), $this->format->date($m->value('BT-2')), 'BT-2'],
-            [$this->dueLabel(), $this->dates($m->value('BT-9')), 'BT-9'],
+            [$this->dueLabel(), $this->dueDates(), 'BT-9'],
             [$this->t('Purchase order reference'), (string)$m->value('BT-13'), 'BT-13', 'order'],
         ];
         // Each label and value form a group (a div inside dl is valid HTML),
@@ -46,6 +46,11 @@ trait HeaderPart {
             $html .= (isset($row[3]) ? '<div class="' . $row[3] . '">' : '<div>') . '<dt>' . $this->e($label) . $this->bt($ids) . '</dt><dd>' . $this->e($value) . '</dd></div>';
         }
         return $html === '' ? '' : '<dl class="keyfacts">' . $html . '</dl>';
+    }
+
+    /** Every due date, as PaymentSummary has them, for the reader. */
+    private function dueDates(): string {
+        return implode(', ', array_map(fn (string $d): string => $this->format->date($d), $this->payment->dueDates));
     }
 
     /**
@@ -63,6 +68,9 @@ trait HeaderPart {
      * saves until when. A credit note gets its own colour and word.
      */
     private function amountDue(PaymentSummary $payment, ?Node $totals = null): string {
+        if ($payment->dueUnclear) {
+            return $this->dueUnclear($totals);
+        }
         $amount = $this->format->amount($payment->amountDue, $this->currency);
         if (trim($amount) === '') {
             return '';
@@ -94,6 +102,32 @@ trait HeaderPart {
             . '<span class="pay-toggle"><span class="pay-show">' . $this->e($this->t('Show calculation')) . '</span>'
             . '<span class="pay-hide">' . $this->e($this->t('Hide calculation')) . '</span></span>'
             . $hints . '</summary>' . $calculation . '</details>';
+    }
+
+    /**
+     * The card where the invoice lists payments made that leave no one
+     * amount due: it says so where the amount would stand, without a mark,
+     * and opens the figures the invoice does give. No amount is offered.
+     */
+    private function dueUnclear(?Node $totals): string {
+        $label = '<span class="pay-label">' . $this->e($this->t('Amount due for payment')) . $this->bt('BT-115') . '</span>'
+            . '<span class="pay-none">' . $this->e($this->t('Remaining amount unclear')) . '</span>';
+        $hints = '<span class="pay-hints"><span class="pay-hint">' . $this->e($this->t('The payments listed in the invoice do not show what is still due.')) . '</span></span>';
+        $rows = '';
+        foreach ([['BT-112', $this->t('Total with VAT')], ['BT-113', $this->t('Paid amount')]] as [$id, $text]) {
+            $value = $totals?->value($id);
+            if ($value !== null && DecimalAmount::isAmount($value)) {
+                $rows .= '<div class="calc"><span>' . $this->e($text) . '</span><span class="num">' . $this->e($this->format->amount($value, $this->currency)) . '</span></div>';
+            }
+        }
+        if ($rows === '') {
+            return '<div class="pay unclear">' . $label . $hints . '</div>';
+        }
+        return '<details class="pay unclear"><summary>' . $label
+            . '<span class="pay-toggle"><span class="pay-show">' . $this->e($this->t('Show the figures')) . '</span>'
+            . '<span class="pay-hide">' . $this->e($this->t('Hide the figures')) . '</span></span>'
+            . $hints . '</summary><div class="calcs">' . $rows
+            . '<p class="calc-note">' . $this->e($this->t('No transfer is suggested. Ask the seller for the amount still due.')) . '</p></div></details>';
     }
 
     /**

@@ -73,10 +73,28 @@ async function fetchFormats(ids) {
 	return formats
 }
 
-// Nodes whose rows must be drawn again. The event bus takes one node per
-// event, so the answers of one batch are emitted together in one go and Files
-// renders once for all of them.
-let redraw = []
+// Nodes whose rows must be drawn again, the latest answer per file id. The
+// event bus takes one node per event, so the answers of one batch are
+// emitted together in one go and Files renders once for all of them.
+let redraw = new Map()
+
+const prober = createProber({
+	fetchFormats,
+	onResult(node, format) {
+		const id = String(node.fileid)
+		// A later answer of the same file replaces the earlier one, also when
+		// it says "no invoice": then the row has nothing new to show.
+		if (!SHOWN_FORMATS.includes(format)) {
+			redraw.delete(id)
+			return
+		}
+		const first = redraw.size === 0
+		redraw.set(id, node)
+		if (first) {
+			Promise.resolve().then(flushRedraw)
+		}
+	},
+})
 
 /** How long to wait before looking again whether the Viewer was closed. */
 const VIEWER_OPEN_RETRY_MS = 500
@@ -94,26 +112,18 @@ function flushRedraw() {
 		setTimeout(flushRedraw, VIEWER_OPEN_RETRY_MS)
 		return
 	}
-	const nodes = redraw
-	redraw = []
+	const nodes = [...redraw.values()]
+	redraw = new Map()
 	for (const node of nodes) {
+		// A node of a version or type the file no longer has would put that
+		// old state back into Files: only the file as it is now is drawn.
+		if (!prober.isNewest(node)) {
+			continue
+		}
 		// Lets Files draw the row again; enabled() below then knows the answer.
 		emit('files:node:updated', node)
 	}
 }
-
-const prober = createProber({
-	fetchFormats,
-	onResult(node, format) {
-		if (!SHOWN_FORMATS.includes(format)) {
-			return
-		}
-		redraw.push(node)
-		if (redraw.length === 1) {
-			Promise.resolve().then(flushRedraw)
-		}
-	},
-})
 
 // A public link to one file opens it at once: the answer for that file came
 // with the page, so the default action below can take it on its first look.

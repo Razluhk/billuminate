@@ -82,6 +82,7 @@ details.pay[open] .pay-hide{display:inline}
 .calc .num{white-space:normal}
 .calc.final{border-top:1px solid var(--tint-line);margin-top:6px;padding-top:11px;font-size:16px;font-weight:700}
 .calc.final .amount{text-align:right}
+.calc-note{border-top:1px solid var(--tint-line);margin:6px 0 0;padding-top:9px;font-size:14px;font-weight:600}
 .notice{color:var(--muted);font-size:12px;margin:0 0 8px}
 details.source{font-size:13px;color:var(--muted)}
 details.source>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:24px;width:max-content;max-width:100%;border-radius:4px}
@@ -202,6 +203,7 @@ tr.depth1,tr.depth2,tr.depth3,tr.depth4,tr.depth5{font-size:13px}
 .qr table{border-collapse:collapse;width:auto}
 .qr td{width:4px;height:4px;padding:0;border:0;background:#fff}
 .qr td.k{background:#000}
+@media screen and (max-width:360px){.qr.large{padding:12px}.qr.large td{width:3px;height:3px}}
 .error{padding-top:30px}
 .error h1{color:var(--err)}
 @media screen and (hover:hover){
@@ -479,7 +481,7 @@ table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td,
   .blocks:has(>.block:nth-child(2))>.block:nth-child(-n+2) dl.fields { display:block; }
   .blocks:has(>.block:nth-child(2))>.block:nth-child(-n+2) dd { margin-bottom:2pt; }
   details.fold:has(.girocode)::details-content {
-    display:grid; grid-template-columns:minmax(0,1fr) 108pt; column-gap:14pt; align-items:start;
+    display:grid; grid-template-columns:minmax(0,1fr) max-content; column-gap:14pt; align-items:start;
   }
   details.fold:has(.girocode) dl.fields { grid-column:1; grid-template-columns:31% minmax(0,1fr); }
   .girocode { display:contents; }

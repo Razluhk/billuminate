@@ -258,14 +258,37 @@ abstract class XrMapper {
      * around it. Anything else is reported in the words of the KoSIT "date"
      * template, not guessed. That template is laxer: it reads the first eight
      * digits and ignores what follows, so "2026-12-310" became the 31st, a
-     * due date that nobody wrote.
+     * due date that nobody wrote. The time and the time zone after it are
+     * checked as xs:dateTime has them (hours 00 to 23, or 24:00:00 for the
+     * end of the day; zones from -14:00 to +14:00), not only by their shape.
      */
     public static function date(string $raw): string {
-        if (preg_match('/^(\d{4})(-?)(\d{2})\2(\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/D', trim($raw), $m) === 1
-            && checkdate((int)$m[3], (int)$m[4], (int)$m[1])) {
+        if (preg_match('/^(\d{4})(-?)(\d{2})\2(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(\.\d+)?)?(Z|[+-](\d{2}):(\d{2}))?$/D', trim($raw), $m, PREG_UNMATCHED_AS_NULL) === 1
+            && checkdate((int)$m[3], (int)$m[4], (int)$m[1])
+            && self::timeValid($m[5], $m[6], $m[7], $m[8])
+            && self::zoneValid($m[10], $m[11])) {
             return "{$m[1]}-{$m[3]}-{$m[4]}";
         }
         return self::UNREADABLE_DATE . $raw . '".';
+    }
+
+    /** A time of xs:dateTime, or none: 00:00:00 to 23:59:59, or 24:00:00 exactly. */
+    private static function timeValid(?string $hour, ?string $minute, ?string $second, ?string $fraction): bool {
+        if ($hour === null) {
+            return true;
+        }
+        if ($hour === '24') {
+            return $minute === '00' && $second === '00' && ($fraction === null || trim($fraction, '.0') === '');
+        }
+        return (int)$hour <= 23 && (int)$minute <= 59 && (int)$second <= 59;
+    }
+
+    /** A time zone of xs:dateTime, or none: -14:00 to +14:00. */
+    private static function zoneValid(?string $hours, ?string $minutes): bool {
+        if ($hours === null) {
+            return true;
+        }
+        return (int)$minutes <= 59 && ((int)$hours < 14 || ($hours === '14' && $minutes === '00'));
     }
 
     /**

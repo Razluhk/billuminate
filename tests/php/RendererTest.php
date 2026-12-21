@@ -734,3 +734,19 @@ check($docsOf('') === '', 'attachments: none, no section');
 check(str_contains($docsOf('<cac:AdditionalDocumentReference><cbc:ID>LV-7</cbc:ID></cac:AdditionalDocumentReference>'), 'LV-7'), 'attachments: a document that is only referred to stays listed');
 check(str_contains($docsOf('<cac:AdditionalDocumentReference><cbc:ID>LV-8</cbc:ID><cac:Attachment><cac:ExternalReference><cbc:URI>https://example.org/lv8</cbc:URI></cac:ExternalReference></cac:Attachment></cac:AdditionalDocumentReference>'), 'https://example.org/lv8'), 'attachments: a document at another place stays listed');
 check(str_contains($docsOf('<cac:AdditionalDocumentReference><cbc:ID>LV-9</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject mimeCode="application/pdf" filename="leer.pdf"></cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference>'), 'LV-9'), 'attachments: one whose file is empty stays listed');
+
+// Review 2026-12-21, P2.6: a credit note with two payment instructions and
+// a due date each names both, in the header and in the copied summary.
+$rtCredit = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/maxRechnung_creditnote.xml');
+$rtMeans = '<cac:PaymentMeans><cbc:PaymentMeansCode>30</cbc:PaymentMeansCode><cbc:PaymentDueDate>%s</cbc:PaymentDueDate><cac:PayeeFinancialAccount><cbc:ID>DE84600400710561515801</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>';
+$rtTwoDue = (new InvoiceReader())->read((string)preg_replace('#<cac:PaymentMeans>.*?</cac:PaymentMeans>#s', sprintf($rtMeans, '2026-12-24') . sprintf($rtMeans, '2026-12-30'), $rtCredit, 1));
+$rtTwoDuePage = (new HtmlRenderer(Translator::english()))->render($rtTwoDue, ['name' => 'x.xml'], 'light');
+preg_match('#<dl class="keyfacts">.*?</dl>#s', $rtTwoDuePage, $rtFacts);
+check(str_contains($rtFacts[0] ?? '', '2026-12-24, 2026-12-30'), 'P2.6: the header names both due dates of the credit note');
+$rtTwoDueText = (new \OCA\Waxbill\Rendering\Summary(Translator::english()))->text([$rtTwoDue]);
+check(str_contains($rtTwoDueText, '2026-12-24, 2026-12-30'), 'P2.6: so does the copied summary');
+
+// Review 2026-12-21, P3.10: the scheme of an object identifier on a line
+// stands beside it, as for the one of the invoice (BT-18).
+$rtLines = (new HtmlRenderer(Translator::english()))->render((new InvoiceReader())->read((string)file_get_contents(TESTS_ROOT . '/fixtures/cii/01.01_comprehensive_test_uncefact.xml')), ['name' => 'x.xml'], 'light');
+check(str_contains($rtLines, 'ANG987654321 (ABZ)'), 'P3.10: a line shows its object identifier with the scheme');

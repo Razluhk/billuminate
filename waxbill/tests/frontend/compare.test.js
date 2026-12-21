@@ -86,3 +86,38 @@ describe('the back button of the browser', () => {
 		}
 	})
 })
+
+// Review 2026-12-21: beside the PDF, whose viewer prints too, the bar names
+// both sides and says what its own button prints.
+describe('bar beside the PDF', () => {
+	const h = (tag, data, children) => ({ tag, data, children })
+	const bar = (beside) => component.render.call({
+		documentUrl: '/x',
+		frameTitle: 't',
+		beside,
+		canCompare: true,
+		canShowPdf: true,
+		copyState: '',
+		copyText: '',
+		printRun: 0,
+		copyRun: 0,
+		onFrameLoad() {},
+		onFrameError() {},
+		onCompare() {},
+		onShowPdf() {},
+		onToggleIds() {},
+		onCopy() {},
+		onPrint() {},
+	}, h).children[1].children.filter(Boolean)
+	const print = (beside) => bar(beside).find((c) => c.data.class === 'erechnung-viewer__print').children
+
+	it('names the original PDF and the invoice data, and prints the invoice data', () => {
+		expect(bar(true).find((c) => c.data.class === 'erechnung-viewer__beside-note').children).toBe('Original PDF and invoice data, not checked against each other.')
+		expect(print(true)).toBe('Print invoice data')
+	})
+
+	it('keeps the short word when the invoice stands alone', () => {
+		expect(bar(false).some((c) => c.data.class === 'erechnung-viewer__beside-note')).toBe(false)
+		expect(print(false)).toBe('Print')
+	})
+})

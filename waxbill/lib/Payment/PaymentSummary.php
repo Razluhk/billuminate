@@ -34,6 +34,9 @@ final class PaymentSummary {
      *        several due dates. The due dates are those of parts then, not
      *        that of the amount due
      * @param bool $noPayment the document says no payment is required
+     * @param bool $dueUnclear the document lists payments made that leave no
+     *        one amount due (InvoiceModel::$dueUnclear): the amount due is
+     *        null, and no transfer is offered
      * @param list<array{until: \DateTimeImmutable, percent: string, base: ?string}> $discounts
      *        the early payment discount steps with their last day, in the
      *        order the terms give them
@@ -48,6 +51,7 @@ final class PaymentSummary {
         public readonly array $dueDates,
         public readonly bool $instalments,
         public readonly bool $noPayment,
+        public readonly bool $dueUnclear,
         public readonly array $discounts,
         public readonly ?Transfer $transfer,
     ) {
@@ -55,7 +59,18 @@ final class PaymentSummary {
 
     public static function of(InvoiceModel $m): self {
         $type = trim((string)$m->value('BT-3'));
-        $dueDates = array_values(array_filter(array_map('trim', explode(';', (string)$m->value('BT-9'))), static fn (string $d): bool => $d !== ''));
+        // Every due date: UBL gives one per payment instruction (BT-9 more
+        // than once), the other readers join theirs with ";". The same date
+        // twice is one date.
+        $dueDates = [];
+        foreach (self::values($m->root, 'BT-9') as $dates) {
+            foreach (explode(';', $dates) as $date) {
+                $date = trim($date);
+                if ($date !== '' && !in_array($date, $dueDates, true)) {
+                    $dueDates[] = $date;
+                }
+            }
+        }
         $issued = self::day((string)$m->value('BT-2'));
         $discounts = [];
         foreach (self::values($m->root, 'BT-20') as $terms) {
@@ -68,7 +83,9 @@ final class PaymentSummary {
         $credit = $m->format === Detector::UBL_CREDITNOTE || in_array($type, CodeLists::CREDIT_TYPES, true);
         $selfBilled = $m->selfBilled || $type === '389';
         $instalments = $m->instalments || count($dueDates) > 1;
-        $amountDue = $m->find('BG-22')?->value('BT-115');
+        // A reader that cannot tell what is left leaves BT-115 out; a value
+        // that stands there anyway is not taken as the amount due.
+        $amountDue = $m->dueUnclear ? null : $m->find('BG-22')?->value('BT-115');
         $currency = strtoupper(trim((string)$m->value('BT-5')));
         return new self(
             credit: $credit,
@@ -78,8 +95,9 @@ final class PaymentSummary {
             dueDates: $dueDates,
             instalments: $instalments,
             noPayment: $m->noPayment,
+            dueUnclear: $m->dueUnclear,
             discounts: $discounts,
-            transfer: self::rulesTransferOut($credit, $selfBilled, $instalments, $m->noPayment) ? null : Transfer::from($m, $amountDue, $currency),
+            transfer: self::rulesTransferOut($credit, $selfBilled, $instalments, $m->noPayment) || $m->dueUnclear ? null : Transfer::from($m, $amountDue, $currency),
         );
     }
 

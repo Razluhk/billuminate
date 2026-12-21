@@ -56,6 +56,9 @@ final class Summary {
 
     /** The amount as the card beside the title names it. */
     private function amount(PaymentSummary $payment): string {
+        if ($payment->dueUnclear) {
+            return $this->row($this->tr->t('Amount due for payment'), $this->tr->t('Remaining amount unclear'));
+        }
         $amount = $this->line($payment->amountDue);
         if ($amount === '') {
             return '';

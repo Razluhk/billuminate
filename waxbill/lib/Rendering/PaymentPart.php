@@ -23,6 +23,13 @@ use OCA\Waxbill\Service\QrCode;
  * one part of the page.
  */
 trait PaymentPart {
+    /**
+     * Modules per side above which a GiroCode does not fit the narrowest
+     * phones (320 px) with modules of 4 px; it gets 3 px there (stylesheet,
+     * .qr.large), so that every module stays square.
+     */
+    private const LARGE_CODE = 57;
+
     private function payment(InvoiceModel $m): string {
         $html = '';
         $transfer = $this->payment->transfer;
@@ -128,7 +135,8 @@ trait PaymentPart {
             return '<p class="notice wide">' . $this->e($this->noRoom($transfer->remittance)) . '</p>';
         }
         $rows = '';
-        foreach (QrCode::encode($payload)['modules'] as $row) {
+        $modules = QrCode::encode($payload)['modules'];
+        foreach ($modules as $row) {
             $rows .= '<tr>' . strtr($row, ['1' => '<td class="k"></td>', '0' => '<td></td>']) . '</tr>';
         }
         $text = $this->t('GiroCode: scan it with a banking app to fill in the transfer of %1$s to %2$s. Check payee, IBAN and amount against the invoice before you pay.', [
@@ -136,7 +144,7 @@ trait PaymentPart {
             GiroCode::name($transfer),
         ]);
         return '<details class="narrow"><summary>' . $this->e($this->t('GiroCode to scan with another device')) . '</summary></details>'
-            . '<div class="girocode"><div class="qr" aria-hidden="true"><table><tbody>' . $rows . '</tbody></table></div>'
+            . '<div class="girocode"><div class="' . (count($modules) > self::LARGE_CODE ? 'qr large' : 'qr') . '" aria-hidden="true"><table><tbody>' . $rows . '</tbody></table></div>'
             . '<p class="notice">' . $this->e($text) . '</p></div>';
     }
 

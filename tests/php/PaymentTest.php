@@ -37,6 +37,11 @@ check($plain->runningDiscount('2026-10-24')['percent'] === '2.00' && $plain->run
 check(PaymentSummary::of($model(['BT-3' => '381'], groups: [$due('10.00')]))->transferRuledOut(), 'a credit note rules a transfer out');
 check(PaymentSummary::of($model(['BT-3' => '384'], selfBilled: true, groups: [$due('10.00')]))->transferRuledOut(), 'a self-billed correction rules a transfer out');
 check(PaymentSummary::of($model(['BT-3' => '380', 'BT-9' => '2026-11-03;2026-12-03'], groups: [$due('10.00')]))->transferRuledOut(), 'several due dates rule a transfer out');
+// Review 2026-12-21, P2.6: UBL gives one due date per payment instruction.
+$twoDue = PaymentSummary::of($model(['BT-3' => '381'], Detector::UBL_CREDITNOTE, groups: [new Node('BT-9', 'BT-9', '2026-12-24'), new Node('BT-9', 'BT-9', '2026-12-30'), $due('10.00')]));
+check($twoDue->dueDates === ['2026-12-24', '2026-12-30'] && $twoDue->instalments && $twoDue->wholeDueDate() === null, 'P2.6: two due dates of two instructions are both kept, and none is the date of the whole');
+$sameDue = PaymentSummary::of($model(['BT-3' => '380'], Detector::UBL_INVOICE, groups: [new Node('BT-9', 'BT-9', '2026-12-24'), new Node('BT-9', 'BT-9', '2026-12-24'), $due('10.00')]));
+check($sameDue->dueDates === ['2026-12-24'] && !$sameDue->instalments && $sameDue->wholeDueDate() === '2026-12-24', 'P2.6: the same date twice is one date');
 check(!PaymentSummary::of($model(['BT-3' => '380'], groups: [$due('0.00')]))->somethingDue() && !PaymentSummary::of($model(['BT-3' => '380']))->somethingDue(), 'nothing due at zero or without an amount');
 check(PaymentSummary::of(new InvoiceModel(Detector::FATTURAPA, new Node('invoice', 'invoice', null, [], [new Node('BT-9', 'BT-9', '2026-11-03'), $due('10.00')]), false, true))->daysUntilDue('2026-10-24') === null, 'instalments: no single due date for the whole sum');
 
