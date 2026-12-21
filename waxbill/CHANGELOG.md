@@ -24,6 +24,10 @@ All notable changes to this app are documented here. The format follows
   on the page and on paper.
 - Beside the PDF the bar names both sides, "Original PDF and invoice data", and
   its print button says "Print invoice data": the PDF viewer prints too.
+- The card with the amount due and the page around it take warm paper tones
+  instead of a cool light blue: table heads, lines, notes and secondary text
+  follow, in the light, dark and contrast themes. Labels, links and the
+  highlighter stroke stay blue, a credit note stays green, paper stays white.
 - The button that shows the numbers of the standard is called "X-ray"
   ("Röntgenblick" in German) instead of "Field numbers"; its tooltip says what it
   shows.
