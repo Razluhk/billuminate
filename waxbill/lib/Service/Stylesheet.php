@@ -20,10 +20,13 @@ namespace OCA\Waxbill\Service;
 final class Stylesheet {
     public const CSS = <<<'CSS'
 :root{color-scheme:light}
-html.light{--bg:#fff;--fg:#142b3c;--muted:#5e5850;--line:#e2dbcf;--head:#f6f2ea;--accent:#00699b;--note:#f9f6f0;--err:#8a2f2f;--mark:#98d9fc;--mark-hi:#72c9fc;--credit:#abe7d3;--credit-hi:#88dfc5;--credit-ink:#087058;--warn:#a34011;--tint:#f7f2e8;--tint-line:#e4d9c4}
-html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#bab3a8;--line:#3d3833;--head:#24211d;--accent:#83d1ff;--note:#1f1c19;--err:#f0a3a3;--mark:#12517a;--mark-hi:#126290;--credit:#175844;--credit-hi:#126a50;--credit-ink:#87dfc6;--warn:#ffb689;--tint:#2a2620;--tint-line:#4a4237}
-html.light-contrast{--bg:#fff;--fg:#000;--muted:#3d352b;--line:#6b5e4c;--head:#efe8db;--accent:#004a70;--note:#f5f0e6;--err:#6b0000;--mark:#7fcaf5;--mark-hi:#5cbcf0;--credit:#8ad8bb;--credit-hi:#66cca6;--credit-ink:#005040;--warn:#7a1f00;--tint:#f4eddf;--tint-line:#7a6440}
-html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#ebe6de;--line:#a39a8c;--head:#1a1814;--accent:#a3dcff;--note:#12100d;--err:#ffc7c7;--mark:#155a87;--mark-hi:#1a6da2;--credit:#166650;--credit-hi:#1b7a60;--credit-ink:#a6f0d8;--warn:#ffc7a8;--tint:#1a1610;--tint-line:#b9a37c}
+html.light{--bg:#fff;--fg:#142b3c;--muted:#56636f;--line:#e2dbcf;--head:#f6f2ea;--accent:#00699b;--note:#f9f6f0;--err:#8a2f2f;--mark:#98d9fc;--mark-hi:#72c9fc;--credit:#abe7d3;--credit-hi:#88dfc5;--credit-ink:#087058;--warn:#a34011;--tint:#f7f2e8;--tint-line:#e4d9c4}
+html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#b2b8be;--line:#3d3833;--head:#24211d;--accent:#83d1ff;--note:#1f1c19;--err:#f0a3a3;--mark:#12517a;--mark-hi:#126290;--credit:#175844;--credit-hi:#126a50;--credit-ink:#87dfc6;--warn:#ffb689;--tint:#2a2620;--tint-line:#4a4237}
+html.light-contrast{--bg:#fff;--fg:#000;--muted:#1f3647;--line:#6b5e4c;--head:#efe8db;--accent:#004a70;--note:#f5f0e6;--err:#6b0000;--mark:#7fcaf5;--mark-hi:#5cbcf0;--credit:#8ad8bb;--credit-hi:#66cca6;--credit-ink:#005040;--warn:#7a1f00;--tint:#f4eddf;--tint-line:#7a6440}
+html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#e6e6e6;--line:#a39a8c;--head:#1a1814;--accent:#a3dcff;--note:#12100d;--err:#ffc7c7;--mark:#155a87;--mark-hi:#1a6da2;--credit:#166650;--credit-hi:#1b7a60;--credit-ink:#a6f0d8;--warn:#ffc7a8;--tint:#1a1610;--tint-line:#b9a37c}
+html{--card:#14324a;--card-ink:#9bdcff;--card-mark:#2478ae;--card-mark-hi:#2f8cc8;--card-warn:#ffc29c;--card-credit:#0e4034;--card-credit-ink:#9fe8d2;--card-credit-mark:#1b7a60;--card-credit-mark-hi:#23917a}
+html.dark{--card:#173650;--card-credit:#104a3c}
+html.light-contrast,html.dark-contrast{--card:#0a2438;--card-ink:#c4e8ff;--card-mark:#1c6696;--card-mark-hi:#2478ae;--card-warn:#ffd3b8;--card-credit:#07342a;--card-credit-ink:#b8f2e0;--card-credit-mark:#166650;--card-credit-mark-hi:#1b7a60}
 *{box-sizing:border-box}
 body{--measure:1184px;--bar:48px;--pad:clamp(20px,3vw,40px);margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
 .invoice,body:has(>header.top){--ink:var(--accent);--swash:var(--mark)}
@@ -64,8 +67,16 @@ details.pay>summary:hover mark.amount,details.pay>summary:focus-visible mark.amo
 details.pay>summary:hover mark.amount::before,details.pay>summary:focus-visible mark.amount::before,details.pay:has(.calc.final:hover)>summary mark.amount::before,.sum:target mark.amount::before{top:15%}
 .credit mark.amount{--stroke:var(--credit)}
 details.pay.credit>summary:hover mark.amount,details.pay.credit[open]>summary mark.amount{--stroke:var(--credit-hi)}
-.pay.credit{--tint:color-mix(in srgb,var(--credit) 30%,var(--bg));--tint-line:color-mix(in srgb,var(--credit) 90%,var(--bg))}
-html.light-contrast .pay.credit,html.dark-contrast .pay.credit{--tint-line:var(--credit-ink)}
+/* The amount card is ink on every theme: the same dark block in light and
+   dark. Inside it the page's variables are set anew, so that every part
+   (hints, figures, field ids) reads on the dark ground. On paper the card
+   stays plain, hence screen only. */
+@media screen{
+.pay{--tint:var(--card);--fg:#fff;--ink:var(--card-ink);--accent:var(--card-ink);--mark:var(--card-mark);--mark-hi:var(--card-mark-hi);--warn:var(--card-warn);--bg:color-mix(in srgb,#fff 12%,var(--tint));--tint-line:color-mix(in srgb,#fff 24%,var(--tint));--muted:color-mix(in srgb,#fff 80%,var(--tint));--line:var(--tint-line);--head:var(--bg);--note:var(--bg)}
+.pay.credit{--tint:var(--card-credit);--ink:var(--card-credit-ink);--accent:var(--card-credit-ink);--credit:var(--card-credit-mark);--credit-hi:var(--card-credit-mark-hi)}
+html.light-contrast .pay,html.dark-contrast .pay{--tint-line:color-mix(in srgb,#fff 62%,var(--tint))}
+a.pay:focus-visible{outline-offset:-5px}
+}
 @media (prefers-reduced-motion:reduce){mark.amount::before,details.pay>summary::after{transition:none}}
 .pay-toggle{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 .pay-hide,details.pay[open] .pay-show{display:none}
