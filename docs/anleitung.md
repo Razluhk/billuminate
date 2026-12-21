@@ -77,14 +77,14 @@ Zahlungsabschnitt. Einen Wert gedrückt halten, **Kopieren** wählen und in der
 Banking-App einfügen; die IBAN wird ohne Leerzeichen kopiert. Der GiroCode ist
 darunter zugeklappt, zum Scannen mit einem anderen Gerät.
 
-### Drucken und Feldnummern
+### Drucken und Röntgenblick
 
 - **Drucken** druckt die lesbare Rechnung. Ab der zweiten Seite steht die
   Rechnungsnummer unten neben der Seitenzahl.
 - **Zusammenfassung kopieren** kopiert Art und Nummer, Verkäufer, Datum,
   Fälligkeit und Betrag als reinen Text, etwa für eine Mail oder ein Ticket.
   Bankdaten sind nicht dabei. Auf dem Handy heißt der Knopf **Kopieren**.
-- **Feldnummern** blendet zu jedem Feld die Nummer der europäischen Norm ein
+- **Röntgenblick** blendet zu jedem Feld die Nummer der europäischen Norm ein
   (BT-1 für die Rechnungsnummer, BG-4 für den Verkäufer, ...). Praktisch, wenn
   Sie mit einem Lieferanten oder der IT über ein bestimmtes Feld sprechen.
 

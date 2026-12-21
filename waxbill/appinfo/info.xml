@@ -35,8 +35,8 @@ the national formats of Italy, Poland, Austria and Spain.
 * **Pay in a few seconds:** for a credit transfer in euro the payment section
   shows a GiroCode. Scan it with your banking app and payee, IBAN, amount and
   reference are filled in. On a phone they stand as large rows to copy.
-* **Print** the readable invoice, and show the **field numbers** of the
-  standard (BT-1, BG-4, ...) when you need to talk about a field.
+* **Print** the readable invoice, and show the numbers of the standard
+  (BT-1, BG-4, ...) with **X-ray** when you need to talk about a field.
 * **Opens where it should:** a click on an XML invoice opens the invoice view,
   and "Show e-invoice" appears only on files that really contain an invoice.
   A PDF keeps opening as a PDF and offers the invoice view in its menu. It
@@ -88,8 +88,8 @@ Polens, Österreichs und Spaniens.
   Zahlungsabschnitt einen GiroCode. Mit der Banking-App scannen, und
   Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt. Auf dem Handy
   stehen sie als große Zeilen zum Kopieren da.
-* **Drucken** der lesbaren Rechnung, und auf Wunsch die **Feldnummern** der
-  Norm (BT-1, BG-4, ...), wenn über ein Feld gesprochen werden muss.
+* **Drucken** der lesbaren Rechnung, und mit dem **Röntgenblick** die Nummern
+  der Norm (BT-1, BG-4, ...), wenn über ein Feld gesprochen werden muss.
 * **Öffnet, wo es soll:** Ein Klick auf eine XML-Rechnung öffnet die
   Rechnungsansicht, und „E-Rechnung anzeigen“ erscheint nur bei Dateien, die
   wirklich eine Rechnung enthalten. Eine PDF öffnet weiter als PDF und bietet

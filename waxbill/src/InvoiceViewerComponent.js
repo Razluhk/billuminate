@@ -564,9 +564,10 @@ export default {
 					: null,
 				h('button', {
 					class: 'erechnung-viewer__ids',
-					attrs: { type: 'button', 'aria-pressed': this.showIds ? 'true' : 'false' },
+					// A name of its own; the tooltip says what it shows.
+					attrs: { type: 'button', 'aria-pressed': this.showIds ? 'true' : 'false', title: t(APP_ID, 'Shows the number of the European standard beside every field.') },
 					on: { click: this.onToggleIds },
-				}, t(APP_ID, 'Field numbers')),
+				}, t(APP_ID, 'X-ray')),
 				h('button', {
 					class: 'erechnung-viewer__copy',
 					// A phone has room for the short word only; the name stays whole.

@@ -116,6 +116,14 @@ describe('bar beside the PDF', () => {
 		expect(print(true)).toBe('Print invoice data')
 	})
 
+	// The button for the numbers of the standard has a name of its own
+	// (it was "Field numbers"); the tooltip says what it shows.
+	it('calls the numbers of the standard X-ray and explains them', () => {
+		const ids = bar(false).find((c) => c.data.class === 'erechnung-viewer__ids')
+		expect(ids.children).toBe('X-ray')
+		expect(ids.data.attrs.title).toBe('Shows the number of the European standard beside every field.')
+	})
+
 	it('keeps the short word when the invoice stands alone', () => {
 		expect(bar(false).some((c) => c.data.class === 'erechnung-viewer__beside-note')).toBe(false)
 		expect(print(false)).toBe('Print')

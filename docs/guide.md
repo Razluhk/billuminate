@@ -75,7 +75,7 @@ section. Tap and hold a value, choose **Copy** and paste it into your banking
 app; the IBAN is copied without spaces. The GiroCode is folded below, for
 scanning with another device.
 
-### Printing and field numbers
+### Printing and X-ray
 
 - **Print** prints the invoice on A4 with everything opened: title and amount
   due on one line, the totals right under the lines, payment details and
@@ -84,7 +84,7 @@ scanning with another device.
 - **Copy summary** copies kind and number, seller, dates and amount as plain
   text, for a mail or a ticket. Bank details are left out. On a phone the button
   is called **Copy**.
-- **Field numbers** adds the numbers of the European standard to every field
+- **X-ray** adds the numbers of the European standard to every field
   (BT-1 for the invoice number, BG-4 for the seller, ...). Useful when you
   talk to a supplier or to IT about one particular field.
 
