@@ -27,7 +27,10 @@ All notable changes to this app are documented here. The format follows
 - A date that cannot be read is said to be one in KSeF, Facturae, FatturaPA and
   ebInterface too; 30 February was shown like any other day there.
 
-## 1.6.0 - 2026-12-18
+## 1.6.0 - not published
+
+Prepared for 2026-12-20 and replaced by 1.7.0 before publication: every change
+below ships with 1.7.0.
 
 ### Changed
 
