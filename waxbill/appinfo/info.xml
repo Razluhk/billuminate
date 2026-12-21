@@ -361,6 +361,7 @@ non aperti. L'app Viewer, inclusa in Nextcloud, deve essere attivata.
     <bugs>https://github.com/Razluhk/waxbill/issues</bugs>
     <repository type="git">https://github.com/Razluhk/waxbill.git</repository>
     <screenshot>https://raw.githubusercontent.com/Razluhk/waxbill/main/docs/screenshots/invoice-light.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Razluhk/waxbill/main/docs/screenshots/invoice-compare.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/Razluhk/waxbill/main/docs/screenshots/invoice-de.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/Razluhk/waxbill/main/docs/screenshots/invoice-fr.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/Razluhk/waxbill/main/docs/screenshots/invoice-payment.png</screenshot>

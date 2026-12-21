@@ -39,6 +39,7 @@ Guide for accounting and administrators: [English](docs/guide.md),
 |---|---|
 | ![The invoice in French](docs/screenshots/invoice-fr.png) | ![Payment details with a GiroCode](docs/screenshots/invoice-payment.png) |
 | ![The same invoice in Nextcloud's dark theme](docs/screenshots/invoice-dark.png) | ![The calculation under the amount due, opened, in English](docs/screenshots/invoice-light.png) |
+| ![A Factur-X PDF at the left, the invoice data from inside it at the right](docs/screenshots/invoice-compare.png) | |
 
 </details>
 
