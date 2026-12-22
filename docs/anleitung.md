@@ -9,6 +9,9 @@ Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
 
 ### Eine Rechnung öffnen
 
+Zirpi hat kein eigenes Symbol im App-Menü. Öffnen Sie **Dateien** und dort den
+Ordner mit der Rechnung.
+
 - **XML-Rechnung** (XRechnung, Peppol, FatturaPA, auch signiert als `.p7m`, KSeF, ebInterface, Facturae, auch signiert als `.xsig`):
   in Dateien auf die Datei klicken. Die Rechnung öffnet sich lesbar.
 - **PDF mit eingebetteter Rechnung** (ZUGFeRD 2, Factur-X): Ein Klick öffnet
@@ -37,7 +40,8 @@ Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
   Syntax und Spezifikation, aus denen die Seite gelesen wurde.
 - **Reiter:** Positionen, Summen & Zahlung, Weitere Angaben und, wenn die
   Rechnung welche mitbringt, Anlagen mit ihrer Anzahl bleiben beim Scrollen
-  im Blick, rechts daneben steht der Dateiname.
+  im Blick, rechts daneben steht der Dateiname. Der Reiter des Abschnitts, den
+  Sie gerade lesen, ist markiert.
 - **Kopieren:** ein Klick markiert die ganze IBAN, den Verwendungszweck oder
   den Zahlbetrag, fertig zum Einfügen ins Banking.
 - **Original-PDF:** bei einem PDF mit eingebetteter Rechnung öffnet der Knopf
@@ -70,6 +74,18 @@ Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt. **Vor dem
 Bezahlen immer Empfänger, IBAN und Betrag mit der Rechnung vergleichen.** Die
 App zeigt, was in der Rechnung steht; ob die Rechnung echt ist, kann sie
 nicht beurteilen.
+
+### Eine Überweisung von Hand ausfüllen
+
+Sie bezahlen am selben Rechner im Online-Banking? Klicken Sie unter der
+Rechnung auf **Überweisung ausfüllen**. Empfänger, IBAN, BIC, Betrag und
+Verwendungszweck stehen dann neben der Rechnung, jeder Wert in einer Zeile. Ein
+Klick kopiert den Wert, ein Haken zeigt, was Sie schon kopiert haben. Die IBAN
+wird ohne Leerzeichen kopiert, der Betrag ohne Währung. Den Knopf gibt es nur,
+wenn die Rechnung eine Überweisung verlangt, also zum Beispiel nicht bei einer
+Gutschrift oder einer Lastschrift. Erlaubt der Browser das Kopieren nicht
+(Nextcloud ohne HTTPS), steht der Wert markiert unter der Rechnung, zum
+Selbstkopieren.
 
 Sie lesen die Rechnung auf dem Handy, mit dem Sie auch bezahlen? Dort stehen
 Empfänger, IBAN, Betrag und Verwendungszweck als große Zeilen oben im

@@ -9,6 +9,9 @@ purchasing), one for the people who run the Nextcloud.
 
 ### Opening an invoice
 
+Zirpi has no icon of its own in the app menu. Open **Files** and go to the
+folder with the invoice.
+
 - **XML invoice** (XRechnung, Peppol, FatturaPA, also signed as `.p7m`, KSeF, ebInterface, Facturae, also signed as `.xsig`):
   click the file in Files. The invoice opens in readable form.
 - **PDF with an embedded invoice** (ZUGFeRD 2, Factur-X): a click still opens
@@ -39,7 +42,8 @@ purchasing), one for the people who run the Nextcloud.
   the file, syntax and specification the page was read from.
 - **Tabs:** Lines, Totals & payment, More information and, when the invoice
   carries any, Attachments with their number stay in view while you scroll,
-  with the file name on the right.
+  with the file name on the right. The tab of the section you are reading is
+  marked.
 - **Copying:** one click selects the whole IBAN, the remittance information or
   the amount due, ready to copy into your banking app.
 - **Original PDF:** for a PDF with an embedded invoice, the button below the
@@ -68,6 +72,17 @@ GiroCode (a QR code for SEPA transfers). Scan it with your banking app:
 payee, IBAN, amount and reference are filled in. **Always compare payee, IBAN
 and amount with the invoice before you pay.** The app shows what the invoice
 says; it cannot tell whether the invoice is genuine.
+
+### Filling in a transfer by hand
+
+Paying in online banking on the same computer? Click **Fill in a transfer**
+below the invoice. Payee, IBAN, BIC, amount and remittance information stand
+beside the invoice, one line each. A click copies the value, and a check mark
+shows what you have already copied. The IBAN is copied without spaces, the
+amount without the currency. The button appears only where the invoice asks for
+a transfer, not for a credit note or a direct debit, for example. If the browser
+does not allow copying (a Nextcloud without HTTPS), the value appears marked
+below the invoice, ready to copy yourself.
 
 Reading the invoice on the phone you pay with? There the payee, IBAN, amount
 and remittance information stand as large rows at the top of the payment

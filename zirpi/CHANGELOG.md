@@ -14,6 +14,10 @@ All notable changes to this app are documented here. The format follows
 - "Copy summary" below the invoice copies it as a few lines of plain text, for a
   mail or a ticket: kind and number, seller, invoice date, due date and the
   amount due or the credit amount, in your language. Bank details stay out.
+- "Fill in a transfer" opens payee, IBAN, BIC, amount and remittance information
+  beside the invoice. A click copies one of them, ready for the form of your
+  bank, and a check mark stays. The button is there only where the invoice asks
+  for a transfer.
 
 ### Changed
 
@@ -34,6 +38,10 @@ All notable changes to this app are documented here. The format follows
 
 ### Fixed
 
+- The section tabs mark the section you are reading. Until now the mark only
+  followed clicks and stayed on the first tab while you scrolled.
+- The highlighter stroke behind the amount due grows upwards only when the mouse
+  is on the card; its lower edge jumped along.
 - A KSeF invoice whose part payments do not fit their state (no state, one the
   schema does not know, a part below zero, or paid in part without any part)
   no longer offers the full sum or more to pay. The card says "Remaining amount

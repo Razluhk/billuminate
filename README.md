@@ -76,7 +76,7 @@ so keep the original file.
   when the amount is due ("Due in 4 days") and what an early payment discount
   saves until when. Credit notes get a green card. Seller and buyer follow side
   by side and open to address, identifiers and contact, then the lines;
-  the section tabs stay in view while scrolling.
+  the section tabs stay in view while scrolling and mark where you are.
 - Seller, buyer, invoice data, totals, VAT breakdown, payment details, notes,
   all lines including nested sub lines, supplements and the list of
   attachments. Fields of a national format without an EN 16931 term are
@@ -88,6 +88,12 @@ so keep the original file.
   the remittance information or the amount for copying. On a phone, which
   cannot scan its own screen, these values stand at the top of the payment
   part as large rows to copy, and the code is folded below them.
+- "Fill in a transfer" opens payee, IBAN, BIC, amount and remittance
+  information beside such an invoice; a click copies one of them, ready for the
+  form of your bank. The IBAN comes without spaces, the amount without the
+  currency.
+- No icon of its own in the app menu: Zirpi works inside Files. Open the folder
+  and click an invoice.
 - The action "Show e-invoice" appears only on files that actually contain an
   invoice. Other XML files keep opening as before. On an XML invoice it is the
   default click; a PDF keeps opening as a PDF and offers the invoice view as an

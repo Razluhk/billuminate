@@ -26,6 +26,8 @@ invoices following the European standard EN 16931 from Germany, France,
 Belgium, the Netherlands, Italy and the other countries that use it, and
 the national formats of Italy, Poland, Austria and Spain.
 
+Zirpi has no icon of its own in the app menu: open Files and click an invoice.
+
 * **The amount due at a glance:** marked at the top; a click opens how it
   comes about. Seller and buyer follow side by side, then the lines; the
   section tabs stay in view while you scroll.
@@ -34,7 +36,8 @@ the national formats of Italy, Poland, Austria and Spain.
   the way your language writes them.
 * **Pay in a few seconds:** for a credit transfer in euro the payment section
   shows a GiroCode. Scan it with your banking app and payee, IBAN, amount and
-  reference are filled in. On a phone they stand as large rows to copy.
+  reference are filled in. Or click **Fill in a transfer** and copy each value
+  with one click. On a phone they stand as large rows to copy.
 * **Print** the readable invoice, and show the numbers of the standard
   (BT-1, BG-4, ...) with **X-ray** when you need to talk about a field.
 * **Opens where it should:** a click on an XML invoice opens the invoice view,
@@ -78,6 +81,9 @@ EN 16931 ab, aus Deutschland, Frankreich, Belgien, den Niederlanden, Italien
 und den anderen Ländern, die sie nutzen, und die nationalen Formate Italiens,
 Polens, Österreichs und Spaniens.
 
+Zirpi hat kein eigenes Symbol im App-Menü: Öffnen Sie Dateien und klicken Sie
+auf eine Rechnung.
+
 * **Der Zahlbetrag auf einen Blick:** oben markiert, ein Klick zeigt, wie
   er sich zusammensetzt. Verkäufer und Käufer folgen nebeneinander,
   danach die Positionen; die Reiter bleiben beim Scrollen im Blick.
@@ -86,8 +92,9 @@ Polens, Österreichs und Spaniens.
   Ihre Sprache sie schreibt.
 * **In Sekunden bezahlt:** Bei einer Überweisung in Euro zeigt der
   Zahlungsabschnitt einen GiroCode. Mit der Banking-App scannen, und
-  Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt. Auf dem Handy
-  stehen sie als große Zeilen zum Kopieren da.
+  Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt. Oder auf
+  **Überweisung ausfüllen** klicken und jeden Wert mit einem Klick kopieren.
+  Auf dem Handy stehen sie als große Zeilen zum Kopieren da.
 * **Drucken** der lesbaren Rechnung, und mit dem **Röntgenblick** die Nummern
   der Norm (BT-1, BG-4, ...), wenn über ein Feld gesprochen werden muss.
 * **Öffnet, wo es soll:** Ein Klick auf eine XML-Rechnung öffnet die
@@ -135,6 +142,9 @@ France, de Belgique, des Pays-Bas, d'Italie et des autres pays qui
 l'utilisent, ainsi que les formats nationaux de l'Italie, de la Pologne, de
 l'Autriche et de l'Espagne.
 
+Zirpi n'a pas d'icône dans le menu des applications : ouvrez Fichiers et
+cliquez sur une facture.
+
 * **Le montant à payer d'un coup d'œil :** surligné en haut, un clic montre
   comment il se compose. Vendeur et acheteur suivent côte à côte,
   puis les lignes ; les onglets restent visibles pendant le défilement.
@@ -143,7 +153,8 @@ l'Autriche et de l'Espagne.
   s'affichent comme votre langue les écrit.
 * **Payer en quelques secondes :** pour un virement en euros, la section de
   paiement affiche un GiroCode. Scannez-le avec votre application bancaire :
-  bénéficiaire, IBAN, montant et référence sont préremplis. Sur un téléphone,
+  bénéficiaire, IBAN, montant et référence sont préremplis. Ou cliquez sur
+  **Remplir un virement** et copiez chaque valeur d'un clic. Sur un téléphone,
   ils s'affichent en grandes lignes à copier.
 * **Imprimez** la facture lisible et affichez les **numéros de champ** de la
   norme (BT-1, BG-4, ...) lorsque vous devez parler d'un champ précis.
@@ -191,6 +202,9 @@ ondertekend als .xsig. Daarmee dekt ze facturen volgens de Europese norm
 EN 16931 uit Duitsland, Frankrijk, België, Nederland, Italië en de andere
 landen die deze norm gebruiken, en de nationale formaten van Italië, Polen, Oostenrijk en Spanje.
 
+Zirpi heeft geen eigen pictogram in het app-menu: open Bestanden en klik op
+een factuur.
+
 * **Het te betalen bedrag in één oogopslag:** bovenaan gemarkeerd, een klik
   toont hoe het tot stand komt. Verkoper en koper volgen naast elkaar,
   daarna de regels; de tabbladen blijven in beeld terwijl u scrolt.
@@ -199,7 +213,8 @@ landen die deze norm gebruiken, en de nationale formaten van Italië, Polen, Oos
   verschijnen zoals uw taal ze schrijft.
 * **In enkele seconden betaald:** bij een overschrijving in euro toont het
   betalingsgedeelte een GiroCode. Scan hem met uw bank-app en begunstigde,
-  IBAN, bedrag en betalingskenmerk zijn ingevuld. Op een telefoon staan ze als
+  IBAN, bedrag en betalingskenmerk zijn ingevuld. Of klik op **Overschrijving
+  invullen** en kopieer elke waarde met één klik. Op een telefoon staan ze als
   grote regels klaar om te kopiëren.
 * **Druk** de leesbare factuur **af** en toon de **veldnummers** van de norm
   (BT-1, BG-4, ...) wanneer u over een veld moet praten.
@@ -247,6 +262,9 @@ Así cubre las facturas conformes a la norma europea EN 16931 de Alemania,
 Francia, Bélgica, los Países Bajos, Italia y los demás países que la
 utilizan, y los formatos nacionales de Italia, Polonia, Austria y España.
 
+Zirpi no tiene icono propio en el menú de aplicaciones: abra Archivos y haga
+clic en una factura.
+
 * **El importe a pagar de un vistazo:** resaltado arriba; un clic muestra
   cómo se compone. Vendedor y comprador siguen uno al lado del otro y luego
   las líneas; las pestañas quedan a la vista mientras se desplaza.
@@ -255,7 +273,8 @@ utilizan, y los formatos nacionales de Italia, Polonia, Austria y España.
   aparecen como los escribe su idioma.
 * **Pague en pocos segundos:** para una transferencia en euros, la sección de
   pago muestra un GiroCode. Escanéelo con su aplicación bancaria y el
-  beneficiario, el IBAN, el importe y el concepto quedan rellenados. En el
+  beneficiario, el IBAN, el importe y el concepto quedan rellenados. O haga clic
+  en **Rellenar una transferencia** y copie cada valor con un clic. En el
   teléfono aparecen en líneas grandes para copiar.
 * **Imprima** la factura legible y muestre los **números de campo** de la
   norma (BT-1, BG-4, ...) cuando necesite hablar de un campo concreto.
@@ -303,6 +322,9 @@ fatture conformi alla norma europea EN 16931 di Germania, Francia, Belgio,
 Paesi Bassi, Italia e degli altri paesi che la adottano, e i formati
 nazionali di Italia, Polonia, Austria e Spagna.
 
+Zirpi non ha un'icona propria nel menu delle applicazioni: apra File e faccia
+clic su una fattura.
+
 * **L'importo da pagare a colpo d'occhio:** evidenziato in alto, un clic
   mostra come si compone. Venditore e acquirente seguono affiancati,
   poi le righe; le schede di sezione restano in vista mentre scorre.
@@ -311,7 +333,8 @@ nazionali di Italia, Polonia, Austria e Spagna.
   come li scrive la Sua lingua.
 * **Pagato in pochi secondi:** per un bonifico in euro la sezione pagamento
   mostra un GiroCode. Lo scansioni con la Sua app bancaria: beneficiario,
-  IBAN, importo e causale vengono compilati. Sul telefono appaiono in righe
+  IBAN, importo e causale vengono compilati. Oppure faccia clic su **Compila un
+  bonifico** e copi ogni valore con un clic. Sul telefono appaiono in righe
   grandi da copiare.
 * **Stampi** la fattura leggibile e mostri i **numeri dei campi** della norma
   (BT-1, BG-4, ...) quando deve parlare di un campo preciso.
