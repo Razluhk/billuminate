@@ -31,6 +31,10 @@ body:
         - ZUGFeRD 2 / Factur-X (PDF)
         - FatturaPA (.xml)
         - FatturaPA signed (.xml.p7m)
+        - KSeF FA(3)
+        - ebInterface
+        - Facturae (.xml)
+        - Facturae signed (.xsig)
         - not sure
     validations:
       required: true
@@ -44,7 +48,7 @@ body:
     attributes:
       label: Versions
       description: Zirpi, Nextcloud and PHP version (Administration settings, Overview).
-      placeholder: Zirpi 1.6.0, Nextcloud 35.0.4, PHP 8.4
+      placeholder: Zirpi 1.7.0, Nextcloud 35.0.4, PHP 8.4
     validations:
       required: true
   - type: textarea

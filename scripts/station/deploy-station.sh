@@ -4,8 +4,8 @@
 #
 # Deploys the zirpi app to the local test station (:8082).
 #
-# Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/zirpi/scripts/station/deploy-station.sh
+# Usage (from the repository root, on Windows through WSL):
+#   wsl -d Ubuntu -- bash scripts/station/deploy-station.sh
 #
 # Copies the runtime parts of the app (include list, as in the store package)
 # to custom_apps, enables it, runs the upgrade when the version changed and

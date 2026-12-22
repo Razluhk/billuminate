@@ -6,8 +6,8 @@
 # PHP has no ext-dom. Copies tests/ and the app's lib/ and l10n/ (plus
 # composer/ once it exists) into the container and runs tests/php/run.php there.
 #
-# Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/zirpi/scripts/station/test-in-container.sh [filter]
+# Usage (from the repository root, on Windows through WSL):
+#   wsl -d Ubuntu -- bash scripts/station/test-in-container.sh [filter]
 #
 # The last line of the output is the verdict ("all N checks passed" or
 # "N of M check(s) failed"); read that, since exit codes that travel back

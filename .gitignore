@@ -4,9 +4,3 @@ tools/
 node_modules/
 __pycache__/
 dist/
-.playwright-mcp/
-
-# Local working notes, not part of the public repository
-PLAN.md
-ENTWICKLUNG.md
-.claude/

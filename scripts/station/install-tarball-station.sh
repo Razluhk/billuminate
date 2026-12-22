@@ -8,8 +8,8 @@
 # custom_apps, and the app is enabled again. Proves that the package carries
 # everything it needs and nothing of the development tree.
 #
-# Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/zirpi/scripts/station/install-tarball-station.sh [dist/zirpi-<version>.tar.gz]
+# Usage (from the repository root, on Windows through WSL):
+#   wsl -d Ubuntu -- bash scripts/station/install-tarball-station.sh [dist/zirpi-<version>.tar.gz]
 
 set -euo pipefail
 
