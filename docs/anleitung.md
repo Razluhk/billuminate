@@ -228,7 +228,7 @@ Ihr Archiv; die App ist eine Lesehilfe, kein Archiv und kein Prüfwerkzeug.
 ### Wenn etwas hakt
 
 - **„E-Rechnung anzeigen“ fehlt bei einem PDF:** Das PDF enthält keine
-  eingebettete Rechnung, oder eine alte nach ZUGFeRD 1.0.
+  eingebettete Rechnung.
 - **Ein Klick auf eine XML-Datei öffnet den Texteditor:** Die Datei ist keine
   E-Rechnung in einem unterstützten Format, oder die Viewer-App ist
   abgeschaltet.

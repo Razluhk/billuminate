@@ -167,8 +167,8 @@ cliquez sur une facture.
   numéro, dates, vendeur, totaux, numéro de commande et coordonnées bancaires
   dans un tableau. Sélectionnez au moins trois factures dans Fichiers pour les
   réunir dans un seul tableau, une ligne par facture.
-* **Imprimez** la facture lisible et affichez les **numéros de champ** de la
-  norme (BT-1, BG-4, ...) lorsque vous devez parler d'un champ précis.
+* **Imprimez** la facture lisible et affichez avec **Rayons X** les numéros de
+  la norme (BT-1, BG-4, ...) lorsque vous devez parler d'un champ précis.
 * **S'ouvre au bon endroit :** un clic sur une facture XML ouvre la vue de la
   facture, et « Afficher la facture électronique » n'apparaît que sur les
   fichiers qui contiennent réellement une facture. Un PDF s'ouvre toujours
@@ -231,8 +231,8 @@ een factuur.
   datums, verkoper, totalen, bestelnummer en bankgegevens op als tabel.
   Selecteer drie of meer facturen in Bestanden voor één gezamenlijke tabel, met
   een regel per factuur.
-* **Druk** de leesbare factuur **af** en toon de **veldnummers** van de norm
-  (BT-1, BG-4, ...) wanneer u over een veld moet praten.
+* **Druk** de leesbare factuur **af** en toon met **Röntgenblik** de nummers van
+  de norm (BT-1, BG-4, ...) wanneer u over een veld moet praten.
 * **Opent waar het hoort:** een klik op een XML-factuur opent de
   factuurweergave, en "E-factuur weergeven" verschijnt alleen bij bestanden
   die echt een factuur bevatten. Een PDF opent nog steeds als PDF en biedt de
@@ -295,7 +295,7 @@ clic en una factura.
   fechas, vendedor, totales, número de pedido y datos bancarios como tabla.
   Seleccione tres o más facturas en Archivos para reunirlas en una sola tabla,
   con una línea por factura.
-* **Imprima** la factura legible y muestre los **números de campo** de la
+* **Imprima** la factura legible y muestre con **Rayos X** los números de la
   norma (BT-1, BG-4, ...) cuando necesite hablar de un campo concreto.
 * **Se abre donde debe:** un clic en una factura XML abre la vista de la
   factura, y "Mostrar factura electrónica" solo aparece en archivos que de
@@ -359,7 +359,7 @@ clic su una fattura.
   date, venditore, totali, numero d'ordine e coordinate bancarie come tabella.
   Selezioni almeno tre fatture in File per riunirle in un'unica tabella, con
   una riga per fattura.
-* **Stampi** la fattura leggibile e mostri i **numeri dei campi** della norma
+* **Stampi** la fattura leggibile e mostri con **Raggi X** i numeri della norma
   (BT-1, BG-4, ...) quando deve parlare di un campo preciso.
 * **Si apre dove deve:** un clic su una fattura XML apre la vista della
   fattura, e "Mostra fattura elettronica" compare solo sui file che contengono

@@ -216,7 +216,7 @@ your archive; the app is a reading aid, not an archive and not a validator.
 ### Troubleshooting
 
 - **"Show e-invoice" is missing on a PDF:** the PDF carries no embedded
-  invoice, or an old ZUGFeRD 1.0 one.
+  invoice.
 - **A click on an XML file opens the text editor:** the file is no e-invoice
   in a supported format, or the Viewer app is disabled.
 - **Escape does not close the viewer after clicking into the invoice:** the
