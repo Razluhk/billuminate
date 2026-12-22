@@ -29,6 +29,9 @@ The interface speaks English, German, French, Dutch, Spanish, Italian and
 Polish. App id: `zirpi`. Up to version 1.5.0 the app was called
 Billuminate (`billuminate`).
 
+The name comes from the German word "zirpen", to chirp: the icon is an
+invoice that became a small bird.
+
 Guide for accounting and administrators: [English](docs/guide.md),
 [German](docs/anleitung.md).
 
@@ -43,15 +46,19 @@ Guide for accounting and administrators: [English](docs/guide.md),
 
 </details>
 
-## What it does
+## Why I built it
 
 Since 1 January 2025, businesses in Germany must be able to receive e-invoices
 in domestic business-to-business transactions; the obligation to issue them is
 being phased in until the end of 2027. An XRechnung is an XML file that is
 hard to read without a tool, and the readable page of a ZUGFeRD PDF is only a
-copy: the structured XML inside is the invoice that counts. This app shows
-that data. It is not tax or legal advice, and it does not archive anything:
-keep the original file.
+copy: the structured XML inside is the invoice that counts.
+
+I wanted to click such a file in Nextcloud and read it like any other
+invoice. That is all Zirpi does: it shows that data. It is not tax or legal
+advice, and it does not archive anything: keep the original file.
+
+## What it does
 
 - At the top: invoice number with the format ("XRechnung 3.0") and dates, and
   the amount due as a card, marked like a highlighter; a click opens how it
@@ -164,7 +171,7 @@ including the built script, so a copy of it works the same way.
 
 ## How it treats untrusted files
 
-An invoice comes from outside, so the app treats it as hostile input.
+An invoice comes from outside, so I treat it as hostile input.
 
 - The XML is parsed without loading external entities; a document with a
   DOCTYPE is refused.
@@ -187,7 +194,7 @@ exhaust memory or time, and several hundred damaged copies of real PDFs.
 
 ## How the reader is tested
 
-The field mapping is not written by hand. `scripts/mapping/gen-mapping.py` translates
+I did not write the field mapping by hand. `scripts/mapping/gen-mapping.py` translates
 the templates of the official KoSIT visualization stylesheets into PHP tables
 (`zirpi/lib/Reader/Mapping/`). The KoSIT stylesheets themselves need
 XSLT 2.0 and Java; they run only at development time, to produce reference
@@ -197,27 +204,27 @@ by KoSIT, one by Mustangproject and five generated for this app.
 
 Where the KoSIT mapping itself is unhelpful for a reader (a subject code
 written in front of a note, the invoiced object listed again as an
-attachment, a field that occurs twice), the page corrects it in the display;
+attachment, a field that occurs twice), I correct it in the display;
 the tests for that are in `tests/php/RendererTest.php`.
 
-The PDF reader was compared with the library it replaced
+I compared the PDF reader with the library it replaced
 (smalot/pdfparser) and with pypdf over 248 public sample PDFs: every invoice
 the library found, the reader finds too, with the same bytes apart from one
 trailing line break that the library adds. `scripts/pdf-oracle/pdf-oracle-compare.sh`
 repeats that comparison; the corpus is not part of this repository.
 
-ZUGFeRD 2.6 / Factur-X 1.10 (valid from 4 January 2027): all example files
-of the German package (130 files: 65 invoices as XML and PDF, profiles
+ZUGFeRD 2.6 / Factur-X 1.10 (valid from 4 January 2027): I ran all example
+files of the German package (130 files: 65 invoices as XML and PDF, profiles
 MINIMUM to EXTENDED and XRechnung) and of the French package (90 files:
-EN 16931 and EXTENDED, including sub-lines, several sellers and netting) are
-read and displayed without error, with the same key facts from the XML and
-the PDF. `scripts/check-sample-package.php` repeats the check against an
+EN 16931 and EXTENDED, including sub-lines, several sellers and netting)
+through the app. They are read and displayed without error, with the same
+key facts from the XML and the PDF. `scripts/check-sample-package.php` repeats the check against an
 unpacked package; the packages are not part of this repository (terms of use
 of FeRD and FNFE-MPE).
 
 FatturaPA (Italy): the assignment follows the official table of the Agenzia
-delle Entrate (Technical Rules for European Invoicing). The six official
-example files and the official stylesheets are read and compared locally:
+delle Entrate (Technical Rules for European Invoicing). I read the six
+official example files and compare them with the official stylesheets locally:
 every value the reader takes over appears in the text the official
 stylesheet makes of the same file (`scripts/check-fatturapa-stylesheet.php`).
 Their publisher reserves all rights, so they are not part of this
@@ -227,8 +234,8 @@ official schemas, signed copies included (`tests/fixtures/fatturapa/`).
 KSeF (Poland, FA(3)): all 26 example invoices of the Polish Ministry of
 Finance are read and displayed; the same script checks them from a folder
 named `przyklady`. FA(3) is no syntax of EN 16931 and there is no official
-table between the two: the assignment of fields is described in
-`zirpi/lib/Reader/KsefReader.php`, the tests use an invented invoice
+table between the two, so the assignment of fields is my own; it is described
+in `zirpi/lib/Reader/KsefReader.php`. The tests use an invented invoice
 that is valid against the official schema (`tests/fixtures/ksef/`).
 
 ebInterface 6.1 (Austria) and Facturae 3.2.2 (Spain): no official binding to
@@ -266,7 +273,7 @@ php -d memory_limit=1G tools/phpstan/phpstan.phar analyse
 cd zirpi && npm run lint
 ```
 
-The shell scripts in `scripts/` are the author's own tooling. They expect a
+The shell scripts in `scripts/` are my own tooling. They expect a
 Nextcloud Docker container named `nextcloud-test-app` (override with
 `CONTAINER=...`) and run the PHP tests, a deployment and a smoke test inside
 it. `scripts/package_appstore.sh` builds the release archive into `dist/`.
@@ -279,7 +286,7 @@ and pikepdf; set `PYTHON` if your interpreter is not `py -3.11`.
 
 ## Feedback
 
-Please report an invoice that is displayed wrongly or not at all in the
+If an invoice is displayed wrongly or not at all, please tell me in the
 [issue tracker](https://github.com/Razluhk/zirpi/issues). Do not
 attach a real invoice: remove names, addresses and bank details first, or
 describe which field is affected.
@@ -287,22 +294,20 @@ describe which field is affected.
 Security problems do not belong in the public tracker; see
 [SECURITY.md](SECURITY.md).
 
-## Support
+## Who is behind it
 
-Zirpi is a free-time project of one developer. Questions and
-problems go to the issue tracker; there is no promised response time.
+I am one developer, and I work on Zirpi in my free time. It is my first
+larger open-source project. Questions and problems go to the issue tracker; I
+answer as time allows and cannot promise a response time.
 
-## How it was made
-
-Built with substantial help from AI coding assistants. The author reviews and
-tests all code; the tests in this repository are how you can check that
-yourself.
+I work with AI coding assistants. I review and test what goes into a release,
+and the tests in this repository are how you can check that yourself.
 
 ## Licence and sources
 
 Copyright 2026 Razluhk. Licensed under the GNU Affero General Public
 License v3.0 or later, see [COPYING](COPYING). Contributions come with a
-licence grant that also lets the maintainer offer the app under other terms;
+licence grant that also lets me offer the app under other terms;
 see [CONTRIBUTING.md](CONTRIBUTING.md#licence).
 
 Third-party material is listed in [zirpi/NOTICE](zirpi/NOTICE):

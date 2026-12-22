@@ -1,7 +1,7 @@
 # Security
 
 This app reads files that come from outside (invoices sent by other parties),
-so reports about how it handles hostile files are welcome.
+so I am glad about every report on how it handles hostile files.
 
 ## Reporting a vulnerability
 
@@ -16,9 +16,9 @@ not this app. A problem in Nextcloud itself belongs there.
 
 ## Supported versions
 
-Fixes go into the latest release of the app.
+I fix problems in the latest release of the app.
 
-## What the app is meant to guarantee
+## What I want the app to guarantee
 
 - An invoice never runs code in the browser: the page is built on the server,
   every value is escaped, the page has no script and loads nothing, and it is

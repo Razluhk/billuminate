@@ -1,7 +1,7 @@
 # Contributing
 
-Thanks for helping. Bug reports, sample-free descriptions of wrongly shown
-fields, translations and focused pull requests are all welcome.
+Thanks for helping. I am glad about bug reports, descriptions of wrongly shown
+fields (without a real invoice), translations and focused pull requests.
 
 ## Before you open an issue
 
@@ -41,17 +41,17 @@ part of the app, such as viewer, print, share, girocode, reader or l10n.
 
 In two to five lines, the body says what was wrong for the user and why it is
 solved this way. One topic per commit, with its tests and its line in
-`zirpi/CHANGELOG.md`. Nothing checks this automatically, and a pull request
-is not turned down over its wording.
+`zirpi/CHANGELOG.md`. Nothing checks this automatically, and I do not turn
+down a pull request over its wording.
 
 ## Licence
 
 Contributions are published under the AGPL-3.0-or-later, like the rest of
 the app, and stay available under it in this repository.
 
-So that the app can also be offered under other terms later (for example
-together with a commercial extension), the maintainer needs that right for
-every part of it. By opening a pull request you therefore also grant Razluhk
+So that I can also offer the app under other terms later (for example
+together with a commercial extension), I need that right for every part of
+it. By opening a pull request you therefore also grant me, Razluhk,
 a perpetual, worldwide, non-exclusive, royalty-free and irrevocable licence
 to use, modify, sublicense and distribute your contribution under other
 licence terms as well. You confirm that the contribution is your own work, or

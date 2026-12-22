@@ -42,8 +42,8 @@ Development only: compares the app's own PDF reader with an established
 library on a corpus of PDFs. `pdf-oracle-setup.sh` first, then
 `pdf-oracle-compare.sh`.
 
-## `station/`: the author's test station
+## `station/`: my test station
 
 Deploy, package install and smoke test against a local Nextcloud test
 container (`nextcloud-test-app`, override with `CONTAINER=...`). Written for
-the author's setup; useful as an example of what is checked before a release.
+my setup; useful as an example of what I check before a release.
