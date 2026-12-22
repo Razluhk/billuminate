@@ -3,7 +3,7 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 1.7.0 - unreleased
+## 1.7.0 - 2026-12-22
 
 ### Added
 
