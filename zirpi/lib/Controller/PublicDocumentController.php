@@ -92,10 +92,10 @@ final class PublicDocumentController extends PublicShareController {
     /**
      * Same answer as DocumentController::summary(), for a file of this share.
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
      */
     #[PublicPage]
-    #[AnonRateLimit(limit: 30, period: 60)]
+    #[AnonRateLimit(limit: 60, period: 60)]
     public function summary(string $token, string $fileId, string $version = ''): JSONResponse {
         $share = $this->share();
         $file = $share === null ? null : $this->resolve($share, $fileId);

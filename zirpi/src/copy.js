@@ -4,17 +4,19 @@
  */
 
 /**
- * Asks the server for the invoice in a few lines of plain text.
+ * Asks the server for the invoice in a few lines of plain text, and for the
+ * fields of the transfers it asks for.
  *
  * @param {string} url the summary of the file, in the version that is shown
  * @param {object} [env] for tests
  * @param {function(string, object): Promise<Response>} [env.fetchImpl] fetch
  * @param {string} [env.token] the request token; Nextcloud keeps the current
  *        one at the head of the page
- * @return {Promise<string>} the text; rejects with the property refusal when
- *         the server does not show the file, for example "changed"
+ * @return {Promise<{text: string, transfers: (Array|undefined)}>} the answer;
+ *         rejects with the property refusal when the server does not show the
+ *         file, for example "changed"
  */
-export async function fetchSummary(url, { fetchImpl = globalThis.fetch, token = globalThis.document?.head?.dataset?.requesttoken ?? '' } = {}) {
+export async function fetchAnswer(url, { fetchImpl = globalThis.fetch, token = globalThis.document?.head?.dataset?.requesttoken ?? '' } = {}) {
 	const response = await fetchImpl(url, {
 		credentials: 'same-origin',
 		headers: { requesttoken: token, Accept: 'application/json' },
@@ -29,7 +31,18 @@ export async function fetchSummary(url, { fetchImpl = globalThis.fetch, token = 
 	if (typeof answer?.text !== 'string' || answer.text === '') {
 		throw new Error('summary answer has no text')
 	}
-	return answer.text
+	return answer
+}
+
+/**
+ * The text of that answer alone, for the copy button.
+ *
+ * @param {string} url see fetchAnswer()
+ * @param {object} [env] see fetchAnswer()
+ * @return {Promise<string>} the text
+ */
+export async function fetchSummary(url, env) {
+	return (await fetchAnswer(url, env)).text
 }
 
 /**

@@ -352,6 +352,9 @@ OC.L10N.register(
         "Hide the figures": "Masquer les montants",
         "No transfer is suggested. Ask the seller for the amount still due.": "Aucun virement n’est proposé. Demandez le reste dû au vendeur.",
         "Close": "Fermer",
-        "Print invoice data": "Imprimer les données"
+        "Print invoice data": "Imprimer les données",
+        "Fill in a transfer": "Remplir un virement",
+        "Transfer": "Virement",
+        "Click a line to copy it, then paste it into your banking app.": "Cliquez sur une ligne pour la copier, puis collez-la dans votre application bancaire."
     },
 "nplurals=2; plural=(n > 1);");

@@ -352,6 +352,9 @@ OC.L10N.register(
         "Hide the figures": "Nascondi gli importi",
         "No transfer is suggested. Ask the seller for the amount still due.": "Nessun bonifico proposto. Chieda al venditore l’importo residuo.",
         "Close": "Chiudi",
-        "Print invoice data": "Stampa dati fattura"
+        "Print invoice data": "Stampa dati fattura",
+        "Fill in a transfer": "Compila un bonifico",
+        "Transfer": "Bonifico",
+        "Click a line to copy it, then paste it into your banking app.": "Faccia clic su una riga per copiarla, poi la incolli nella Sua app bancaria."
     },
 "nplurals=2; plural=(n != 1);");

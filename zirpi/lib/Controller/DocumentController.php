@@ -79,7 +79,7 @@ final class DocumentController extends Controller {
      * The invoice in a few lines of plain text, see DocumentPages::summary().
      * Asked for by the button below the invoice with the request token.
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
      */
     #[NoAdminRequired]
     #[UserRateLimit(limit: 60, period: 60)]

@@ -351,7 +351,10 @@
         "Hide the figures": "Bedragen verbergen",
         "No transfer is suggested. Ask the seller for the amount still due.": "Er wordt geen overschrijving voorgesteld. Vraag het openstaande bedrag na bij de verkoper.",
         "Close": "Sluiten",
-        "Print invoice data": "Factuurgegevens afdrukken"
+        "Print invoice data": "Factuurgegevens afdrukken",
+        "Fill in a transfer": "Overschrijving invullen",
+        "Transfer": "Overschrijving",
+        "Click a line to copy it, then paste it into your banking app.": "Klik op een regel om die te kopiëren en plak hem in uw bank-app."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

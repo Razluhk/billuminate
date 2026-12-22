@@ -352,6 +352,9 @@ OC.L10N.register(
         "Hide the figures": "Angaben schließen",
         "No transfer is suggested. Ask the seller for the amount still due.": "Kein Überweisungsvorschlag. Den offenen Betrag beim Verkäufer erfragen.",
         "Close": "Schließen",
-        "Print invoice data": "Rechnungsdaten drucken"
+        "Print invoice data": "Rechnungsdaten drucken",
+        "Fill in a transfer": "Überweisung ausfüllen",
+        "Transfer": "Überweisung",
+        "Click a line to copy it, then paste it into your banking app.": "Ein Klick auf eine Zeile kopiert sie, dann in der Banking-App einfügen."
     },
 "nplurals=2; plural=(n != 1);");

@@ -13,6 +13,7 @@ use OCA\Zirpi\AppInfo\Application;
 use OCA\Zirpi\Http\SandboxPolicy;
 use OCA\Zirpi\Model\InvoiceModel;
 use OCA\Zirpi\Rendering\Summary;
+use OCA\Zirpi\Rendering\TransferForm;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDisplayResponse;
@@ -191,15 +192,17 @@ final class DocumentPages {
     }
 
     /**
-     * The invoice in a few lines of plain text, for the copy button: {"text":
-     * "..."}, under the same rules as the page. What cannot be shown has no
+     * The invoice in a few lines of plain text, for the copy button, and the
+     * fields of its transfers, for the panel that copies them one by one:
+     * {"text": "...", "transfers": [...]}, see Summary and TransferForm. Under
+     * the same rules as the page. What cannot be shown has no
      * summary either and is answered like the page's refusals with 200 and
      * the reason, {"refusal": "changed"}; a forbidden download and a failure
      * have their status.
      *
      * @param bool $downloadAllowed see show()
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
      */
     public function summary(File $file, bool $downloadAllowed, string $version = ''): JSONResponse {
         try {
@@ -207,7 +210,11 @@ final class DocumentPages {
                 return self::noSummary(Http::STATUS_FORBIDDEN);
             }
             self::checkReadable($file, $version);
-            return self::summaryAnswer(['text' => (new Summary($this->translator()))->text(self::load($file)['models'])]);
+            $models = self::load($file)['models'];
+            return self::summaryAnswer([
+                'text' => (new Summary($this->translator()))->text($models),
+                'transfers' => (new TransferForm($this->translator()))->forms($models),
+            ]);
         } catch (ReaderException $refused) {
             return self::summaryAnswer(['refusal' => $refused->reason]);
         } catch (NotPermittedException | NotFoundException) {
@@ -225,17 +232,17 @@ final class DocumentPages {
      *
      * @param Http::STATUS_* $status
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
      */
     public static function noSummary(int $status): JSONResponse {
         return self::summaryAnswer([], $status);
     }
 
     /**
-     * @param array{text?: string, refusal?: string} $data
+     * @param array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string} $data
      * @param Http::STATUS_* $status
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
      */
     private static function summaryAnswer(array $data, int $status = Http::STATUS_OK): JSONResponse {
         return new JSONResponse($data, $status);

@@ -6,11 +6,12 @@
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { closeComparison, COMPARE_MIN_WIDTH, foldPdfSidebar, openComparison, startsBesidePdf, viewerCompares } from './compare.js'
-import { copyWhenReady, fetchSummary } from './copy.js'
+import { copyWhenReady, fetchAnswer, fetchSummary } from './copy.js'
 import { printInvoice } from './print.js'
 import { PDF_MIME } from './probe.js'
 import { endpointBase, publicShareToken } from './share.js'
 import { detectTheme, THEME_LIGHT, watchSystemTheme } from './theme.js'
+import { noTransfers, transferButton, transferPanel, usableTransfers } from './transfer.js'
 
 const APP_ID = 'zirpi'
 
@@ -68,12 +69,14 @@ function resetCopy(view) {
 	view.copyRun += 1
 	view.copyState = ''
 	view.copyText = ''
+	view.copyLabel = ''
+	view.transferSaid = ''
 	clearTimeout(view.copyTimer)
 }
 
 /**
- * Drops a running print or copy and what they said: they belong to the
- * file, or the version of it, that was shown before.
+ * Drops a running print or copy, what they said, and the transfers: they
+ * belong to the file, or the version of it, that was shown before.
  *
  * @param {object} view the viewer component
  */
@@ -84,16 +87,20 @@ function forgetRuns(view) {
 	view.printRefused = false
 	view.printChanged = false
 	resetCopy(view)
+	view.transfersOf = ''
+	Object.assign(view, noTransfers())
 }
 
 /**
- * Closes the text to copy by hand; the keyboard goes back to the button.
+ * Closes the text to copy by hand; the keyboard goes back to the button, or
+ * to the rows of the transfer when it was one of those.
  *
  * @param {object} view the viewer component
  */
 function closeManualCopy(view) {
+	const button = view.copyLabel ? '.erechnung-viewer__row' : '.erechnung-viewer__copy'
 	resetCopy(view)
-	view.$nextTick?.(() => view.$el?.querySelector?.('.erechnung-viewer__copy')?.focus())
+	view.$nextTick?.(() => view.$el?.querySelector?.(button)?.focus())
 }
 
 /**
@@ -114,7 +121,7 @@ function copyNotice(view, h) {
 				h('span', { attrs: { role: 'status' } }, t(APP_ID, 'The browser does not allow copying here. Copy the text yourself:')),
 				h('textarea', {
 					class: 'erechnung-viewer__copy-text',
-					attrs: { readonly: true, rows: Math.min(6, view.copyText.split('\n').length), 'aria-label': t(APP_ID, 'Summary') },
+					attrs: { readonly: true, rows: Math.min(6, view.copyText.split('\n').length), 'aria-label': view.copyLabel || t(APP_ID, 'Summary') },
 					domProps: { value: view.copyText },
 				}),
 				// Large text leaves little room: the reader closes it when done.
@@ -228,6 +235,12 @@ export default {
 			copyState: '',
 			copyText: '',
 			copyRun: 0,
+			// What the text to copy by hand is, when it is not the summary.
+			copyLabel: '',
+			// The panel that copies the fields of a transfer, and the file and
+			// version the server was last asked about.
+			...noTransfers(),
+			transfersOf: '',
 			// The ids of the terms next to the labels, for people who work
 			// with the standard; the page is rendered again when it changes.
 			showIds: readShowIds(),
@@ -394,6 +407,63 @@ export default {
 		/** The frame has its page: now the spinner of the Viewer may go. */
 		onFrameLoad() {
 			this.reportReady()
+			this.loadTransfers()
+		},
+
+		/**
+		 * Asks which transfers the invoice asks for, once per file and version
+		 * and after the page, which matters more. Without an answer there is
+		 * no button; the page has the same values.
+		 */
+		async loadTransfers() {
+			try {
+				const path = summaryPath(this.fileid, this.etag)
+				if (this.transfersOf === path) {
+					return
+				}
+				this.transfersOf = path
+				const { transfers } = await fetchAnswer(generateUrl(path))
+				if (this.transfersOf === path) {
+					this.transfers = usableTransfers(transfers)
+				}
+			} catch (error) {
+				// A file that cannot be shown says so on its page.
+				if (!error?.refusal) {
+					// eslint-disable-next-line no-console -- the browser console is where an admin looks
+					console.error('zirpi: asking for the transfer failed', error)
+				}
+			}
+		},
+
+		/** Opens or closes the panel; it starts without ticks. */
+		onTransfer() {
+			resetCopy(this)
+			this.transferCopied = []
+			this.transferOpen = !this.transferOpen
+		},
+
+		/** @return {number} the run of a copy that starts now and ends any other */
+		startCopy() {
+			resetCopy(this)
+			this.printFailed = false
+			return this.copyRun
+		},
+
+		/**
+		 * Where the browser does not allow copying: the text to select.
+		 *
+		 * @param {string} text what to copy
+		 * @param {string} [label] what it is, when it is not the summary
+		 */
+		copyByHand(text, label = '') {
+			this.copyText = text
+			this.copyLabel = label
+			this.copyState = 'manual'
+			this.$nextTick?.(() => {
+				const field = this.$el?.querySelector?.('.erechnung-viewer__copy-text')
+				field?.focus()
+				field?.select()
+			})
 		},
 
 		/**
@@ -437,9 +507,7 @@ export default {
 			if (this.copyState === 'busy') {
 				return
 			}
-			resetCopy(this)
-			this.printFailed = false
-			const run = this.copyRun
+			const run = this.startCopy()
 			this.copyState = 'busy'
 			try {
 				const text = fetchSummary(generateUrl(summaryPath(this.fileid, this.etag)))
@@ -452,13 +520,7 @@ export default {
 					this.copyTimer = setTimeout(() => resetCopy(this), COPIED_MS)
 					return
 				}
-				this.copyText = await text
-				this.copyState = 'manual'
-				this.$nextTick?.(() => {
-					const field = this.$el?.querySelector?.('.erechnung-viewer__copy-text')
-					field?.focus()
-					field?.select()
-				})
+				this.copyByHand(await text)
 			} catch (error) {
 				if (run !== this.copyRun) {
 					return
@@ -516,7 +578,8 @@ export default {
 				h('p', { class: 'erechnung-viewer__notice' }, t(APP_ID, 'This file cannot be displayed.')),
 			])
 		}
-		return h('div', { class: this.beside ? 'erechnung-viewer erechnung-viewer--beside' : 'erechnung-viewer' }, [
+		const panel = transferPanel(this, h)
+		return h('div', { class: ['erechnung-viewer', this.beside ? 'erechnung-viewer--beside' : '', panel ? 'erechnung-viewer--paying' : ''].filter(Boolean).join(' ') }, [
 			h('iframe', {
 				key: this.documentUrl,
 				class: 'erechnung-viewer__frame',
@@ -562,6 +625,7 @@ export default {
 							on: { click: this.onShowPdf },
 						}, t(APP_ID, 'Original PDF'))
 					: null,
+				transferButton(this, h),
 				h('button', {
 					class: 'erechnung-viewer__ids',
 					// A name of its own; the tooltip says what it shows.
@@ -584,7 +648,10 @@ export default {
 				// Beside the PDF, whose viewer prints too, it says what it prints.
 				}, this.beside ? t(APP_ID, 'Print invoice data') : t(APP_ID, 'Print')),
 			]),
-			h('span', { class: 'erechnung-viewer__live', attrs: { role: 'status' } }, this.copyState === 'copied' ? t(APP_ID, 'Copied') : ''),
+			h('span', { class: 'erechnung-viewer__live', attrs: { role: 'status' } }, this.copyState === 'copied' ? t(APP_ID, 'Copied') : (this.transferSaid ?? '')),
+			// After the button that opens it, for the keyboard; the stylesheet
+			// puts it beside the invoice. The frame must not move: it would load again.
+			panel,
 		])
 	},
 }

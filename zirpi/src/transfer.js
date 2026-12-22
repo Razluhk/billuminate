@@ -1,0 +1,115 @@
+/*!
+ * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The panel beside the invoice that helps to fill in a bank transfer: payee,
+ * IBAN, BIC, amount and remittance information, each copied with a click. The
+ * invoice page itself runs no script and cannot copy, so the panel stands
+ * outside its frame. The server decides whether there is a transfer at all.
+ */
+
+import { t } from '@nextcloud/l10n'
+import { copyWhenReady } from './copy.js'
+
+const APP_ID = 'zirpi'
+const PANEL_ID = 'erechnung-viewer-transfer'
+
+/** @return {object} what the viewer component keeps for the panel, without a transfer */
+export function noTransfers() {
+	return {
+		// The transfers the invoice asks for, as the server lists them.
+		transfers: [],
+		transferOpen: false,
+		// The rows copied so far ("0-1"): the ticks stay until the panel closes.
+		transferCopied: [],
+		// What a screen reader is told after a copy.
+		transferSaid: '',
+	}
+}
+
+/**
+ * @param {Array} [transfers] what the server sent
+ * @return {Array} the transfers whose rows all have something to copy
+ */
+export function usableTransfers(transfers) {
+	return (Array.isArray(transfers) ? transfers : []).filter((form) => Array.isArray(form?.rows) && form.rows.length > 0
+		&& form.rows.every((row) => typeof row?.copy === 'string' && row.copy !== ''))
+}
+
+/**
+ * Copies one row. The value is there already, so the click still counts.
+ *
+ * @param {object} view the viewer component
+ * @param {string} key the row, "0-1"
+ * @param {{label: string, copy: string}} row what the server sent for it
+ */
+export async function copyRow(view, key, row) {
+	const run = view.startCopy()
+	const copied = await copyWhenReady(Promise.resolve(row.copy), { isCurrent: () => run === view.copyRun })
+	if (run !== view.copyRun) {
+		return
+	}
+	if (!copied) {
+		view.copyByHand(row.copy, row.label)
+		return
+	}
+	view.transferCopied = [...view.transferCopied.filter((other) => other !== key), key]
+	view.transferSaid = `${row.label}: ${t(APP_ID, 'Copied')}`
+}
+
+/**
+ * @param {object} view the viewer component
+ * @param {function(string, object, (string|Array)): object} h the render function
+ * @return {object|null} the button that opens the panel; none without a transfer
+ */
+export function transferButton(view, h) {
+	if (!view.transfers?.length) {
+		return null
+	}
+	return h('button', {
+		class: 'erechnung-viewer__pay',
+		attrs: {
+			type: 'button',
+			'aria-expanded': view.transferOpen ? 'true' : 'false',
+			'aria-controls': view.transferOpen ? PANEL_ID : null,
+			'aria-label': t(APP_ID, 'Fill in a transfer'),
+		},
+		on: { click: view.onTransfer },
+	}, [
+		h('span', { class: 'erechnung-viewer__long' }, t(APP_ID, 'Fill in a transfer')),
+		h('span', { class: 'erechnung-viewer__short' }, t(APP_ID, 'Transfer')),
+	])
+}
+
+/**
+ * @param {object} view the viewer component
+ * @param {function(string, object, (string|Array)): object} h the render function
+ * @return {object|null} the open panel
+ */
+export function transferPanel(view, h) {
+	if (!view.transferOpen || !view.transfers?.length) {
+		return null
+	}
+	return h('section', { class: 'erechnung-viewer__transfer', attrs: { id: PANEL_ID, 'aria-label': t(APP_ID, 'Fill in a transfer') } }, [
+		h('p', { class: 'erechnung-viewer__transfer-hint' }, t(APP_ID, 'Click a line to copy it, then paste it into your banking app.')),
+		...view.transfers.map((form, i) => h('div', { key: i, class: 'erechnung-viewer__transfer-form' }, [
+			// A file with one invoice needs no name for it.
+			view.transfers.length > 1 ? h('p', { class: 'erechnung-viewer__transfer-title' }, form.title) : null,
+			...form.rows.map((row, j) => {
+				const key = `${i}-${j}`
+				const copied = view.transferCopied.includes(key)
+				return h('button', {
+					key,
+					class: copied ? 'erechnung-viewer__row erechnung-viewer__row--copied' : 'erechnung-viewer__row',
+					attrs: { type: 'button' },
+					on: { click: () => copyRow(view, key, row) },
+				}, [
+					h('span', { class: 'erechnung-viewer__row-label' }, row.label),
+					h('span', { class: 'erechnung-viewer__row-action' }, copied ? t(APP_ID, 'Copied') : t(APP_ID, 'Copy')),
+					h('span', { class: 'erechnung-viewer__row-text' }, row.text),
+					row.note ? h('span', { class: 'erechnung-viewer__row-note' }, row.note) : null,
+				])
+			}),
+		])),
+	])
+}

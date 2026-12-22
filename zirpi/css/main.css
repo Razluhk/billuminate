@@ -85,6 +85,7 @@
 
 .erechnung-viewer__compare,
 .erechnung-viewer__pdf,
+.erechnung-viewer__pay,
 .erechnung-viewer__ids,
 .erechnung-viewer__copy,
 .erechnung-viewer__print {
@@ -103,6 +104,8 @@
 .erechnung-viewer__compare:focus-visible,
 .erechnung-viewer__pdf:hover,
 .erechnung-viewer__pdf:focus-visible,
+.erechnung-viewer__pay:hover,
+.erechnung-viewer__pay:focus-visible,
 .erechnung-viewer__ids:hover,
 .erechnung-viewer__ids:focus-visible,
 .erechnung-viewer__copy:hover:not(:disabled),
@@ -114,6 +117,7 @@
 
 .erechnung-viewer__compare:focus-visible,
 .erechnung-viewer__pdf:focus-visible,
+.erechnung-viewer__pay:focus-visible,
 .erechnung-viewer__ids:focus-visible,
 .erechnung-viewer__copy:focus-visible,
 .erechnung-viewer__print:focus-visible {
@@ -127,6 +131,7 @@
 	content: '\2713\00a0';
 }
 
+.erechnung-viewer__pay[aria-expanded='true'],
 .erechnung-viewer__ids[aria-pressed='true'] {
 	border-color: var(--color-primary-element, #00679e);
 	background: var(--color-primary-element-light, #e5f0f5);
@@ -137,6 +142,125 @@
 .erechnung-viewer__print:disabled {
 	cursor: wait;
 	opacity: 0.6;
+}
+
+/* The fields of a transfer, beside the invoice where there is room. Nothing
+   moves in the document for it: a frame that is moved loads again. */
+.erechnung-viewer--paying {
+	display: grid;
+	grid-template: 'frame transfer' minmax(0, 1fr) 'bar bar' auto / minmax(0, 1fr) clamp(270px, 28%, 340px);
+}
+
+.erechnung-viewer--paying .erechnung-viewer__frame {
+	grid-area: frame;
+	height: 100%;
+}
+
+.erechnung-viewer--paying .erechnung-viewer__bar {
+	grid-area: bar;
+	max-height: 50vh;
+}
+
+.erechnung-viewer__transfer {
+	grid-area: transfer;
+	overflow-y: auto;
+	padding: 12px;
+	border-inline-start: 1px solid var(--color-border, #dadce0);
+}
+
+.erechnung-viewer__transfer-hint {
+	margin: 0 0 8px;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.erechnung-viewer__transfer-title {
+	margin: 14px 0 4px;
+	font-weight: 600;
+}
+
+/* Label and state on one line, the value below in full. */
+.erechnung-viewer__transfer .erechnung-viewer__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0 8px;
+	box-sizing: border-box;
+	width: 100%;
+	height: auto;
+	min-height: 48px;
+	margin: 0 0 6px;
+	padding: 6px 10px;
+	border: 1px solid var(--color-border-dark, #949494);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background, #fff);
+	color: var(--color-main-text, #222);
+	font: inherit;
+	line-height: 1.4;
+	text-align: start;
+	white-space: normal;
+	cursor: pointer;
+}
+
+.erechnung-viewer__transfer .erechnung-viewer__row:hover,
+.erechnung-viewer__transfer .erechnung-viewer__row:focus-visible {
+	background: var(--color-background-hover, #f2f2f2);
+}
+
+.erechnung-viewer__transfer .erechnung-viewer__row:focus-visible {
+	outline: 2px solid var(--color-primary-element, #00679e);
+	outline-offset: 1px;
+}
+
+.erechnung-viewer__row-label,
+.erechnung-viewer__row-action,
+.erechnung-viewer__row-note {
+	color: var(--color-text-maxcontrast, #6b6b6b);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.erechnung-viewer__row-text,
+.erechnung-viewer__row-note {
+	grid-column: 1 / -1;
+	overflow-wrap: anywhere;
+}
+
+.erechnung-viewer__row-text {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.erechnung-viewer__row--copied .erechnung-viewer__row-action {
+	color: var(--color-success-text, #2d7b41);
+	font-weight: 600;
+}
+
+.erechnung-viewer__row--copied .erechnung-viewer__row-action::before {
+	content: '\2713\00a0';
+}
+
+/* Without that room it stands between the invoice and the buttons. */
+.erechnung-viewer--beside.erechnung-viewer--paying {
+	grid-template: 'frame' minmax(0, 1fr) 'transfer' auto 'bar' auto / minmax(0, 1fr);
+}
+
+.erechnung-viewer--beside .erechnung-viewer__transfer {
+	max-height: 45vh;
+	border-inline-start: none;
+	border-top: 1px solid var(--color-border, #dadce0);
+}
+
+@media (max-width: 900px) {
+	.erechnung-viewer--paying {
+		grid-template: 'frame' minmax(0, 1fr) 'transfer' auto 'bar' auto / minmax(0, 1fr);
+	}
+
+	.erechnung-viewer__transfer {
+		max-height: 45vh;
+		border-inline-start: none;
+		border-top: 1px solid var(--color-border, #dadce0);
+	}
 }
 
 .erechnung-viewer__notice {

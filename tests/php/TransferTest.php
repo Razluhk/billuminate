@@ -44,4 +44,4 @@ foreach ([...(glob(APP_ROOT . '/lib/Rendering/*.php') ?: []), ...(glob(APP_ROOT 
         $trAsking[basename($trFile)] = $trCount;
     }
 }
-check($trAsking === ['Summary.php' => 1, 'HtmlRenderer.php' => 1], 'the page and the copied summary each ask once per invoice: ' . json_encode($trAsking));
+check($trAsking === ['Summary.php' => 1, 'TransferForm.php' => 1, 'HtmlRenderer.php' => 1], 'the page, the copied summary and the fields to copy each ask once per invoice: ' . json_encode($trAsking));
