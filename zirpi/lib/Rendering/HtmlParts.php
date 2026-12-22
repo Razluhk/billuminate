@@ -155,8 +155,10 @@ trait HtmlParts {
      * @param list<array{0: string, 1: string, 2?: string, 3?: bool}> $rows
      *        label (plain), value (HTML), ids of the terms (plain, optional),
      *        whether a phone shows the value further up already (optional)
+     * @param bool $pairs whether label and value share an element, so that the
+     *        label can stand above its value
      */
-    private function dl(array $rows, string $class = 'fields'): string {
+    private function dl(array $rows, string $class = 'fields', bool $pairs = false): string {
         $html = '';
         foreach ($rows as $row) {
             [$label, $value] = $row;
@@ -164,7 +166,8 @@ trait HtmlParts {
                 continue;
             }
             $again = ($row[3] ?? false) ? ' class="again"' : '';
-            $html .= "<dt{$again}>" . $this->e($label) . $this->bt($row[2] ?? '') . "</dt><dd{$again}>" . $value . '</dd>';
+            $pair = "<dt{$again}>" . $this->e($label) . $this->bt($row[2] ?? '') . "</dt><dd{$again}>" . $value . '</dd>';
+            $html .= $pairs ? '<div>' . $pair . '</div>' : $pair;
         }
         return $html === '' ? '' : '<dl class="' . $class . '">' . $html . '</dl>';
     }

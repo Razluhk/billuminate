@@ -147,7 +147,7 @@ foreach (['de', 'en', 'fr', 'nl', 'es', 'it', 'pl'] as $language) {
 $two = $reader->read(preg_replace('#<cac:PaymentMeans>.*?</cac:PaymentMeans>#s', '<cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cbc:PaymentID>REF-A</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>DE89 3704 0044 0532 0130 00</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans><cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cbc:PaymentID>REF-B</cbc:PaymentID><cac:PayeeFinancialAccount><cbc:ID>DE89370400440532013000</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>', $standard, 1));
 $twoPage = (new HtmlRenderer($german))->render($two, ['name' => 'x.xml'], 'light');
 check(($rowsOf($twoPage)[0][3] ?? null) === 'REF-A' && substr_count($twoPage, '<dd class="again">') === 2, 'phone: account and reference come from the same instruction and are hidden only there');
-check(str_contains($twoPage, '<dd><span class="copy">REF-B</span></dd>') && str_contains($twoPage, '<dd><span class="mono copy">DE89370400440532013000</span></dd>'), 'phone: the second instruction keeps its own account and reference');
+check(str_contains($twoPage, '<dd><span class="copy">REF-B</span></dd>') && str_contains($twoPage, '<dd><span class="mono copy"><span class="four">DE89</span><span class="four">3704</span>'), 'phone: the second instruction keeps its own account and reference');
 
 // The code is folded on a phone only: the fold is a marker in front of it that
 // other widths and print leave out, so the code itself never is inside it.

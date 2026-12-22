@@ -535,7 +535,7 @@ check($hints((new HtmlRenderer($german, '2018-11-02'))->render($creditNoteDue, [
 check($hints((new HtmlRenderer($english, '2018-11-02'))->render($creditDue, ['name' => 'x.xml'], 'light')) === 'credit:Credit as of 2018-10-29', 'the credit hint in English');
 
 $copyPage = (new HtmlRenderer($german))->render($maxModel, ['name' => 'x.xml'], 'light');
-check(str_contains($copyPage, '<span class="mono copy">DE') && str_contains($copyPage, '<span class="copy">'), 'IBAN and remittance information are selected with one click');
+check(str_contains($copyPage, '<span class="mono copy"><span class="four">DE') && str_contains($copyPage, '<span class="copy">'), 'IBAN and remittance information are selected with one click');
 
 // Release review 2026-12-17: a staggered discount, the lines in any order.
 $staggered = $reader->read(str_replace('<cbc:Note>Zahlungsbedingungen gibt es nicht', "<cbc:Note>#SKONTO#TAGE=20#PROZENT=1.00#\n#SKONTO#TAGE=10#PROZENT=2.00#\nZahlungsbedingungen gibt es nicht", $maxUbl));

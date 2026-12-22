@@ -57,7 +57,7 @@ trait PaymentPart {
                 $ids = $this->values($account, 'BT-84');
                 usort($ids, fn (string $a, string $b): int => (int)$this->looksLikeIban($b) <=> (int)$this->looksLikeIban($a));
                 foreach ($ids as $id) {
-                    $rows[] = [$this->t('IBAN / account'), '<span class="mono copy">' . $this->e($id) . '</span>', 'BT-84', in_array(strtoupper(preg_replace('/\s+/', '', $id) ?? ''), $shown, true)];
+                    $rows[] = [$this->t('IBAN / account'), '<span class="mono copy">' . $this->account($id) . '</span>', 'BT-84', in_array(strtoupper(preg_replace('/\s+/', '', $id) ?? ''), $shown, true)];
                 }
                 $rows[] = [$this->t('Account name'), $this->e($account->value('BT-85')), 'BT-85'];
                 $rows[] = [$this->t('BIC'), '<span class="mono">' . $this->e($account->value('BT-86')) . '</span>', 'BT-86'];
@@ -69,16 +69,27 @@ trait PaymentPart {
             foreach ($means->childrenOf('BG-19') as $debit) {
                 $rows[] = [$this->t('Mandate reference'), $this->e($debit->value('BT-89')), 'BT-89'];
                 $rows[] = [$this->t('Creditor identifier'), $this->e($debit->value('BT-90')), 'BT-90'];
-                $rows[] = [$this->t('Debited account'), '<span class="mono">' . $this->e($debit->value('BT-91')) . '</span>', 'BT-91'];
+                $rows[] = [$this->t('Debited account'), '<span class="mono">' . $this->account((string)$debit->value('BT-91')) . '</span>', 'BT-91'];
             }
-            $html .= $this->dl($rows);
+            $html .= $this->dl($rows, 'fields pairs', true);
         }
         // UBL may repeat the payment terms; every one of them is shown.
         foreach ($this->values($m->root, 'BT-20') as $terms) {
-            $html .= $this->dl($this->paymentTerms($terms));
+            $html .= $this->dl($this->paymentTerms($terms), 'fields pairs', true);
         }
         return $html === '' ? '' : $this->h3($this->t('Payment'), 'BG-16')
-            . ($transfer === null ? $html : $this->transfer($transfer, $payload) . $html . $this->giroCode($transfer, $payload));
+            . '<div class="payment"><div class="pay-data">' . ($transfer === null ? '' : $this->transfer($transfer, $payload)) . $html . '</div>'
+            . ($transfer === null ? '' : $this->giroCode($transfer, $payload)) . '</div>';
+    }
+
+    /**
+     * An account number; an IBAN in groups of four. The gaps are drawn by the
+     * stylesheet and are no text, so a copy has none.
+     */
+    private function account(string $id): string {
+        return $this->looksLikeIban($id)
+            ? implode('', array_map(fn (string $four): string => '<span class="four">' . $this->e($four) . '</span>', str_split(preg_replace('/\s+/', '', $id) ?? '', 4)))
+            : $this->e($id);
     }
 
     /**
@@ -96,12 +107,11 @@ trait PaymentPart {
      * @param ?string $payload that of its GiroCode, null when it has no room
      */
     private function transfer(Transfer $transfer, ?string $payload): string {
-        $iban = implode('', array_map(fn (string $four): string => '<span class="four">' . $this->e($four) . '</span>', str_split($transfer->iban, 4)));
         $amount = implode('<span class="thousands"></span>', array_map($this->e(...), explode($this->format->groupSeparator(), $this->format->amount($transfer->amount))));
         $rows = '';
         foreach ([
             [$this->t('Payee'), $transfer->payeeTerm, '<span class="copy">' . $this->e($transfer->payee) . '</span>'],
-            ['IBAN', 'BT-84', '<span class="mono copy">' . $iban . '</span>'],
+            ['IBAN', 'BT-84', '<span class="mono copy">' . $this->account($transfer->iban) . '</span>'],
             [$this->t('Amount'), 'BT-115', '<span class="copy">' . $amount . '</span> EUR'],
             [$this->t('Remittance information'), $transfer->remittanceTerm, '<span class="copy">' . $this->e($transfer->remittance) . '</span>'
                 . ($payload === null ? '<span class="limit">' . $this->e($this->noRoom($transfer->remittance)) . '</span>' : '')],

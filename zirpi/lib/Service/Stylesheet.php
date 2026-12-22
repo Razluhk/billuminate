@@ -180,7 +180,7 @@ section>details.fold:last-child,section>.sum:last-child{border-bottom:1px solid 
 .narrow,.lbl,.transfer{display:none}
 /* Drawn, not written: a copied IBAN or amount has no gaps and no thousands marks. */
 .four{display:inline-block}
-.four+.four{margin-left:.4em}
+.four:not(:last-child){margin-right:.4em}
 .thousands::before{content:"."}
 :lang(en) .thousands::before{content:","}
 :lang(fr) .thousands::before{content:"\202F"}
@@ -204,6 +204,7 @@ p{margin:0 0 6px}
 dl.fields{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:2px 14px;margin:6px 0}
 dl.fields dt{color:var(--muted)}
 dl.fields dd{margin:0;overflow-wrap:anywhere}
+dl.pairs>div{display:contents}
 /* The label column of a line's details takes at most half the width and wraps beyond: long labels with field numbers must not widen the table. */
 dl.details{display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);gap:0 10px;margin:4px 0 0;font-size:13px}
 dl.details dt{color:var(--muted)}
@@ -246,6 +247,27 @@ table.lines tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--ink);colo
 table.lines tbody tr:hover td:last-child{text-decoration:underline var(--swash) 4px;text-underline-offset:3px;text-decoration-skip-ink:none}
 details.party>summary:hover .name,details.fold>summary:hover h3{color:var(--ink)}
 }
+/* Payment is a card like the one with the amount: the label above its value as in the head, the GiroCode at the right in its fixed size. In the dark it takes the blue of that card, the paper tone looks muddy there. */
+html.dark .payment{--tint:#1a2730;--tint-line:#2f4351}
+@media screen and (min-width:701px){
+.payment{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:16px 34px;margin:4px 0 6px;padding:22px 24px;background:var(--tint);border:1px solid var(--tint-line);border-radius:14px}
+.pay-data{min-width:0}
+.pay-data:last-child,.payment>.notice{grid-column:1 / -1}
+.payment dl.pairs{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:15px 28px;margin:0}
+.payment dl.pairs+dl.pairs{margin-top:17px;padding-top:15px;border-top:1px solid var(--tint-line)}
+.payment dl.pairs>div{display:block;min-width:0}
+.payment dl.pairs>div:only-child{grid-column:1 / -1}
+.payment dl.pairs dt{font-size:13px}
+.payment dl.pairs dd{margin-top:2px;font-weight:600}
+.payment dl.pairs .mono{font-family:inherit;letter-spacing:.015em}
+.payment dl.pairs .code{font-weight:400}
+.payment .girocode{display:contents}
+.payment .qr{grid-column:2;grid-row:1 / span 2;align-self:start}
+.payment .qr td{min-width:4px}
+.payment .girocode .notice{align-self:end;max-width:none;font-size:13px;color:var(--muted)}
+}
+/* With large text the code goes below the data, and the values below each other. */
+@media screen and (min-width:701px){@container page (max-width:46em){.payment{grid-template-columns:minmax(0,1fr)}.payment .qr{grid-column:1;grid-row:auto;justify-self:start}.payment dl.pairs{grid-template-columns:minmax(0,1fr)}}}
 /* With large text six columns need more room than there is: the table then scrolls in its box instead of breaking every word. At the usual size it is wider than this anyway. */
 @media screen and (min-width:701px){
 table.lines{min-width:46em}
@@ -325,9 +347,9 @@ details.narrow[open]~details.more>summary{padding-block:5px}
 .transfer dd{margin:1px 0 0;font-size:17px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
 .transfer dd .mono{font-weight:500}
 .transfer .limit{display:block;margin-top:4px;font-size:13px;font-weight:400;color:var(--muted)}
-.fields>.again{display:none}
-.fold>details.narrow>summary{color:var(--ink);font-weight:600}
-.fold>details.narrow~.girocode{margin:4px 0 0}
+.fields .again{display:none}
+.payment>details.narrow>summary{color:var(--ink);font-weight:600}
+.payment>details.narrow~.girocode{margin:4px 0 0}
 /* A table of several amounts is one block per row here: side by side, the amounts would squeeze the first column to single letters. */
 .scroll:has(>table.stack){overflow:visible;margin:0}
 table.stack,table.stack tbody{display:block}
@@ -535,7 +557,8 @@ table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td,
   body:has(>header .pay.credit) .sum mark.amount,
   .invoice:has(.pay.credit) .sum mark.amount { --stroke: var(--credit); }
   table.totals tbody tr.due :is(th,td) { break-before: avoid; }
-  details.fold:has(>dl.fields) { break-inside: avoid; }
+  .payment, .pay-data { display: contents; }
+  details.fold:has(>dl.fields), details.fold:has(.payment) { break-inside: avoid; }
   .scroll td { overflow-wrap: anywhere; }
   /* Column heads break between words only; the number column keeps "Pos." whole. */
   thead th { overflow-wrap: normal; }
