@@ -129,8 +129,8 @@ section[id^="supplements"]{view-timeline-name:--supplements}
 section[id^="attachments"]{view-timeline-name:--attachments}
 nav.jump a{--tab:--lines;--end:away;--past:none;animation:here linear,var(--end) linear forwards,var(--past) linear forwards;animation-timeline:var(--tab),scroll(root),var(--tab);animation-range:normal,calc(100% - 2px) 100%,calc(100% - 1px) 100%}
 nav.jump a:first-child{animation-fill-mode:backwards,forwards,forwards}
-/* A file of several invoices: the last tab keeps its mark until its bar has left the screen. */
-nav.jump a:last-of-type{animation-fill-mode:forwards}
+/* A file of several invoices: the last tab keeps its mark until its bar has left the screen, also after a click on it. */
+nav.jump a:last-of-type{--past:none!important;animation-fill-mode:forwards}
 nav.jump a:only-of-type{animation-fill-mode:both,forwards,forwards}
 nav.jump a[href^="#overview"]{--tab:--overview}
 nav.jump a[href^="#supplements"]{--tab:--supplements}

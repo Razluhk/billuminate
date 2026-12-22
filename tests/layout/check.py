@@ -16,7 +16,8 @@ and on a few pages with every kind of control:
   focus    no control the keyboard reaches, forwards or backwards, lies under
            the tab bar that stays at the top, also with larger text;
   tabs     exactly one tab is marked wherever the page is scrolled to, that of
-           a section on the screen, and a click marks the tab that was clicked.
+           a section on the screen, or the last one while the bar leaves with
+           its invoice, and a click marks the tab that was clicked.
 
 Larger text is imitated by multiplying every font size. That is how Firefox's
 "Zoom Text Only" works, too; what a phone does with its own setting differs
@@ -155,7 +156,9 @@ TABS = r'''async () => {
     const seen = on.length === 1 && (box => box.top < innerHeight && box.bottom > bar)(parts[tabs.indexOf(on[0])].getBoundingClientRect());
     // Above the first section the first tab has the mark, even before that section is on the screen.
     const above = on.length === 1 && on[0] === tabs[0] && parts[0].getBoundingClientRect().top >= bar;
-    if (wanted ? on.length !== 1 || on[0] !== wanted : !seen && !above) bad.push(`${when}: ${on.map(tab => tab.textContent).join(', ') || 'no tab'} marked`);
+    // Below the last section of an invoice its last tab keeps the mark while the bar leaves the screen.
+    const below = on.length === 1 && on[0] === tabs.at(-1) && parts.at(-1).getBoundingClientRect().bottom <= bar;
+    if (wanted ? on.length !== 1 || on[0] !== wanted : !seen && !above && !below) bad.push(`${when}: ${on.map(tab => tab.textContent).join(', ') || 'no tab'} marked`);
   };
   const end = root.scrollHeight - innerHeight;
   for (const clicked of [null, ...tabs]) {
