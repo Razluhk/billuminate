@@ -45,6 +45,55 @@ final class UblReader extends XrMapper {
     }
 
     /**
+     * EN 16931 knows one due date, cbc:DueDate of an invoice. UBL itself also
+     * allows one for each payment means and for each of the payment terms.
+     * Whoever reads only the first pays everything on that day, so every
+     * other date is named too; more than one means payment in parts.
+     */
+    protected function furtherDueDates(\DOMElement $root, array $mapped): array {
+        $known = [];
+        foreach ($mapped as $node) {
+            if ($node->id === 'BT-9') {
+                $known[] = $node->value;
+            }
+        }
+        $out = [];
+        foreach ($this->select('./cac:PaymentMeans/cbc:PaymentDueDate | ./cac:PaymentTerms/cbc:PaymentDueDate | ./cac:PaymentTerms/cbc:InstallmentDueDate', $root) as $node) {
+            if (trim($node->textContent) === '') {
+                continue;
+            }
+            $date = $this->value('date', $node)[0];
+            if (!in_array($date, $known, true)) {
+                $known[] = $date;
+                $out[] = new Node('BT-9', 'Payment_due_date', $date);
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Payment terms may cover a part of the payment only: an amount of their
+     * own (cbc:Amount) other than the one due, or a percentage below the
+     * whole. One that cannot be read counts as a part.
+     */
+    protected function paidInParts(\DOMElement $root): bool {
+        $due = $this->select('./cac:LegalMonetaryTotal/cbc:PayableAmount', $root)[0] ?? null;
+        foreach ($this->select('./cac:PaymentTerms/cbc:Amount', $root) as $part) {
+            $difference = $due === null ? null : DecimalAmount::difference(trim($part->textContent), trim($due->textContent));
+            if ($difference === null || (float)$difference != 0.0) {
+                return true;
+            }
+        }
+        foreach ($this->select('./cac:PaymentTerms/cbc:PaymentPercent', $root) as $percent) {
+            $percent = trim($percent->textContent);
+            if (!is_numeric($percent) || (float)$percent != 100.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * cbc:Note elements; a note of exactly three capital letters followed by
      * another note is the subject code (BT-21) of that next note (BT-22).
      *

@@ -81,7 +81,18 @@ abstract class XrMapper {
         }
         $this->normalizeIndicators($doc);
         $children = $this->run($this->root, $root);
+        array_push($children, ...$this->furtherDueDates($root, $children));
         return new InvoiceModel($format, new Node('invoice', 'invoice', null, [], $children), instalments: $this->paidInParts($root));
+    }
+
+    /**
+     * Due dates the document gives outside the mapped terms.
+     *
+     * @param list<Node> $mapped what the mapping made of the document
+     * @return list<Node> one BT-9 for each date that is not mapped yet
+     */
+    protected function furtherDueDates(\DOMElement $root, array $mapped): array {
+        return [];
     }
 
     /** Whether the document says, outside the mapped terms, that only a part of the amount due is paid at a time. */

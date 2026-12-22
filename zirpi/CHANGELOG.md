@@ -63,8 +63,11 @@ All notable changes to this app are documented here. The format follows
   opens the version before in the print dialog.
 - With large text on a small phone, the text to copy by hand no longer pushes the
   invoice out of the viewer: the bar scrolls, and the text has its own "Close".
-- A UBL document with a due date per payment instruction names every date, not
-  only the first, and offers no transfer over all of it.
+- A UBL document with a due date per payment instruction, or with payment terms
+  that have a date or an amount of their own, names every date, not only the
+  first, and offers no transfer over all of it.
+- Italian documents that a buyer or seller issues to itself (TD16 to TD29) are
+  called self-billed invoices and are no longer shown as overdue.
 - The file list no longer gets an outdated answer back for a file that changed
   while the viewer was open.
 - A storage that fails while an invoice is opened or summed up gives the page
