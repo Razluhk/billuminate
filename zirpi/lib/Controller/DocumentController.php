@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Zirpi\Controller;
 
 use OCA\Zirpi\Service\DocumentPages;
+use OCA\Zirpi\Service\FileProbe;
+use OCA\Zirpi\Service\InvoiceFile;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,8 +46,8 @@ final class DocumentController extends Controller {
      */
     public const MAX_TABLE_IDS = 20;
 
-    /** See DocumentPages::PROBE_LATER. */
-    public const PROBE_LATER = DocumentPages::PROBE_LATER;
+    /** See FileProbe::PROBE_LATER. */
+    public const PROBE_LATER = FileProbe::PROBE_LATER;
 
     public function __construct(
         string $appName,
@@ -54,6 +56,7 @@ final class DocumentController extends Controller {
         private readonly IUserSession $userSession,
         private readonly IL10N $l,
         private readonly DocumentPages $pages,
+        private readonly FileProbe $probe,
     ) {
         parent::__construct($appName, $request);
     }
@@ -104,9 +107,9 @@ final class DocumentController extends Controller {
         return $this->pages->summary($file, $allowed, $version);
     }
 
-    /** See DocumentPages::sharesAllowDownload(). */
+    /** See InvoiceFile::sharesAllowDownload(). */
     private function downloadAllowed(File $file): bool {
-        return DocumentPages::sharesAllowDownload($file);
+        return InvoiceFile::sharesAllowDownload($file);
     }
 
     /**
@@ -140,7 +143,7 @@ final class DocumentController extends Controller {
                 $formats[$id] = self::PROBE_LATER;
                 continue;
             }
-            $formats[$id] = $this->pages->probe($file, $allowed);
+            $formats[$id] = $this->probe->format($file, $allowed);
         }
         return new JSONResponse(['formats' => (object)$formats]);
     }
@@ -212,7 +215,7 @@ final class DocumentController extends Controller {
             $nodes = [];
         }
         foreach ($nodes as $node) {
-            if ($node instanceof File && DocumentPages::isCandidate($node)) {
+            if ($node instanceof File && InvoiceFile::isCandidate($node)) {
                 return $node;
             }
         }

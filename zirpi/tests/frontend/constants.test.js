@@ -41,8 +41,8 @@ describe('constants shared between PHP and JS', () => {
 		expect(Number(php.match(/MAX_TABLE_IDS\s*=\s*(\d+)/)?.[1])).toBe(MAX_TABLE_IDS)
 	})
 
-	it('the "ask again later" answer matches DocumentPages::PROBE_LATER and is no format', () => {
-		expect(stringIn(read('lib/Service/DocumentPages.php'), 'PROBE_LATER')).toBe(PROBE_LATER)
+	it('the "ask again later" answer matches FileProbe::PROBE_LATER and is no format', () => {
+		expect(stringIn(read('lib/Service/FileProbe.php'), 'PROBE_LATER')).toBe(PROBE_LATER)
 		expect(SHOWN_FORMATS).not.toContain(PROBE_LATER)
 	})
 

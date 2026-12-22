@@ -12,7 +12,7 @@ namespace OCA\Zirpi\Listener;
 use OCA\Files_Sharing\Event\BeforeTemplateRenderedEvent;
 use OCA\Zirpi\AppInfo\Application;
 use OCA\Zirpi\Controller\PublicDocumentController;
-use OCA\Zirpi\Service\DocumentPages;
+use OCA\Zirpi\Service\FileProbe;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -35,7 +35,7 @@ use Throwable;
 final class PublicShareProbeListener implements IEventListener {
     public function __construct(
         private readonly IInitialState $initialState,
-        private readonly DocumentPages $pages,
+        private readonly FileProbe $probe,
     ) {
     }
 
@@ -54,12 +54,12 @@ final class PublicShareProbeListener implements IEventListener {
             }
             // Probed under the same rules as the probe endpoint of the share:
             // a file that must not be shown is answered as no invoice.
-            $format = $this->pages->probe($node, PublicDocumentController::downloadAllowed($share, $node));
+            $format = $this->probe->format($node, PublicDocumentController::downloadAllowed($share, $node));
         } catch (Throwable) {
             // The page works without the answer; the file list then asks itself.
             return;
         }
-        if ($format === DocumentPages::PROBE_LATER) {
+        if ($format === FileProbe::PROBE_LATER) {
             return;
         }
         $this->initialState->provideInitialState('share-probe', ['fileId' => (string)$node->getId(), 'format' => $format]);

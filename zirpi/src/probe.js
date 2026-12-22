@@ -27,7 +27,7 @@ export const SHOWN_FORMATS = ['ubl-invoice', 'ubl-creditnote', 'cii', 'zugferd1'
 
 /**
  * The server's answer for a file it could not look into right now
- * (DocumentPages::PROBE_LATER). It is no verdict about the file.
+ * (FileProbe::PROBE_LATER). It is no verdict about the file.
  */
 export const PROBE_LATER = 'later'
 

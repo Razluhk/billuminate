@@ -15,6 +15,8 @@ require_once __DIR__ . '/ocp.php';
 use OCA\Zirpi\Controller\DocumentController;
 use OCA\Zirpi\Service\Detector;
 use OCA\Zirpi\Service\DocumentPages;
+use OCA\Zirpi\Service\FailureLog;
+use OCA\Zirpi\Service\FileProbe;
 
 /** A file that holds $content; $fails throws in its place when its type is asked for. */
 $prFile = static fn (int $id, string $content, ?\Throwable $fails = null): \OCP\Files\File => new class($id, $content, $fails) implements \OCP\Files\File {
@@ -95,7 +97,12 @@ $prLogger = static fn (): \Psr\Log\LoggerInterface => new class implements \Psr\
     }
 };
 
-$prPages = static fn (\OCP\ICacheFactory $cache, \Psr\Log\LoggerInterface $logger): DocumentPages => new DocumentPages(
+$prApps = new class implements \OCP\App\IAppManager {
+    public function getAppVersion(string $appId): string {
+        return '1';
+    }
+};
+$prPages = static fn (\Psr\Log\LoggerInterface $logger): DocumentPages => new DocumentPages(
     new class implements \OCP\IRequest {
     },
     new class implements \OCP\IL10N {
@@ -106,16 +113,12 @@ $prPages = static fn (\OCP\ICacheFactory $cache, \Psr\Log\LoggerInterface $logge
             return 'en';
         }
     },
-    new class implements \OCP\App\IAppManager {
-        public function getAppVersion(string $appId): string {
-            return '1';
-        }
-    },
-    $cache,
-    $logger,
+    $prApps,
+    new FailureLog($logger),
     new class implements \OCP\IDateTimeZone {
     },
 );
+$prProbe = static fn (\OCP\ICacheFactory $cache, \Psr\Log\LoggerInterface $logger): FileProbe => new FileProbe($prApps, $cache, new FailureLog($logger));
 
 /**
  * The answer for the ids of $nodes; a Throwable in place of a file is thrown
@@ -124,7 +127,7 @@ $prPages = static fn (\OCP\ICacheFactory $cache, \Psr\Log\LoggerInterface $logge
  * @param array<int, \OCP\Files\File|\Throwable> $nodes
  * @return array<int|string, string>
  */
-$prAsk = static function (array $nodes, ?\OCP\ICacheFactory $cache = null, ?\Closure $act = null) use ($prCache, $prLogger, $prPages): mixed {
+$prAsk = static function (array $nodes, ?\OCP\ICacheFactory $cache = null, ?\Closure $act = null) use ($prCache, $prLogger, $prPages, $prProbe): mixed {
     $folder = new class($nodes) implements \OCP\Files\Folder, \OCP\Files\IRootFolder {
         public function __construct(private readonly array $nodes) {
         }
@@ -166,7 +169,7 @@ $prAsk = static function (array $nodes, ?\OCP\ICacheFactory $cache = null, ?\Clo
             return 'en';
         }
     };
-    $controller = new DocumentController('zirpi', $request, $folder, $session, $l, $prPages($cache ?? $prCache(), $prLogger()));
+    $controller = new DocumentController('zirpi', $request, $folder, $session, $l, $prPages($prLogger()), $prProbe($cache ?? $prCache(), $prLogger()));
     // $act asks another endpoint of the same controller instead of the probe.
     return $act !== null ? $act($controller) : (array)$controller->probe(implode(',', array_keys($nodes)))->getData()['formats'];
 };
@@ -176,8 +179,8 @@ $prCii = (string)file_get_contents(TESTS_ROOT . '/fixtures/cii/01.01a-INVOICE_un
 $prAway = new \RuntimeException('storage away');
 
 check($prAsk([11 => $prFile(11, $prUbl), 12 => $prFile(12, '<a/>'), 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 12 => Detector::NONE, 13 => Detector::CII], 'three files, three answers');
-check($prAsk([11 => $prFile(11, $prUbl), 12 => $prAway, 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 12 => DocumentPages::PROBE_LATER, 13 => Detector::CII], 'a lookup that fails for the second file: it is asked about later, the others keep their answer');
-check($prAsk([11 => $prFile(11, $prUbl), 12 => $prFile(12, $prUbl, $prAway), 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 12 => DocumentPages::PROBE_LATER, 13 => Detector::CII], 'the same for a file whose type cannot be read');
+check($prAsk([11 => $prFile(11, $prUbl), 12 => $prAway, 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 12 => FileProbe::PROBE_LATER, 13 => Detector::CII], 'a lookup that fails for the second file: it is asked about later, the others keep their answer');
+check($prAsk([11 => $prFile(11, $prUbl), 12 => $prFile(12, $prUbl, $prAway), 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 12 => FileProbe::PROBE_LATER, 13 => Detector::CII], 'the same for a file whose type cannot be read');
 check($prAsk([11 => $prFile(11, $prUbl), 12 => new \OCP\Files\NotFoundException(), 13 => $prFile(13, $prCii)]) === [11 => Detector::UBL_INVOICE, 13 => Detector::CII], 'a file that is not there has no answer, as before');
 
 // Review 2026-12-21, P2.8: the same failing storage when the file is opened
@@ -196,10 +199,10 @@ foreach (['create', 'get', 'set'] as $prCall) {
 
 $prKept = $prCache();
 $prLog = $prLogger();
-$prService = $prPages($prKept, $prLog);
+$prService = $prProbe($prKept, $prLog);
 $prOnce = $prFile(11, $prUbl);
-check($prService->probe($prOnce, true) === Detector::UBL_INVOICE && $prService->probe($prOnce, true) === Detector::UBL_INVOICE && $prOnce->opened === 1 && count($prKept->kept) === 1, 'a file is opened once, then the cache answers');
-check($prService->probe($prOnce, false) === Detector::NONE, 'a file that may not be downloaded is no invoice, whatever the cache holds');
+check($prService->format($prOnce, true) === Detector::UBL_INVOICE && $prService->format($prOnce, true) === Detector::UBL_INVOICE && $prOnce->opened === 1 && count($prKept->kept) === 1, 'a file is opened once, then the cache answers');
+check($prService->format($prOnce, false) === Detector::NONE, 'a file that may not be downloaded is no invoice, whatever the cache holds');
 check($prLog->lines === [], 'nothing to log while nothing fails');
-$prPages($prCache(['set']), $prLog)->probe($prOnce, true);
+$prProbe($prCache(['set']), $prLog)->format($prOnce, true);
 check(count($prLog->lines) === 1, 'a cache that fails is logged');

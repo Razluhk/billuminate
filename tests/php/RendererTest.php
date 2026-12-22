@@ -614,8 +614,8 @@ check(str_contains(\OCA\Zirpi\Service\Stylesheet::CSS, 'dl.details{display:grid;
 // Second external review 2026-12-18 (P2.4): print reloads the page, so the
 // page can be pinned to the file version that was opened. The version the
 // Viewer reports may come with the quotes of a WebDAV etag.
-check(\OCA\Zirpi\Service\DocumentPages::versionChanged('"6584f1a2"', '6584f1a2') === false && \OCA\Zirpi\Service\DocumentPages::versionChanged('', '6584f1a2') === false, 'P2.4: the same version, or none asked for, is no change');
-check(\OCA\Zirpi\Service\DocumentPages::versionChanged('6584f1a2', '77aa00b1') === true, 'P2.4: another version of the file is a change');
+check(\OCA\Zirpi\Service\InvoiceFile::versionChanged('"6584f1a2"', '6584f1a2') === false && \OCA\Zirpi\Service\InvoiceFile::versionChanged('', '6584f1a2') === false, 'P2.4: the same version, or none asked for, is no change');
+check(\OCA\Zirpi\Service\InvoiceFile::versionChanged('6584f1a2', '77aa00b1') === true, 'P2.4: another version of the file is a change');
 
 // Tab bar (Chris 2026-12-18, "Ja, Reiter umbauen"): "Summen & Zahlung" and
 // "Weitere Angaben" instead of "Übersicht" and "Zusätze"; the attachments tab
@@ -637,9 +637,9 @@ check(str_contains(\OCA\Zirpi\Service\Stylesheet::CSS, "@media screen and (max-w
 // Third external review 2026-12-18: the probe opens a file only when its
 // type can hold an invoice and its size is within the limit of that type
 // (a JPEG or ZIP was read for 64 KiB, a file over the limit still opened).
-check(\OCA\Zirpi\Service\DocumentPages::probeable('application/xml', 1024) && \OCA\Zirpi\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024) && \OCA\Zirpi\Service\DocumentPages::probeable('application/pkcs7-mime', 4096), 'probe: invoice types within their size limit are opened');
-check(!\OCA\Zirpi\Service\DocumentPages::probeable('image/jpeg', 1024) && !\OCA\Zirpi\Service\DocumentPages::probeable('application/zip', 1024), 'probe: a type that holds no invoice is not opened');
-check(!\OCA\Zirpi\Service\DocumentPages::probeable('application/xml', 20 * 1024 * 1024 + 1) && !\OCA\Zirpi\Service\DocumentPages::probeable('application/pdf', 50 * 1024 * 1024 + 1) && !\OCA\Zirpi\Service\DocumentPages::probeable('application/xml', 0), 'probe: a file over the limit of its type, or an empty one, is not opened');
+check(\OCA\Zirpi\Service\InvoiceFile::probeable('application/xml', 1024) && \OCA\Zirpi\Service\InvoiceFile::probeable('application/pdf', 50 * 1024 * 1024) && \OCA\Zirpi\Service\InvoiceFile::probeable('application/pkcs7-mime', 4096), 'probe: invoice types within their size limit are opened');
+check(!\OCA\Zirpi\Service\InvoiceFile::probeable('image/jpeg', 1024) && !\OCA\Zirpi\Service\InvoiceFile::probeable('application/zip', 1024), 'probe: a type that holds no invoice is not opened');
+check(!\OCA\Zirpi\Service\InvoiceFile::probeable('application/xml', 20 * 1024 * 1024 + 1) && !\OCA\Zirpi\Service\InvoiceFile::probeable('application/pdf', 50 * 1024 * 1024 + 1) && !\OCA\Zirpi\Service\InvoiceFile::probeable('application/xml', 0), 'probe: a file over the limit of its type, or an empty one, is not opened');
 
 // On a phone the VAT breakdown, the allowances and charges and the attachments
 // are one block per row: as columns, the amounts squeezed the first one to

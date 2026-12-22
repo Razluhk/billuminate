@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Zirpi\Controller;
 
 use OCA\Zirpi\Service\DocumentPages;
+use OCA\Zirpi\Service\FileProbe;
+use OCA\Zirpi\Service\InvoiceFile;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -53,6 +55,7 @@ final class PublicDocumentController extends PublicShareController {
         private readonly IManager $shareManager,
         private readonly IL10N $l,
         private readonly DocumentPages $pages,
+        private readonly FileProbe $probe,
     ) {
         parent::__construct($appName, $request, $session);
     }
@@ -130,7 +133,7 @@ final class PublicDocumentController extends PublicShareController {
                 try {
                     $file = $this->find($share, $id);
                 } catch (Throwable) {
-                    $formats[$id] = DocumentPages::PROBE_LATER;
+                    $formats[$id] = FileProbe::PROBE_LATER;
                     continue;
                 }
                 if ($file === null) {
@@ -139,10 +142,10 @@ final class PublicDocumentController extends PublicShareController {
                 try {
                     $allowed = self::downloadAllowed($share, $file);
                 } catch (Throwable) {
-                    $formats[$id] = DocumentPages::PROBE_LATER;
+                    $formats[$id] = FileProbe::PROBE_LATER;
                     continue;
                 }
-                $formats[$id] = $this->pages->probe($file, $allowed);
+                $formats[$id] = $this->probe->format($file, $allowed);
             }
         }
         return new JSONResponse(['formats' => (object)$formats]);
@@ -168,14 +171,14 @@ final class PublicDocumentController extends PublicShareController {
      * A share link with "hide download" (in older versions) or without the
      * "download" permission is view only, and so is a file below it that
      * reaches the sharer through a view-only share of someone else
-     * (DocumentPages::sharesAllowDownload()). The page shows every field of
+     * (InvoiceFile::sharesAllowDownload()). The page shows every field of
      * the invoice as text that can be copied, so it would hand out exactly
      * what was withheld.
      */
     public static function downloadAllowed(IShare $share, File $file): bool {
         return !$share->getHideDownload()
             && $share->getAttributes()?->getAttribute('permissions', 'download') !== false
-            && DocumentPages::sharesAllowDownload($file);
+            && InvoiceFile::sharesAllowDownload($file);
     }
 
     /** The file behind an id, if it lies inside the shared node and is an XML or PDF; null also when the lookup failed. */
@@ -209,6 +212,6 @@ final class PublicDocumentController extends PublicShareController {
         } catch (NotFoundException | NotPermittedException) {
             return null;
         }
-        return $file !== null && DocumentPages::isCandidate($file) ? $file : null;
+        return $file !== null && InvoiceFile::isCandidate($file) ? $file : null;
     }
 }

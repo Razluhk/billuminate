@@ -11,7 +11,6 @@ namespace OCA\Zirpi\Service;
 
 use OCA\Zirpi\AppInfo\Application;
 use OCA\Zirpi\Http\SandboxPolicy;
-use OCA\Zirpi\Model\InvoiceModel;
 use OCA\Zirpi\Rendering\InvoiceTable;
 use OCA\Zirpi\Rendering\Summary;
 use OCA\Zirpi\Rendering\TransferForm;
@@ -23,18 +22,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\File;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
-use OCP\Files\Storage\ISharedStorage;
-use OCP\ICache;
-use OCP\ICacheFactory;
 use OCP\IDateTimeZone;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\Lock\LockedException;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * The invoice page and the probe answer for one file, shared by the
+ * The invoice page, its summary and its line in a table, shared by the
  * controller for logged-in users and the one for public share links. Each
  * controller decides which file may be read and whether its content may be
  * shown; this class only turns that decision and the file into a response.
@@ -43,28 +38,11 @@ use Throwable;
  * the document endpoints are reachable as a top level navigation.
  */
 final class DocumentPages {
-    /**
-     * Probe answer for a file the server could not look into right now (the
-     * storage failed, not the file). The file list asks again later instead
-     * of taking it for "no invoice". Must stay in sync with PROBE_LATER in
-     * src/probe.js.
-     */
-    public const PROBE_LATER = 'later';
-
-    /** The refusal reason when the file is no longer the version that was opened. */
-    public const REFUSAL_CHANGED = 'changed';
-
-    /** Probe answers are kept per file version (etag) for a week. */
-    private const PROBE_TTL = 7 * 24 * 3600;
-
-    private ?ICache $probeCache = null;
-
     public function __construct(
         private readonly IRequest $request,
         private readonly IL10N $l,
         private readonly IAppManager $appManager,
-        private readonly ICacheFactory $cacheFactory,
-        private readonly LoggerInterface $logger,
+        private readonly FailureLog $failures,
         private readonly IDateTimeZone $timeZone,
     ) {
     }
@@ -76,55 +54,6 @@ final class DocumentPages {
     /** The theme as asked for, or light for anything unknown. */
     public static function theme(string $theme): string {
         return HtmlRenderer::isKnownTheme($theme) ? $theme : HtmlRenderer::THEME_LIGHT;
-    }
-
-    /**
-     * The core's view-only rule (ViewOnly in files_sharing), for the file and
-     * every folder above it: a share on the way whose "download" permission
-     * was denied makes the file view only. Checking the file's own storage
-     * alone would miss a view-only share mounted inside another shared
-     * folder, for example in a folder that is then shared by link.
-     *
-     * The page shows every field of the invoice as text that can be copied,
-     * so it would hand out exactly what the sharer withheld.
-     */
-    public static function sharesAllowDownload(File $file): bool {
-        $node = $file;
-        // A path has at most a few dozen levels; the bound only guards
-        // against a storage that reports itself as its own parent.
-        for ($depth = 0; $depth < 256; $depth++) {
-            $storage = $node->getStorage();
-            if ($storage->instanceOfStorage(ISharedStorage::class)) {
-                /** @var ISharedStorage $storage */
-                if ($storage->getShare()->getAttributes()?->getAttribute('permissions', 'download') === false) {
-                    return false;
-                }
-            }
-            try {
-                $parent = $node->getParent();
-            } catch (NotFoundException) {
-                return true;
-            }
-            if ($parent->getPath() === $node->getPath() || $parent->getPath() === '/') {
-                return true;
-            }
-            $node = $parent;
-        }
-        return false;
-    }
-
-    /** Whether a file of this name and type can hold an invoice at all. */
-    public static function isCandidate(File $file): bool {
-        return InvoiceSource::isCandidate(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()));
-    }
-
-    /**
-     * Whether the probe may open a file of this type and size: a type that
-     * can hold an invoice, not empty and within the size limit of the type.
-     * Anything else is no invoice without reading a byte of it.
-     */
-    public static function probeable(string $mime, int|float $size): bool {
-        return InvoiceSource::isCandidate($mime) && $size > 0 && $size <= InvoiceSource::maxBytes($mime);
     }
 
     /**
@@ -155,7 +84,7 @@ final class DocumentPages {
                     $theme,
                 );
             }
-            self::checkReadable($file, $version);
+            InvoiceFile::checkReadable($file, $version);
 
             // The page is a pure function of the file version, the app version,
             // the language, the theme, the field ids and the reader's date; an
@@ -175,7 +104,7 @@ final class DocumentPages {
                 return $this->page('', Http::STATUS_NOT_MODIFIED, $etag);
             }
 
-            $loaded = self::load($file);
+            $loaded = InvoiceFile::load($file);
             $html = $renderer->renderAll($loaded['models'], ['name' => $file->getName(), 'embedded' => $loaded['embedded']], $theme, $showIds);
             (new OutputGuard())->check($html);
         } catch (ReaderException $refused) {
@@ -185,7 +114,7 @@ final class DocumentPages {
         } catch (LockedException) {
             return $this->error($this->l->t('The file is in use at the moment and cannot be read.'), Http::STATUS_LOCKED, $theme);
         } catch (Throwable $failure) {
-            $this->logFailure('Showing the e-invoice failed', $file, $failure);
+            $this->failures->log('Showing the e-invoice failed', $file, $failure);
             return $this->error($this->l->t('This file could not be displayed.'), Http::STATUS_INTERNAL_SERVER_ERROR, $theme);
         }
 
@@ -211,8 +140,8 @@ final class DocumentPages {
             if (!$downloadAllowed) {
                 return self::noSummary(Http::STATUS_FORBIDDEN);
             }
-            self::checkReadable($file, $version);
-            $models = self::load($file)['models'];
+            InvoiceFile::checkReadable($file, $version);
+            $models = InvoiceFile::load($file)['models'];
             $table = new InvoiceTable($this->translator());
             return self::summaryAnswer([
                 'text' => (new Summary($this->translator()))->text($models),
@@ -226,7 +155,7 @@ final class DocumentPages {
         } catch (LockedException) {
             return self::noSummary(Http::STATUS_LOCKED);
         } catch (Throwable $failure) {
-            $this->logFailure('Summing up the e-invoice failed', $file, $failure);
+            $this->failures->log('Summing up the e-invoice failed', $file, $failure);
             return self::noSummary(Http::STATUS_INTERNAL_SERVER_ERROR);
         }
     }
@@ -276,8 +205,8 @@ final class DocumentPages {
             if (!$downloadAllowed) {
                 return $table->failed($name, $this->l->t('This file was shared without permission to download it, so its content is not shown.'));
             }
-            self::checkReadable($file, '');
-            return $table->rows($name, self::load($file)['models']);
+            InvoiceFile::checkReadable($file, '');
+            return $table->rows($name, InvoiceFile::load($file)['models']);
         } catch (ReaderException $refused) {
             return $refused->reason === ReaderException::NOT_INVOICE ? '' : $table->failed($name, $this->refusalText($refused->reason)[0]);
         } catch (LockedException) {
@@ -285,44 +214,9 @@ final class DocumentPages {
         } catch (NotPermittedException | NotFoundException) {
             return $table->failed($name, $this->l->t('The file could not be read.'));
         } catch (Throwable $failure) {
-            $this->logFailure('Putting the e-invoice into a table failed', $file, $failure);
+            $this->failures->log('Putting the e-invoice into a table failed', $file, $failure);
             return $table->failed($name, $this->l->t('The file could not be read.'));
         }
-    }
-
-    /**
-     * What every answer with content of the file checks before it reads any.
-     *
-     * The viewer asks for the version it opened: printing and copying come
-     * after the page, and must not take a file that was replaced meanwhile.
-     *
-     * @throws ReaderException
-     */
-    private static function checkReadable(File $file, string $version): void {
-        if (self::versionChanged($version, $file->getEtag())) {
-            throw new ReaderException(self::REFUSAL_CHANGED);
-        }
-        if ($file->getSize() > InvoiceSource::maxBytes(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()))) {
-            throw new ReaderException(ReaderException::TOO_LARGE);
-        }
-    }
-
-    /**
-     * @return array{models: non-empty-list<InvoiceModel>, embedded: ?string}
-     * @throws ReaderException
-     */
-    private static function load(File $file): array {
-        return (new InvoiceSource())->load(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $file->getContent());
-    }
-
-    /**
-     * Whether the file is no longer the version the viewer opened. $asked is
-     * the etag the viewer reported (WebDAV puts it in quotes), '' when it
-     * reported none: then any version is the one to show.
-     */
-    public static function versionChanged(string $asked, string $current): bool {
-        $asked = trim($asked, ' "');
-        return $asked !== '' && $asked !== trim($current, ' "');
     }
 
     /**
@@ -333,82 +227,6 @@ final class DocumentPages {
     public function error(string $message, int $status, string $theme): DataDisplayResponse {
         $renderer = new HtmlRenderer($this->translator());
         return $this->page($renderer->renderError($this->l->t('E-invoice'), $message, self::theme($theme)), $status);
-    }
-
-    /**
-     * The format of a file for the probe: a Detector constant, or PROBE_LATER
-     * when the storage could not be read right now.
-     *
-     * @param bool $downloadAllowed see show(); a file that must not be shown
-     *        is answered as "no invoice", so the action is not offered
-     */
-    public function probe(File $file, bool $downloadAllowed): string {
-        try {
-            // Checked before the cache: the cache is per file, not per user
-            // or per share.
-            if (!$downloadAllowed) {
-                return Detector::NONE;
-            }
-            // Every caller gets the same guard, also the share page of one
-            // file: no type without invoices and no file over the limit is opened.
-            if (!self::probeable(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $file->getSize())) {
-                return Detector::NONE;
-            }
-            // The app version is part of the key: an update that recognises
-            // more files must not keep answering from the old version's cache.
-            // ... and the type the file is read as: a rename can change it
-            // (.p7m to .xsig) while Nextcloud keeps the etag.
-            $key = $this->appManager->getAppVersion(Application::APP_ID) . ':' . $file->getId() . ':' . $file->getEtag()
-                . ':' . InvoiceSource::mimeOf($file->getMimeType(), $file->getName());
-            $cached = $this->withCache($file, static fn (ICache $cache): mixed => $cache->get($key));
-            if (is_string($cached)) {
-                return $cached;
-            }
-            $stream = $file->fopen('rb');
-            if (!is_resource($stream)) {
-                throw new \RuntimeException('file could not be opened');
-            }
-            try {
-                $format = (new InvoiceSource())->probe(InvoiceSource::mimeOf($file->getMimeType(), $file->getName()), $stream, (int)$file->getSize());
-            } finally {
-                fclose($stream);
-            }
-        } catch (Throwable $storage) {
-            // The storage failed, not the file: say so and do not remember
-            // it, the file list asks again after a pause.
-            $this->logFailure('Probing a file failed, answer not cached', $file, $storage, false);
-            return self::PROBE_LATER;
-        }
-        $this->withCache($file, static fn (ICache $cache): bool => $cache->set($key, $format, self::PROBE_TTL));
-        return $format;
-    }
-
-    /**
-     * Uses the probe cache. It only saves work: when it fails, the answer is
-     * worked out again, not lost.
-     *
-     * @param callable(ICache): mixed $use
-     */
-    private function withCache(File $file, callable $use): mixed {
-        try {
-            return $use($this->probeCache ??= $this->cacheFactory->createDistributed(Application::APP_ID . '-probe'));
-        } catch (Throwable $failure) {
-            $this->logFailure('The probe cache failed, going on without it', $file, $failure, false);
-            return null;
-        }
-    }
-
-    /**
-     * Logs a failure without the exception object: its trace can carry the
-     * arguments of the readers, and those are the bytes of the invoice.
-     */
-    private function logFailure(string $message, File $file, Throwable $failure, bool $asError = true): void {
-        $context = [
-            'app' => Application::APP_ID,
-            'fileId' => $file->getId(),
-            'failure' => $failure::class . ': ' . $failure->getMessage() . ' (' . basename($failure->getFile()) . ':' . $failure->getLine() . ')',
-        ];
-        $asError ? $this->logger->error($message, $context) : $this->logger->info($message, $context);
     }
 
     /**
@@ -440,7 +258,7 @@ final class DocumentPages {
                 $this->l->t('Old ZUGFeRD format'),
                 $this->l->t('This is a ZUGFeRD 1.0 invoice, an old format that is recognised but not displayed.'),
             ],
-            self::REFUSAL_CHANGED => [
+            InvoiceFile::REFUSAL_CHANGED => [
                 $this->l->t('File changed'),
                 $this->l->t('This file has changed since it was opened. Open it again to see the current version.'),
             ],
