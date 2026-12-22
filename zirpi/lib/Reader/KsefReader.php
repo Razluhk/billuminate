@@ -68,6 +68,12 @@ final class KsefReader {
         '0 KR' => 'Z', '0 WDT' => 'K', '0 EX' => 'G', 'zw' => 'E', 'oo' => 'AE', 'np I' => 'O', 'np II' => 'AE',
     ];
 
+    /**
+     * Fields of an invoice line (FaWiersz) that an order line
+     * (ZamowienieWiersz) names in its own way; the others get a Z at the end.
+     */
+    private const ORDER_FIELDS = ['NrWierszaFa' => 'NrWierszaZam', 'P_11' => 'P_11NettoZ', 'P_12_XII' => 'P_12Z_XII'];
+
     /** Flags of Adnotacje that are shown when set (value 1), with what they mean. */
     private const FLAGS = [
         'P_16' => 'P_16 metoda kasowa',
@@ -135,6 +141,13 @@ final class KsefReader {
             $this->leaf($children, 'BT-26', $this->date('DataWystFaKorygowanej', $corrected));
             $this->group($out, 'BG-3', $children);
         }
+        // A settlement (ROZ) names the advance invoices it settles: by their
+        // KSeF number, or by the seller's own when issued outside KSeF.
+        foreach ($this->all('FakturaZaliczkowa', $fa) as $advance) {
+            $children = [];
+            $this->leaf($children, 'BT-25', $this->text('NrKSeFFaZaliczkowej', $advance) ?? $this->text('NrFaZaliczkowej', $advance));
+            $this->group($out, 'BG-3', $children);
+        }
 
         $this->group($out, 'BG-4', $this->party($this->first('Podmiot1', $root), 'seller', $root));
         $this->group($out, 'BG-7', $this->party($this->first('Podmiot2', $root), 'buyer', $root));
@@ -159,6 +172,10 @@ final class KsefReader {
         }
         foreach ($this->all('FaWiersz', $fa) as $line) {
             $this->group($out, 'BG-25', $this->line($line));
+        }
+        // An advance invoice has no lines of its own; it lists what was ordered.
+        foreach ($this->all('Zamowienie/ZamowienieWiersz', $fa) as $line) {
+            $this->group($out, 'BG-25', $this->line($line, true));
         }
         $this->group($out, 'NAT', $this->national($root, $fa, $kind));
         return $out;
@@ -274,21 +291,27 @@ final class KsefReader {
         return count($found) === 1 ? (string)array_key_first($found) : null;
     }
 
-    /** @return list<Node> one invoice line (FaWiersz) */
-    private function line(\DOMElement $line): array {
+    /**
+     * One invoice line (FaWiersz) or, for an advance invoice, one line of the
+     * order behind it (ZamowienieWiersz), which has the same fields.
+     *
+     * @return list<Node>
+     */
+    private function line(\DOMElement $line, bool $order = false): array {
+        $name = static fn (string $field): string => $order ? (self::ORDER_FIELDS[$field] ?? $field . 'Z') : $field;
         $out = [];
-        $this->leaf($out, 'BT-126', $this->text('NrWierszaFa', $line));
-        $this->leaf($out, 'BT-129', $this->text('P_8B', $line));
-        $this->leaf($out, 'BT-130', $this->text('P_8A', $line));
-        $this->leaf($out, 'BT-131', $this->text('P_11', $line));
+        $this->leaf($out, 'BT-126', $this->text($name('NrWierszaFa'), $line));
+        $this->leaf($out, 'BT-129', $this->text($name('P_8B'), $line));
+        $this->leaf($out, 'BT-130', $this->text($name('P_8A'), $line));
+        $this->leaf($out, 'BT-131', $this->text($name('P_11'), $line));
         $discount = [];
-        $this->leaf($discount, 'BT-136', $this->text('P_10', $line));
+        $this->leaf($discount, 'BT-136', $this->text($name('P_10'), $line));
         $this->group($out, 'BG-27', $discount);
         $price = [];
-        $this->leaf($price, 'BT-146', $this->text('P_9A', $line));
+        $this->leaf($price, 'BT-146', $this->text($name('P_9A'), $line));
         $this->group($out, 'BG-29', $price);
 
-        $rate = $this->text('P_12', $line);
+        $rate = $this->text($name('P_12'), $line);
         $vat = [];
         if ($rate !== null) {
             $numeric = is_numeric($rate);
@@ -298,34 +321,34 @@ final class KsefReader {
         $this->group($out, 'BG-30', $vat);
 
         $item = [];
-        $this->leaf($item, 'BT-153', $this->text('P_7', $line));
-        $this->leaf($item, 'BT-155', $this->text('Indeks', $line));
-        $gtin = $this->text('GTIN', $line);
+        $this->leaf($item, 'BT-153', $this->text($name('P_7'), $line));
+        $this->leaf($item, 'BT-155', $this->text($name('Indeks'), $line));
+        $gtin = $this->text($name('GTIN'), $line);
         if ($gtin !== null) {
             $item[] = new Node('BT-157', 'Item_standard_identifier', $gtin, ['scheme_identifier' => '0160']);
         }
         foreach (['PKWiU', 'CN', 'PKOB'] as $list) {
-            $code = $this->text($list, $line);
+            $code = $this->text($name($list), $line);
             if ($code !== null) {
                 $item[] = new Node('BT-158', 'Item_classification_identifier', $code, ['scheme_identifier' => $list]);
             }
         }
-        $attributes = [];
+        $attributes = $order ? [['Zamowienie', 'pozycja zamówienia']] : [];
         if ($rate !== null && !is_numeric($rate)) {
-            $attributes[] = ['P_12', $rate];
+            $attributes[] = [$name('P_12'), $rate];
         }
         foreach (['P_6A', 'P_9B', 'P_11A', 'P_11Vat', 'KursWaluty', 'GTU', 'Procedura', 'P_12_XII', 'UU_ID'] as $field) {
-            $value = $this->text($field, $line);
+            $value = $this->text($name($field), $line);
             if ($value !== null) {
-                $attributes[] = [$field, $value];
+                $attributes[] = [$name($field), $value];
             }
         }
-        if ($this->text('StanPrzed', $line) === '1') {
-            $attributes[] = ['StanPrzed', 'stan przed korektą'];
+        if ($this->text($name('StanPrzed'), $line) === '1') {
+            $attributes[] = [$name('StanPrzed'), 'stan przed korektą'];
         }
-        foreach ($attributes as [$name, $value]) {
+        foreach ($attributes as [$label, $value]) {
             $item[] = new Node('BG-32', 'ITEM_ATTRIBUTES', null, [], [
-                new Node('BT-160', 'Item_attribute_name', $name),
+                new Node('BT-160', 'Item_attribute_name', $label),
                 new Node('BT-161', 'Item_attribute_value', $value),
             ]);
         }
@@ -343,7 +366,8 @@ final class KsefReader {
             ['RodzajFaktury', $kind],
             ['P_1M miejsce wystawienia', $this->text('P_1M', $fa)],
             ['TypKorekty', $this->text('TypKorekty', $fa)],
-            ['NrKSeFFaKorygowanej', $this->text('DaneFaKorygowanej/NrKSeFFaKorygowanej', $fa)],
+            ['NrKSeFFaKorygowanej', $this->join(array_map(static fn (\DOMElement $e): string => trim($e->textContent), $this->all('DaneFaKorygowanej/NrKSeFFaKorygowanej', $fa)), ', ')],
+            ['WartoscZamowienia', $this->text('Zamowienie/WartoscZamowienia', $fa)],
             ['P_15ZK', $this->text('P_15ZK', $fa)],
             ['KursWalutyZ', $this->text('KursWalutyZ', $fa)],
         ];

@@ -173,3 +173,36 @@ $ksWith = $ksReader->read(str_replace('</Faktura>', $ksBlocks, $ksXml));
 $ksNames = array_map(static fn ($doc): string => $doc->value('BT-122') . ': ' . $doc->value('BT-123'), $ksWith->all('BG-24'));
 check($ksNames === ['Załącznik: Zestawienie zużycia energii', 'Załącznik: Opis bez nagłówka', 'Załącznik: '], 'every block of the attachment is named, with its heading or first paragraph');
 check($ks->all('BG-24') === [], 'an invoice without an attachment lists none');
+
+// Code review 2026-12-22: the order behind an advance invoice (ZAL), the
+// advance invoices of a settlement (ROZ), several corrected invoices and
+// several identifiers of the buyer.
+$ksText = static function ($model): string {
+    $page = (new HtmlRenderer(Translator::english()))->render($model, ['name' => 'x.xml'], 'light');
+    (new OutputGuard())->check($page);
+    return trim((string)preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string)preg_replace(['~<style.*?</style>~s', '~<~'], ['', ' <'], $page)))));
+};
+$ksOrder = '<Zamowienie><WartoscZamowienia>12298.77</WartoscZamowienia><ZamowienieWiersz><NrWierszaZam>1</NrWierszaZam><UU_IDZ>u-1</UU_IDZ><P_7Z>Maszyna testowa</P_7Z><IndeksZ>M-1</IndeksZ><GTINZ>4006381333931</GTINZ>'
+    . '<P_8AZ>szt.</P_8AZ><P_8BZ>2</P_8BZ><P_9AZ>4999.50</P_9AZ><P_11NettoZ>9999.00</P_11NettoZ><P_11VatZ>2299.77</P_11VatZ><P_12Z>23</P_12Z><StanPrzedZ>1</StanPrzedZ></ZamowienieWiersz></Zamowienie>';
+$ksAdvance = $ksReader->read((string)preg_replace(['~<FaWiersz>.*</FaWiersz>~s', '~</Fa>~'], ['', $ksOrder . '</Fa>'], str_replace('<RodzajFaktury>VAT<', '<RodzajFaktury>ZAL<', $ksXml)));
+$ksOrdered = $ksAdvance->all('BG-25');
+check($ksAdvance->value('BT-3') === '386' && count($ksOrdered) === 1 && $ksOrdered[0]->value('BT-126') === '1' && $ksOrdered[0]->value('BT-129') === '2' && $ksOrdered[0]->value('BT-131') === '9999.00'
+    && $ksOrdered[0]->value('BG-29/BT-146') === '4999.50' && $ksOrdered[0]->value('BG-30/BT-152') === '23' && $ksOrdered[0]->value('BG-31/BT-153') === 'Maszyna testowa'
+    && $ksOrdered[0]->value('BG-31/BT-155') === 'M-1' && $ksOrdered[0]->value('BG-31/BT-157') === '4006381333931', 'an advance invoice lists the lines of the order');
+$ksOrderedNotes = array_map(static fn ($a): string => $a->value('BT-160') . '=' . $a->value('BT-161'), $ksOrdered[0]->find('BG-31')->childrenOf('BG-32'));
+check($ksOrderedNotes === ['Zamowienie=pozycja zamówienia', 'P_11VatZ=2299.77', 'UU_IDZ=u-1', 'StanPrzedZ=stan przed korektą'], 'they are marked as order lines, under their own field names');
+$ksAdvanceText = $ksText($ksAdvance);
+check(str_contains($ksAdvanceText, 'WartoscZamowienia 12298.77') && !str_contains($ksAdvanceText, 'The invoice has no lines') && str_contains($ksAdvanceText, 'Prepayment invoice'), 'the page names the value of the order and the type of the invoice');
+
+$ksSettlement = $ksReader->read(str_replace(
+    '<RodzajFaktury>VAT</RodzajFaktury>',
+    '<RodzajFaktury>ROZ</RodzajFaktury><FakturaZaliczkowa><NrKSeFFaZaliczkowej>1234563218-20261101-0A1B2C3D4E5F-AB</NrKSeFFaZaliczkowej></FakturaZaliczkowa><FakturaZaliczkowa><NrKSeFZN>1</NrKSeFZN><NrFaZaliczkowej>ZAL/7</NrFaZaliczkowej></FakturaZaliczkowa>',
+    $ksXml,
+));
+check(array_map(static fn ($g): ?string => $g->value('BT-25'), $ksSettlement->all('BG-3')) === ['1234563218-20261101-0A1B2C3D4E5F-AB', 'ZAL/7'] && str_contains($ksText($ksSettlement), 'ZAL/7'), 'a settlement names the advance invoices it settles');
+
+$ksCorrected = static fn (string $n): string => "<DaneFaKorygowanej><DataWystFaKorygowanej>2026-11-30</DataWystFaKorygowanej><NrFaKorygowanej>FV/{$n}</NrFaKorygowanej><NrKSeF>1</NrKSeF><NrKSeFFaKorygowanej>KSEF-{$n}</NrKSeFFaKorygowanej></DaneFaKorygowanej>";
+check(str_contains($ksText($ksReader->read(str_replace('<RodzajFaktury>VAT</RodzajFaktury>', '<RodzajFaktury>KOR</RodzajFaktury>' . $ksCorrected('1') . $ksCorrected('2'), $ksXml))), 'KSEF-1, KSEF-2'), 'a correction of two invoices gives both KSeF numbers');
+
+$ksForeign = $ksReader->read((string)preg_replace('~<Podmiot2>(.*?)<NIP>[^<]*</NIP>~s', '<Podmiot2><NrEORI>DE123</NrEORI>$1<KodKraju>US</KodKraju><NrID>77-1</NrID>', $ksXml));
+check(str_contains($ksText($ksForeign), 'EORI:DE123, US 77-1'), 'every identifier of the buyer is shown');
