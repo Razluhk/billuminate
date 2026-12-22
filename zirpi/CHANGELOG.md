@@ -82,6 +82,12 @@ All notable changes to this app are documented here. The format follows
   ebInterface too; 30 February was shown like any other day there.
 - A PDF whose cross-reference stream has more rows than it declares opens; it was
   refused as unreadable.
+- Every identifier of the buyer and every article code of an item is shown, with
+  the kind of code; only the first one was.
+- A line discount in percent without a base amount no longer ends in "of".
+- Debit notes and prepayment invoices, and centimetres, millimetres, centilitres,
+  seconds and watts have names instead of bare codes.
+- X-ray numbers the classification and the attributes of an item as well.
 
 ## 1.6.0 - not published
 

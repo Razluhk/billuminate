@@ -27,7 +27,7 @@ trait SupplementsPart {
         $seller = $m->find('BG-4');
         if ($seller !== null) {
             $blocks .= $this->block($this->t('Seller'), [
-                [$this->t('Seller identifier'), $this->e(implode(', ', array_map(fn (Node $n): string => $this->withScheme($n), $seller->childrenOf('BT-29')))), 'BT-29'],
+                [$this->t('Seller identifier'), $this->e($this->withSchemes($seller->childrenOf('BT-29'))), 'BT-29'],
                 [$this->t('Legal registration identifier'), $this->e($this->withScheme($seller->child('BT-30'))), 'BT-30'],
                 [$this->t('Additional legal information'), '<span class="ml">' . $this->e($seller->value('BT-33')) . '</span>', 'BT-33'],
                 [$this->t('Electronic address'), $this->e($this->withScheme($seller->child('BT-34'))), 'BT-34'],
@@ -45,7 +45,7 @@ trait SupplementsPart {
         $buyer = $m->find('BG-7');
         if ($buyer !== null) {
             $blocks .= $this->block($this->t('Buyer'), [
-                [$this->t('Buyer identifier'), $this->e($this->withScheme($buyer->child('BT-46'))), 'BT-46'],
+                [$this->t('Buyer identifier'), $this->e($this->withSchemes($buyer->childrenOf('BT-46'))), 'BT-46'],
                 [$this->t('Legal registration identifier'), $this->e($this->withScheme($buyer->child('BT-47'))), 'BT-47'],
                 [$this->t('Electronic address'), $this->e($this->withScheme($buyer->child('BT-49'))), 'BT-49'],
             ], 'BG-7');
@@ -66,7 +66,7 @@ trait SupplementsPart {
                 . ($delivery->value('BT-70') !== null ? '<p class="name">' . $this->e($delivery->value('BT-70')) . '</p>' : '')
                 . $this->address($delivery->child('BG-15'))
                 . $this->dl([
-                    [$this->t('Delivery location identifier'), $this->e($this->withScheme($delivery->child('BT-71'))), 'BT-71'],
+                    [$this->t('Delivery location identifier'), $this->e($this->withSchemes($delivery->childrenOf('BT-71'))), 'BT-71'],
                     [$this->t('Delivery date'), $this->e($this->format->date($delivery->value('BT-72'))), 'BT-72'],
                 ]) . '</div>';
         }

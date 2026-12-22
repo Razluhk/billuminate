@@ -146,6 +146,10 @@ trait HeaderPart {
         $start = $totals->value('BT-106') !== null
             ? [['BT-106', $this->t('Sum of line net amounts'), ''], ['BT-107', $this->t('Sum of allowances'), '-'], ['BT-108', $this->t('Sum of charges'), '+']]
             : [['BT-109', $this->t('Total without VAT'), '']];
+        if ($totals->value($start[0][0]) === null) {
+            // FatturaPA gives neither; without a start there is nothing to add up.
+            return '';
+        }
         $steps = [
             ...$start,
             ['BT-110', $this->t('Total VAT'), '+'],

@@ -750,3 +750,18 @@ check(str_contains($rtTwoDueText, '2026-12-24, 2026-12-30'), 'P2.6: so does the 
 // stands beside it, as for the one of the invoice (BT-18).
 $rtLines = (new HtmlRenderer(Translator::english()))->render((new InvoiceReader())->read((string)file_get_contents(TESTS_ROOT . '/fixtures/cii/01.01_comprehensive_test_uncefact.xml')), ['name' => 'x.xml'], 'light');
 check(str_contains($rtLines, 'ANG987654321 (ABZ)'), 'P3.10: a line shows its object identifier with the scheme');
+
+// Code review 2026-12-22: names for every type code and unit that the readers
+// produce themselves, and the numbers of an item's classification and attributes.
+$crNamed = static fn (string $class, string $constant): array => array_values((new \ReflectionClassConstant($class, $constant))->getValue());
+foreach (['FatturaPaReader', 'KsefReader', 'EbInterfaceReader'] as $crReader) {
+    $crTypes = $crNamed('OCA\\Zirpi\\Reader\\' . $crReader, 'DOCUMENT_TYPES');
+    check(array_diff($crTypes, array_map('strval', array_keys(\OCA\Zirpi\Service\CodeLists::INVOICE_TYPES))) === [], "{$crReader}: every type code it gives has a name");
+}
+check(array_diff($crNamed('OCA\\Zirpi\\Reader\\FacturaeReader', 'UNITS'), array_keys(\OCA\Zirpi\Service\CodeLists::UNITS)) === [], 'FacturaeReader: every unit it gives has a name');
+$crNode = static fn (string $id, ?string $value, array $children = [], array $attrs = []): \OCA\Zirpi\Model\Node => new \OCA\Zirpi\Model\Node($id, $id, $value, $attrs, $children);
+$crPage = (new \OCA\Zirpi\Service\HtmlRenderer(\OCA\Zirpi\Service\Translator::english()))->render(new \OCA\Zirpi\Model\InvoiceModel('ubl-invoice', $crNode('invoice', null, [
+    $crNode('BT-1', 'R-1'),
+    $crNode('BG-25', null, [$crNode('BT-126', '1'), $crNode('BG-31', null, [$crNode('BT-153', 'Item'), $crNode('BT-158', '4711', [], ['scheme_identifier' => 'STI']), $crNode('BG-32', null, [$crNode('BT-160', 'Colour'), $crNode('BT-161', 'red')])])]),
+])), ['name' => 'x.xml'], 'light', true);
+check(str_contains($crPage, '<dt>Classification <span class="bt">BT-158</span>') && str_contains($crPage, '<dt>Colour <span class="bt">BT-160, BT-161</span>'), 'X-ray numbers the classification and the attributes of an item');

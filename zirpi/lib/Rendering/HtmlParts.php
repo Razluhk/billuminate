@@ -123,6 +123,15 @@ trait HtmlParts {
             : "{$node->value} ({$scheme})";
     }
 
+    /**
+     * Every identifier of a repeatable term, each with its scheme.
+     *
+     * @param list<Node> $nodes
+     */
+    private function withSchemes(array $nodes, bool $named = true): string {
+        return $this->join(array_map(fn (Node $n): string => $this->withScheme($n, $named), $nodes));
+    }
+
     /** CII may carry several tax point dates, joined with ";". */
     private function dates(?string $value): string {
         if ($value === null) {

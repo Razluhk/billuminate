@@ -120,14 +120,14 @@ trait LinesPart {
         $rows = [];
         $description = trim((string)$item?->value('BT-154'));
         if ($item !== null) {
-            $rows[] = [$this->t("Seller's item number"), $this->e($item->value('BT-155')), 'BT-155'];
-            $rows[] = [$this->t("Buyer's item number"), $this->e($item->value('BT-156')), 'BT-156'];
-            $rows[] = [$this->t('Standard identifier'), $this->e($this->withScheme($item->child('BT-157'))), 'BT-157'];
-            $classes = array_map(fn (Node $c): string => $this->withScheme($c, false), $item->childrenOf('BT-158'));
-            $rows[] = [$this->t('Classification'), $this->e(implode(', ', $classes))];
+            // The scheme of a seller's number is the seller's own word for it (FatturaPA CodiceTipo).
+            $rows[] = [$this->t("Seller's item number"), $this->e($this->withSchemes($item->childrenOf('BT-155'), false)), 'BT-155'];
+            $rows[] = [$this->t("Buyer's item number"), $this->e($this->withSchemes($item->childrenOf('BT-156'), false)), 'BT-156'];
+            $rows[] = [$this->t('Standard identifier'), $this->e($this->withSchemes($item->childrenOf('BT-157'))), 'BT-157'];
+            $rows[] = [$this->t('Classification'), $this->e($this->withSchemes($item->childrenOf('BT-158'), false)), 'BT-158'];
             $rows[] = [$this->t('Country of origin'), $this->e($this->country($item->value('BT-159'))), 'BT-159'];
             foreach ($item->childrenOf($sub ? 'BG-DEX-08' : 'BG-32') as $attr) {
-                $rows[] = [(string)$attr->value('BT-160'), $this->e($attr->value('BT-161'))];
+                $rows[] = [(string)$attr->value('BT-160'), $this->e($attr->value('BT-161')), 'BT-160, BT-161'];
             }
         }
         $rows[] = [$this->t('Note'), '<span class="ml">' . $this->e(implode("\n", $this->values($line, 'BT-127'))) . '</span>', 'BT-127'];
@@ -161,7 +161,9 @@ trait LinesPart {
         [$amount, $base, $pct, $reason, $code] = $ids;
         $parts = [$this->format->amount($n->value($amount), $this->currency)];
         if ($n->value($pct) !== null) {
-            $parts[] = $this->t('%1$s of %2$s', [$this->format->percent($n->value($pct)), $this->format->amount($n->value($base), $this->currency)]);
+            $percent = $this->format->percent($n->value($pct));
+            // The base amount is optional.
+            $parts[] = $n->value($base) === null ? $percent : $this->t('%1$s of %2$s', [$percent, $this->format->amount($n->value($base), $this->currency)]);
         }
         $parts[] = $this->join([$n->value($code), $n->value($reason)]);
         return $this->join($parts);
