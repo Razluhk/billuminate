@@ -146,6 +146,14 @@ foreach ([12 => 'PNG Up predictor', 2 => 'TIFF predictor', 0 => 'no predictor'] 
     $pdf = PdfTools::xrefStream($inFile, 1, [1 => $catalog, 7 => $spec], 8, ['predictor' => $predictor]);
     check($expectXml($extractor->extractInvoice($pdf)), "xref stream, catalog and file spec in an object stream, {$label}");
 }
+// Code review 2026-12-22: a writer that does not count the stream's own entry
+// in /Size leaves a row too many; the declared rows are read all the same.
+foreach ([12 => 'PNG Up predictor', 2 => 'TIFF predictor', 0 => 'no predictor'] as $predictor => $label) {
+    foreach (['one row' => [], 'three rows' => [9 => 'null', 10 => 'null']] as $more => $unlisted) {
+        $pdf = PdfTools::xrefStream($inFile + $unlisted, 1, [1 => $catalog, 7 => $spec], 8, ['predictor' => $predictor, 'size' => 9]);
+        check($expectXml($extractor->extractInvoice($pdf)), "xref stream with {$more} more than /Size, {$label}");
+    }
+}
 $pdf = PdfTools::xrefStream($inFile, 1, [1 => $catalog, 7 => $spec], 8, ['flate' => false, 'predictor' => 0]);
 check($expectXml($extractor->extractInvoice($pdf)), 'xref stream and object stream without Flate');
 $pdf = PdfTools::xrefStream($inFile, 1, [1 => $catalog, 7 => $spec], 8, ['widths' => [1, 3, 1]]);

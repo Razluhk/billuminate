@@ -85,10 +85,12 @@ final class PdfFilters {
                 throw new ReaderException(ReaderException::TOO_LARGE, 'decode budget exhausted');
             }
             $stageLimit = min($limit, $remaining);
+            // Only the caller's own limit may cut; a spent budget always refuses.
+            $cut = $truncate && $stageLimit === $limit;
             [$in, $inOff, $inLen] = $data === null ? [$src, $off, $len] : [$data, 0, strlen($data)];
 
             $out = match ($filter) {
-                'FlateDecode', 'Fl' => $this->predict($this->inflate($in, $inOff, $inLen, $stageLimit), $params[$i] ?? null, $stageLimit),
+                'FlateDecode', 'Fl' => $this->predict($this->inflate($in, $inOff, $inLen, $stageLimit), $params[$i] ?? null, $stageLimit, $cut),
                 'ASCIIHexDecode', 'AHx' => $this->asciiHex($in, $inOff, $inLen, $stageLimit),
                 'ASCII85Decode', 'A85' => $this->ascii85($in, $inOff, $inLen, $stageLimit),
                 'RunLengthDecode', 'RL' => $this->runLength($in, $inOff, $inLen, $stageLimit),
@@ -98,7 +100,7 @@ final class PdfFilters {
             };
 
             if (strlen($out) > $stageLimit) {
-                if (!$truncate || $stageLimit !== $limit) {
+                if (!$cut) {
                     throw new ReaderException(ReaderException::TOO_LARGE, 'decoded stream exceeds the limit');
                 }
                 $out = substr($out, 0, $limit);
@@ -143,13 +145,16 @@ final class PdfFilters {
      * Undoes a PNG (10 to 15) or TIFF (2) predictor on Flate output.
      *
      * @param ?array{predictor: int, columns: int, colors: int, bpc: int} $p
+     * @param bool $cut data past the limit is cut to whole rows before the
+     *        predictor is undone; without it the data comes back as it is
+     *        and the caller refuses it
      */
-    private function predict(string $data, ?array $p, int $limit): string {
+    private function predict(string $data, ?array $p, int $limit, bool $cut): string {
         if ($p === null || $p['predictor'] <= 1) {
             return $data;
         }
-        if (strlen($data) > $limit) {
-            // Already over the limit: nothing to undo, the caller refuses or cuts it.
+        $over = strlen($data) > $limit;
+        if ($over && !$cut) {
             return $data;
         }
         $colors = $p['colors'];
@@ -161,6 +166,11 @@ final class PdfFilters {
         $rowBytes = intdiv($colors * $bpc * $columns + 7, 8);
         if ($rowBytes > self::MAX_PREDICTOR_ROW_BYTES) {
             throw new ReaderException(ReaderException::TOO_LARGE, 'predictor row is too long');
+        }
+        if ($over) {
+            // A PNG row starts with a byte that names its predictor.
+            $stored = $p['predictor'] === 2 ? $rowBytes : $rowBytes + 1;
+            $data = substr($data, 0, $limit - $limit % $stored);
         }
         if ($p['predictor'] === 2) {
             return $this->tiffPredictor($data, $rowBytes, $colors, $bpc);

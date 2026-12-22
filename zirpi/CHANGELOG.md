@@ -80,6 +80,8 @@ All notable changes to this app are documented here. The format follows
   listed; the page said that there were none.
 - A date that cannot be read is said to be one in KSeF, Facturae, FatturaPA and
   ebInterface too; 30 February was shown like any other day there.
+- A PDF whose cross-reference stream has more rows than it declares opens; it was
+  refused as unreadable.
 
 ## 1.6.0 - not published
 
