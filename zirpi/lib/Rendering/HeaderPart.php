@@ -198,7 +198,9 @@ trait HeaderPart {
      * @return list<array{0: string, 1: string}> class, text
      */
     private function dueHints(PaymentSummary $payment): array {
-        if (!$payment->somethingDue()) {
+        // A self-billed invoice asks the reader for no payment to the seller,
+        // so there is nothing to be late with and no discount to take.
+        if (!$payment->somethingDue() || $payment->selfBilled) {
             return [];
         }
         if ($payment->credit) {

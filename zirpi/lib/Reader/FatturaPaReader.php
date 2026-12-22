@@ -95,12 +95,13 @@ final class FatturaPaReader {
         $buyerIssued = $this->text('SoggettoEmittente', $header) === 'CC';
         foreach ($bodies as $body) {
             $type = $this->text('DatiGenerali/DatiGeneraliDocumento/TipoDocumento', $body);
-            $invoice = new Node('invoice', 'invoice', null, [], $this->invoice($header, $body, $root));
+            $selfBilled = $buyerIssued || in_array($type, self::SELF_ISSUED, true);
+            $invoice = new Node('invoice', 'invoice', null, [], $this->invoice($header, $body, $root, $selfBilled));
             $instalments = $this->all('DatiPagamento/DettaglioPagamento', $body);
             $models[] = new InvoiceModel(
                 Detector::FATTURAPA,
                 $invoice,
-                $buyerIssued || in_array($type, self::SELF_ISSUED, true),
+                $selfBilled,
                 count($instalments) > 1,
                 // Instalments, one of them without a readable amount: the sum
                 // due is not known (see totals).
@@ -111,14 +112,15 @@ final class FatturaPaReader {
     }
 
     /** @return list<Node> */
-    private function invoice(?\DOMElement $header, \DOMElement $body, \DOMElement $root): array {
+    private function invoice(?\DOMElement $header, \DOMElement $body, \DOMElement $root, bool $selfBilled): array {
         $doc = $this->first('DatiGenerali/DatiGeneraliDocumento', $body);
         $general = $this->first('DatiGenerali', $body);
         $type = $this->text('TipoDocumento', $doc);
         $out = [];
         $this->leaf($out, 'BT-1', $this->text('Numero', $doc));
         $this->leaf($out, 'BT-2', $this->date('Data', $doc));
-        $this->leaf($out, 'BT-3', $type === null ? null : (self::DOCUMENT_TYPES[$type] ?? '380'));
+        // A self-billed invoice is 389; credit notes and advance invoices keep their code.
+        $this->leaf($out, 'BT-3', $type === null ? null : (self::DOCUMENT_TYPES[$type] ?? ($selfBilled ? '389' : '380')));
         $this->leaf($out, 'BT-5', $this->text('Divisa', $doc));
 
         // Every due date of the instalments, kept together as CII writes them

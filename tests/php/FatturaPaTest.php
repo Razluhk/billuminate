@@ -165,6 +165,13 @@ $fpBuyerIssued = $fpReader->read(str_replace('</FatturaElettronicaHeader>', '<So
 check($fpBuyerIssued->selfBilled && GiroCode::fromInvoice($fpBuyerIssued) === null, 'SoggettoEmittente CC: issued by the buyer, no GiroCode');
 $fpSelfInvoice = $fpReader->read(str_replace('<TipoDocumento>TD01</TipoDocumento>', '<TipoDocumento>TD17</TipoDocumento>', $fpSingle));
 check($fpSelfInvoice->selfBilled && GiroCode::fromInvoice($fpSelfInvoice) === null, 'TD17 (integrazione / autofattura): no GiroCode');
+// External review 2026-12-22 (P2): the page and the table say the same about it.
+foreach (['TD17', 'TD27'] as $fpKind) {
+    $fpOwn = $fpReader->read(str_replace('<TipoDocumento>TD01</TipoDocumento>', "<TipoDocumento>{$fpKind}</TipoDocumento>", $fpSingle));
+    $fpOwnPage = (new HtmlRenderer(Translator::english(), '2027-03-01'))->render($fpOwn, ['name' => 'x.xml'], 'light');
+    check($fpOwn->value('BT-3') === '389' && str_contains($fpOwnPage, 'Self-billed invoice') && !str_contains($fpOwnPage, 'class="pay-hint'), "{$fpKind} is a self-billed invoice, and nobody is late with it");
+}
+check(str_contains((new HtmlRenderer(Translator::english(), '2027-03-01'))->render($fpReader->read($fpSingle), ['name' => 'x.xml'], 'light'), 'pay-hint overdue'), 'an ordinary invoice of that day is overdue');
 check(!$fpReader->read($fpSingle)->selfBilled && !$fpReader->read($fpSingle)->instalments, 'an ordinary invoice with one instalment is neither');
 $fpTwo = $fpReader->read($fpOrdinary($instalment('60.10', '2027-01-15') . $instalment('39.90', '2027-02-15')));
 check($fpTwo->instalments && $fpTwo->value('BT-9') === '2027-01-15;2027-02-15', 'two instalments: both due dates, marked as instalments');
