@@ -89,6 +89,7 @@ All notable changes to this app are documented here. The format follows
 - KSeF: an advance invoice lists the goods ordered and the value of the order; it
   said that the invoice has no lines. A settlement names the advance invoices it
   settles, and a correction of several invoices gives the KSeF number of each.
+- ebInterface: the heading and closing text of a group of lines are shown.
 - Every identifier of the buyer and every article code of an item is shown, with
   the kind of code; only the first one was.
 - A line discount in percent without a base amount no longer ends in "of".

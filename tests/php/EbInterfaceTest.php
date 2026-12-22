@@ -84,3 +84,12 @@ check(str_contains((new HtmlRenderer(Translator::english()))->render($at, ['name
 // Fifth release review 2026-12-18: the calculation starts at the net total ebInterface gives.
 $atCalcPage = (new HtmlRenderer(Translator::english()))->render($at, ['name' => 'x.xml'], 'light');
 check(str_contains($atCalcPage, '<div class="calc"><span>Total without VAT</span>') && !str_contains($atCalcPage, 'Other adjustments'), 'ebInterface: the calculation starts at the net total and invents no adjustment');
+
+// Code review 2026-12-22: the texts of an item group and every identifier of the buyer.
+$atGroup = $atReader->read((string)preg_replace(['~<ItemList>~', '~</ItemList>~'], ['<ItemList><HeaderDescription>Gruppe Montage</HeaderDescription>', '<FooterDescription>Ende Montage</FooterDescription></ItemList>'], $atXml, 1));
+$atNotes = array_map(static fn ($n): ?string => $n->value('BT-22'), $atGroup->all('BG-1'));
+check(in_array('Gruppe Montage', $atNotes, true) && in_array('Ende Montage', $atNotes, true) && count($atGroup->all('BG-25')) === 2, 'heading and closing text of an item group are notes');
+$atIds = $at->root->find('BG-7')->childrenOf('BT-46');
+$atMoreIds = $atReader->read((string)preg_replace('~(<InvoiceRecipient>.*?)(<Address>)~s', '$1<FurtherIdentification IdentificationType="DVR">D-1</FurtherIdentification><FurtherIdentification IdentificationType="FN">F-2</FurtherIdentification>$2', $atXml, 1));
+$atMorePage = (new HtmlRenderer(Translator::english()))->render($atMoreIds, ['name' => 'x.xml'], 'light');
+check(count($atMoreIds->root->find('BG-7')->childrenOf('BT-46')) === count($atIds) + 2 && str_contains($atMorePage, 'K-0815') && str_contains($atMorePage, 'D-1') && str_contains($atMorePage, 'F-2'), 'further identifications of the buyer are shown next to the customer number');

@@ -67,7 +67,8 @@ final class EbInterfaceReader {
         $this->leaf($out, 'BT-20', $this->terms($root));
 
         $this->note($out, $root?->getAttribute('DocumentTitle') ?: null);
-        foreach (['Details/HeaderDescription', 'Comment', 'Details/FooterDescription'] as $path) {
+        // The groups of lines (ItemList) become one list; their texts stay as notes.
+        foreach (['Details/HeaderDescription', 'Details/ItemList/HeaderDescription', 'Details/ItemList/FooterDescription', 'Comment', 'Details/FooterDescription'] as $path) {
             foreach ($this->all($path, $root) as $note) {
                 $this->note($out, trim($note->textContent));
             }
