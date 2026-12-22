@@ -75,7 +75,7 @@ final class PdfParser {
     /**
      * An unsigned integer written in decimal, or null when none starts here.
      * Advances $pos past it. $countToken is false for cross-reference table
-     * entries: their number is bounded by PdfDocument::MAX_XREF_ENTRIES, and
+     * entries: their number is bounded by PdfCrossReferences::MAX_ENTRIES, and
      * they must not eat the token budget that the objects need.
      */
     public function readUInt(int &$pos, int $maxDigits = 10, bool $countToken = true): ?int {

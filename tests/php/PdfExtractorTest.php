@@ -307,3 +307,11 @@ check(count($extractor->listEmbedded($two)) === 2 && $expectXml($got), 'two atta
 // /AF alone (no name tree) stays ignored, as decided.
 $af = PdfTools::onePage('/AF [7 0 R] ', PdfTools::attachmentObjects($cii));
 check($extractor->extractInvoice($af) === null, 'attachment only in /AF is ignored');
+
+// A document that is not used any more is freed at once, not when PHP looks
+// for cycles: a table of twenty invoices would otherwise hold twenty PDFs.
+$pdfKept = new \OCA\Zirpi\Service\Pdf\PdfDocument(PdfTools::onePage(), 1024 * 1024);
+$pdfKept->root();
+$pdfGone = \WeakReference::create($pdfKept);
+unset($pdfKept);
+check($pdfGone->get() === null, 'a PDF that was read is freed with its last use');
