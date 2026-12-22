@@ -7,9 +7,9 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Payment\GiroCode;
-use OCA\Waxbill\Payment\PaymentSummary;
-use OCA\Waxbill\Service\InvoiceReader;
+use OCA\Zirpi\Payment\GiroCode;
+use OCA\Zirpi\Payment\PaymentSummary;
+use OCA\Zirpi\Service\InvoiceReader;
 
 // The one decision about paying an invoice: who, on which account, how much,
 // with which text, and where each of them comes from.

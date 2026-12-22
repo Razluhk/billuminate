@@ -9,12 +9,12 @@
 # everything it needs and nothing of the development tree.
 #
 # Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/waxbill/scripts/station/install-tarball-station.sh [dist/waxbill-<version>.tar.gz]
+#   wsl -d Ubuntu -- bash /mnt/f/Programme/zirpi/scripts/station/install-tarball-station.sh [dist/zirpi-<version>.tar.gz]
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-APP=waxbill
+APP=zirpi
 CONTAINER="${CONTAINER:-nextcloud-test-app}"
 VERSION=$(sed -n 's/.*<version>\([^<]*\)<\/version>.*/\1/p' "$ROOT/$APP/appinfo/info.xml" | head -n 1)
 TARBALL="${1:-$ROOT/dist/$APP-$VERSION.tar.gz}"

@@ -10,10 +10,10 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Payment\PaymentSummary;
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceReader;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Payment\PaymentSummary;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceReader;
+use OCA\Zirpi\Service\Translator;
 
 $ndReader = new InvoiceReader();
 $ndGerman = Translator::fromJsonFile(APP_ROOT . '/l10n/de.json', 'de');

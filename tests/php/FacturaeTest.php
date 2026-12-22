@@ -7,13 +7,13 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Service\Detector;
-use OCA\Waxbill\Payment\GiroCode;
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceReader;
-use OCA\Waxbill\Service\InvoiceSource;
-use OCA\Waxbill\Service\OutputGuard;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Service\Detector;
+use OCA\Zirpi\Payment\GiroCode;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceReader;
+use OCA\Zirpi\Service\InvoiceSource;
+use OCA\Zirpi\Service\OutputGuard;
+use OCA\Zirpi\Service\Translator;
 
 // Spanish Facturae 3.2.2. The fixture is invented and valid against the
 // official schema; the variants below change one part of it each.

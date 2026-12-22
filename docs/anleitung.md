@@ -1,4 +1,4 @@
-# Anleitung für Waxbill
+# Anleitung für Zirpi
 
 English: [Guide](guide.md)
 
@@ -108,7 +108,7 @@ darunter zugeklappt, zum Scannen mit einem anderen Gerät.
 | Diese Datei wurde ohne Download-Recht geteilt. | Wer sie geteilt hat, hat keinen Download erlaubt, deshalb wird der Inhalt nicht gezeigt. |
 
 Wird eine Rechnung falsch angezeigt, melden Sie das bitte im
-[Issue-Tracker](https://github.com/Razluhk/waxbill/issues). **Hängen Sie
+[Issue-Tracker](https://github.com/Razluhk/zirpi/issues). **Hängen Sie
 keine echte Rechnung an:** Beschreiben Sie, welches Feld betroffen ist, oder
 entfernen Sie vorher Namen, Adressen und Bankdaten.
 
@@ -119,7 +119,7 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
 - Nextcloud 33 bis 35, PHP 8.2 oder neuer, die Viewer-App aktiviert (sie
   gehört zu Nextcloud und ist von Haus aus an).
 - Aus dem App Store installieren, oder das Release-Archiv nach `custom_apps`
-  entpacken und `occ app:enable waxbill` ausführen.
+  entpacken und `occ app:enable zirpi` ausführen.
 - Kein Java, keine Hilfsprogramme, kein Cron-Job, keine Einstellungsseite. Es
   gibt nichts einzurichten.
 

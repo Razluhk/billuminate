@@ -31,8 +31,8 @@ for need in "$ROOT/tools/pdf-oracle/vendor/autoload.php" "$ROOT/tools/pdf-oracle
 done
 
 rm -rf "$STAGE"
-mkdir -p "$STAGE/waxbill" "$STAGE/oracle"
-cp -r "$ROOT/waxbill/lib" "$STAGE/waxbill/lib"
+mkdir -p "$STAGE/zirpi" "$STAGE/oracle"
+cp -r "$ROOT/zirpi/lib" "$STAGE/zirpi/lib"
 cp -r "$ROOT/tools/pdf-oracle/vendor" "$ROOT/tools/pdf-oracle/old" "$STAGE/oracle/"
 cp "$ROOT/scripts/pdf-oracle/pdf-oracle-compare.php" "$STAGE/compare.php"
 cp -r "$ROOT/tools/pdf-corpus" "$STAGE/corpus"

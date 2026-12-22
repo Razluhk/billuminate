@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceReader;
-use OCA\Waxbill\Service\OutputGuard;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceReader;
+use OCA\Zirpi\Service\OutputGuard;
+use OCA\Zirpi\Service\Translator;
 
 // Every translation goes through vsprintf, as Nextcloud's IL10N::t() runs
 // every one of them: a lone "%" or a placeholder the source does not give

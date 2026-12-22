@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Service\Detector;
-use OCA\Waxbill\Service\InvoiceSource;
-use OCA\Waxbill\Service\ReaderException;
-use WaxbillTests\ChunkedStream;
-use WaxbillTests\PdfTools;
+use OCA\Zirpi\Service\Detector;
+use OCA\Zirpi\Service\InvoiceSource;
+use OCA\Zirpi\Service\ReaderException;
+use ZirpiTests\ChunkedStream;
+use ZirpiTests\PdfTools;
 
 $source = new InvoiceSource();
 

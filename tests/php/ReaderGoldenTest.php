@@ -14,8 +14,8 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Service\InvoiceReader;
-use WaxbillTests\Golden;
+use OCA\Zirpi\Service\InvoiceReader;
+use ZirpiTests\Golden;
 
 $reader = new InvoiceReader();
 $filter = (string)getenv('ERL_GOLDEN_FILTER');

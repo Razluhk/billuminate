@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace WaxbillTests;
+namespace ZirpiTests;
 
 final class Golden {
     public const XR_NS = 'urn:ce.eu:en16931:2017:xoev-de:kosit:standard:xrechnung-1';

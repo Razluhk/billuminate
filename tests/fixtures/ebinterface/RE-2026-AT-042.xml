@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Invented sample invoice for the tests of Waxbill (ebInterface 6.1). All names, numbers and accounts are made up; the IBAN is the documentation example of the Austrian banks. -->
-<Invoice xmlns="http://www.ebinterface.at/schema/6p1/" GeneratingSystem="Waxbill test" DocumentType="Invoice" InvoiceCurrency="EUR" DocumentTitle="Rechnung Wartung Dezember" Language="de">
+<!-- Invented sample invoice for the tests of Zirpi (ebInterface 6.1). All names, numbers and accounts are made up; the IBAN is the documentation example of the Austrian banks. -->
+<Invoice xmlns="http://www.ebinterface.at/schema/6p1/" GeneratingSystem="Zirpi test" DocumentType="Invoice" InvoiceCurrency="EUR" DocumentTitle="Rechnung Wartung Dezember" Language="de">
 	<InvoiceNumber>AT-2026-042</InvoiceNumber>
 	<InvoiceDate>2026-12-10</InvoiceDate>
 	<Delivery>

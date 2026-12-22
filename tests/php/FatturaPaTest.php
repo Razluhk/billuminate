@@ -7,18 +7,18 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Model\InvoiceModel;
-use OCA\Waxbill\Model\Node;
-use OCA\Waxbill\Reader\DecimalAmount;
-use OCA\Waxbill\Reader\FatturaPaReader;
-use OCA\Waxbill\Service\Detector;
-use OCA\Waxbill\Payment\GiroCode;
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceReader;
-use OCA\Waxbill\Service\InvoiceSource;
-use OCA\Waxbill\Service\OutputGuard;
-use OCA\Waxbill\Service\Pkcs7;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Model\InvoiceModel;
+use OCA\Zirpi\Model\Node;
+use OCA\Zirpi\Reader\DecimalAmount;
+use OCA\Zirpi\Reader\FatturaPaReader;
+use OCA\Zirpi\Service\Detector;
+use OCA\Zirpi\Payment\GiroCode;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceReader;
+use OCA\Zirpi\Service\InvoiceSource;
+use OCA\Zirpi\Service\OutputGuard;
+use OCA\Zirpi\Service\Pkcs7;
+use OCA\Zirpi\Service\Translator;
 
 $fpReader = new InvoiceReader();
 $fpGuard = new OutputGuard();

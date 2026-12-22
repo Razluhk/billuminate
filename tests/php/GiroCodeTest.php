@@ -7,10 +7,10 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Payment\GiroCode;
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceReader;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Payment\GiroCode;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceReader;
+use OCA\Zirpi\Service\Translator;
 
 $reader = new InvoiceReader();
 $fixture = static fn (string $name): string => (string)file_get_contents(TESTS_ROOT . '/fixtures/' . $name);
@@ -135,11 +135,11 @@ check($withCode > 50 && $wrong === [], 'phone: the rows to copy are the values o
 check(str_contains($page, '<span class="mono copy"><span class="four">DE79</span><span class="four">0000</span>') && !str_contains($page, 'DE79 0000'), 'phone: the IBAN reads in groups of four without spaces in the text');
 $big = (new HtmlRenderer($german))->render($reader->read(preg_replace('#<cbc:PayableAmount([^>]*)>[^<]*<#', '<cbc:PayableAmount$1>1234567.80<', $standard, 1)), ['name' => 'x.xml'], 'light');
 check(str_contains($big, '<span class="copy">1<span class="thousands"></span>234<span class="thousands"></span>567,80</span> EUR'), 'phone: an amount is copied as 1234567,80');
-$css = \OCA\Waxbill\Service\Stylesheet::CSS;
+$css = \OCA\Zirpi\Service\Stylesheet::CSS;
 foreach (['de', 'en', 'fr', 'nl', 'es', 'it', 'pl'] as $language) {
     $drawn = preg_match('/^:lang\(' . $language . '\) \.thousands::before\{content:"([^"]+)"\}$/m', $css, $own) === 1 ? $own[1] : '.';
     $drawn = preg_replace_callback('/^\\\\([0-9A-F]+)$/D', static fn (array $hex): string => mb_chr((int)hexdec($hex[1]), 'UTF-8'), $drawn);
-    check($drawn === \OCA\Waxbill\Service\Format::forLanguage($language)->groupSeparator(), "phone: the drawn thousands mark is the one of {$language}");
+    check($drawn === \OCA\Zirpi\Service\Format::forLanguage($language)->groupSeparator(), "phone: the drawn thousands mark is the one of {$language}");
 }
 
 // A phone does not repeat these values further down, but only in the

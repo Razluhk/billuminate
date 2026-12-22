@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Service\Detector;
-use OCA\Waxbill\Service\PdfExtractor;
-use OCA\Waxbill\Service\ReaderException;
-use OCA\Waxbill\Service\XmlLoader;
-use WaxbillTests\PdfTools;
+use OCA\Zirpi\Service\Detector;
+use OCA\Zirpi\Service\PdfExtractor;
+use OCA\Zirpi\Service\ReaderException;
+use OCA\Zirpi\Service\XmlLoader;
+use ZirpiTests\PdfTools;
 
 $extractor = new PdfExtractor();
 $detector = new Detector();

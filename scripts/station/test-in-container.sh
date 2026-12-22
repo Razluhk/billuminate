@@ -7,7 +7,7 @@
 # composer/ once it exists) into the container and runs tests/php/run.php there.
 #
 # Usage (from Windows):
-#   wsl -d Ubuntu -- bash /mnt/f/Programme/waxbill/scripts/station/test-in-container.sh [filter]
+#   wsl -d Ubuntu -- bash /mnt/f/Programme/zirpi/scripts/station/test-in-container.sh [filter]
 #
 # The last line of the output is the verdict ("all N checks passed" or
 # "N of M check(s) failed"); read that, since exit codes that travel back
@@ -23,12 +23,12 @@ STAGE="${ERL_TEST_DIR:-/tmp/erl-test}"
 TARGET="$STAGE"
 
 rm -rf "$STAGE"
-mkdir -p "$STAGE/waxbill"
+mkdir -p "$STAGE/zirpi"
 cp -r "$ROOT/tests" "$STAGE/tests"
-cp -r "$ROOT/waxbill/lib" "$STAGE/waxbill/lib"
-cp -r "$ROOT/waxbill/l10n" "$STAGE/waxbill/l10n"
-if [ -d "$ROOT/waxbill/composer" ]; then
-    cp -r "$ROOT/waxbill/composer" "$STAGE/waxbill/composer"
+cp -r "$ROOT/zirpi/lib" "$STAGE/zirpi/lib"
+cp -r "$ROOT/zirpi/l10n" "$STAGE/zirpi/l10n"
+if [ -d "$ROOT/zirpi/composer" ]; then
+    cp -r "$ROOT/zirpi/composer" "$STAGE/zirpi/composer"
 fi
 
 docker exec "$CONTAINER" rm -rf "$TARGET"

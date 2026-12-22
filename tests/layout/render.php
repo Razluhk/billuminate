@@ -10,9 +10,9 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceSource;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceSource;
+use OCA\Zirpi\Service\Translator;
 
 $root = dirname(__DIR__, 2);
 $out = $argv[1] ?? '';
@@ -21,14 +21,14 @@ if ($out === '' || (!is_dir($out) && !mkdir($out, 0777, true))) {
     exit(2);
 }
 spl_autoload_register(static function (string $class) use ($root): void {
-    $prefix = 'OCA\\Waxbill\\';
+    $prefix = 'OCA\\Zirpi\\';
     if (str_starts_with($class, $prefix)) {
-        require_once $root . '/waxbill/lib/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+        require_once $root . '/zirpi/lib/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
     }
 });
 
 $translators = ['en' => Translator::english()];
-foreach (glob($root . '/waxbill/l10n/*.json') ?: [] as $file) {
+foreach (glob($root . '/zirpi/l10n/*.json') ?: [] as $file) {
     $language = basename($file, '.json');
     $translators[$language] = Translator::fromJsonFile($file, $language);
 }

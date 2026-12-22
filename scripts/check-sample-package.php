@@ -11,13 +11,13 @@
 // the unpacked folder; examples are taken from a Beispiele, Exemples or
 // Examples folder, or the KSeF examples of the Polish Ministry of Finance
 // from a przyklady folder.
-// Usage: php scripts/check-sample-package.php waxbill <unpacked package>
+// Usage: php scripts/check-sample-package.php zirpi <unpacked package>
 // Exit code 1 when any file fails.
 declare(strict_types=1);
 
 [$_, $appRoot, $dir] = $argv;
 spl_autoload_register(static function (string $class) use ($appRoot): void {
-    $prefix = 'OCA\\Waxbill\\';
+    $prefix = 'OCA\\Zirpi\\';
     if (str_starts_with($class, $prefix)) {
         $path = $appRoot . '/lib/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
         if (is_file($path)) {
@@ -26,11 +26,11 @@ spl_autoload_register(static function (string $class) use ($appRoot): void {
     }
 });
 
-use OCA\Waxbill\Payment\GiroCode;
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceSource;
-use OCA\Waxbill\Service\OutputGuard;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Payment\GiroCode;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceSource;
+use OCA\Zirpi\Service\OutputGuard;
+use OCA\Zirpi\Service\Translator;
 
 $tr = Translator::fromJsonFile($appRoot . '/l10n/de.json', 'de');
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));

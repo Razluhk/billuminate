@@ -30,9 +30,9 @@ declare(strict_types=1);
  * result: no PHP error of any other kind.
  */
 
-use OCA\Waxbill\Service\PdfExtractor;
-use OCA\Waxbill\Service\ReaderException;
-use WaxbillTests\PdfTools;
+use OCA\Zirpi\Service\PdfExtractor;
+use OCA\Zirpi\Service\ReaderException;
+use ZirpiTests\PdfTools;
 
 $hExtractor = new PdfExtractor();
 $hMiB = 1024 * 1024;

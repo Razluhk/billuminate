@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Model\InvoiceModel;
-use OCA\Waxbill\Model\Node;
-use OCA\Waxbill\Payment\PaymentSummary;
-use OCA\Waxbill\Payment\PaymentTerms;
-use OCA\Waxbill\Service\Detector;
+use OCA\Zirpi\Model\InvoiceModel;
+use OCA\Zirpi\Model\Node;
+use OCA\Zirpi\Payment\PaymentSummary;
+use OCA\Zirpi\Payment\PaymentTerms;
+use OCA\Zirpi\Service\Detector;
 
 // The payment decisions in one place: terms, credit, self-billing,
 // instalments, due date and discount steps.

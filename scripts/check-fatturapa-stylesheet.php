@@ -13,7 +13,7 @@ declare(strict_types=1);
 // official examples are not part of this repository (their publisher reserves
 // all rights); keep them in a local folder.
 //
-// Usage: php scripts/check-fatturapa-stylesheet.php waxbill <folder> [<stylesheet folder>]
+// Usage: php scripts/check-fatturapa-stylesheet.php zirpi <folder> [<stylesheet folder>]
 //   <folder> holds the *.xml invoices, <stylesheet folder> (default: <folder>)
 //   Foglio_di_stile_fatturaPA_v1.2.4.xsl and
 //   Foglio_di_stile_fattura_ordinaria_ver1.2.4.xsl from fatturapa.gov.it.
@@ -22,7 +22,7 @@ declare(strict_types=1);
 [$_, $app, $folder] = $argv + [null, null, null];
 $sheets = $argv[3] ?? $folder;
 if ($app === null || $folder === null || !is_dir($folder)) {
-    fwrite(STDERR, "usage: php scripts/check-fatturapa-stylesheet.php waxbill <folder> [<stylesheet folder>]\n");
+    fwrite(STDERR, "usage: php scripts/check-fatturapa-stylesheet.php zirpi <folder> [<stylesheet folder>]\n");
     exit(2);
 }
 if (!class_exists(XSLTProcessor::class)) {
@@ -30,7 +30,7 @@ if (!class_exists(XSLTProcessor::class)) {
     exit(2);
 }
 spl_autoload_register(static function (string $class) use ($app): void {
-    $prefix = 'OCA\\Waxbill\\';
+    $prefix = 'OCA\\Zirpi\\';
     if (str_starts_with($class, $prefix)) {
         $path = $app . '/lib/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
         if (is_file($path)) {
@@ -39,8 +39,8 @@ spl_autoload_register(static function (string $class) use ($app): void {
     }
 });
 
-use OCA\Waxbill\Model\Node;
-use OCA\Waxbill\Service\InvoiceReader;
+use OCA\Zirpi\Model\Node;
+use OCA\Zirpi\Service\InvoiceReader;
 
 $stylesheet = static function (string $name) use ($sheets): XSLTProcessor {
     $xsl = new DOMDocument();

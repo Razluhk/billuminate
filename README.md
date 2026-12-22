@@ -3,9 +3,9 @@
   <img src="docs/icon.svg" alt="" width="96" height="96">
 </picture>
 
-# Waxbill for Nextcloud (E-Rechnung)
+# Zirpi for Nextcloud (E-Rechnung)
 
-[![CI](https://github.com/Razluhk/waxbill/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/waxbill/actions/workflows/ci.yml)
+[![CI](https://github.com/Razluhk/zirpi/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/zirpi/actions/workflows/ci.yml)
 [![Licence: AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](COPYING)
 ![Nextcloud 33 to 35](https://img.shields.io/badge/Nextcloud-33%20to%2035-0082c9)
 ![PHP 8.2 or newer](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
@@ -26,7 +26,7 @@ only, no validation, and the invoice never leaves your server.
 | Spain | Facturae 3.2, 3.2.1, 3.2.2 | also signed as `.xsig` |
 
 The interface speaks English, German, French, Dutch, Spanish, Italian and
-Polish. App id: `waxbill`. Up to version 1.5.0 the app was called
+Polish. App id: `zirpi`. Up to version 1.5.0 the app was called
 Billuminate (`billuminate`).
 
 Guide for accounting and administrators: [English](docs/guide.md),
@@ -127,12 +127,12 @@ keep the original file.
 - Errors are logged with the file ID and the kind of error, never with the
   content of the invoice.
 
-**Germany (GoBD and data protection):** Waxbill is a reading aid. Keeping
+**Germany (GoBD and data protection):** Zirpi is a reading aid. Keeping
 invoices as the GoBD rules require stays the job of your archive; the app
 replaces neither the archive nor a validation. It passes no data to third
 parties, so it adds no further processing on behalf of a controller.
 
-**France (role next to the approved platform):** Waxbill only displays an
+**France (role next to the approved platform):** Zirpi only displays an
 e-invoice that you have already received. It does not replace your approved
 platform (*plateforme agréée*, PA): it sends no life cycle status, does not
 validate the invoice and does not archive it.
@@ -149,17 +149,17 @@ on your own server.
 ## Installation
 
 From the Nextcloud App Store: in Nextcloud open Apps, search for
-"Waxbill", then download and enable it.
+"Zirpi", then download and enable it.
 
-Without the App Store: download `waxbill-<version>.tar.gz` from the
-[releases](https://github.com/Razluhk/waxbill/releases), unpack it into the
+Without the App Store: download `zirpi-<version>.tar.gz` from the
+[releases](https://github.com/Razluhk/zirpi/releases), unpack it into the
 `custom_apps` directory of your Nextcloud and enable the app:
 
 ```
-occ app:enable waxbill
+occ app:enable zirpi
 ```
 
-The `waxbill` folder of this repository is the complete app as well,
+The `zirpi` folder of this repository is the complete app as well,
 including the built script, so a copy of it works the same way.
 
 ## How it treats untrusted files
@@ -189,7 +189,7 @@ exhaust memory or time, and several hundred damaged copies of real PDFs.
 
 The field mapping is not written by hand. `scripts/mapping/gen-mapping.py` translates
 the templates of the official KoSIT visualization stylesheets into PHP tables
-(`waxbill/lib/Reader/Mapping/`). The KoSIT stylesheets themselves need
+(`zirpi/lib/Reader/Mapping/`). The KoSIT stylesheets themselves need
 XSLT 2.0 and Java; they run only at development time, to produce reference
 files. The PHP reader then has to return, field by field, the same values as
 the KoSIT stylesheets for 106 sample invoices (`tests/golden/`): 100 published
@@ -228,12 +228,12 @@ KSeF (Poland, FA(3)): all 26 example invoices of the Polish Ministry of
 Finance are read and displayed; the same script checks them from a folder
 named `przyklady`. FA(3) is no syntax of EN 16931 and there is no official
 table between the two: the assignment of fields is described in
-`waxbill/lib/Reader/KsefReader.php`, the tests use an invented invoice
+`zirpi/lib/Reader/KsefReader.php`, the tests use an invented invoice
 that is valid against the official schema (`tests/fixtures/ksef/`).
 
 ebInterface 6.1 (Austria) and Facturae 3.2.2 (Spain): no official binding to
 EN 16931 exists either; the assignment is described in
-`waxbill/lib/Reader/EbInterfaceReader.php` and `FacturaeReader.php`. The
+`zirpi/lib/Reader/EbInterfaceReader.php` and `FacturaeReader.php`. The
 five ebInterface examples of the official repository are read and displayed
 (they carry no licence and are not part of this repository); for Facturae no
 official examples are published. The tests use invented invoices that are
@@ -242,10 +242,10 @@ valid against the official schemas (`tests/fixtures/ebinterface/`,
 
 ## Development
 
-The app is in `waxbill/`, tests and tooling around it.
+The app is in `zirpi/`, tests and tooling around it.
 
 ```
-cd waxbill
+cd zirpi
 npm ci
 npm test
 npm run build
@@ -263,7 +263,7 @@ Static analysis (PHPStan level 9, against the Nextcloud 33 API) and lint
 ```
 bash scripts/phpstan-deps.sh
 php -d memory_limit=1G tools/phpstan/phpstan.phar analyse
-cd waxbill && npm run lint
+cd zirpi && npm run lint
 ```
 
 The shell scripts in `scripts/` are the author's own tooling. They expect a
@@ -280,7 +280,7 @@ and pikepdf; set `PYTHON` if your interpreter is not `py -3.11`.
 ## Feedback
 
 Please report an invoice that is displayed wrongly or not at all in the
-[issue tracker](https://github.com/Razluhk/waxbill/issues). Do not
+[issue tracker](https://github.com/Razluhk/zirpi/issues). Do not
 attach a real invoice: remove names, addresses and bank details first, or
 describe which field is affected.
 
@@ -289,7 +289,7 @@ Security problems do not belong in the public tracker; see
 
 ## Support
 
-Waxbill is a free-time project of one developer. Questions and
+Zirpi is a free-time project of one developer. Questions and
 problems go to the issue tracker; there is no promised response time.
 
 ## How it was made
@@ -305,7 +305,7 @@ License v3.0 or later, see [COPYING](COPYING). Contributions come with a
 licence grant that also lets the maintainer offer the app under other terms;
 see [CONTRIBUTING.md](CONTRIBUTING.md#licence).
 
-Third-party material is listed in [waxbill/NOTICE](waxbill/NOTICE):
+Third-party material is listed in [zirpi/NOTICE](zirpi/NOTICE):
 the field mapping is derived from the KoSIT
 [xrechnung-visualization](https://github.com/itplr-kosit/xrechnung-visualization)
 (Apache-2.0), and the JavaScript bundle contains libraries of Nextcloud and

@@ -7,12 +7,12 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Service\Detector;
-use OCA\Waxbill\Payment\GiroCode;
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceReader;
-use OCA\Waxbill\Service\OutputGuard;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Service\Detector;
+use OCA\Zirpi\Payment\GiroCode;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceReader;
+use OCA\Zirpi\Service\OutputGuard;
+use OCA\Zirpi\Service\Translator;
 
 // Polish KSeF invoices, logical structure FA(3). The fixture is invented and
 // valid against the official schema (FA(3) 1-0E); the variants below change
@@ -120,7 +120,7 @@ $ksUnclearPage = (new HtmlRenderer(Translator::english()))->render($ksReader->re
 (new OutputGuard())->check($ksUnclearPage);
 check(substr_count($ksUnclearPage, 'Remaining amount unclear') === 2 && str_contains($ksUnclearPage, '<details class="pay unclear">') && str_contains($ksUnclearPage, 'No transfer is suggested.'), 'the card and the totals say that the rest is unclear');
 check(!str_contains($ksUnclearPage, 'class="transfer"') && !str_contains($ksUnclearPage, 'class="girocode"') && !str_contains($ksUnclearPage, '<mark class="amount'), 'no rows to pay on the phone, no GiroCode and no marked amount');
-check(str_contains((new \OCA\Waxbill\Rendering\Summary(Translator::english()))->text([$ksReader->read($ksUnclear['a part below zero'])]), 'Amount due for payment: Remaining amount unclear'), 'the copied summary says so too');
+check(str_contains((new \OCA\Zirpi\Rendering\Summary(Translator::english()))->text([$ksReader->read($ksUnclear['a part below zero'])]), 'Amount due for payment: Remaining amount unclear'), 'the copied summary says so too');
 $ksOverpaid = $ksReader->read(str_replace('<Platnosc>', '<Rozliczenie><Odliczenia><Kwota>1500.00</Kwota><Powod>TEST</Powod></Odliczenia><SumaOdliczen>1500.00</SumaOdliczen><DoRozliczenia>4.00</DoRozliczenia></Rozliczenie><Platnosc>', $ksEuroXml));
 check($ksOverpaid->value('BG-22/BT-115') === '0.00' && GiroCode::fromInvoice($ksOverpaid) === null, 'overpaid (DoRozliczenia): nothing due, no code');
 $ksSelf = $ksReader->read(str_replace('<P_17>2</P_17>', '<P_17>1</P_17>', $ksEuroXml));
@@ -159,8 +159,8 @@ $ksBadPart = $ksReader->read($ksPart(1, ['500.00', 'abc']));
 check($ksBadPart->value('BG-22/BT-115') === null && GiroCode::fromInvoice($ksBadPart) === null, 'a part that cannot be read: the rest is not known, no code');
 $ksPaidDeduct = $ksReader->read(str_replace('<Platnosc>', '<Rozliczenie><Odliczenia><Kwota>500.00</Kwota><Powod>zaliczka</Powod></Odliczenia><SumaOdliczen>500.00</SumaOdliczen><DoZaplaty>996.00</DoZaplaty></Rozliczenie><Platnosc><Zaplacono>1</Zaplacono><DataZaplaty>2026-12-10</DataZaplaty>', $ksEuroXml));
 check($ksPaidDeduct->value('BG-22/BT-113') === '996.00' && $ksPaidDeduct->value('BG-22/BT-115') === '0.00', 'paid in full after a deduction: the paid amount is what was to pay');
-check(\OCA\Waxbill\Reader\DecimalAmount::negate('+500.00') === '-500.00' && \OCA\Waxbill\Reader\DecimalAmount::negate('-0.50') === '0.50' && \OCA\Waxbill\Reader\DecimalAmount::negate('abc') === null
-    && \OCA\Waxbill\Reader\DecimalAmount::difference('1496.00', '+500.00') === '996.00' && \OCA\Waxbill\Reader\DecimalAmount::difference('1496.00', '') === null, 'signs are read in one place; text that is no amount gives no result');
+check(\OCA\Zirpi\Reader\DecimalAmount::negate('+500.00') === '-500.00' && \OCA\Zirpi\Reader\DecimalAmount::negate('-0.50') === '0.50' && \OCA\Zirpi\Reader\DecimalAmount::negate('abc') === null
+    && \OCA\Zirpi\Reader\DecimalAmount::difference('1496.00', '+500.00') === '996.00' && \OCA\Zirpi\Reader\DecimalAmount::difference('1496.00', '') === null, 'signs are read in one place; text that is no amount gives no result');
 $ksCalcPage = (new HtmlRenderer(Translator::english()))->render($ksReader->read($ksEuroXml), ['name' => 'x.xml'], 'light');
 check(str_contains($ksCalcPage, '<div class="calc"><span>Total without VAT</span>') && !str_contains($ksCalcPage, 'Other adjustments'), 'KSeF: the calculation starts at the net total and invents no adjustment');
 

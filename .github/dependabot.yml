@@ -6,7 +6,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: /waxbill
+    directory: /zirpi
     schedule:
       interval: weekly
       day: monday

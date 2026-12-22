@@ -15,7 +15,7 @@
 declare(strict_types=1);
 
 const TESTS_ROOT = __DIR__ . '/..';
-const APP_ROOT = __DIR__ . '/../../waxbill';
+const APP_ROOT = __DIR__ . '/../../zirpi';
 
 $failures = 0;
 $checks = 0;
@@ -38,7 +38,7 @@ function check(bool $condition, string $message): void {
 function reasonOf(callable $fn): ?string {
     try {
         $fn();
-    } catch (\OCA\Waxbill\Service\ReaderException $e) {
+    } catch (\OCA\Zirpi\Service\ReaderException $e) {
         return $e->reason;
     }
     return null;
@@ -51,8 +51,8 @@ if (is_file(APP_ROOT . '/composer/autoload.php')) {
 }
 spl_autoload_register(static function (string $class): void {
     $map = [
-        'OCA\\Waxbill\\' => APP_ROOT . '/lib/',
-        'WaxbillTests\\' => __DIR__ . '/',
+        'OCA\\Zirpi\\' => APP_ROOT . '/lib/',
+        'ZirpiTests\\' => __DIR__ . '/',
     ];
     foreach ($map as $prefix => $dir) {
         if (str_starts_with($class, $prefix)) {

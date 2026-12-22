@@ -23,9 +23,9 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/../../waxbill/lib/Service/QrCode.php';
+require __DIR__ . '/../../zirpi/lib/Service/QrCode.php';
 
-use OCA\Waxbill\Service\QrCode;
+use OCA\Zirpi\Service\QrCode;
 
 $cases = json_decode((string)file_get_contents(__DIR__ . '/goldens.json'), true, 512, JSON_THROW_ON_ERROR);
 $failures = 0;

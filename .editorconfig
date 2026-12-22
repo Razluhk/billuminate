@@ -23,7 +23,7 @@ indent_size = 2
 trim_trailing_whitespace = false
 
 # Kept byte for byte as their sources published them, and generated output.
-[{tests/fixtures/**,tests/golden/**,waxbill/js/**,waxbill/l10n/*.js}]
+[{tests/fixtures/**,tests/golden/**,zirpi/js/**,zirpi/l10n/*.js}]
 charset = unset
 end_of_line = unset
 insert_final_newline = unset

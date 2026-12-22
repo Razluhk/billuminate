@@ -19,13 +19,13 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Model\InvoiceModel;
-use OCA\Waxbill\Payment\GiroCode;
-use OCA\Waxbill\Payment\PaymentSummary;
-use OCA\Waxbill\Service\HtmlRenderer;
-use OCA\Waxbill\Service\InvoiceReader;
-use OCA\Waxbill\Service\ReaderException;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Model\InvoiceModel;
+use OCA\Zirpi\Payment\GiroCode;
+use OCA\Zirpi\Payment\PaymentSummary;
+use OCA\Zirpi\Service\HtmlRenderer;
+use OCA\Zirpi\Service\InvoiceReader;
+use OCA\Zirpi\Service\ReaderException;
+use OCA\Zirpi\Service\Translator;
 
 /**
  * What the XML of one invoice says: who owns which account (null: an owner

@@ -11,8 +11,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - [ ] `php tests/php/run.php`
 - [ ] `php tools/phpstan/phpstan.phar analyse` (after `bash scripts/phpstan-deps.sh`)
-- [ ] `cd waxbill && npm run lint && npm test`
-- [ ] `npm run build`, and the rebuilt `waxbill/js/` is committed with changes in `src/`
-- [ ] New user-facing text is in every file of `waxbill/l10n/` (`py -3.11 scripts/l10n.py check`)
+- [ ] `cd zirpi && npm run lint && npm test`
+- [ ] `npm run build`, and the rebuilt `zirpi/js/` is committed with changes in `src/`
+- [ ] New user-facing text is in every file of `zirpi/l10n/` (`py -3.11 scripts/l10n.py check`)
 - [ ] Test invoices are invented or carry a licence that allows sharing them (see `tests/fixtures/README.md`)
 - [ ] I agree to the licence terms for contributions in [CONTRIBUTING.md](../CONTRIBUTING.md#licence): AGPL-3.0-or-later, plus a licence grant to the maintainer

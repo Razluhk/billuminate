@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Payment\PaymentSummary;
-use OCA\Waxbill\Reader\XrMapper;
-use OCA\Waxbill\Service\InvoiceReader;
-use OCA\Waxbill\Service\ReaderException;
-use WaxbillTests\Golden;
+use OCA\Zirpi\Payment\PaymentSummary;
+use OCA\Zirpi\Reader\XrMapper;
+use OCA\Zirpi\Service\InvoiceReader;
+use OCA\Zirpi\Service\ReaderException;
+use ZirpiTests\Golden;
 
 $reader = new InvoiceReader();
 
@@ -106,8 +106,8 @@ foreach ([['20 000 lines', str_repeat($line, 20000), 'BG-25', 20000], ['100 000 
     check($seconds < 6.0, sprintf('%s read in %.2f s (limit 6 s)', $what, $seconds));
     unset($model);
 }
-$tooMany = $invoice(str_repeat('<cbc:Note>x</cbc:Note>', \OCA\Waxbill\Service\XmlLoader::MAX_XML_ELEMENTS + 1));
-check(strlen($tooMany) < \OCA\Waxbill\Service\XmlLoader::MAX_XML_BYTES, 'the element limit is tested with a document below the size limit');
+$tooMany = $invoice(str_repeat('<cbc:Note>x</cbc:Note>', \OCA\Zirpi\Service\XmlLoader::MAX_XML_ELEMENTS + 1));
+check(strlen($tooMany) < \OCA\Zirpi\Service\XmlLoader::MAX_XML_BYTES, 'the element limit is tested with a document below the size limit');
 $start = microtime(true);
 check(reasonOf(fn () => $reader->read($tooMany)) === ReaderException::TOO_LARGE, 'more elements than the limit are refused as too large');
 check(microtime(true) - $start < 3.0, sprintf('the refusal took %.2f s (limit 3 s)', microtime(true) - $start));
@@ -116,7 +116,7 @@ unset($tooMany);
 // The largest document of this shape the limit admits (eight elements per
 // line) stays far below the memory limit and is bounded in time.
 $start = microtime(true);
-$model = $reader->read($invoice(str_repeat($line, intdiv(\OCA\Waxbill\Service\XmlLoader::MAX_XML_ELEMENTS - 10, 8))));
+$model = $reader->read($invoice(str_repeat($line, intdiv(\OCA\Zirpi\Service\XmlLoader::MAX_XML_ELEMENTS - 10, 8))));
 $seconds = microtime(true) - $start;
 $peak = intdiv(memory_get_peak_usage(true), 1024 * 1024);
 // PHP 8.2 needs about twice the memory of 8.4 for the same DOM; the limit

@@ -40,7 +40,7 @@ jobs:
           tools: none
 
       - name: Syntax of every PHP file
-        run: find waxbill tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+        run: find zirpi tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 
       - name: Test suite
         run: php tests/php/run.php
@@ -99,7 +99,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: waxbill
+        working-directory: zirpi
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -107,7 +107,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: waxbill/package-lock.json
+          cache-dependency-path: zirpi/package-lock.json
 
       - run: npm ci
 
@@ -137,15 +137,15 @@ jobs:
         env:
           PYTHON: python3
         run: |
-          touch waxbill/js/main.js
+          touch zirpi/js/main.js
           bash scripts/package_appstore.sh
-          mv dist/waxbill-*.tar.gz "$RUNNER_TEMP/first.tar.gz"
+          mv dist/zirpi-*.tar.gz "$RUNNER_TEMP/first.tar.gz"
           umask 077
-          chmod -R 777 waxbill
-          find waxbill -exec touch {} +
-          touch waxbill/js/main.js
+          chmod -R 777 zirpi
+          find zirpi -exec touch {} +
+          touch zirpi/js/main.js
           bash scripts/package_appstore.sh
-          cmp dist/waxbill-*.tar.gz "$RUNNER_TEMP/first.tar.gz"
+          cmp dist/zirpi-*.tar.gz "$RUNNER_TEMP/first.tar.gz"
 
   appinfo:
     name: info.xml
@@ -158,4 +158,4 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends libxml2-utils > /dev/null
           curl -fsSL -o "$RUNNER_TEMP/info.xsd" https://apps.nextcloud.com/schema/apps/info.xsd
-          xmllint --noout --schema "$RUNNER_TEMP/info.xsd" waxbill/appinfo/info.xml
+          xmllint --noout --schema "$RUNNER_TEMP/info.xsd" zirpi/appinfo/info.xml

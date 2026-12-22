@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/ocp.php';
 
-use OCA\Waxbill\Controller\DocumentController;
-use OCA\Waxbill\Service\Detector;
-use OCA\Waxbill\Service\DocumentPages;
+use OCA\Zirpi\Controller\DocumentController;
+use OCA\Zirpi\Service\Detector;
+use OCA\Zirpi\Service\DocumentPages;
 
 /** A file that holds $content; $fails throws in its place when its type is asked for. */
 $prFile = static fn (int $id, string $content, ?\Throwable $fails = null): \OCP\Files\File => new class($id, $content, $fails) implements \OCP\Files\File {
@@ -166,7 +166,7 @@ $prAsk = static function (array $nodes, ?\OCP\ICacheFactory $cache = null, ?\Clo
             return 'en';
         }
     };
-    $controller = new DocumentController('waxbill', $request, $folder, $session, $l, $prPages($cache ?? $prCache(), $prLogger()));
+    $controller = new DocumentController('zirpi', $request, $folder, $session, $l, $prPages($cache ?? $prCache(), $prLogger()));
     // $act asks another endpoint of the same controller instead of the probe.
     return $act !== null ? $act($controller) : (array)$controller->probe(implode(',', array_keys($nodes)))->getData()['formats'];
 };

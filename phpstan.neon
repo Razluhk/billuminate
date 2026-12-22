@@ -5,7 +5,7 @@ parameters:
     level: 9
     phpVersion: 80200
     paths:
-        - waxbill/lib
+        - zirpi/lib
     scanFiles:
         - tests/phpstan/stubs.php
     scanDirectories:

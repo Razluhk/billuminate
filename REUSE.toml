@@ -5,17 +5,17 @@
 # (data, translations, images, lock files). Source files carry an SPDX header.
 # The origin of each test fixture is explained in tests/fixtures/README.md.
 version = 1
-SPDX-PackageName = "waxbill"
-SPDX-PackageDownloadLocation = "https://github.com/Razluhk/waxbill"
+SPDX-PackageName = "zirpi"
+SPDX-PackageDownloadLocation = "https://github.com/Razluhk/zirpi"
 
 # Own files without room for a header.
 [[annotations]]
 path = [
     ".gitattributes", ".gitignore", ".github/**", ".editorconfig",
     "README.md", "CONTRIBUTING.md", "SECURITY.md", "phpstan.neon",
-    "docs/**", "waxbill/CHANGELOG.md", "waxbill/NOTICE",
-    "waxbill/l10n/**", "waxbill/package.json", "waxbill/package-lock.json",
-    "waxbill/js/main.js.license",
+    "docs/**", "zirpi/CHANGELOG.md", "zirpi/NOTICE",
+    "zirpi/l10n/**", "zirpi/package.json", "zirpi/package-lock.json",
+    "zirpi/js/main.js.license",
     "tests/fixtures/README.md", "tests/qr/goldens.json",
 ]
 precedence = "aggregate"

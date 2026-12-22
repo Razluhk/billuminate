@@ -12,7 +12,7 @@
  *
  *   php pdf-oracle-compare.php <root> <pdf>
  *
- * <root> holds waxbill/lib (the app) and oracle/ (vendor + old/).
+ * <root> holds zirpi/lib (the app) and oracle/ (vendor + old/).
  * Prints one line: STATUS <tab> file <tab> details.
  */
 
@@ -27,7 +27,7 @@ if ($root === null || $file === null) {
 require_once $root . '/oracle/vendor/autoload.php';
 spl_autoload_register(static function (string $class) use ($root): void {
     $map = [
-        'OCA\\Waxbill\\' => $root . '/waxbill/lib/',
+        'OCA\\Zirpi\\' => $root . '/zirpi/lib/',
         'ERLOracle\\Old\\' => $root . '/oracle/old/',
     ];
     foreach ($map as $prefix => $dir) {
@@ -41,8 +41,8 @@ spl_autoload_register(static function (string $class) use ($root): void {
     }
 });
 
-use OCA\Waxbill\Service\PdfExtractor;
-use OCA\Waxbill\Service\ReaderException;
+use OCA\Zirpi\Service\PdfExtractor;
+use OCA\Zirpi\Service\ReaderException;
 
 ini_set('memory_limit', '512M');
 $bytes = (string)file_get_contents($file);

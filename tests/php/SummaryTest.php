@@ -7,9 +7,9 @@
 
 declare(strict_types=1);
 
-use OCA\Waxbill\Rendering\Summary;
-use OCA\Waxbill\Service\InvoiceSource;
-use OCA\Waxbill\Service\Translator;
+use OCA\Zirpi\Rendering\Summary;
+use OCA\Zirpi\Service\InvoiceSource;
+use OCA\Zirpi\Service\Translator;
 
 // The summary to copy: a few lines of plain text in the words, dates and
 // amounts of the page, one block per invoice of the file.
