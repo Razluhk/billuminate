@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 
+import { actionState } from '../../src/actions/state.js'
 import { copyWhenReady, fetchSummary } from '../../src/copy.js'
 import component from '../../src/InvoiceViewerComponent.js'
 import { summaryPath } from '../../src/paths.js'
@@ -191,7 +192,7 @@ describe('overlapping copies', () => {
 describe('copy button', () => {
 	const h = (tag, data, children) => ({ tag, data, children })
 	const viewer = (data = {}) => {
-		const self = { documentUrl: '/x', frameTitle: 't', fileid: 5, etag: 'e"1', copyState: '', copyText: '', copyRun: 0, printRun: 0, ...data }
+		const self = { documentUrl: '/x', frameTitle: 't', fileid: 5, etag: 'e"1', ...actionState(), ...data }
 		for (const [name, method] of Object.entries(component.methods)) {
 			self[name] = method.bind(self)
 		}
@@ -314,6 +315,43 @@ describe('copy button', () => {
 			expect(await said(answer({ refusal: 'too_large' }))).toBe('This file cannot be displayed.')
 			expect(await said(answer([], false, 500))).toContain('export did not work')
 			expect(await said(answer({ text: 'Invoice 1' }))).toContain('export did not work')
+		})
+
+		// External review 2026-12-22 (P2): any other action dropped a running
+		// export, and the reader got neither a file nor a word.
+		it('goes on while the reader opens the transfer, copies or prints', async () => {
+			for (const action of ['onTransfer', 'onCopy', 'onPrint']) {
+				let resolve
+				const self = page(vi.fn(() => new Promise((answered) => {
+					resolve = answered
+				})))
+				vi.stubGlobal('navigator', {})
+				const running = self.onExport()
+				vi.stubGlobal('fetch', answer({ text: 'Invoice 1' }))
+				await self[action]()
+				expect(bar(self).find((c) => c.data.class === 'erechnung-viewer__export').data.attrs.disabled, action).toBe(true)
+				resolve({ ok: true, status: 200, json: async () => ({ text: 'Invoice 1', table: 'H\r\nrow\r\n' }) })
+				await running
+				expect(links, action).toEqual(['Rechnung.csv'])
+				expect(self.exportState).toBe('')
+			}
+		})
+
+		it('leaves a running copy alone, and clears what another action said', async () => {
+			let resolve
+			const self = page(vi.fn(() => new Promise((answered) => {
+				resolve = answered
+			})))
+			vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn(async () => {}) } })
+			const running = self.onCopy()
+			vi.stubGlobal('fetch', answer({ refusal: 'changed' }))
+			await self.onExport()
+			resolve({ ok: true, status: 200, json: async () => ({ text: 'Invoice 1' }) })
+			await running
+			expect(self.copyState).toBe('copied')
+			expect(self.exportState).toBe('changed')
+			await self.onPrint()
+			expect([self.copyState, self.exportState]).toEqual(['', ''])
 		})
 
 		it('saves nothing for the file before', async () => {

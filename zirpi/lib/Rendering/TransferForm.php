@@ -26,7 +26,7 @@ use OCA\Zirpi\Service\Translator;
  * the thousands and the currency are not copied.
  *
  * @phpstan-type Row array{label: string, text: string, copy: string, note?: string}
- * @phpstan-type Form array{title: string, rows: list<Row>}
+ * @phpstan-type Form array{title: string, several: bool, rows: list<Row>}
  */
 final class TransferForm {
     private readonly Format $format;
@@ -47,6 +47,8 @@ final class TransferForm {
             if ($transfer !== null) {
                 $forms[] = [
                     'title' => trim($this->tr->t('Invoice %s', [self::visible((string)$m->value('BT-1'))])),
+                    // Whether the file holds more invoices than this one.
+                    'several' => count($models) > 1,
                     'rows' => $this->rows($transfer),
                 ];
             }

@@ -32,6 +32,11 @@ check(preg_match('/^[A-Z]{2}\d{2}( [A-Z0-9]{1,4})+$/D', $tfSeen['IBAN']) === 1 &
 check($tfCopies($tfForms($tfInvoice, 'en')[0])['Amount'] === '2792.40', 'transfer form: the amount in the notation of the reader');
 check($tfCopies($tfForms($tfInvoice, 'fr')[0])['Montant'] === '2792,40', 'transfer form: no narrow space left between the thousands in French');
 
+// A file with several invoices of which one asks for a transfer says which.
+$tfSamples = $tfSource->load('application/xml', $tfInvoice)['models'];
+$tfMixed = (new TransferForm($tfTr('de')))->forms([...$tfSamples, ...$tfSource->load('application/xml', $tfFixture('own/GS-2026-10-0007.xml'))['models']]);
+check(count($tfMixed) === 1 && $tfMixed[0]['several'] === true && $tfGerman[0]['several'] === false, 'transfer form: one transfer of several invoices is marked');
+
 $tfNoBic = $tfForms((string)preg_replace('#<ram:BICID>[^<]*</ram:BICID>#', '<ram:BICID>NONE</ram:BICID>', $tfInvoice));
 check(!array_key_exists('BIC', $tfCopies($tfNoBic[0])), 'transfer form: a BIC that is none has no row');
 

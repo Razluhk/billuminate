@@ -7,7 +7,7 @@
 
 import { t } from '@nextcloud/l10n'
 import { copyButton, copyNotice } from './actions/copy.js'
-import { exportButton } from './actions/export.js'
+import { exportButton, exportNotice } from './actions/export.js'
 import { printButton, printNotice } from './actions/print.js'
 import { transferButton } from './actions/transfer.js'
 
@@ -25,6 +25,7 @@ export function viewerBar(view, h) {
 	return h('div', { class: 'erechnung-viewer__bar' }, [
 		printNotice(view, h),
 		copyNotice(view, h),
+		exportNotice(view, h),
 		view.beside
 			? h('p', { class: 'erechnung-viewer__beside-note' }, t(APP_ID, 'Original PDF and invoice data, not checked against each other.'))
 			: null,

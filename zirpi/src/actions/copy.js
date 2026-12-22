@@ -11,7 +11,7 @@ import { generateUrl } from '@nextcloud/router'
 import { copyWhenReady, fetchSummary } from '../copy.js'
 import { summaryPath } from '../paths.js'
 import { notice, words } from './parts.js'
-import { resetCopy } from './state.js'
+import { clearNotices, resetCopy } from './state.js'
 
 const APP_ID = 'zirpi'
 
@@ -22,8 +22,8 @@ const COPIED_MS = 4000
 export const copyMethods = {
 	/** @return {number} the run of a copy that starts now and ends any other */
 	startCopy() {
+		clearNotices(this)
 		resetCopy(this)
-		this.printFailed = false
 		return this.copyRun
 	},
 
@@ -124,10 +124,6 @@ export function copyNotice(view, h) {
 			return notice(h, t(APP_ID, 'This file cannot be displayed.'))
 		case 'failed':
 			return notice(h, t(APP_ID, 'Copying did not work. Please try again.'))
-		case 'export-changed':
-			return notice(h, t(APP_ID, 'The file has changed since it was opened. Open it again to export its data.'))
-		case 'export-failed':
-			return notice(h, t(APP_ID, 'The export did not work. Please try again.'))
 		default:
 			return null
 	}

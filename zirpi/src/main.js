@@ -218,20 +218,16 @@ registerFileAction({
 })
 
 /**
- * Whether a file may go into a table of invoices: one that holds an invoice,
- * or that nobody has looked into yet. Files draws only the rows on the screen,
- * so "select all" brings files the server was never asked about; it leaves
- * out those that are no invoice.
+ * Whether a file is sent along for a table of invoices. The server decides
+ * what it is: it leaves out what is no invoice, and gives a line with the
+ * reason to an invoice it cannot read. The probe answers "none" for both, so
+ * nothing is left out here for that answer.
  *
  * @param {object} node a Files node
- * @return {boolean} false for files that are known not to hold one
+ * @return {boolean} whether the file can hold an invoice by its type
  */
 function fitsTable(node) {
-	if (!PROBED_MIMES.includes(invoiceMime(node)) || !nodeIsEligible(node)) {
-		return false
-	}
-	const format = prober.formatOf(node)
-	return format === undefined || SHOWN_FORMATS.includes(format)
+	return PROBED_MIMES.includes(invoiceMime(node)) && nodeIsEligible(node)
 }
 
 /**
@@ -275,9 +271,8 @@ registerFileAction({
 			return false
 		}
 		const files = nodes.filter(fitsTable)
-		const unknown = files.filter((node) => prober.formatOf(node) === undefined)
-		unknown.forEach((node) => prober.request(node))
-		return files.length - unknown.length >= MIN_TABLE_INVOICES
+		files.filter((node) => prober.formatOf(node) === undefined).forEach((node) => prober.request(node))
+		return files.filter((node) => SHOWN_FORMATS.includes(prober.formatOf(node))).length >= MIN_TABLE_INVOICES
 	},
 	exec: ({ nodes }) => exportTable(nodes),
 	async execBatch({ nodes }) {

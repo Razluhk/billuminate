@@ -60,6 +60,15 @@ describe('transfer panel', () => {
 		expect(transferPanel(self, h)).toBeNull()
 	})
 
+	// External review 2026-12-22 (P2): of several invoices in a file only one
+	// may ask for a transfer, and it did not say which.
+	it('names the invoice when the file holds more than one', () => {
+		const titles = (forms) => transferPanel(viewer({ transfers: forms, transferOpen: true }), h)
+			.children.slice(1).map((node) => node.children[0]?.children)
+		expect(titles([{ ...form, several: true }])).toEqual(['Invoice 1'])
+		expect(titles([{ ...form, several: false }])).toEqual([undefined])
+	})
+
 	it('copies the value without gaps and keeps the tick', async () => {
 		const writeText = vi.fn(async () => {})
 		vi.stubGlobal('navigator', { clipboard: { writeText } })

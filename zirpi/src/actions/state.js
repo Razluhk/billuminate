@@ -32,14 +32,16 @@ export function actionState() {
 		// to an earlier one is dropped.
 		printRun: 0,
 		// The copy button: '', busy, copied, manual (the reader copies the
-		// text below by hand), failed, changed or refused; the export
-		// button says export-failed or export-changed here. copyRun works
+		// text below by hand), failed, changed or refused. copyRun works
 		// like printRun.
 		copyState: '',
 		copyText: '',
 		copyRun: 0,
 		// What the text to copy by hand is, when it is not the summary.
 		copyLabel: '',
+		// The export button: '', busy, failed, changed or refused.
+		exportState: '',
+		exportRun: 0,
 		// The panel that copies the fields of a transfer, and the file and
 		// version the server was last asked about.
 		...noTransfers(),
@@ -62,7 +64,23 @@ export function resetCopy(view) {
 }
 
 /**
- * Drops a running print or copy, what they said, and the transfers: they
+ * Another action starts: what the ones before it said goes, but one that is
+ * still running goes on, whatever else the reader does meanwhile.
+ *
+ * @param {object} view the viewer component
+ */
+export function clearNotices(view) {
+	view.printFailed = false
+	if (view.copyState !== 'busy') {
+		resetCopy(view)
+	}
+	if (view.exportState !== 'busy') {
+		view.exportState = ''
+	}
+}
+
+/**
+ * Drops whatever runs, what it said, and the transfers: they
  * belong to the file, or the version of it, that was shown before.
  *
  * @param {object} view the viewer component
@@ -73,6 +91,8 @@ export function forgetRuns(view) {
 	view.printFailed = false
 	view.printRefused = false
 	view.printChanged = false
+	view.exportRun += 1
+	view.exportState = ''
 	resetCopy(view)
 	view.transfersOf = ''
 	Object.assign(view, noTransfers())

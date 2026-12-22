@@ -22,6 +22,18 @@ describe('viewer bar', () => {
 		expect(rule('.erechnung-viewer__bar')).toMatch(/flex-wrap:\s*wrap/)
 	})
 
+	it('gives every button the same look, and the same reaction to mouse and keyboard', () => {
+		const buttons = ['compare', 'pdf', 'pay', 'ids', 'copy', 'export', 'print']
+		for (const state of ['', ':focus-visible']) {
+			for (const button of buttons) {
+				expect(css, `${button}${state}`).toMatch(new RegExp(`^\\.erechnung-viewer__${button}${state}(,| \\{)$`, 'm'))
+			}
+		}
+		for (const button of ['copy', 'export', 'print']) {
+			expect(css).toMatch(new RegExp(`^\\.erechnung-viewer__${button}:disabled(,| \\{)$`, 'm'))
+		}
+	})
+
 	it('puts the print notice on a line of its own above the buttons', () => {
 		const notice = rule('.erechnung-viewer__bar-notice')
 		expect(notice).toMatch(/flex:\s*1 0 100%/)

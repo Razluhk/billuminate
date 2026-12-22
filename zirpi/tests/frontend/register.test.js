@@ -253,6 +253,7 @@ describe('file actions', () => {
 			expect(action.enabled({ nodes: [a, b, other, node('image/png', 2005)] })).toBe(false)
 			expect(action.enabled({ nodes: [a, b, c] })).toBe(true)
 			expect(action.enabled({ nodes: [a, b, c, other] })).toBe(true)
+			expect(action.enabled({ nodes: [a, b, other] })).toBe(false)
 			expect(action.enabled({ nodes: [] })).toBe(false)
 		})
 
@@ -262,13 +263,16 @@ describe('file actions', () => {
 			expect(byId('zirpi:export').enabled({ nodes })).toBe(false)
 		})
 
-		it('asks for the invoices and the files nobody has looked into, not for others', async () => {
+		// Spec change 2026-12-22 (external review, P2): "none" is also the
+		// answer for an invoice that cannot be read. The browser left it out
+		// without a word; now the server decides and names it with the reason.
+		it('leaves it to the server which of the files hold an invoice', async () => {
 			const [invoice, other] = await probed({ 2021: 'cii', 2022: 'none' })
 			answer('row')
 			const nodes = [invoice, other, node('image/png', 2023), node('application/pdf', 2024)]
 			expect(await byId('zirpi:export').execBatch({ nodes })).toEqual([true, true, true, true])
 			expect(globalThis.fetch).toHaveBeenCalledTimes(1)
-			expect(globalThis.fetch.mock.calls[0][0]).toBe('/apps/zirpi/table?ids=2021,2024')
+			expect(globalThis.fetch.mock.calls[0][0]).toBe('/apps/zirpi/table?ids=2021,2022,2024')
 			expect(links).toEqual([expect.stringMatching(/^Invoices \d{4}-\d\d-\d\d\.csv$/)])
 		})
 

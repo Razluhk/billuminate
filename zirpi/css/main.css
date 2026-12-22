@@ -88,6 +88,7 @@
 .erechnung-viewer__pay,
 .erechnung-viewer__ids,
 .erechnung-viewer__copy,
+.erechnung-viewer__export,
 .erechnung-viewer__print {
 	margin: 0;
 	min-height: var(--default-clickable-area, 34px);
@@ -109,7 +110,9 @@
 .erechnung-viewer__ids:hover,
 .erechnung-viewer__ids:focus-visible,
 .erechnung-viewer__copy:hover:not(:disabled),
+.erechnung-viewer__export:hover:not(:disabled),
 .erechnung-viewer__copy:focus-visible,
+.erechnung-viewer__export:focus-visible,
 .erechnung-viewer__print:hover:not(:disabled),
 .erechnung-viewer__print:focus-visible {
 	background: var(--color-background-hover, #f2f2f2);
@@ -120,6 +123,7 @@
 .erechnung-viewer__pay:focus-visible,
 .erechnung-viewer__ids:focus-visible,
 .erechnung-viewer__copy:focus-visible,
+.erechnung-viewer__export:focus-visible,
 .erechnung-viewer__print:focus-visible {
 	outline: 2px solid var(--color-primary-element, #00679e);
 	outline-offset: 2px;
@@ -139,6 +143,7 @@
 }
 
 .erechnung-viewer__copy:disabled,
+.erechnung-viewer__export:disabled,
 .erechnung-viewer__print:disabled {
 	cursor: wait;
 	opacity: 0.6;

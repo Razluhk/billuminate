@@ -11,7 +11,7 @@ import { documentPath } from '../paths.js'
 import { printInvoice } from '../print.js'
 import { THEME_LIGHT } from '../theme.js'
 import { notice } from './parts.js'
-import { resetCopy } from './state.js'
+import { clearNotices } from './state.js'
 
 const APP_ID = 'zirpi'
 
@@ -22,10 +22,9 @@ export const printMethods = {
 		if (this.printing) {
 			return
 		}
-		resetCopy(this)
+		clearNotices(this)
 		const run = ++this.printRun
 		this.printing = true
-		this.printFailed = false
 		this.printRefused = false
 		this.printChanged = false
 		try {

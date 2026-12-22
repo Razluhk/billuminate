@@ -13,7 +13,7 @@ import { generateUrl } from '@nextcloud/router'
 import { copyWhenReady, fetchAnswer } from '../copy.js'
 import { summaryPath } from '../paths.js'
 import { words } from './parts.js'
-import { resetCopy } from './state.js'
+import { clearNotices } from './state.js'
 
 const APP_ID = 'zirpi'
 const PANEL_ID = 'erechnung-viewer-transfer'
@@ -56,7 +56,7 @@ export const transferMethods = {
 
 	/** Opens or closes the panel; it starts without ticks. */
 	onTransfer() {
-		resetCopy(this)
+		clearNotices(this)
 		this.transferCopied = []
 		this.transferOpen = !this.transferOpen
 	},
@@ -116,8 +116,9 @@ export function transferPanel(view, h) {
 	return h('section', { class: 'erechnung-viewer__transfer', attrs: { id: PANEL_ID, 'aria-label': t(APP_ID, 'Fill in a transfer') } }, [
 		h('p', { class: 'erechnung-viewer__transfer-hint' }, t(APP_ID, 'Click a line to copy it, then paste it into your banking app.')),
 		...view.transfers.map((form, i) => h('div', { key: i, class: 'erechnung-viewer__transfer-form' }, [
-			// A file with one invoice needs no name for it.
-			view.transfers.length > 1 ? h('p', { class: 'erechnung-viewer__transfer-title' }, form.title) : null,
+			// A file with one invoice needs no name for it. With several, one
+			// transfer alone has to say which of them it pays.
+			form.several ? h('p', { class: 'erechnung-viewer__transfer-title' }, form.title) : null,
 			...form.rows.map((row, j) => {
 				const key = `${i}-${j}`
 				const copied = view.transferCopied.includes(key)
