@@ -92,10 +92,10 @@ so keep the original file.
   information beside such an invoice; a click copies one of them, ready for the
   form of your bank. The IBAN comes without spaces, the amount without the
   currency.
-- "Export invoice data (CSV)" turns one invoice or a whole selection in Files
-  into a table with a line for each: number, dates, seller, order number,
-  totals and bank details, ready for a spreadsheet. A file that cannot be read
-  has a line too, with the reason.
+- "Export CSV" below the invoice saves its main data as a table: number, dates,
+  seller, order number, totals and bank details, ready for a spreadsheet. Select
+  three or more invoices in Files and "Export invoice data (CSV)" puts them all
+  into one table. A file that cannot be read has a line too, with the reason.
 - No icon of its own in the app menu: Zirpi works inside Files. Open the folder
   and click an invoice.
 - The action "Show e-invoice" appears only on files that actually contain an

@@ -245,20 +245,21 @@ describe('file actions', () => {
 		})
 		afterEach(() => vi.unstubAllGlobals())
 
-		it('is offered for a selection with at least one invoice, and leaves the click alone', async () => {
-			const [invoice, other] = await probed({ 2001: 'cii', 2002: 'none' })
+		it('is offered from three selected invoices on, and leaves the click alone', async () => {
+			const [a, b, c, other] = await probed({ 2001: 'cii', 2002: 'cii', 2003: 'ubl-invoice', 2004: 'none' })
 			const action = byId('zirpi:export')
 			expect(action.default).toBeUndefined()
-			expect(action.enabled({ nodes: [invoice] })).toBe(true)
-			expect(action.enabled({ nodes: [invoice, other, node('image/png', 2003)] })).toBe(true)
-			expect(action.enabled({ nodes: [other] })).toBe(false)
+			expect(action.enabled({ nodes: [a] })).toBe(false)
+			expect(action.enabled({ nodes: [a, b, other, node('image/png', 2005)] })).toBe(false)
+			expect(action.enabled({ nodes: [a, b, c] })).toBe(true)
+			expect(action.enabled({ nodes: [a, b, c, other] })).toBe(true)
 			expect(action.enabled({ nodes: [] })).toBe(false)
 		})
 
 		it('is not offered without a user', async () => {
-			const [invoice] = await probed({ 2011: 'cii' })
+			const nodes = await probed({ 2011: 'cii', 2012: 'cii', 2013: 'cii' })
 			mocks.user = null
-			expect(byId('zirpi:export').enabled({ nodes: [invoice] })).toBe(false)
+			expect(byId('zirpi:export').enabled({ nodes })).toBe(false)
 		})
 
 		it('asks for the invoices and the files nobody has looked into, not for others', async () => {
@@ -269,13 +270,6 @@ describe('file actions', () => {
 			expect(globalThis.fetch).toHaveBeenCalledTimes(1)
 			expect(globalThis.fetch.mock.calls[0][0]).toBe('/apps/zirpi/table?ids=2021,2024')
 			expect(links).toEqual([expect.stringMatching(/^Invoices \d{4}-\d\d-\d\d\.csv$/)])
-		})
-
-		it('names the table of one invoice after its file', async () => {
-			const [invoice] = await probed({ 2031: 'cii' })
-			answer('row')
-			expect(await byId('zirpi:export').exec({ nodes: [invoice] })).toBe(true)
-			expect(links).toEqual(['2031.csv'])
 		})
 
 		it('says so when there is nothing to save, or the server fails', async () => {

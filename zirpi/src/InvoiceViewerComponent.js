@@ -10,6 +10,7 @@ import { copyWhenReady, fetchAnswer, fetchSummary } from './copy.js'
 import { printInvoice } from './print.js'
 import { PDF_MIME } from './probe.js'
 import { endpointBase, publicShareToken } from './share.js'
+import { saveTable, tableName } from './table.js'
 import { detectTheme, THEME_LIGHT, watchSystemTheme } from './theme.js'
 import { noTransfers, transferButton, transferPanel, usableTransfers } from './transfer.js'
 
@@ -137,6 +138,10 @@ function copyNotice(view, h) {
 			return h('span', { class: name, attrs: { role: 'status' } }, t(APP_ID, 'This file cannot be displayed.'))
 		case 'failed':
 			return h('span', { class: name, attrs: { role: 'status' } }, t(APP_ID, 'Copying did not work. Please try again.'))
+		case 'export-changed':
+			return h('span', { class: name, attrs: { role: 'status' } }, t(APP_ID, 'The file has changed since it was opened. Open it again to export its data.'))
+		case 'export-failed':
+			return h('span', { class: name, attrs: { role: 'status' } }, t(APP_ID, 'The export did not work. Please try again.'))
 		default:
 			return null
 	}
@@ -230,7 +235,8 @@ export default {
 			// to an earlier one is dropped.
 			printRun: 0,
 			// The copy button: '', busy, copied, manual (the reader copies the
-			// text below by hand), failed, changed or refused. copyRun works
+			// text below by hand), failed, changed or refused; the export
+			// button says export-failed or export-changed here. copyRun works
 			// like printRun.
 			copyState: '',
 			copyText: '',
@@ -531,6 +537,36 @@ export default {
 			}
 		},
 
+		/**
+		 * Saves the data of the invoice as a table (CSV), under the same rules
+		 * as the page and in the version that is shown.
+		 */
+		async onExport() {
+			if (this.copyState === 'busy') {
+				return
+			}
+			const run = this.startCopy()
+			this.copyState = 'busy'
+			try {
+				const { table } = await fetchAnswer(generateUrl(summaryPath(this.fileid, this.etag)))
+				if (run !== this.copyRun) {
+					return
+				}
+				if (typeof table !== 'string' || table === '') {
+					throw new Error('summary answer has no table')
+				}
+				saveTable(tableName([{ basename: this.basename || this.filename.split('/').pop() }], ''), table)
+				resetCopy(this)
+			} catch (error) {
+				if (run !== this.copyRun) {
+					return
+				}
+				this.copyState = error?.refusal === 'changed' ? 'export-changed' : error?.refusal ? 'refused' : 'export-failed'
+				// eslint-disable-next-line no-console -- the browser console is where an admin looks
+				console.error('zirpi: exporting the invoice failed', error)
+			}
+		},
+
 		/** Opens the PDF beside the invoice, or leaves that view. */
 		onCompare() {
 			if (this.beside) {
@@ -640,6 +676,14 @@ export default {
 				}, [
 					h('span', { class: 'erechnung-viewer__long' }, t(APP_ID, 'Copy summary')),
 					h('span', { class: 'erechnung-viewer__short' }, t(APP_ID, 'Copy')),
+				]),
+				h('button', {
+					class: 'erechnung-viewer__export',
+					attrs: { type: 'button', disabled: this.copyState === 'busy', 'aria-label': t(APP_ID, 'Export CSV'), title: t(APP_ID, 'Saves the invoice data as a table for a spreadsheet.') },
+					on: { click: this.onExport },
+				}, [
+					h('span', { class: 'erechnung-viewer__long' }, t(APP_ID, 'Export CSV')),
+					h('span', { class: 'erechnung-viewer__short' }, 'CSV'),
 				]),
 				h('button', {
 					class: 'erechnung-viewer__print',

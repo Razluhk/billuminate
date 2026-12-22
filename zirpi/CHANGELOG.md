@@ -18,10 +18,11 @@ All notable changes to this app are documented here. The format follows
   beside the invoice. A click copies one of them, ready for the form of your
   bank, and a check mark stays. The button is there only where the invoice asks
   for a transfer.
-- "Export invoice data (CSV)" in Files saves the main data of one or more
-  selected invoices as a table with one line per invoice: file, type, number,
-  dates, seller, buyer, references, totals and bank details. A file that cannot
-  be read has a line with the reason.
+- "Export CSV" below the invoice saves its main data as a table: file, type,
+  number, dates, seller, buyer, references, totals and bank details. For three
+  or more invoices selected in Files, "Export invoice data (CSV)" makes one
+  table with a line for each; a file that cannot be read has a line with the
+  reason.
 
 ### Changed
 
@@ -36,6 +37,9 @@ All notable changes to this app are documented here. The format follows
   dark; a credit note has it in dark green. Table heads, lines and notes take
   warm paper tones instead of a cool light blue, in all four themes. Text and
   highlighter stroke stay blue, paper stays white.
+- The payment part is a card: every label stands above its value, the IBAN reads
+  in groups of four and is still copied without gaps, and the GiroCode has its
+  place at the right. On paper it stays as it was.
 - The button that shows the numbers of the standard is called "X-ray"
   ("Röntgenblick" in German) instead of "Field numbers"; its tooltip says what it
   shows.

@@ -126,6 +126,8 @@ check "$(lacks "$P" '999999999')" "probe: unknown id left out"
 P=$(curl -s -u "$USER:$PASS" -H "Accept: application/json" "$BASE/apps/zirpi/probe?ids=$ID_UBL")
 check "$(has "$P" "CSRF check failed")" "probe: keeps its CSRF check for requests without token"
 
+T=$(curl -s -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/zirpi/document/$ID_UBL/summary")
+check "$(has "$T" '"table":')" "summary: brings the table of the one invoice"
 T=$(curl -s -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/zirpi/table?ids=$ID_UBL,$ID_GS,$ID_PDF,$ID_Z1,$ID_MAP,$ID_XXE")
 check "$(has "$T" '123456XX')" "table: UBL invoice"
 check "$(has "$T" 'gutschrift.xml')" "table: credit note"

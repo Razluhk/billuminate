@@ -279,6 +279,52 @@ describe('copy button', () => {
 		expect(await said(answer([], false, 500))).toContain('did not work')
 	})
 
+	describe('export button', () => {
+		const links = []
+		const page = (fetchImpl) => {
+			links.length = 0
+			vi.stubGlobal('fetch', fetchImpl)
+			vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} })
+			vi.stubGlobal('document', { body: { append: () => {} }, createElement: () => {
+				const link = { click: () => links.push(link.download), remove: () => {} }
+				return link
+			} })
+			return viewer({ basename: 'Rechnung.pdf', filename: '/a/Rechnung.pdf' })
+		}
+
+		it('saves the table of the invoice under the name of its file', async () => {
+			const self = page(answer({ text: 'Invoice 1', table: 'H\r\nrow\r\n' }))
+			const button = bar(self).find((c) => c.data.class === 'erechnung-viewer__export')
+			expect(button.data.attrs['aria-label']).toBe('Export CSV')
+			expect(button.children.map((c) => c.children)).toEqual(['Export CSV', 'CSV'])
+			await self.onExport()
+			expect(links).toEqual(['Rechnung.csv'])
+			expect(self.copyState).toBe('')
+		})
+
+		it('tells a changed file, a refused one and a failure apart', async () => {
+			const said = async (fetchImpl) => {
+				const self = page(fetchImpl)
+				await self.onExport()
+				expect(links).toEqual([])
+				return bar(self)[0].children
+			}
+			expect(await said(answer({ refusal: 'changed' }))).toContain('to export its data')
+			expect(await said(answer({ refusal: 'too_large' }))).toBe('This file cannot be displayed.')
+			expect(await said(answer([], false, 500))).toContain('export did not work')
+			expect(await said(answer({ text: 'Invoice 1' }))).toContain('export did not work')
+		})
+
+		it('saves nothing for the file before', async () => {
+			const self = page(answer({ text: 'Invoice 1', table: 'H' }))
+			const running = self.onExport()
+			component.watch.fileid.call(self)
+			await running
+			expect(links).toEqual([])
+			expect(self.copyState).toBe('')
+		})
+	})
+
 	it('drops an answer for the file before', async () => {
 		vi.stubGlobal('fetch', answer({ text: 'Invoice 1' }))
 		vi.stubGlobal('navigator', {})

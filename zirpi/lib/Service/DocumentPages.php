@@ -195,7 +195,8 @@ final class DocumentPages {
     /**
      * The invoice in a few lines of plain text, for the copy button, and the
      * fields of its transfers, for the panel that copies them one by one:
-     * {"text": "...", "transfers": [...]}, see Summary and TransferForm. Under
+     * {"text": "...", "transfers": [...], "table": "..."}, see Summary,
+     * TransferForm and InvoiceTable. Under
      * the same rules as the page. What cannot be shown has no
      * summary either and is answered like the page's refusals with 200 and
      * the reason, {"refusal": "changed"}; a forbidden download and a failure
@@ -212,9 +213,11 @@ final class DocumentPages {
             }
             self::checkReadable($file, $version);
             $models = self::load($file)['models'];
+            $table = new InvoiceTable($this->translator());
             return self::summaryAnswer([
                 'text' => (new Summary($this->translator()))->text($models),
                 'transfers' => (new TransferForm($this->translator()))->forms($models),
+                'table' => $table->header() . $table->rows($file->getName(), $models),
             ]);
         } catch (ReaderException $refused) {
             return self::summaryAnswer(['refusal' => $refused->reason]);

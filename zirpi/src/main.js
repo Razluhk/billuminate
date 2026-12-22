@@ -256,25 +256,28 @@ async function exportTable(nodes) {
 	}
 }
 
+/** So many invoices make a selection worth a table; one is exported from its view. */
+const MIN_TABLE_INVOICES = 3
+
 /**
- * The data of one or more invoices as a table (CSV), for a spreadsheet or
- * another program. In the menu of a file and for a selection, as soon as one
- * of the files is known to hold an invoice; not on public share links.
+ * The data of several invoices as one table (CSV), for a spreadsheet or
+ * another program. Offered above the list as soon as three of the selected
+ * files are known to hold an invoice, so never in the menu of a single file;
+ * not on public share links.
  */
 registerFileAction({
 	id: 'zirpi:export',
 	displayName: () => t(APP_ID, 'Export invoice data (CSV)'),
 	iconSvgInline: () => TABLE_ICON,
-	// Right behind "Show e-invoice" of a PDF.
 	order: 6,
 	enabled({ nodes }) {
-		if (!nodes?.length || getCurrentUser() === null || publicShareToken() !== null) {
+		if (!(nodes?.length >= MIN_TABLE_INVOICES) || getCurrentUser() === null || publicShareToken() !== null) {
 			return false
 		}
 		const files = nodes.filter(fitsTable)
 		const unknown = files.filter((node) => prober.formatOf(node) === undefined)
 		unknown.forEach((node) => prober.request(node))
-		return files.length > unknown.length
+		return files.length - unknown.length >= MIN_TABLE_INVOICES
 	},
 	exec: ({ nodes }) => exportTable(nodes),
 	async execBatch({ nodes }) {

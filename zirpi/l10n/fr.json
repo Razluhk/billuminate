@@ -357,7 +357,11 @@
         "Click a line to copy it, then paste it into your banking app.": "Cliquez sur une ligne pour la copier, puis collez-la dans votre application bancaire.",
         "File": "Fichier",
         "Invoices": "Factures",
-        "Export invoice data (CSV)": "Exporter les données de facture (CSV)"
+        "Export invoice data (CSV)": "Exporter les données de facture (CSV)",
+        "Export CSV": "Exporter en CSV",
+        "Saves the invoice data as a table for a spreadsheet.": "Enregistre les données de la facture sous forme de tableau pour un tableur.",
+        "The file has changed since it was opened. Open it again to export its data.": "Le fichier a été modifié depuis son ouverture. Rouvrez-le pour exporter ses données.",
+        "The export did not work. Please try again.": "L’exportation a échoué. Veuillez réessayer."
     },
     "pluralForm": "nplurals=2; plural=(n > 1);"
 }

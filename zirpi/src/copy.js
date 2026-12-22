@@ -4,15 +4,15 @@
  */
 
 /**
- * Asks the server for the invoice in a few lines of plain text, and for the
- * fields of the transfers it asks for.
+ * Asks the server for the invoice in a few lines of plain text, for the fields
+ * of the transfers it asks for, and for its data as a table (CSV).
  *
  * @param {string} url the summary of the file, in the version that is shown
  * @param {object} [env] for tests
  * @param {function(string, object): Promise<Response>} [env.fetchImpl] fetch
  * @param {string} [env.token] the request token; Nextcloud keeps the current
  *        one at the head of the page
- * @return {Promise<{text: string, transfers: (Array|undefined)}>} the answer;
+ * @return {Promise<{text: string, transfers: (Array|undefined), table: (string|undefined)}>} the answer;
  *         rejects with the property refusal when the server does not show the
  *         file, for example "changed"
  */

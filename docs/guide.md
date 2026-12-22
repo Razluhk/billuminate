@@ -105,11 +105,13 @@ scanning with another device.
 
 ### Taking invoices into a spreadsheet
 
-Select one or more invoices in Files, open **Actions** (or the three dots) at
-the top of the list and choose **Export invoice data (CSV)**. For a single
-invoice the entry is also in its own menu. Your browser saves a table with one
-line per invoice: file, type, number, dates, seller with VAT ID, buyer, order
-number and other references, currency, totals, amount due and the bank details.
+Click **Export CSV** below an open invoice. Your browser saves a table with the
+file, type, number, dates, seller with VAT ID, buyer, order number and other
+references, currency, totals, amount due and the bank details.
+
+For several invoices in one table, select them in Files. From three invoices on,
+**Export invoice data (CSV)** appears at the top of the list, sometimes behind
+the three dots there. The table has one line per invoice.
 
 - XML invoices and PDFs with an invoice inside can be mixed. Files that hold no
   invoice are left out. A file that cannot be read has a line with its name and
@@ -184,8 +186,9 @@ addresses and bank details first.
   shows up to 5000 lines.
 - The format check behind the menu entry is rate limited (120 requests per
   minute per user).
-- The export reads 20 files per request and is rate limited to 60 requests per
-  minute and user. It is offered on the user's own files, not on public links.
+- The export in Files reads 20 files per request and is rate limited to 60
+  requests per minute and user. This is the export of a selection, offered on
+  the user's own files, not on public links.
 
 ### Security
 

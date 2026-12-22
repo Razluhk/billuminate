@@ -357,7 +357,11 @@
         "Click a line to copy it, then paste it into your banking app.": "Klik op een regel om die te kopiëren en plak hem in uw bank-app.",
         "File": "Bestand",
         "Invoices": "Facturen",
-        "Export invoice data (CSV)": "Factuurgegevens exporteren (CSV)"
+        "Export invoice data (CSV)": "Factuurgegevens exporteren (CSV)",
+        "Export CSV": "CSV exporteren",
+        "Saves the invoice data as a table for a spreadsheet.": "Slaat de factuurgegevens op als tabel voor een spreadsheet.",
+        "The file has changed since it was opened. Open it again to export its data.": "Het bestand is gewijzigd sinds het werd geopend. Open het opnieuw om de gegevens te exporteren.",
+        "The export did not work. Please try again.": "Exporteren is mislukt. Probeer het opnieuw."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

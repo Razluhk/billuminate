@@ -358,6 +358,10 @@ OC.L10N.register(
         "Click a line to copy it, then paste it into your banking app.": "Haga clic en una línea para copiarla y péguela en su aplicación bancaria.",
         "File": "Archivo",
         "Invoices": "Facturas",
-        "Export invoice data (CSV)": "Exportar datos de factura (CSV)"
+        "Export invoice data (CSV)": "Exportar datos de factura (CSV)",
+        "Export CSV": "Exportar CSV",
+        "Saves the invoice data as a table for a spreadsheet.": "Guarda los datos de la factura como tabla para una hoja de cálculo.",
+        "The file has changed since it was opened. Open it again to export its data.": "El archivo ha cambiado desde que se abrió. Ábralo de nuevo para exportar sus datos.",
+        "The export did not work. Please try again.": "No se pudo exportar. Inténtelo de nuevo."
     },
 "nplurals=2; plural=(n != 1);");

@@ -106,13 +106,14 @@ darunter zugeklappt, zum Scannen mit einem anderen Gerät.
 
 ### Rechnungen in eine Tabelle übernehmen
 
-Markieren Sie in Dateien eine oder mehrere Rechnungen, öffnen Sie oben über der
-Liste **Aktionen** (oder die drei Punkte) und wählen Sie **Rechnungsdaten
-exportieren (CSV)**. Bei einer einzelnen Rechnung steht der Eintrag auch in
-ihrem eigenen Menü. Der Browser speichert eine Tabelle mit einer Zeile je
-Rechnung: Datei, Art, Nummer, Daten, Verkäufer mit Umsatzsteuer-ID, Käufer,
-Bestellnummer und weitere Referenzen, Währung, Summen, Zahlbetrag und
-Bankverbindung.
+Klicken Sie unter einer geöffneten Rechnung auf **CSV exportieren**. Der Browser
+speichert eine Tabelle mit Datei, Art, Nummer, Daten, Verkäufer mit
+Umsatzsteuer-ID, Käufer, Bestellnummer und weiteren Referenzen, Währung, Summen,
+Zahlbetrag und Bankverbindung.
+
+Für mehrere Rechnungen in einer Tabelle markieren Sie sie in Dateien. Ab drei
+Rechnungen erscheint oben über der Liste **Rechnungsdaten exportieren (CSV)**,
+manchmal hinter den drei Punkten dort. Die Tabelle hat eine Zeile je Rechnung.
 
 - XML-Rechnungen und PDFs mit Rechnungsdaten dürfen gemischt sein. Dateien ohne
   Rechnung bleiben weg. Eine Datei, die sich nicht lesen lässt, bekommt eine
@@ -193,9 +194,9 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
   bis zu 5000 Positionen.
 - Die Formatprüfung hinter dem Menüeintrag ist begrenzt (120 Anfragen pro
   Minute und Person).
-- Der Export liest 20 Dateien je Anfrage und ist auf 60 Anfragen pro Minute und
-  Person begrenzt. Es gibt ihn bei den eigenen Dateien, nicht auf öffentlichen
-  Links.
+- Der Export in Dateien liest 20 Dateien je Anfrage und ist auf 60 Anfragen
+  pro Minute und Person begrenzt. Es gibt ihn für markierte eigene Dateien,
+  nicht auf öffentlichen Links.
 
 ### Sicherheit
 
