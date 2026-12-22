@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { documentPath, IFRAME_SANDBOX } from '../../src/InvoiceViewerComponent.js'
 import { MAX_PDF_BYTES, MAX_PROBE_IDS, MAX_XML_BYTES, PROBE_LATER, PROBED_MIMES, SHOWN_FORMATS } from '../../src/probe.js'
+import { MAX_TABLE_IDS } from '../../src/table.js'
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(appRoot, path), 'utf8')
@@ -33,9 +34,10 @@ describe('constants shared between PHP and JS', () => {
 		expect(IFRAME_SANDBOX).not.toContain('allow-same-origin')
 	})
 
-	it('probe batch size matches DocumentController::MAX_PROBE_IDS', () => {
+	it('files per request match the limits of DocumentController', () => {
 		const php = read('lib/Controller/DocumentController.php')
 		expect(Number(php.match(/MAX_PROBE_IDS\s*=\s*(\d+)/)?.[1])).toBe(MAX_PROBE_IDS)
+		expect(Number(php.match(/MAX_TABLE_IDS\s*=\s*(\d+)/)?.[1])).toBe(MAX_TABLE_IDS)
 	})
 
 	it('the "ask again later" answer matches DocumentPages::PROBE_LATER and is no format', () => {

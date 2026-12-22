@@ -10,8 +10,9 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { nodeIsEligible } from './eligibility.js'
 import InvoiceViewerComponent from './InvoiceViewerComponent.js'
-import { createProber, invoiceMime, P7M_MIME, PDF_MIME, SHOWN_FORMATS, XML_MIMES } from './probe.js'
+import { createProber, invoiceMime, P7M_MIME, PDF_MIME, PROBED_MIMES, SHOWN_FORMATS, XML_MIMES } from './probe.js'
 import { endpointBase, publicShareToken, sharedFileProbe } from './share.js'
+import { fetchTable, saveTable, tableName } from './table.js'
 
 const APP_ID = 'zirpi'
 
@@ -26,6 +27,9 @@ const HANDLER_MIME = 'application/x-zirpi'
 
 /** The drawing of img/app.svg, in the text colour of the menu. */
 const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.8 2H12a6 6 0 0 1 5.54 3.7L23 8.7l-5 2.5v9a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 20.2V3.8A1.8 1.8 0 0 1 5.8 2ZM13.6 6.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6ZM7 12.8v1.5h8v-1.5H7Zm0 2.8v1.5h8v-1.5H7Zm0 2.8v1.5h5v-1.5H7Z"/></svg>'
+
+/** A table with a head and two columns, in the text colour of the menu. */
+const TABLE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 5v3.5h6V9H5Zm8 0v3.5h6V9h-6Zm-8 5.5V18h6v-3.5H5Zm8 0V18h6v-3.5h-6Z"/></svg>'
 
 /** @return {boolean} whether the handler could be registered */
 function registerHandler() {
@@ -211,4 +215,70 @@ registerFileAction({
 	order: 5,
 	enabled: invoiceEnabled([PDF_MIME]),
 	exec,
+})
+
+/**
+ * Whether a file may go into a table of invoices: one that holds an invoice,
+ * or that nobody has looked into yet. Files draws only the rows on the screen,
+ * so "select all" brings files the server was never asked about; it leaves
+ * out those that are no invoice.
+ *
+ * @param {object} node a Files node
+ * @return {boolean} false for files that are known not to hold one
+ */
+function fitsTable(node) {
+	if (!PROBED_MIMES.includes(invoiceMime(node)) || !nodeIsEligible(node)) {
+		return false
+	}
+	const format = prober.formatOf(node)
+	return format === undefined || SHOWN_FORMATS.includes(format)
+}
+
+/**
+ * Saves the invoices among the given files as one table.
+ *
+ * @param {object[]} nodes the selected nodes
+ * @return {Promise<boolean>} whether there is a table; Files tells the user
+ */
+async function exportTable(nodes) {
+	const files = nodes.filter(fitsTable)
+	try {
+		const table = await fetchTable(generateUrl(`${endpointBase()}/table`), files.map((node) => String(node.fileid)))
+		if (table === '') {
+			return false
+		}
+		saveTable(tableName(files, t(APP_ID, 'Invoices')), table)
+		return true
+	} catch (error) {
+		// eslint-disable-next-line no-console -- the browser console is where an admin looks
+		console.error('zirpi: exporting the invoices failed', error)
+		return false
+	}
+}
+
+/**
+ * The data of one or more invoices as a table (CSV), for a spreadsheet or
+ * another program. In the menu of a file and for a selection, as soon as one
+ * of the files is known to hold an invoice; not on public share links.
+ */
+registerFileAction({
+	id: 'zirpi:export',
+	displayName: () => t(APP_ID, 'Export invoice data (CSV)'),
+	iconSvgInline: () => TABLE_ICON,
+	// Right behind "Show e-invoice" of a PDF.
+	order: 6,
+	enabled({ nodes }) {
+		if (!nodes?.length || getCurrentUser() === null || publicShareToken() !== null) {
+			return false
+		}
+		const files = nodes.filter(fitsTable)
+		const unknown = files.filter((node) => prober.formatOf(node) === undefined)
+		unknown.forEach((node) => prober.request(node))
+		return files.length > unknown.length
+	},
+	exec: ({ nodes }) => exportTable(nodes),
+	async execBatch({ nodes }) {
+		const done = await exportTable(nodes)
+		return nodes.map(() => done)
+	},
 })

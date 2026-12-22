@@ -75,6 +75,14 @@ final class Format {
         return $this->style[0];
     }
 
+    /**
+     * What separates the cells of a table (CSV) next to such numbers: a comma,
+     * or a semicolon where the comma is taken by the decimals.
+     */
+    public function listSeparator(): string {
+        return $this->style[1] === ',' ? ';' : ',';
+    }
+
     /** A quantity or other decimal, with the decimals it has. */
     public function number(?string $raw): string {
         if ($raw === null || trim($raw) === '') {

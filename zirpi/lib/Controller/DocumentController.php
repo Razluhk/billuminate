@@ -37,6 +37,13 @@ final class DocumentController extends Controller {
     /** File ids per probe request; the file list asks per visible folder. */
     public const MAX_PROBE_IDS = 100;
 
+    /**
+     * Files per request for the table: each is read as a whole. The file list
+     * asks again for the rest. Must stay in sync with MAX_TABLE_IDS in
+     * src/table.js.
+     */
+    public const MAX_TABLE_IDS = 20;
+
     /** See DocumentPages::PROBE_LATER. */
     public const PROBE_LATER = DocumentPages::PROBE_LATER;
 
@@ -116,7 +123,7 @@ final class DocumentController extends Controller {
     #[UserRateLimit(limit: 120, period: 60)]
     public function probe(string $ids = ''): JSONResponse {
         $formats = [];
-        $list = array_slice(array_unique(array_filter(explode(',', $ids), static fn (string $id): bool => DocumentPages::validId($id))), 0, self::MAX_PROBE_IDS);
+        $list = self::validIds($ids, self::MAX_PROBE_IDS);
         // One user folder for the whole batch; setting it up is the costly
         // part of a lookup.
         $folder = $this->userFolder();
@@ -136,6 +143,36 @@ final class DocumentController extends Controller {
             $formats[$id] = $this->pages->probe($file, $allowed);
         }
         return new JSONResponse(['formats' => (object)$formats]);
+    }
+
+    /**
+     * The given files as lines of a table (CSV): {"header": "...", "rows":
+     * "..."}, see DocumentPages::tableRows(). The header comes with every
+     * answer, for the first of several; rows is empty when no file holds an
+     * invoice.
+     *
+     * @return JSONResponse<Http::STATUS_OK, array{header: string, rows: string}, array{}>
+     */
+    #[NoAdminRequired]
+    #[UserRateLimit(limit: 60, period: 60)]
+    public function table(string $ids = ''): JSONResponse {
+        $rows = '';
+        $folder = $this->userFolder();
+        foreach (self::validIds($ids, self::MAX_TABLE_IDS) as $id) {
+            // A storage that fails for one file must not take the others along.
+            try {
+                $file = $this->resolve($id, $folder, $ignored);
+                $rows .= $file === null ? $this->pages->tableGap() : $this->pages->tableRows($file, $this->downloadAllowed($file));
+            } catch (\Throwable) {
+                $rows .= $this->pages->tableGap();
+            }
+        }
+        return new JSONResponse(['header' => $this->pages->tableHeader(), 'rows' => $rows]);
+    }
+
+    /** @return list<string> the valid ids of a comma separated list, each once */
+    private static function validIds(string $ids, int $max): array {
+        return array_slice(array_values(array_unique(array_filter(explode(',', $ids), static fn (string $id): bool => DocumentPages::validId($id)))), 0, $max);
     }
 
     /** The logged-in user's folder, or null without a user. */

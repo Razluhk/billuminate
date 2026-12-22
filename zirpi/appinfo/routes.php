@@ -29,7 +29,13 @@ return [
             'verb' => 'GET',
         ],
         [
-            // The same three on a public share link; the token is checked by
+            // ?ids=1,2,3 => these invoices as lines of a table (CSV).
+            'name' => 'document#table',
+            'url' => '/table',
+            'verb' => 'GET',
+        ],
+        [
+            // The first three on a public share link; the token is checked by
             // the core's PublicShareMiddleware before the controller runs.
             'name' => 'public_document#show',
             'url' => '/s/{token}/document/{fileId}',

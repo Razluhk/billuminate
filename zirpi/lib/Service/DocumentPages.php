@@ -12,6 +12,7 @@ namespace OCA\Zirpi\Service;
 use OCA\Zirpi\AppInfo\Application;
 use OCA\Zirpi\Http\SandboxPolicy;
 use OCA\Zirpi\Model\InvoiceModel;
+use OCA\Zirpi\Rendering\InvoiceTable;
 use OCA\Zirpi\Rendering\Summary;
 use OCA\Zirpi\Rendering\TransferForm;
 use OCP\App\IAppManager;
@@ -248,6 +249,44 @@ final class DocumentPages {
         return new JSONResponse($data, $status);
     }
 
+    /** The first line of a table of invoices, see tableRows(). */
+    public function tableHeader(): string {
+        return (new InvoiceTable($this->translator()))->header();
+    }
+
+    /** The line for a file that could not be looked up. */
+    public function tableGap(): string {
+        return (new InvoiceTable($this->translator()))->failed('', $this->l->t('File not found.'));
+    }
+
+    /**
+     * The lines of a file in a table of invoices (CSV), see InvoiceTable,
+     * under the same rules as the page. A file without an invoice has none;
+     * an invoice that cannot be shown has a line with the reason.
+     *
+     * @param bool $downloadAllowed see show()
+     */
+    public function tableRows(File $file, bool $downloadAllowed): string {
+        $table = new InvoiceTable($this->translator());
+        $name = $file->getName();
+        try {
+            if (!$downloadAllowed) {
+                return $table->failed($name, $this->l->t('This file was shared without permission to download it, so its content is not shown.'));
+            }
+            self::checkReadable($file, '');
+            return $table->rows($name, self::load($file)['models']);
+        } catch (ReaderException $refused) {
+            return $refused->reason === ReaderException::NOT_INVOICE ? '' : $table->failed($name, $this->refusalText($refused->reason)[0]);
+        } catch (LockedException) {
+            return $table->failed($name, $this->l->t('The file is in use at the moment and cannot be read.'));
+        } catch (NotPermittedException | NotFoundException) {
+            return $table->failed($name, $this->l->t('The file could not be read.'));
+        } catch (Throwable $failure) {
+            $this->logFailure('Putting the e-invoice into a table failed', $file, $failure);
+            return $table->failed($name, $this->l->t('The file could not be read.'));
+        }
+    }
+
     /**
      * What every answer with content of the file checks before it reads any.
      *
@@ -377,7 +416,15 @@ final class DocumentPages {
         // 200, with the reason in a header for scripts and the smoke test.
         // A 4xx would show up as an error in the browser console every time
         // someone opens an old ZUGFeRD file.
-        [$heading, $message] = match ($reason) {
+        [$heading, $message] = $this->refusalText($reason);
+        $response = $this->page($renderer->renderError($heading, $message, $theme), Http::STATUS_OK);
+        $response->addHeader('X-ERechnung-Refusal', $reason);
+        return $response;
+    }
+
+    /** @return array{0: string, 1: string} a refusal in two words, and explained */
+    private function refusalText(string $reason): array {
+        return match ($reason) {
             ReaderException::TOO_LARGE => [
                 $this->l->t('File too large'),
                 $this->l->t('The file exceeds the size limit for display (XML 20 MB, PDF 50 MB).'),
@@ -403,9 +450,6 @@ final class DocumentPages {
                 $this->l->t('The file is damaged or incomplete and cannot be read. For your IT: the XML is not well-formed, or the PDF or the signed file (.p7m) cannot be opened.'),
             ],
         };
-        $response = $this->page($renderer->renderError($heading, $message, $theme), Http::STATUS_OK);
-        $response->addHeader('X-ERechnung-Refusal', $reason);
-        return $response;
     }
 
     private function translator(): Translator {

@@ -354,7 +354,10 @@
         "Print invoice data": "Imprimir datos de factura",
         "Fill in a transfer": "Rellenar una transferencia",
         "Transfer": "Transferencia",
-        "Click a line to copy it, then paste it into your banking app.": "Haga clic en una línea para copiarla y péguela en su aplicación bancaria."
+        "Click a line to copy it, then paste it into your banking app.": "Haga clic en una línea para copiarla y péguela en su aplicación bancaria.",
+        "File": "Archivo",
+        "Invoices": "Facturas",
+        "Export invoice data (CSV)": "Exportar datos de factura (CSV)"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

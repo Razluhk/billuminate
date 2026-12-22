@@ -18,6 +18,10 @@ All notable changes to this app are documented here. The format follows
   beside the invoice. A click copies one of them, ready for the form of your
   bank, and a check mark stays. The button is there only where the invoice asks
   for a transfer.
+- "Export invoice data (CSV)" in Files saves the main data of one or more
+  selected invoices as a table with one line per invoice: file, type, number,
+  dates, seller, buyer, references, totals and bank details. A file that cannot
+  be read has a line with the reason.
 
 ### Changed
 

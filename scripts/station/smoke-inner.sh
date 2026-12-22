@@ -126,6 +126,18 @@ check "$(lacks "$P" '999999999')" "probe: unknown id left out"
 P=$(curl -s -u "$USER:$PASS" -H "Accept: application/json" "$BASE/apps/zirpi/probe?ids=$ID_UBL")
 check "$(has "$P" "CSRF check failed")" "probe: keeps its CSRF check for requests without token"
 
+T=$(curl -s -u "$USER:$PASS" -H 'Accept: application/json' -H 'OCS-APIRequest: true' "$BASE/apps/zirpi/table?ids=$ID_UBL,$ID_GS,$ID_PDF,$ID_Z1,$ID_MAP,$ID_XXE")
+check "$(has "$T" '123456XX')" "table: UBL invoice"
+check "$(has "$T" 'gutschrift.xml')" "table: credit note"
+check "$(has "$T" 'facturx.pdf')" "table: Factur-X PDF"
+check "$(has "$T" 'zugferd1.pdf')" "table: an old format has a line with the reason"
+check "$(lacks "$T" 'sitemap.xml')" "table: a file without an invoice is left out"
+check "$(lacks "$T" 'root:')" "table: no entity is resolved"
+T=$(curl -s -u "$USER:$PASS" -H "Accept: application/json" "$BASE/apps/zirpi/table?ids=$ID_UBL")
+check "$(has "$T" "CSRF check failed")" "table: keeps its CSRF check for requests without token"
+T=$(curl -s -o /dev/null -w '%{http_code}' -H 'OCS-APIRequest: true' -H 'Accept: application/json' "$BASE/apps/zirpi/table?ids=$ID_UBL")
+check "$([ "$T" = 401 ] && echo 0 || echo 1)" "table: nothing without login ($T)"
+
 # PDFs built to exhaust memory or time must come back as an ordinary answer.
 # (An 8 KB cross-reference stream that inflates to 8 MB and 4000 nested arrays
 # in an object stream each killed the PHP process with the PDF library this

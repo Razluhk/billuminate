@@ -84,8 +84,8 @@ describe('file actions', () => {
 		}
 	})
 
-	it('registers one action for XML and one for PDF', () => {
-		expect(registered.map((action) => action.id).sort()).toEqual(['zirpi:view', 'zirpi:view-pdf'])
+	it('registers one action for XML, one for PDF and the export', () => {
+		expect(registered.map((action) => action.id).sort()).toEqual(['zirpi:export', 'zirpi:view', 'zirpi:view-pdf'])
 	})
 
 	it('makes the invoice view the default click for XML only', () => {
@@ -219,6 +219,76 @@ describe('file actions', () => {
 		await vi.runAllTimersAsync()
 		expect(globalThis.fetch).toHaveBeenCalledTimes(2)
 		expect(action.enabled({ nodes: [file] })).toBe(true)
+	})
+
+	describe('the export', () => {
+		// The files the server has already answered for.
+		const probed = async (formats) => {
+			globalThis.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ formats }) })
+			const nodes = Object.keys(formats).map((id) => node('application/xml', Number(id), { basename: `${id}.xml` }))
+			nodes.forEach((file) => byId('zirpi:view').enabled({ nodes: [file] }))
+			await vi.runAllTimersAsync()
+			globalThis.fetch.mockClear()
+			return nodes
+		}
+		const answer = (rows) => globalThis.fetch.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ header: 'H', rows }) })
+		const links = []
+
+		beforeEach(() => {
+			links.length = 0
+			vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} })
+			globalThis.document.body = { append: () => {} }
+			globalThis.document.createElement = () => {
+				const link = { click: () => links.push(link.download), remove: () => {} }
+				return link
+			}
+		})
+		afterEach(() => vi.unstubAllGlobals())
+
+		it('is offered for a selection with at least one invoice, and leaves the click alone', async () => {
+			const [invoice, other] = await probed({ 2001: 'cii', 2002: 'none' })
+			const action = byId('zirpi:export')
+			expect(action.default).toBeUndefined()
+			expect(action.enabled({ nodes: [invoice] })).toBe(true)
+			expect(action.enabled({ nodes: [invoice, other, node('image/png', 2003)] })).toBe(true)
+			expect(action.enabled({ nodes: [other] })).toBe(false)
+			expect(action.enabled({ nodes: [] })).toBe(false)
+		})
+
+		it('is not offered without a user', async () => {
+			const [invoice] = await probed({ 2011: 'cii' })
+			mocks.user = null
+			expect(byId('zirpi:export').enabled({ nodes: [invoice] })).toBe(false)
+		})
+
+		it('asks for the invoices and the files nobody has looked into, not for others', async () => {
+			const [invoice, other] = await probed({ 2021: 'cii', 2022: 'none' })
+			answer('row')
+			const nodes = [invoice, other, node('image/png', 2023), node('application/pdf', 2024)]
+			expect(await byId('zirpi:export').execBatch({ nodes })).toEqual([true, true, true, true])
+			expect(globalThis.fetch).toHaveBeenCalledTimes(1)
+			expect(globalThis.fetch.mock.calls[0][0]).toBe('/apps/zirpi/table?ids=2021,2024')
+			expect(links).toEqual([expect.stringMatching(/^Invoices \d{4}-\d\d-\d\d\.csv$/)])
+		})
+
+		it('names the table of one invoice after its file', async () => {
+			const [invoice] = await probed({ 2031: 'cii' })
+			answer('row')
+			expect(await byId('zirpi:export').exec({ nodes: [invoice] })).toBe(true)
+			expect(links).toEqual(['2031.csv'])
+		})
+
+		it('says so when there is nothing to save, or the server fails', async () => {
+			const nodes = await probed({ 2041: 'cii', 2042: 'cii' })
+			answer('')
+			expect(await byId('zirpi:export').execBatch({ nodes })).toEqual([false, false])
+			const said = vi.spyOn(console, 'error').mockImplementation(() => {})
+			globalThis.fetch.mockResolvedValueOnce({ ok: false, status: 503 })
+			expect(await byId('zirpi:export').execBatch({ nodes })).toEqual([false, false])
+			expect(said).toHaveBeenCalledTimes(1)
+			said.mockRestore()
+			expect(links).toEqual([])
+		})
 	})
 
 	it('opens the file with the handler of the app and leaves the back button to the invoice view', async () => {

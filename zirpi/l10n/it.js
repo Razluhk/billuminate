@@ -355,6 +355,9 @@ OC.L10N.register(
         "Print invoice data": "Stampa dati fattura",
         "Fill in a transfer": "Compila un bonifico",
         "Transfer": "Bonifico",
-        "Click a line to copy it, then paste it into your banking app.": "Faccia clic su una riga per copiarla, poi la incolli nella Sua app bancaria."
+        "Click a line to copy it, then paste it into your banking app.": "Faccia clic su una riga per copiarla, poi la incolli nella Sua app bancaria.",
+        "File": "File",
+        "Invoices": "Fatture",
+        "Export invoice data (CSV)": "Esporta dati fattura (CSV)"
     },
 "nplurals=2; plural=(n != 1);");

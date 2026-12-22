@@ -355,6 +355,9 @@ OC.L10N.register(
         "Print invoice data": "Imprimer les données",
         "Fill in a transfer": "Remplir un virement",
         "Transfer": "Virement",
-        "Click a line to copy it, then paste it into your banking app.": "Cliquez sur une ligne pour la copier, puis collez-la dans votre application bancaire."
+        "Click a line to copy it, then paste it into your banking app.": "Cliquez sur une ligne pour la copier, puis collez-la dans votre application bancaire.",
+        "File": "Fichier",
+        "Invoices": "Factures",
+        "Export invoice data (CSV)": "Exporter les données de facture (CSV)"
     },
 "nplurals=2; plural=(n > 1);");
