@@ -104,6 +104,34 @@ darunter zugeklappt, zum Scannen mit einem anderen Gerät.
   (BT-1 für die Rechnungsnummer, BG-4 für den Verkäufer, ...). Praktisch, wenn
   Sie mit einem Lieferanten oder der IT über ein bestimmtes Feld sprechen.
 
+### Rechnungen in eine Tabelle übernehmen
+
+Markieren Sie in Dateien eine oder mehrere Rechnungen, öffnen Sie oben über der
+Liste **Aktionen** (oder die drei Punkte) und wählen Sie **Rechnungsdaten
+exportieren (CSV)**. Bei einer einzelnen Rechnung steht der Eintrag auch in
+ihrem eigenen Menü. Der Browser speichert eine Tabelle mit einer Zeile je
+Rechnung: Datei, Art, Nummer, Daten, Verkäufer mit Umsatzsteuer-ID, Käufer,
+Bestellnummer und weitere Referenzen, Währung, Summen, Zahlbetrag und
+Bankverbindung.
+
+- XML-Rechnungen und PDFs mit Rechnungsdaten dürfen gemischt sein. Dateien ohne
+  Rechnung bleiben weg. Eine Datei, die sich nicht lesen lässt, bekommt eine
+  Zeile mit ihrem Namen und dem Grund in der letzten Spalte.
+- Die Tabelle öffnet sich per Doppelklick in Excel oder LibreOffice, wenn dort
+  dieselbe Sprache eingestellt ist wie in Nextcloud: auf Deutsch mit
+  Dezimalkomma und Semikolon. Daten stehen in jeder Sprache als 2026-12-22 da.
+- Die Beträge sind die der Rechnung. Eine Gutschrift nennt sie meist ohne
+  Minuszeichen; achten Sie beim Summieren auf die Spalte „Rechnungsart“.
+- Die Bankverbindung steht nur da, wo die Rechnung eine eindeutige Überweisung
+  verlangt, wie beim GiroCode.
+- Excel streicht beim Öffnen führende Nullen, etwa bei der Nummer 00042, und
+  rundet Nummern mit mehr als 15 Ziffern; in der Datei stehen sie vollständig.
+  Über **Daten > Aus Text/CSV** als Text eingelesen bleiben sie erhalten. Ein
+  Text, der wie eine Formel beginnt, bekommt ein Hochkomma davor.
+- Das ist kein DATEV-Format und kein Ersatz für das Original: Ein
+  Buchhaltungsprogramm, das E-Rechnungen liest, bekommt am besten die XML- oder
+  PDF-Datei selbst.
+
 ### Was die App nicht tut
 
 - Sie prüft eine Rechnung nicht gegen die Regeln. Dafür gibt es die App
@@ -165,6 +193,9 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
   bis zu 5000 Positionen.
 - Die Formatprüfung hinter dem Menüeintrag ist begrenzt (120 Anfragen pro
   Minute und Person).
+- Der Export liest 20 Dateien je Anfrage und ist auf 60 Anfragen pro Minute und
+  Person begrenzt. Es gibt ihn bei den eigenen Dateien, nicht auf öffentlichen
+  Links.
 
 ### Sicherheit
 

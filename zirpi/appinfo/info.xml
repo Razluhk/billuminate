@@ -38,6 +38,9 @@ Zirpi has no icon of its own in the app menu: open Files and click an invoice.
   shows a GiroCode. Scan it with your banking app and payee, IBAN, amount and
   reference are filled in. Or click **Fill in a transfer** and copy each value
   with one click. On a phone they stand as large rows to copy.
+* **Into your spreadsheet:** select one or more invoices in Files and choose
+  **Export invoice data (CSV)**: a table with one line per invoice, with
+  number, dates, seller, totals, order number and bank details.
 * **Print** the readable invoice, and show the numbers of the standard
   (BT-1, BG-4, ...) with **X-ray** when you need to talk about a field.
 * **Opens where it should:** a click on an XML invoice opens the invoice view,
@@ -95,6 +98,10 @@ auf eine Rechnung.
   Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt. Oder auf
   **Überweisung ausfüllen** klicken und jeden Wert mit einem Klick kopieren.
   Auf dem Handy stehen sie als große Zeilen zum Kopieren da.
+* **In die Tabelle:** Eine oder mehrere Rechnungen in Dateien markieren und
+  **Rechnungsdaten exportieren (CSV)** wählen. Heraus kommt eine Tabelle mit
+  einer Zeile je Rechnung: Nummer, Daten, Verkäufer, Summen, Bestellnummer und
+  Bankverbindung.
 * **Drucken** der lesbaren Rechnung, und mit dem **Röntgenblick** die Nummern
   der Norm (BT-1, BG-4, ...), wenn über ein Feld gesprochen werden muss.
 * **Öffnet, wo es soll:** Ein Klick auf eine XML-Rechnung öffnet die
@@ -156,6 +163,10 @@ cliquez sur une facture.
   bénéficiaire, IBAN, montant et référence sont préremplis. Ou cliquez sur
   **Remplir un virement** et copiez chaque valeur d'un clic. Sur un téléphone,
   ils s'affichent en grandes lignes à copier.
+* **Dans votre tableur :** sélectionnez une ou plusieurs factures dans Fichiers
+  et choisissez **Exporter les données de facture (CSV)** : un tableau avec une
+  ligne par facture, avec numéro, dates, vendeur, totaux, numéro de commande et
+  coordonnées bancaires.
 * **Imprimez** la facture lisible et affichez les **numéros de champ** de la
   norme (BT-1, BG-4, ...) lorsque vous devez parler d'un champ précis.
 * **S'ouvre au bon endroit :** un clic sur une facture XML ouvre la vue de la
@@ -216,6 +227,9 @@ een factuur.
   IBAN, bedrag en betalingskenmerk zijn ingevuld. Of klik op **Overschrijving
   invullen** en kopieer elke waarde met één klik. Op een telefoon staan ze als
   grote regels klaar om te kopiëren.
+* **Naar uw spreadsheet:** selecteer een of meer facturen in Bestanden en kies
+  **Factuurgegevens exporteren (CSV)**: een tabel met één regel per factuur, met
+  nummer, datums, verkoper, totalen, bestelnummer en bankgegevens.
 * **Druk** de leesbare factuur **af** en toon de **veldnummers** van de norm
   (BT-1, BG-4, ...) wanneer u over een veld moet praten.
 * **Opent waar het hoort:** een klik op een XML-factuur opent de
@@ -276,6 +290,9 @@ clic en una factura.
   beneficiario, el IBAN, el importe y el concepto quedan rellenados. O haga clic
   en **Rellenar una transferencia** y copie cada valor con un clic. En el
   teléfono aparecen en líneas grandes para copiar.
+* **A su hoja de cálculo:** seleccione una o varias facturas en Archivos y elija
+  **Exportar datos de factura (CSV)**: una tabla con una línea por factura, con
+  número, fechas, vendedor, totales, número de pedido y datos bancarios.
 * **Imprima** la factura legible y muestre los **números de campo** de la
   norma (BT-1, BG-4, ...) cuando necesite hablar de un campo concreto.
 * **Se abre donde debe:** un clic en una factura XML abre la vista de la
@@ -336,6 +353,9 @@ clic su una fattura.
   IBAN, importo e causale vengono compilati. Oppure faccia clic su **Compila un
   bonifico** e copi ogni valore con un clic. Sul telefono appaiono in righe
   grandi da copiare.
+* **Nel foglio di calcolo:** selezioni una o più fatture in File e scelga
+  **Esporta dati fattura (CSV)**: una tabella con una riga per fattura, con
+  numero, date, venditore, totali, numero d'ordine e coordinate bancarie.
 * **Stampi** la fattura leggibile e mostri i **numeri dei campi** della norma
   (BT-1, BG-4, ...) quando deve parlare di un campo preciso.
 * **Si apre dove deve:** un clic su una fattura XML apre la vista della

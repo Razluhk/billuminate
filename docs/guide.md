@@ -103,6 +103,31 @@ scanning with another device.
   (BT-1 for the invoice number, BG-4 for the seller, ...). Useful when you
   talk to a supplier or to IT about one particular field.
 
+### Taking invoices into a spreadsheet
+
+Select one or more invoices in Files, open **Actions** (or the three dots) at
+the top of the list and choose **Export invoice data (CSV)**. For a single
+invoice the entry is also in its own menu. Your browser saves a table with one
+line per invoice: file, type, number, dates, seller with VAT ID, buyer, order
+number and other references, currency, totals, amount due and the bank details.
+
+- XML invoices and PDFs with an invoice inside can be mixed. Files that hold no
+  invoice are left out. A file that cannot be read has a line with its name and
+  the reason in the last column.
+- The table opens in Excel or LibreOffice with a double click when they are set
+  to the same language as Nextcloud: decimal comma and semicolon, or decimal
+  point and comma. Dates are written 2026-12-22 in every language.
+- Amounts are those the invoice states. A credit note usually states them
+  without a minus sign, so look at the column "Invoice type" before you add up.
+- Bank details are given only where the invoice asks for one clear transfer, as
+  with the GiroCode.
+- Excel drops the leading zeros of a number like 00042 when it opens a table,
+  and rounds numbers of more than 15 digits; the file has them in full. Import
+  it as text with **Data > From Text/CSV** to keep them. A text that starts
+  like a formula has an apostrophe in front.
+- This is no DATEV format and no replacement for the original: an accounting
+  program that reads e-invoices should get the XML or PDF file itself.
+
 ### What the app does not do
 
 - It does not check an invoice against the rules. For that, use the
@@ -159,6 +184,8 @@ addresses and bank details first.
   shows up to 5000 lines.
 - The format check behind the menu entry is rate limited (120 requests per
   minute per user).
+- The export reads 20 files per request and is rate limited to 60 requests per
+  minute and user. It is offered on the user's own files, not on public links.
 
 ### Security
 
