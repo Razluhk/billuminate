@@ -96,6 +96,8 @@ OC.L10N.register(
         "Currency": "Moneda",
         "Due date": "Fecha de vencimiento",
         "Instalment due": "Vencimiento del plazo",
+        "Paid in instalments": "Pago a plazos",
+        "Paid in instalments, due: %s": "Pago a plazos, vencimiento: %s",
         "Unreadable date: \"%s\"": "Fecha ilegible: «%s»",
         "Buyer reference": "Referencia del comprador",
         "Purchase order reference": "Referencia del pedido de compra",

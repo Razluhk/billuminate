@@ -96,6 +96,8 @@ OC.L10N.register(
         "Currency": "Valuta",
         "Due date": "Vervaldatum",
         "Instalment due": "Vervaldatum van de termijn",
+        "Paid in instalments": "Betaling in termijnen",
+        "Paid in instalments, due: %s": "Betaling in termijnen, vervaldatum: %s",
         "Unreadable date: \"%s\"": "Onleesbare datum: ‘%s’",
         "Buyer reference": "Referentie koper",
         "Purchase order reference": "Referentie inkooporder",

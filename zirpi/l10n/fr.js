@@ -96,6 +96,8 @@ OC.L10N.register(
         "Currency": "Devise",
         "Due date": "Date d’échéance",
         "Instalment due": "Échéance du versement",
+        "Paid in instalments": "Paiement échelonné",
+        "Paid in instalments, due: %s": "Paiement échelonné, échéances : %s",
         "Unreadable date: \"%s\"": "Date illisible : « %s »",
         "Buyer reference": "Référence acheteur",
         "Purchase order reference": "Référence du bon de commande",

@@ -52,6 +52,14 @@ check($itTable($itInvoice, 'fr')[0]['Montant à payer'] === '2792,40', 'table: n
 $itCredit = $itTable($itFixture('own/GS-2026-10-0007.xml'))[0];
 check($itCredit['Rechnungsart'] === 'Gutschrift' && $itCredit['IBAN'] === '' && $itCredit['Verwendungszweck'] === '', 'table: a credit note says so and has no account to pay to');
 
+// External review 2026-12-22 (P2): the date of an instalment never stands in
+// the column of the due date, beside the whole amount.
+$itTerms = '<ram:SpecifiedTradePaymentTerms><ram:DueDateDateTime><udt:DateTimeString format="102">%s</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>';
+$itTwice = $itTable((string)preg_replace('#<ram:SpecifiedTradePaymentTerms>.*</ram:SpecifiedTradePaymentTerms>#s', sprintf($itTerms, '20261103') . sprintf($itTerms, '20261203'), $itInvoice, 1))[0];
+check([$itTwice['Fälligkeitsdatum'], $itTwice['Zahlbetrag'], $itTwice['IBAN'], $itTwice['Hinweis']] === ['', '2792,40', '', 'Ratenzahlung, fällig: 2026-11-03, 2026-12-03'], 'table: instalments have their dates in the note');
+$itPart = $itTable((string)preg_replace('#(<ram:SpecifiedTradePaymentTerms>)(.*?</ram:DueDateDateTime>)#s', '$1$2<ram:PartialPaymentAmount>500.00</ram:PartialPaymentAmount>', $itInvoice, 1))[0];
+check($itPart['Fälligkeitsdatum'] === '' && $itPart['Hinweis'] === 'Ratenzahlung, fällig: 2026-11-03', 'table: the one date of a part payment is no due date of the whole');
+
 // Text of a foreign file.
 $itNumber = static fn (string $number): string => $itTable((string)preg_replace('#<ram:ID>RE-2026-10-0042</ram:ID>#', '<ram:ID>' . $number . '</ram:ID>', $itInvoice, 1))[0]['Rechnungsnummer'] ?? 'broken';
 foreach (['=1+1', '+49', '-5', '@SUM(A1)', "\u{FF1D}1+1", " \u{200B}=1+1"] as $itFormula) {

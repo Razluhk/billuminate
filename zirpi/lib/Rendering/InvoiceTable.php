@@ -99,17 +99,14 @@ final class InvoiceTable {
         $totals = $m->find('BG-22');
         $type = trim((string)$m->value('BT-3'));
         $known = CodeLists::INVOICE_TYPES[$type] ?? ($payment->credit ? 'Credit note' : null);
-        $note = match (true) {
-            $payment->dueUnclear => $this->tr->t('Remaining amount unclear'),
-            $payment->noPayment => $this->tr->t('No payment required'),
-            default => '',
-        };
         return $this->line([
             self::text($file),
             $known === null ? self::text($type) : $this->tr->t($known),
             self::text($m->value('BT-1')),
             self::text($this->dates->date($m->value('BT-2'))),
-            self::text(implode(', ', array_map($this->dates->date(...), $payment->dueDates))),
+            // Only a date the whole amount due is to be paid by: a program that
+            // takes the file would pay it all on the day of an instalment.
+            $payment->instalments ? '' : self::text($this->dueDates($payment)),
             self::text($seller?->value('BT-27')),
             self::text($seller?->value('BT-31')),
             self::text($m->find('BG-7')?->value('BT-44')),
@@ -126,8 +123,27 @@ final class InvoiceTable {
             self::text($transfer?->iban),
             self::text($transfer?->bic),
             self::text($transfer?->remittance),
-            $note,
+            self::text($this->note($payment)),
         ]);
+    }
+
+    private function dueDates(PaymentSummary $payment): string {
+        return implode(', ', array_map($this->dates->date(...), $payment->dueDates));
+    }
+
+    /** What the reader has to know before using the amount due. */
+    private function note(PaymentSummary $payment): string {
+        $notes = [];
+        if ($payment->dueUnclear) {
+            $notes[] = $this->tr->t('Remaining amount unclear');
+        } elseif ($payment->noPayment) {
+            $notes[] = $this->tr->t('No payment required');
+        }
+        if ($payment->instalments) {
+            $dates = $this->dueDates($payment);
+            $notes[] = $dates === '' ? $this->tr->t('Paid in instalments') : $this->tr->t('Paid in instalments, due: %s', [$dates]);
+        }
+        return implode(', ', $notes);
     }
 
     /** An amount as a number a spreadsheet can add up; anything else is text. */

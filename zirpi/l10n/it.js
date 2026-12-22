@@ -96,6 +96,8 @@ OC.L10N.register(
         "Currency": "Valuta",
         "Due date": "Data di scadenza",
         "Instalment due": "Scadenza della rata",
+        "Paid in instalments": "Pagamento a rate",
+        "Paid in instalments, due: %s": "Pagamento a rate, scadenza: %s",
         "Unreadable date: \"%s\"": "Data non leggibile: «%s»",
         "Buyer reference": "Riferimento acquirente",
         "Purchase order reference": "Riferimento ordine d’acquisto",
