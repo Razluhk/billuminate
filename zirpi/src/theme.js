@@ -164,3 +164,40 @@ export function watchSystemTheme(callback, win = typeof window === 'undefined' ?
 	})
 	return () => stops.forEach((stop) => stop())
 }
+
+/** What Nextcloud changes on its page when another theme is chosen. */
+const THEME_ATTRIBUTES = [
+	'class',
+	'style',
+	'data-themes',
+	'data-theme-default',
+	'data-theme-dark',
+	'data-theme-light',
+	'data-theme-dark-highcontrast',
+	'data-theme-light-highcontrast',
+]
+
+/**
+ * Calls back whenever the theme may have changed: Nextcloud switches its
+ * palette in place, and "follow the system" changes the CSS variables without
+ * touching the DOM.
+ *
+ * @param {function(): void} callback asks detectTheme() for the answer
+ * @return {function(): void} stops watching
+ */
+export function watchTheme(callback) {
+	const stopSystem = watchSystemTheme(callback)
+	if (typeof MutationObserver !== 'function' || !globalThis.document?.documentElement) {
+		return stopSystem
+	}
+	const observer = new MutationObserver(callback)
+	for (const target of [document.documentElement, document.body]) {
+		if (target) {
+			observer.observe(target, { attributes: true, attributeFilter: THEME_ATTRIBUTES })
+		}
+	}
+	return () => {
+		observer.disconnect()
+		stopSystem()
+	}
+}

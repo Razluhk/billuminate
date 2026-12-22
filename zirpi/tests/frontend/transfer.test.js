@@ -10,8 +10,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 
+import { copyRow, transferButton, transferPanel, usableTransfers } from '../../src/actions/transfer.js'
 import component from '../../src/InvoiceViewerComponent.js'
-import { copyRow, transferButton, transferPanel, usableTransfers } from '../../src/transfer.js'
 
 const answer = (body, ok = true, status = 200) => vi.fn(async () => ({ ok, status, json: async () => body }))
 

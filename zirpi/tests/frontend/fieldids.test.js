@@ -7,7 +7,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 
-import component, { documentPath, FIELD_IDS_KEY, readShowIds, storeShowIds } from '../../src/InvoiceViewerComponent.js'
+import { FIELD_IDS_KEY, readShowIds, storeShowIds } from '../../src/fieldIds.js'
+import component from '../../src/InvoiceViewerComponent.js'
+import { documentPath } from '../../src/paths.js'
 
 const h = (tag, data, children) => ({ tag, data, children })
 

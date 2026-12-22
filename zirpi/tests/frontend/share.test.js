@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@nextcloud/sharing/public', () => ({ isPublicShare: vi.fn(), getSharingToken: vi.fn() }))
 
 import { getSharingToken, isPublicShare } from '@nextcloud/sharing/public'
-import { documentPath } from '../../src/InvoiceViewerComponent.js'
+import { documentPath } from '../../src/paths.js'
 import { endpointBase, publicShareToken, sharedFileProbe } from '../../src/share.js'
 
 describe('share', () => {

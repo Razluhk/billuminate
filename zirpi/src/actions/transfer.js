@@ -9,23 +9,14 @@
  */
 
 import { t } from '@nextcloud/l10n'
-import { copyWhenReady } from './copy.js'
+import { generateUrl } from '@nextcloud/router'
+import { copyWhenReady, fetchAnswer } from '../copy.js'
+import { summaryPath } from '../paths.js'
+import { words } from './parts.js'
+import { resetCopy } from './state.js'
 
 const APP_ID = 'zirpi'
 const PANEL_ID = 'erechnung-viewer-transfer'
-
-/** @return {object} what the viewer component keeps for the panel, without a transfer */
-export function noTransfers() {
-	return {
-		// The transfers the invoice asks for, as the server lists them.
-		transfers: [],
-		transferOpen: false,
-		// The rows copied so far ("0-1"): the ticks stay until the panel closes.
-		transferCopied: [],
-		// What a screen reader is told after a copy.
-		transferSaid: '',
-	}
-}
 
 /**
  * @param {Array} [transfers] what the server sent
@@ -34,6 +25,41 @@ export function noTransfers() {
 export function usableTransfers(transfers) {
 	return (Array.isArray(transfers) ? transfers : []).filter((form) => Array.isArray(form?.rows) && form.rows.length > 0
 		&& form.rows.every((row) => typeof row?.copy === 'string' && row.copy !== ''))
+}
+
+/** Methods of the viewer component. */
+export const transferMethods = {
+	/**
+	 * Asks which transfers the invoice asks for, once per file and version
+	 * and after the page, which matters more. Without an answer there is
+	 * no button; the page has the same values.
+	 */
+	async loadTransfers() {
+		try {
+			const path = summaryPath(this.fileid, this.etag)
+			if (this.transfersOf === path) {
+				return
+			}
+			this.transfersOf = path
+			const { transfers } = await fetchAnswer(generateUrl(path))
+			if (this.transfersOf === path) {
+				this.transfers = usableTransfers(transfers)
+			}
+		} catch (error) {
+			// A file that cannot be shown says so on its page.
+			if (!error?.refusal) {
+				// eslint-disable-next-line no-console -- the browser console is where an admin looks
+				console.error('zirpi: asking for the transfer failed', error)
+			}
+		}
+	},
+
+	/** Opens or closes the panel; it starts without ticks. */
+	onTransfer() {
+		resetCopy(this)
+		this.transferCopied = []
+		this.transferOpen = !this.transferOpen
+	},
 }
 
 /**
@@ -75,10 +101,7 @@ export function transferButton(view, h) {
 			'aria-label': t(APP_ID, 'Fill in a transfer'),
 		},
 		on: { click: view.onTransfer },
-	}, [
-		h('span', { class: 'erechnung-viewer__long' }, t(APP_ID, 'Fill in a transfer')),
-		h('span', { class: 'erechnung-viewer__short' }, t(APP_ID, 'Transfer')),
-	])
+	}, words(h, t(APP_ID, 'Fill in a transfer'), t(APP_ID, 'Transfer')))
 }
 
 /**

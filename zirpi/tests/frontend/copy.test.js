@@ -11,7 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 
 import { copyWhenReady, fetchSummary } from '../../src/copy.js'
-import component, { summaryPath } from '../../src/InvoiceViewerComponent.js'
+import component from '../../src/InvoiceViewerComponent.js'
+import { summaryPath } from '../../src/paths.js'
 
 const answer = (body, ok = true, status = 200) => vi.fn(async () => ({ ok, status, json: async () => body }))
 
