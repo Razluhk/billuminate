@@ -57,6 +57,16 @@ $itNumber = static fn (string $number): string => $itTable((string)preg_replace(
 foreach (['=1+1', '+49', '-5', '@SUM(A1)', "\u{FF1D}1+1", " \u{200B}=1+1"] as $itFormula) {
     check(str_starts_with($itNumber($itFormula), "'"), 'table: not run as a formula: ' . json_encode($itFormula));
 }
+// Nextcloud in one language and the spreadsheet in another: the lines are split
+// at the other separator, and quotes around a cell are no longer seen.
+foreach ([['en', ';'], ['de', ',']] as [$itLanguage, $itOther]) {
+    foreach (['=1+1', ' =1+1', '&quot;=1+1', '&quot; \'=1+1', '+1', '-1', '@A1'] as $itFormula) {
+        $itXml = (string)preg_replace('#<ram:ID>RE-2026-10-0042</ram:ID>#', '<ram:ID>A' . $itOther . $itFormula . $itOther . 'B</ram:ID>', $itInvoice, 1);
+        $itLine = (new InvoiceTable($itTr($itLanguage)))->rows('a.xml', $itSource->load('application/xml', $itXml)['models']);
+        $itRun = array_filter(explode($itOther, $itLine), static fn (string $cell): bool => preg_match('/^[\s"]*[=+@-](?!\d+$)/', $cell) === 1);
+        check(str_contains($itLine, 'A' . $itOther) && $itRun === [], "table: not run when split at {$itOther} in {$itLanguage}: {$itFormula}");
+    }
+}
 check($itNumber('00042') === '00042', 'table: the leading zeros of a number are in the file');
 check($itNumber('A;B "C" \'D\'') === 'A;B "C" \'D\'', 'table: separator and quotes stay inside their cell');
 check($itNumber("A\n;B\r\nC") === 'A ;B C', 'table: a line break does not start a line');

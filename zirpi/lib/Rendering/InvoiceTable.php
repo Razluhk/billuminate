@@ -30,8 +30,13 @@ final class InvoiceTable {
     /** Tells spreadsheets that the file is UTF-8. */
     private const BOM = "\u{FEFF}";
 
-    /** A text that starts like this would be run as a formula. */
-    private const FORMULA_START = '/^[=+\-@\x{FF1D}\x{FF0B}\x{FF0D}\x{FF20}]/u';
+    /**
+     * Where a spreadsheet would run a text as a formula: at its start, and
+     * behind anything that separates cells. A spreadsheet set to another
+     * language than Nextcloud splits the lines at its own separator, which may
+     * stand in the middle of a text here.
+     */
+    private const FORMULA_START = '/((?:^|[;,|])[\s"\']*)(?=[=+\-@\x{FF1D}\x{FF0B}\x{FF0D}\x{FF20}])/u';
 
     private readonly Format $format;
 
@@ -139,7 +144,7 @@ final class InvoiceTable {
      */
     private static function text(?string $value): string {
         $text = trim(preg_replace(['/\p{Cf}+/u', '/[\p{C}\p{Z}\s]+/u'], ['', ' '], mb_scrub((string)$value, 'UTF-8')) ?? '');
-        return preg_match(self::FORMULA_START, $text) === 1 ? "'" . $text : $text;
+        return preg_replace(self::FORMULA_START, "$1'", $text) ?? '';
     }
 
     /** @param list<string> $cells */
