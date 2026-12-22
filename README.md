@@ -48,26 +48,25 @@ Guide for accounting and administrators: [English](docs/guide.md),
 
 ## Why I built it
 
-Europe is moving to e-invoices, step by step and by law. The EU set the
-common standard, EN 16931, and one country after another makes it mandatory
-between businesses: Italy since 2019, Belgium, Poland and France since 2026.
-In Germany every business must be able to receive e-invoices since
-1 January 2025; the obligation to issue them is being phased in until the
-end of 2027. From 1 July 2030 the EU requires them for business across
-its borders as well.
+Europe is switching to e-invoices, whether we like it or not. The EU agreed
+on a common standard (EN 16931), and one country after another now makes it
+mandatory between businesses: Italy since 2019, Belgium, Poland and France
+since 2026. In Germany every business has had to accept e-invoices since
+1 January 2025, and sending them becomes mandatory step by step until the end
+of 2027. From 1 July 2030 the same goes for business across EU borders.
 
-So the invoice on my desk is now an XML file. An XRechnung is hard to read
-without a tool, and the readable page of a ZUGFeRD PDF is only a copy: the
-structured XML inside is the invoice that counts.
+Which means: the invoice in my inbox is suddenly an XML file. Open an
+XRechnung in a text editor and you get a wall of tags. A ZUGFeRD PDF looks
+friendlier, but its readable page is only a copy; the XML inside is the
+invoice that counts.
 
-I needed a way to read these files myself, right where they arrive: in
-Nextcloud. And I wanted that way to be there for everyone else who gets the
-same files and the same deadline, without a subscription and without sending
-invoices to someone else's server. That is Zirpi. You click the file and read
-it like any other invoice.
+I just wanted to click the file and read it. Right where my files already
+are, in Nextcloud, without a subscription and without uploading my invoices
+to somebody else's server. So I built that: first for myself, and now for
+everyone who is in the same boat. That is Zirpi.
 
-It is not tax or legal advice, and it does not archive anything: keep the
-original file.
+One thing it is not: tax or legal advice. And it does not archive anything,
+so keep the original file.
 
 ## What it does
 
@@ -307,11 +306,11 @@ Security problems do not belong in the public tracker; see
 
 ## Who is behind it
 
-I am one developer, and I work on Zirpi in my free time. I built it for my
-own invoices first and publish it so that others do not have to build it
-again. It is my first larger open-source project. Questions and problems go
-to the issue tracker; I answer as time allows and cannot promise a response
-time.
+Just me. I am one developer, and Zirpi is what I do in my free time. I built
+it for my own invoices first and put it out here so nobody has to build it
+again. It is my first larger open-source project, so tell me what is broken:
+questions and problems go to the issue tracker. I answer as time allows and
+cannot promise a response time.
 
 I work with AI coding assistants. I review and test what goes into a release,
 and the tests in this repository are how you can check that yourself.
