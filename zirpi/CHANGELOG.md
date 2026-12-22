@@ -82,6 +82,10 @@ All notable changes to this app are documented here. The format follows
   ebInterface too; 30 February was shown like any other day there.
 - A PDF whose cross-reference stream has more rows than it declares opens; it was
   refused as unreadable.
+- FatturaPA: a discount or surcharge on the whole invoice is shown, every order,
+  contract and delivery note is named instead of the first, CUP and CIG are found
+  in an order too, and a rounding amount no longer opens a calculation that
+  explains nothing.
 - Every identifier of the buyer and every article code of an item is shown, with
   the kind of code; only the first one was.
 - A line discount in percent without a base amount no longer ends in "of".

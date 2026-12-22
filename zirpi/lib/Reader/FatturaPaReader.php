@@ -40,6 +40,9 @@ final class FatturaPaReader {
     /** TipoDocumento => UNTDID 1001 (BT-3), after the official table; others are 380. */
     private const DOCUMENT_TYPES = ['TD02' => '386', 'TD03' => '386', 'TD04' => '381', 'TD05' => '383'];
 
+    /** The blocks that name a document behind the invoice; each may carry its CUP and CIG. */
+    private const RELATED_DOCUMENTS = ['DatiOrdineAcquisto', 'DatiContratto', 'DatiConvenzione', 'DatiRicezione', 'DatiFattureCollegate'];
+
     /**
      * ModalitaPagamento => UNTDID 4461 (BT-81) for the payment means that have
      * a clear counterpart; any other code is shown as it is.
@@ -130,14 +133,15 @@ final class FatturaPaReader {
             $this->all('DatiPagamento/DettaglioPagamento', $body),
         ))));
         $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
-        $this->leaf($out, 'BT-10', $this->text('DatiOrdineAcquisto/CodiceCommessaConvenzione', $general));
-        $this->leaf($out, 'BT-11', $this->text('DatiContratto/CodiceCUP', $general));
-        $this->leaf($out, 'BT-12', $this->text('DatiContratto/IdDocumento', $general));
-        $this->leaf($out, 'BT-13', $this->text('DatiOrdineAcquisto/IdDocumento', $general));
-        $this->leaf($out, 'BT-15', $this->text('DatiRicezione/IdDocumento', $general));
-        $this->leaf($out, 'BT-16', $this->text('DatiDDT/NumeroDDT', $general));
-        $this->leaf($out, 'BT-17', $this->text('DatiContratto/CodiceCIG', $general));
-        $this->leaf($out, 'BT-18', $this->text('DatiConvenzione/IdDocumento', $general));
+        // One invoice may cover several orders, contracts and delivery notes.
+        $this->leaf($out, 'BT-10', $this->references(['DatiOrdineAcquisto'], 'CodiceCommessaConvenzione', $general));
+        $this->leaf($out, 'BT-11', $this->references(self::RELATED_DOCUMENTS, 'CodiceCUP', $general));
+        $this->leaf($out, 'BT-12', $this->references(['DatiContratto'], 'IdDocumento', $general));
+        $this->leaf($out, 'BT-13', $this->references(['DatiOrdineAcquisto'], 'IdDocumento', $general));
+        $this->leaf($out, 'BT-15', $this->references(['DatiRicezione'], 'IdDocumento', $general));
+        $this->leaf($out, 'BT-16', $this->references(['DatiDDT'], 'NumeroDDT', $general));
+        $this->leaf($out, 'BT-17', $this->references(self::RELATED_DOCUMENTS, 'CodiceCIG', $general));
+        $this->leaf($out, 'BT-18', $this->references(['DatiConvenzione'], 'IdDocumento', $general));
         $this->leaf($out, 'BT-19', $this->text('CedentePrestatore/RiferimentoAmministrazione', $header));
 
         $terms = $this->join([
@@ -303,8 +307,25 @@ final class FatturaPaReader {
     }
 
     /**
+     * What the repeatable blocks give for one element, each value once.
+     *
+     * @param list<string> $blocks
+     */
+    private function references(array $blocks, string $element, ?\DOMElement $general): ?string {
+        $values = [];
+        foreach ($blocks as $block) {
+            foreach ($this->all($block . '/' . $element, $general) as $found) {
+                $values[] = trim($found->textContent);
+            }
+        }
+        return $this->join(array_values(array_unique($values)), ', ');
+    }
+
+    /**
      * Stamp duty (DatiBollo) and pension fund contributions (DatiCassaPrevidenziale)
-     * as document level charges (BG-21), as the official table assigns them.
+     * as document level charges (BG-21), as the official table assigns them,
+     * and the discounts and surcharges on the whole invoice (ScontoMaggiorazione),
+     * which that table keeps as an extension, as BG-20 and BG-21.
      *
      * @param list<Node> $out
      */
@@ -324,6 +345,14 @@ final class FatturaPaReader {
             $this->leaf($charge, 'BT-103', $this->text('AliquotaIVA', $fund));
             $this->leaf($charge, 'BT-104', $this->join([$this->text('TipoCassa', $fund), $this->text('Natura', $fund)], ' '));
             $this->group($out, 'BG-21', $charge);
+        }
+        foreach ($this->all('ScontoMaggiorazione', $doc) as $adjust) {
+            $isCharge = $this->text('Tipo', $adjust) === 'MG';
+            $adjustment = [];
+            $this->leaf($adjustment, $isCharge ? 'BT-99' : 'BT-92', $this->text('Importo', $adjust));
+            $this->leaf($adjustment, $isCharge ? 'BT-101' : 'BT-94', $this->text('Percentuale', $adjust));
+            $this->leaf($adjustment, $isCharge ? 'BT-104' : 'BT-97', $isCharge ? 'Maggiorazione' : 'Sconto');
+            $this->group($out, $isCharge ? 'BG-21' : 'BG-20', $adjustment);
         }
     }
 

@@ -192,3 +192,40 @@ $fpTwoRows = array_map(static fn (Node $row): string => $row->name . '=' . $row-
 check(in_array('DettaglioPagamento=2027-01-15 60.10 MP05', $fpTwoRows, true) && in_array('DettaglioPagamento=2027-02-15 39.90 MP05', $fpTwoRows, true), 'P3: each instalment is listed with date, amount and payment means');
 check(str_contains($fpTwoPage, '2027-01-15 60.10 MP05'), 'P3: the page shows the instalments');
 check(!str_contains(implode("\n", array_map(static fn (Node $row): string => $row->name, $fpReader->read($fpOrdinary($instalment('100.00', '2027-01-15')))->find('NAT')?->childrenOf('NAT-ROW') ?? [])), 'DettaglioPagamento'), 'P3: a single payment needs no instalment list');
+
+// Code review 2026-12-22: repeatable references, CUP and CIG outside the
+// contract, a discount on the whole invoice, a percentage without a base, item
+// codes with their kind, and a rounding amount without a net total.
+$faRead = static fn (array $changes) => (new InvoiceReader())->read(str_replace(array_keys($changes), array_values($changes), (string)file_get_contents(TESTS_ROOT . '/fixtures/fatturapa/IT-FPR-2026-0042.xml'), $faDone));
+$faText = static function ($model): string {
+    $page = (new HtmlRenderer(Translator::english()))->render($model, ['name' => 'x.xml'], 'light');
+    (new OutputGuard())->check($page);
+    return trim((string)preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string)preg_replace(['~<style.*?</style>~s', '~<~'], ['', ' <'], $page)))));
+};
+$faOrder = static fn (string $id): string => "<DatiOrdineAcquisto><IdDocumento>{$id}</IdDocumento><CodiceCUP>CUP-1</CodiceCUP><CodiceCIG>CIG-{$id}</CodiceCIG></DatiOrdineAcquisto>";
+$faDdt = static fn (string $id): string => "<DatiDDT><NumeroDDT>{$id}</NumeroDDT><DataDDT>2026-12-01</DataDDT></DatiDDT>";
+$faMany = $faRead(['</DatiGeneraliDocumento>' => '</DatiGeneraliDocumento>' . $faOrder('ORD-77') . $faOrder('ORD-78') . $faDdt('DDT-15') . $faDdt('DDT-16')]);
+check(str_contains((string)$faMany->value('BT-13'), 'ORD-77, ORD-78') && $faMany->value('BT-16') === 'DDT-15, DDT-16', 'several orders and delivery notes are all named');
+check(substr_count((string)$faMany->value('BT-11'), 'CUP-1') === 1 && str_contains((string)$faMany->value('BT-17'), 'CIG-ORD-77, CIG-ORD-78'), 'CUP and CIG of an order are read, each value once');
+
+$faDiscount = $faRead(['</DatiGeneraliDocumento>' => '<ScontoMaggiorazione><Tipo>SC</Tipo><Percentuale>5.00</Percentuale><Importo>33.33</Importo></ScontoMaggiorazione><ScontoMaggiorazione><Tipo>MG</Tipo><Importo>4.44</Importo></ScontoMaggiorazione></DatiGeneraliDocumento>']);
+check($faDiscount->value('BG-20/BT-92') === '33.33' && $faDiscount->value('BG-20/BT-94') === '5.00' && $faDiscount->value('BG-20/BT-97') === 'Sconto', 'a discount on the whole invoice is a document level allowance');
+$faSurcharges = array_map(static fn ($g): string => $g->value('BT-99') . ' ' . $g->value('BT-104'), $faDiscount->all('BG-21'));
+check(in_array('4.44 Maggiorazione', $faSurcharges, true), 'a surcharge on the whole invoice is a document level charge');
+check(str_contains($faText($faDiscount), '33.33 EUR'), 'the page shows the discount');
+
+$faLine = static fn (string $more) => $faRead(['</PrezzoUnitario>' => '</PrezzoUnitario>' . $more]);
+$faPercent = '<ScontoMaggiorazione><Tipo>SC</Tipo><Percentuale>10.00</Percentuale>%s</ScontoMaggiorazione>';
+$faBoth = $faText($faLine(sprintf($faPercent, '<Importo>12.00</Importo>')));
+check(str_contains($faBoth, 'Allowance 12.00 EUR, 10.00 %') && !str_contains($faBoth, '10.00 % of'), 'a percentage without a base amount stands alone');
+check(!str_contains($faText($faLine(sprintf($faPercent, ''))), '10.00 % of'), 'the same without an amount');
+
+$faCodes = $faText($faRead(['</NumeroLinea>' => '</NumeroLinea><CodiceArticolo><CodiceTipo>INTERNO</CodiceTipo><CodiceValore>MAN-01</CodiceValore></CodiceArticolo><CodiceArticolo><CodiceTipo>EAN</CodiceTipo><CodiceValore>4006381333931</CodiceValore></CodiceArticolo>']));
+check(str_contains($faCodes, 'MAN-01 (INTERNO), 4006381333931 (EAN)'), 'every article code is shown with its kind');
+
+$faRounded = $faRead(['</DatiGeneraliDocumento>' => '<Arrotondamento>0.01</Arrotondamento></DatiGeneraliDocumento>']);
+$faRoundedText = $faText($faRounded);
+check($faRounded->value('BG-22/BT-114') === '0.01' && !str_contains($faRoundedText, 'Other adjustments') && str_contains($faRoundedText, 'Rounding amount'), 'a rounding amount is in the totals and starts no calculation');
+
+$faAdvance = $faRead(['<TipoDocumento>TD01</TipoDocumento>' => '<TipoDocumento>TD02</TipoDocumento>']);
+check($faAdvance->value('BT-3') === '386' && str_contains($faText($faAdvance), 'Prepayment invoice'), 'an advance invoice (TD02) has its type in words');

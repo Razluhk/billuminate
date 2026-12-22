@@ -59,9 +59,9 @@ $forBusiness = $stylesheet('Foglio_di_stile_fattura_ordinaria_ver1.2.4.xsl');
 // computed sums are left out (the tests check those).
 $skip = ['invoice', 'BT-3', 'BT-9', 'BT-20', 'BT-24', 'BT-72', 'BT-31', 'BT-48', 'BT-59', 'BT-81', 'BT-82', 'BT-115', 'BT-118', 'BT-151', 'BT-125', 'BT-160'];
 // Values the reader joins from several elements (first and last name, Natura
-// and its legal reference): the stylesheet shows the parts apart, so each
-// part has to appear.
-$joined = ['BT-27', 'BT-28', 'BT-44', 'BT-45', 'BT-120'];
+// and its legal reference, several orders or delivery notes): the stylesheet
+// shows the parts apart, so each part has to appear.
+$joined = ['BT-10', 'BT-11', 'BT-12', 'BT-13', 'BT-15', 'BT-16', 'BT-17', 'BT-18', 'BT-27', 'BT-28', 'BT-44', 'BT-45', 'BT-120'];
 $reader = new InvoiceReader();
 $files = glob(rtrim($folder, '/') . '/*.xml') ?: [];
 sort($files);
@@ -83,7 +83,7 @@ foreach ($files as $file) {
             }
             $copied = !in_array($node->id, $skip, true) && !str_starts_with($node->id, 'BG') && $node->id !== 'NAT';
             $found = $node->value === null || str_contains($text, $node->value) || (in_array($node->id, $joined, true)
-                && array_filter(explode(' ', $node->value), static fn (string $part): bool => $part !== '' && !str_contains($text, $part)) === []);
+                && array_filter(explode(' ', $node->value), static fn (string $part): bool => $part !== '' && !str_contains($text, rtrim($part, ','))) === []);
             if ($copied && !$found) {
                 $missing[] = basename($file) . " {$node->id}={$node->value}";
             }
