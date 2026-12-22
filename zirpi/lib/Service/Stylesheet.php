@@ -60,11 +60,12 @@ details.pay[open]>summary::after{top:13px;transform:rotate(-135deg)}
 details.pay>summary:focus-visible,a.pay:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .pay-label{display:block;font-size:14px;font-weight:600;color:var(--ink);padding-right:34px}
 mark.amount{--stroke:var(--mark);position:relative;isolation:isolate;color:var(--fg);background:none;padding:0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
-mark.amount::before{content:"";position:absolute;inset:55% -5px 0 -5px;z-index:-1;background:var(--stroke);clip-path:polygon(2% 25%,100% 0,97.5% 78%,0 100%);transition:top .15s ease-out;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* The stroke of a highlighter. It grows upwards only: its left, right and lower edge lie on the same lines in both states. */
+mark.amount::before{content:"";position:absolute;inset:15% -7px 0 -5px;z-index:-1;background:var(--stroke);clip-path:polygon(.9% 60.3%,98.7% 47%,97.5% 88.3%,0 100%);transition:clip-path .15s ease-out;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pay mark.amount{white-space:normal;overflow-wrap:anywhere}
 details.pay>summary mark.amount,div.pay mark.amount{display:inline-block;font-size:clamp(29px,2.6vw,36px);font-weight:700;letter-spacing:-.035em;line-height:1.24;margin:3px 0 5px}
 details.pay>summary:hover mark.amount,details.pay>summary:focus-visible mark.amount,details.pay[open]>summary mark.amount,.sum:target mark.amount{--stroke:var(--mark-hi)}
-details.pay>summary:hover mark.amount::before,details.pay>summary:focus-visible mark.amount::before,details.pay:has(.calc.final:hover)>summary mark.amount::before,.sum:target mark.amount::before{top:15%}
+details.pay>summary:hover mark.amount::before,details.pay>summary:focus-visible mark.amount::before,details.pay:has(.calc.final:hover)>summary mark.amount::before,.sum:target mark.amount::before{clip-path:polygon(2% 13.3%,100% 0,97.5% 88.3%,0 100%)}
 .credit mark.amount{--stroke:var(--credit)}
 details.pay.credit>summary:hover mark.amount,details.pay.credit[open]>summary mark.amount{--stroke:var(--credit-hi)}
 /* The amount card is ink on every theme: the same dark block in light and
@@ -111,7 +112,30 @@ nav.jump a:hover{color:var(--fg);border-bottom-color:var(--line)}
 nav.jump a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;color:var(--fg)}
 nav.jump .count{margin-left:6px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .meta{margin-left:auto;font-size:12px;letter-spacing:.01em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
-nav.jump:not(:has(+main section:target)) a:first-child,nav.jump:has(+main section[id^="overview"]:target) a[href^="#overview"],nav.jump:has(+main section[id^="lines"]:target) a[href^="#lines"],nav.jump:has(+main section[id^="supplements"]:target) a[href^="#supplements"],nav.jump:has(+main section[id^="attachments"]:target) a[href^="#attachments"]{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
+/* The tab of the section under the bar is marked while the page scrolls, without a script: each section is a timeline that runs while it crosses a line just below the bar.
+   Before the first section the first tab has the mark. At the end of the page, where a short last section cannot reach that line, the tab that was clicked has it unless its section is already past, else the last one.
+   A browser without scroll timelines marks none rather than a wrong one. */
+/* Each has names of its own: Chrome 159 keeps the timeline of an animation that moves to another place in the list. */
+@keyframes here{from,to{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}}
+@keyframes chosen{from,to{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}}
+@keyframes away{from,to{color:var(--muted);font-weight:400;border-bottom-color:transparent}}
+@keyframes past{from,to{color:var(--muted);font-weight:400;border-bottom-color:transparent}}
+@supports (timeline-scope:--lines){
+body:has(>nav.jump),.invoice{timeline-scope:--lines,--overview,--supplements,--attachments}
+main>section{view-timeline-inset:calc(var(--bar) + 8px) calc(100% - var(--bar) - 9px)}
+section[id^="lines"]{view-timeline-name:--lines}
+section[id^="overview"]{view-timeline-name:--overview}
+section[id^="supplements"]{view-timeline-name:--supplements}
+section[id^="attachments"]{view-timeline-name:--attachments}
+nav.jump a{--tab:--lines;--end:away;--past:none;animation:here linear,var(--end) linear forwards,var(--past) linear forwards;animation-timeline:var(--tab),scroll(root),var(--tab);animation-range:normal,calc(100% - 2px) 100%,calc(100% - 1px) 100%}
+nav.jump a:first-child{animation-fill-mode:backwards,forwards,forwards}
+nav.jump a[href^="#overview"]{--tab:--overview}
+nav.jump a[href^="#supplements"]{--tab:--supplements}
+nav.jump a[href^="#attachments"]{--tab:--attachments}
+nav.jump:not(:has(+main section:is([id^="overview"],[id^="supplements"]):target)) a:last-of-type{--end:chosen}
+nav.jump:has(+main section[id^="overview"]:target) a:not(:first-child),nav.jump:has(+main section[id^="supplements"]:target) a[href^="#attachments"]{--end:none}
+nav.jump:has(+main section[id^="overview"]:target) a[href^="#overview"],nav.jump:has(+main section[id^="supplements"]:target) a[href^="#supplements"]{--end:chosen;--past:past}
+}
 .copy{-webkit-user-select:all;user-select:all}
 .sum{scroll-margin-top:calc(var(--bar) + 8px)}
 .sum mark.amount{--stroke:var(--swash)}

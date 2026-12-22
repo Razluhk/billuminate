@@ -14,7 +14,9 @@ On every page, at phone and tablet widths, with every part open:
            pieces of a few letters, and every tab can be read;
 and on a few pages with every kind of control:
   focus    no control the keyboard reaches, forwards or backwards, lies under
-           the tab bar that stays at the top, also with larger text.
+           the tab bar that stays at the top, also with larger text;
+  tabs     exactly one tab is marked wherever the page is scrolled to, that of
+           a section on the screen, and a click marks the tab that was clicked.
 
 Larger text is imitated by multiplying every font size. That is how Firefox's
 "Zoom Text Only" works, too; what a phone does with its own setting differs
@@ -32,6 +34,7 @@ WIDTHS = [320, 390, 600, 700, 768]
 FOCUS_WIDTHS = [320, 390, 600, 768, 1024, 1400]
 TEXT_WIDTHS = [320, 390, 600, 768, 1024]
 TEXT_FOCUS_WIDTHS = [320, 390, 600, 1024]
+TAB_WIDTHS = [390, 1024]
 TEXT_SCALES = [1.3, 1.45, 2]
 FOCUS_PAGES = ('ubl__maxRechnung_ubl-', 'own__RE-2026-10-0042-', 'own__GS-2026-10-0007-', 'fatturapa__IT-FPR-2026-0044-')
 
@@ -138,6 +141,35 @@ TO_THE_END = r'''() => {
 }'''
 
 
+TABS = r'''async () => {
+  const bad = [];
+  const nav = document.querySelector('nav.jump'), root = document.scrollingElement;
+  const tabs = [...nav.querySelectorAll('a')];
+  const parts = tabs.map(tab => document.querySelector(tab.getAttribute('href')));
+  const drawn = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const marked = () => tabs.filter(tab => getComputedStyle(tab).borderBottomColor !== 'rgba(0, 0, 0, 0)');
+  const look = (when, wanted) => {
+    const bar = nav.getBoundingClientRect().bottom;
+    if (bar <= 0) return; // the next invoice of the file has its own tabs
+    const on = marked();
+    const seen = on.length === 1 && (box => box.top < innerHeight && box.bottom > bar)(parts[tabs.indexOf(on[0])].getBoundingClientRect());
+    // Above the first section the first tab has the mark, even before that section is on the screen.
+    const above = on.length === 1 && on[0] === tabs[0] && parts[0].getBoundingClientRect().top >= bar;
+    if (wanted ? on.length !== 1 || on[0] !== wanted : !seen && !above) bad.push(`${when}: ${on.map(tab => tab.textContent).join(', ') || 'no tab'} marked`);
+  };
+  const end = root.scrollHeight - innerHeight;
+  for (const clicked of [null, ...tabs]) {
+    if (clicked) { clicked.click(); await drawn(); look(`click on ${clicked.textContent}`, clicked); }
+    for (let step = 0; step <= 10; step++) {
+      scrollTo(0, end * step / 10);
+      await drawn();
+      look(`${clicked ? `after a click on ${clicked.textContent}, ` : ''}scrolled to ${step * 10} %`);
+    }
+  }
+  return end > 0 ? bad : [];
+}'''
+
+
 def focus(page, html, width, key, scale=1):
     """Every stop of the Tab key through the page, and what hides it."""
     page.set_viewport_size({'width': width, 'height': 640})
@@ -177,6 +209,10 @@ def measure(browser, file):
             found += [('text', name, width, f'text x{scale}: {x}') for x in page.evaluate(OUT_OF_ROW)]
             found += [('text', name, width, f'text x{scale}: {x}') for x in page.evaluate(SIDEWAYS)]
     if name.startswith(FOCUS_PAGES):
+        for width in TAB_WIDTHS:
+            page.set_viewport_size({'width': width, 'height': 800})
+            page.set_content(html)
+            found += [('tabs', name, width, x) for x in page.evaluate(TABS)]
         for width in FOCUS_WIDTHS:
             for key in ('Tab', 'Shift+Tab'):
                 found += [('focus', name, width, x) for x in focus(page, html, width, key)]
@@ -227,7 +263,7 @@ def main():
     found = sorted(x for r in results for x in r[0])
     for kind, name, width, text in found[:args.show]:
         print(f'{kind:8} {width:5} {name}: {text}')
-    for kind in ('words', 'sideways', 'text', 'focus'):
+    for kind in ('words', 'sideways', 'text', 'focus', 'tabs'):
         hits = [x for x in found if x[0] == kind]
         per_width = {w: sum(x[2] == w for x in hits) for w in sorted({x[2] for x in hits})}
         print(f'{kind}: {len(hits)} findings on {len({x[1] for x in hits})} pages', per_width or '')
