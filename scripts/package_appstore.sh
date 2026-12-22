@@ -57,8 +57,9 @@ fi
 # looking: the placeholders in info.xml are commented out, and a plain search
 # would find those and report a URL that is not actually declared.
 # The placeholder comment spans several lines, so comments are removed as a
-# whole, not line by line.
-ACTIVE_INFO=$(${PYTHON:-py -3.11} -c "import re,sys; print(re.sub(r'<!--.*?-->', '', open(sys.argv[1], encoding='utf-8').read(), flags=re.S))" "$ROOT/$APP/appinfo/info.xml")
+# whole, not line by line. Written as bytes: on Windows a plain print fails
+# on the Polish letters of the description.
+ACTIVE_INFO=$(${PYTHON:-py -3.11} -c "import re,sys; sys.stdout.buffer.write(re.sub(r'<!--.*?-->', '', open(sys.argv[1], encoding='utf-8').read(), flags=re.S).encode('utf-8'))" "$ROOT/$APP/appinfo/info.xml")
 MISSING=""
 for TAG in bugs repository screenshot; do
     printf '%s' "$ACTIVE_INFO" | grep -q "<$TAG" || MISSING="$MISSING $TAG"
