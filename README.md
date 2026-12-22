@@ -48,15 +48,26 @@ Guide for accounting and administrators: [English](docs/guide.md),
 
 ## Why I built it
 
-Since 1 January 2025, businesses in Germany must be able to receive e-invoices
-in domestic business-to-business transactions; the obligation to issue them is
-being phased in until the end of 2027. An XRechnung is an XML file that is
-hard to read without a tool, and the readable page of a ZUGFeRD PDF is only a
-copy: the structured XML inside is the invoice that counts.
+Europe is moving to e-invoices, step by step and by law. The EU set the
+common standard, EN 16931, and one country after another makes it mandatory
+between businesses: Italy since 2019, Belgium, Poland and France since 2026.
+In Germany every business must be able to receive e-invoices since
+1 January 2025; the obligation to issue them is being phased in until the
+end of 2027. From 1 July 2030 the EU requires them for business across
+its borders as well.
 
-I wanted to click such a file in Nextcloud and read it like any other
-invoice. That is all Zirpi does: it shows that data. It is not tax or legal
-advice, and it does not archive anything: keep the original file.
+So the invoice on my desk is now an XML file. An XRechnung is hard to read
+without a tool, and the readable page of a ZUGFeRD PDF is only a copy: the
+structured XML inside is the invoice that counts.
+
+I needed a way to read these files myself, right where they arrive: in
+Nextcloud. And I wanted that way to be there for everyone else who gets the
+same files and the same deadline, without a subscription and without sending
+invoices to someone else's server. That is Zirpi. You click the file and read
+it like any other invoice.
+
+It is not tax or legal advice, and it does not archive anything: keep the
+original file.
 
 ## What it does
 
@@ -296,9 +307,11 @@ Security problems do not belong in the public tracker; see
 
 ## Who is behind it
 
-I am one developer, and I work on Zirpi in my free time. It is my first
-larger open-source project. Questions and problems go to the issue tracker; I
-answer as time allows and cannot promise a response time.
+I am one developer, and I work on Zirpi in my free time. I built it for my
+own invoices first and publish it so that others do not have to build it
+again. It is my first larger open-source project. Questions and problems go
+to the issue tracker; I answer as time allows and cannot promise a response
+time.
 
 I work with AI coding assistants. I review and test what goes into a release,
 and the tests in this repository are how you can check that yourself.
