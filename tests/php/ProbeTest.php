@@ -41,6 +41,9 @@ $prFile = static fn (int $id, string $content, ?\Throwable $fails = null): \OCP\
     public function getEtag(): string {
         return 'v1';
     }
+    public function getContent(): string {
+        return $this->content;
+    }
     public function fopen(string $mode) {
         $this->opened++;
         $stream = fopen('php://memory', 'r+b');
@@ -192,6 +195,51 @@ $prSummary = $prAsk([12 => $prAway], null, static fn (DocumentController $c): mi
 check($prSummary->getStatus() === 404 && $prSummary->getData() === [], 'the same for the summary: no text, the button says copying did not work');
 $prGone = $prAsk([12 => new \OCP\Files\NotFoundException()], null, static fn (DocumentController $c): mixed => $c->show('12'));
 check($prGone->getStatus() === 404 && str_contains($prGone->getData(), 'File not found.'), 'a file that is not there is still not found');
+
+// Code review 2026-12-22: the same on a public link, where a failing storage
+// read as a file that is not there.
+$prPublic = static function (mixed $found) use ($prCache, $prLogger, $prPages, $prProbe): \OCA\Zirpi\Controller\PublicDocumentController {
+    $manager = new class($found) implements \OCP\Share\IManager, \OCP\Share\IShare {
+        public function __construct(private readonly mixed $found) {
+        }
+        public function getShareByToken(string $token): \OCP\Share\IShare {
+            return $this;
+        }
+        public function getShareType(): int {
+            return self::TYPE_LINK;
+        }
+        public function getPermissions(): int {
+            return \OCP\Constants::PERMISSION_READ;
+        }
+        public function getNode(): mixed {
+            return $this;
+        }
+        public function getFirstNodeById(int $id): mixed {
+            return $this->found instanceof \Throwable ? throw $this->found : $this->found;
+        }
+        public function getHideDownload(): bool {
+            return false;
+        }
+        public function getAttributes(): mixed {
+            return null;
+        }
+    };
+    $request = new class implements \OCP\IRequest {
+    };
+    $session = new class implements \OCP\ISession {
+    };
+    $l = new class implements \OCP\IL10N {
+        public function t(string $text, array $parameters = []): string {
+            return $text;
+        }
+    };
+    return new \OCA\Zirpi\Controller\PublicDocumentController('zirpi', $request, $session, $manager, $l, $prPages($prLogger()), $prProbe($prCache(), $prLogger()));
+};
+$prShared = $prPublic($prAway)->show('token', '12');
+check($prShared->getStatus() === 404 && str_contains($prShared->getData(), 'The file could not be read.') && $prPublic($prAway)->summary('token', '12')->getData() === [], 'public link: a storage that fails says the file could not be read');
+$prSharedGone = $prPublic(new \OCP\Files\NotFoundException())->show('token', '12');
+check($prSharedGone->getStatus() === 404 && str_contains($prSharedGone->getData(), 'File not found.') && str_contains($prPublic(null)->show('token', '12')->getData(), 'File not found.'), 'public link: a file that is not there is not found');
+check(($prPublic($prFile(12, $prUbl))->summary('token', '12')->getData()['text'] ?? '') !== '', 'public link: a file that is there has its summary');
 
 foreach (['create', 'get', 'set'] as $prCall) {
     check($prAsk([11 => $prFile(11, $prUbl), 13 => $prFile(13, $prCii)], $prCache([$prCall])) === [11 => Detector::UBL_INVOICE, 13 => Detector::CII], "a cache that fails ({$prCall}) costs no answer");

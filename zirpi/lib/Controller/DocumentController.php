@@ -34,6 +34,8 @@ use OCP\IUserSession;
  * the files of the logged-in user. Public share links have their own
  * controller (PublicDocumentController); the pages themselves come from
  * DocumentPages.
+ *
+ * @phpstan-import-type SummaryAnswer from DocumentPages
  */
 final class DocumentController extends Controller {
     /** File ids per probe request; the file list asks per visible folder. */
@@ -89,7 +91,7 @@ final class DocumentController extends Controller {
      * The invoice in a few lines of plain text, see DocumentPages::summary().
      * Asked for by the button below the invoice with the request token.
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, SummaryAnswer, array{}>
      */
     #[NoAdminRequired]
     #[UserRateLimit(limit: 60, period: 60)]

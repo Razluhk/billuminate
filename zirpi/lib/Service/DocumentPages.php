@@ -36,6 +36,8 @@ use Throwable;
  *
  * Every page carries the sandbox policy, including the error pages, because
  * the document endpoints are reachable as a top level navigation.
+ *
+ * @phpstan-type SummaryAnswer array{text?: string, transfers?: list<array<string, mixed>>, table?: string, refusal?: string}
  */
 final class DocumentPages {
     public function __construct(
@@ -133,7 +135,7 @@ final class DocumentPages {
      *
      * @param bool $downloadAllowed see show()
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, SummaryAnswer, array{}>
      */
     public function summary(File $file, bool $downloadAllowed, string $version = ''): JSONResponse {
         try {
@@ -165,17 +167,17 @@ final class DocumentPages {
      *
      * @param Http::STATUS_* $status
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, SummaryAnswer, array{}>
      */
     public static function noSummary(int $status): JSONResponse {
         return self::summaryAnswer([], $status);
     }
 
     /**
-     * @param array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string} $data
+     * @param SummaryAnswer $data
      * @param Http::STATUS_* $status
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, SummaryAnswer, array{}>
      */
     private static function summaryAnswer(array $data, int $status = Http::STATUS_OK): JSONResponse {
         return new JSONResponse($data, $status);

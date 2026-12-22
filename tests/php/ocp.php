@@ -32,6 +32,26 @@ namespace OCP {
     }
     interface IDateTimeZone {
     }
+    interface ISession {
+    }
+    final class Constants {
+        public const PERMISSION_READ = 1;
+    }
+}
+
+namespace OCP\Share {
+    interface IShare {
+        public const TYPE_LINK = 3;
+        public const TYPE_EMAIL = 4;
+        public function getShareType(): int;
+        public function getPermissions(): int;
+        public function getNode(): mixed;
+        public function getHideDownload(): bool;
+        public function getAttributes(): mixed;
+    }
+    interface IManager {
+        public function getShareByToken(string $token): IShare;
+    }
 }
 
 namespace OCP\App {
@@ -47,11 +67,22 @@ namespace OCP\AppFramework {
         public function __construct(protected string $appName, protected \OCP\IRequest $request) {
         }
     }
+    abstract class PublicShareController extends Controller {
+        public function __construct(string $appName, \OCP\IRequest $request, protected \OCP\ISession $session) {
+            parent::__construct($appName, $request);
+        }
+        public function getToken(): string {
+            return 'token';
+        }
+    }
     final class Http {
         public const STATUS_OK = 200;
         public const STATUS_BAD_REQUEST = 400;
         public const STATUS_UNAUTHORIZED = 401;
+        public const STATUS_FORBIDDEN = 403;
         public const STATUS_NOT_FOUND = 404;
+        public const STATUS_LOCKED = 423;
+        public const STATUS_INTERNAL_SERVER_ERROR = 500;
     }
 }
 

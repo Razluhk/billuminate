@@ -44,6 +44,8 @@ use Throwable;
  * What is left to this class: the file must lie inside the shared node, the
  * share must grant read, and a share that hides the download shows no content
  * (the same rule as for users, see DocumentController::downloadAllowed()).
+ *
+ * @phpstan-import-type SummaryAnswer from DocumentPages
  */
 final class PublicDocumentController extends PublicShareController {
     private ?IShare $share = null;
@@ -80,11 +82,12 @@ final class PublicDocumentController extends PublicShareController {
     #[AnonRateLimit(limit: 60, period: 60)]
     public function show(string $token, string $fileId, string $theme = '', string $fields = '', string $version = ''): DataDisplayResponse {
         $share = $this->share();
-        $file = $share === null ? null : $this->resolve($share, $fileId);
-        if ($file === null) {
-            return $this->pages->error($this->l->t('File not found.'), Http::STATUS_NOT_FOUND, $theme);
-        }
+        // As in DocumentController::show(): a storage that fails is not a missing file.
         try {
+            $file = $share === null ? null : $this->find($share, $fileId);
+            if ($file === null) {
+                return $this->pages->error($this->l->t('File not found.'), Http::STATUS_NOT_FOUND, $theme);
+            }
             $allowed = self::downloadAllowed($share, $file);
         } catch (Throwable) {
             return $this->pages->error($this->l->t('The file could not be read.'), Http::STATUS_NOT_FOUND, $theme);
@@ -95,17 +98,17 @@ final class PublicDocumentController extends PublicShareController {
     /**
      * Same answer as DocumentController::summary(), for a file of this share.
      *
-     * @return JSONResponse<Http::STATUS_*, array{text?: string, transfers?: list<array<string, mixed>>, refusal?: string}, array{}>
+     * @return JSONResponse<Http::STATUS_*, SummaryAnswer, array{}>
      */
     #[PublicPage]
     #[AnonRateLimit(limit: 60, period: 60)]
     public function summary(string $token, string $fileId, string $version = ''): JSONResponse {
         $share = $this->share();
-        $file = $share === null ? null : $this->resolve($share, $fileId);
-        if ($file === null) {
-            return DocumentPages::noSummary(Http::STATUS_NOT_FOUND);
-        }
         try {
+            $file = $share === null ? null : $this->find($share, $fileId);
+            if ($file === null) {
+                return DocumentPages::noSummary(Http::STATUS_NOT_FOUND);
+            }
             $allowed = self::downloadAllowed($share, $file);
         } catch (Throwable) {
             return DocumentPages::noSummary(Http::STATUS_NOT_FOUND);
@@ -181,18 +184,10 @@ final class PublicDocumentController extends PublicShareController {
             && InvoiceFile::sharesAllowDownload($file);
     }
 
-    /** The file behind an id, if it lies inside the shared node and is an XML or PDF; null also when the lookup failed. */
-    private function resolve(IShare $share, string $fileId): ?File {
-        try {
-            return $this->find($share, $fileId);
-        } catch (Throwable) {
-            return null;
-        }
-    }
-
     /**
-     * As resolve(), but a lookup that failed for another reason than a
-     * missing or forbidden file throws, for the probe to tell the two apart.
+     * The file behind an id, if it lies inside the shared node and is an XML
+     * or PDF. A lookup that failed for another reason than a missing or
+     * forbidden file throws, so that the callers can tell the two apart.
      */
     private function find(IShare $share, string $fileId): ?File {
         if (!DocumentPages::validId($fileId) || ($share->getPermissions() & Constants::PERMISSION_READ) === 0) {
