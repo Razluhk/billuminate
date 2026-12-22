@@ -41,12 +41,6 @@ final class KsefReader {
         'KOR' => '384', 'KOR_ZAL' => '384', 'KOR_ROZ' => '384',
     ];
 
-    /** FormaPlatnosci => UNTDID 4461 (BT-81); bon (3), kredyt (5) and mobilna (7) have no counterpart. */
-    private const PAYMENT_MEANS = ['1' => '10', '2' => '48', '4' => '20', '6' => '30'];
-
-    /** FormaPlatnosci as the schema names them, for the codes without a counterpart. */
-    private const PAYMENT_MEANS_NAMES = ['3' => 'bon', '5' => 'kredyt', '7' => 'mobilna'];
-
     /**
      * The VAT groups of the invoice header: suffix of P_13_x / P_14_x =>
      * [VAT category (BT-118), rates of the lines that fall into the group].
@@ -97,18 +91,12 @@ final class KsefReader {
         $fa = $this->first('Fa', $root);
         // P_17: the buyer issued the invoice (samofakturowanie).
         $selfBilled = $this->text('Adnotacje/P_17', $fa) === '1';
-        // Several payment terms, with a date (Termin) or described
-        // (TerminOpis, "30 days after delivery"), split the amount due.
-        $instalments = count($this->all('Platnosc/TerminPlatnosci', $fa)) > 1;
-        // A known amount to pay with no amount due left: the payments the
-        // invoice lists leave the rest open (see paidAndDue).
-        $base = $this->text('Rozliczenie/DoZaplaty', $fa) ?? $this->text('P_15', $fa);
-        $dueUnclear = $base !== null && $this->paidAndDue($fa, $this->text('P_15', $fa))[1] === null;
-        return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root, $selfBilled)), $selfBilled, $instalments, dueUnclear: $dueUnclear);
+        $payment = new KsefPayment($this->xpath, $root, $fa);
+        return new InvoiceModel(Detector::KSEF, new Node('invoice', 'invoice', null, [], $this->invoice($root, $payment, $selfBilled)), $selfBilled, $payment->inInstalments(), dueUnclear: $payment->dueUnclear());
     }
 
     /** @return list<Node> */
-    private function invoice(?\DOMElement $root, bool $selfBilled): array {
+    private function invoice(?\DOMElement $root, KsefPayment $payment, bool $selfBilled): array {
         $fa = $this->first('Fa', $root);
         $kind = $this->text('RodzajFaktury', $fa);
         $out = [];
@@ -124,16 +112,11 @@ final class KsefReader {
             $this->leaf($out, 'BT-6', 'PLN');
         }
 
-        // Several due dates are kept together, as CII writes them (";").
-        $dates = array_values(array_filter(array_map(
-            fn (\DOMElement $term): ?string => $this->date('Termin', $term),
-            $this->all('Platnosc/TerminPlatnosci', $fa),
-        )));
-        $this->leaf($out, 'BT-9', $dates === [] ? null : implode(';', $dates));
+        $this->leaf($out, 'BT-9', $payment->dueDates());
         $this->leaf($out, 'BT-12', $this->join(array_map(fn (\DOMElement $e): ?string => $this->text('NrUmowy', $e), $this->all('WarunkiTransakcji/Umowy', $fa)), ', '));
         $this->leaf($out, 'BT-13', $this->join(array_map(fn (\DOMElement $e): ?string => $this->text('NrZamowienia', $e), $this->all('WarunkiTransakcji/Zamowienia', $fa)), ', '));
         $this->leaf($out, 'BT-16', $this->join(array_map(static fn (\DOMElement $e): string => trim($e->textContent), $this->all('WZ', $fa)), ', '));
-        $this->leaf($out, 'BT-20', $this->terms($fa));
+        $this->leaf($out, 'BT-20', $payment->terms());
 
         foreach ($this->all('DodatkowyOpis', $fa) as $extra) {
             $this->note($out, $this->join([$this->text('Klucz', $extra), $this->text('Wartosc', $extra)], ': '));
@@ -155,16 +138,14 @@ final class KsefReader {
 
         $this->group($out, 'BG-4', $this->party($this->first('Podmiot1', $root), 'seller', $root));
         $this->group($out, 'BG-7', $this->party($this->first('Podmiot2', $root), 'buyer', $root));
-        $this->group($out, 'BG-10', $this->payee($root));
+        $this->group($out, 'BG-10', $payment->payee());
         $period = [];
         $this->leaf($period, 'BT-73', $this->date('OkresFa/P_6_Od', $fa));
         $this->leaf($period, 'BT-74', $this->date('OkresFa/P_6_Do', $fa));
         $this->group($out, 'BG-14', $period);
         $this->group($out, 'BG-13', $this->delivery($fa));
-        foreach ($this->payments($fa, $root) as $payment) {
-            $this->group($out, 'BG-16', $payment);
-        }
-        $this->group($out, 'BG-22', $this->totals($fa));
+        $this->group($out, 'BG-16', $payment->instruction());
+        $this->group($out, 'BG-22', $payment->totals(array_keys(self::VAT_GROUPS)));
         foreach (self::VAT_GROUPS as $suffix => [$category, $rates]) {
             $this->group($out, 'BG-23', $this->vat($fa, (string)$suffix, $category, $rates));
         }
@@ -238,170 +219,12 @@ final class KsefReader {
         return $out;
     }
 
-    /**
-     * A factor (Podmiot3 with Rola 1) is paid instead of the seller.
-     *
-     * @return list<Node>
-     */
-    private function payee(?\DOMElement $root): array {
-        $third = $this->factor($root);
-        if ($third !== null) {
-            $out = [];
-            $this->leaf($out, 'BT-59', $this->text('DaneIdentyfikacyjne/Nazwa', $third));
-            $this->leaf($out, 'BT-60', $this->text('DaneIdentyfikacyjne/NIP', $third));
-            return $out;
-        }
-        return [];
-    }
-
-    /** The factor: the first third party with Rola 1, named or not. */
-    private function factor(?\DOMElement $root): ?\DOMElement {
-        foreach ($this->all('Podmiot3', $root) as $third) {
-            if ($this->text('Rola', $third) === '1') {
-                return $third;
-            }
-        }
-        return null;
-    }
-
     /** @return list<Node> */
     private function delivery(?\DOMElement $fa): array {
         $out = [];
         $this->leaf($out, 'BT-72', $this->date('P_6', $fa));
         $this->group($out, 'BG-15', $this->address($this->first('WarunkiTransakcji/Transport/WysylkaDo', $fa), 'delivery'));
         return $out;
-    }
-
-    /**
-     * One payment instruction for the means of payment with the accounts to
-     * pay to. An invoice that names a factor (Podmiot3, Rola 1) is paid to the
-     * factor's accounts (RachunekBankowyFaktora) only; without them it names
-     * no account to pay to, so the seller's are not offered under the factor's
-     * name. Factor accounts without a named factor are just as unclear. Every
-     * account stays listed in the national block.
-     *
-     * @return list<list<Node>>
-     */
-    private function payments(?\DOMElement $fa, ?\DOMElement $root): array {
-        $pay = $this->first('Platnosc', $fa);
-        if ($pay === null) {
-            return [];
-        }
-        $out = [];
-        $means = $this->text('FormaPlatnosci', $pay);
-        // A code without a counterpart keeps its own name: as a bare number it
-        // would read as a different UNTDID code.
-        $this->leaf($out, 'BT-81', $means === null ? null : (self::PAYMENT_MEANS[$means] ?? null));
-        $this->leaf($out, 'BT-82', $this->join([
-            $means !== null && !isset(self::PAYMENT_MEANS[$means]) ? $this->join([$means, self::PAYMENT_MEANS_NAMES[$means] ?? null], ' ') : null,
-            $this->text('OpisPlatnosci', $pay),
-        ], ', '));
-        // A factor named only by its tax number or not at all leaves the
-        // payment code without the name of whom it pays: no account then.
-        $factor = $this->factor($root);
-        $factorAccounts = $this->all('RachunekBankowyFaktora', $pay);
-        $accounts = match (true) {
-            $factor !== null => $this->text('DaneIdentyfikacyjne/Nazwa', $factor) !== null ? $factorAccounts : [],
-            default => $factorAccounts === [] ? $this->all('RachunekBankowy', $pay) : [],
-        };
-        foreach ($accounts as $account) {
-            $children = [];
-            $this->leaf($children, 'BT-84', $this->text('NrRB', $account));
-            $this->leaf($children, 'BT-86', $this->text('SWIFT', $account));
-            $this->group($out, 'BG-17', $children);
-        }
-        return $out === [] ? [] : [$out];
-    }
-
-    /** Payment terms (BT-20): the terms described in words and the discount. */
-    private function terms(?\DOMElement $fa): ?string {
-        $parts = [];
-        foreach ($this->all('Platnosc/TerminPlatnosci/TerminOpis', $fa) as $described) {
-            $parts[] = $this->join([$this->text('Ilosc', $described), $this->text('Jednostka', $described), $this->text('ZdarzeniePoczatkowe', $described)], ' ');
-        }
-        $discount = $this->first('Platnosc/Skonto', $fa);
-        if ($discount !== null) {
-            $parts[] = $this->join(['Skonto:', $this->text('WarunkiSkonta', $discount), $this->text('WysokoscSkonta', $discount)], ' ');
-        }
-        return $this->join($parts, '; ');
-    }
-
-    /** @return list<Node> */
-    private function totals(?\DOMElement $fa): array {
-        $net = [];
-        $vat = [];
-        $vatPln = [];
-        foreach (array_keys(self::VAT_GROUPS) as $suffix) {
-            $net[] = (string)$this->text('P_13_' . $suffix, $fa);
-            $vat[] = (string)$this->text('P_14_' . $suffix, $fa);
-            $vatPln[] = (string)$this->text('P_14_' . $suffix . 'W', $fa);
-        }
-        $total = $this->text('P_15', $fa);
-        [$paid, $due] = $this->paidAndDue($fa, $total);
-        $out = [];
-        $this->leaf($out, 'BT-109', DecimalAmount::sum($net));
-        $this->leaf($out, 'BT-110', DecimalAmount::sum($vat));
-        $this->leaf($out, 'BT-111', DecimalAmount::sum($vatPln));
-        $this->leaf($out, 'BT-112', $total);
-        $this->leaf($out, 'BT-113', $paid);
-        $this->leaf($out, 'BT-115', $due);
-        return $out;
-    }
-
-    /**
-     * What has been paid (BT-113) and what is still due (BT-115).
-     *
-     * Rozliczenie/DoZaplaty is P_15 with charges and deductions applied, and
-     * DoRozliczenia an amount overpaid that is to be settled or refunded.
-     * Platnosc says whether the invoice was paid: Zaplacono = 1 in full,
-     * ZnacznikZaplatyCzesciowej = 2 in full in several parts, = 1 in part,
-     * with the parts listed. A part that also stands among the deductions
-     * would count twice; with both, the rest is not known and no amount is
-     * given as due, so no payment code over the full sum is offered either.
-     * The same holds where the parts and their state do not fit together:
-     * parts listed without the state, or with a state the schema does not
-     * know, a state of payment in part without any part, and a part below
-     * zero on an invoice to pay. Taking the full amount there would offer
-     * the payment once more; the rest is not known.
-     *
-     * @return array{0: ?string, 1: ?string} paid, due
-     */
-    private function paidAndDue(?\DOMElement $fa, ?string $total): array {
-        $base = $this->text('Rozliczenie/DoZaplaty', $fa) ?? $total;
-        $mark = $this->text('Platnosc/ZnacznikZaplatyCzesciowej', $fa);
-        $partValues = array_map(fn (\DOMElement $part): string => (string)$this->text('KwotaZaplatyCzesciowej', $part), $this->all('Platnosc/ZaplataCzesciowa', $fa));
-        // One part that cannot be read leaves the sum of the parts unknown;
-        // it must not be dropped and the rest computed without it.
-        $parts = array_filter($partValues, static fn (string $v): bool => !DecimalAmount::isAmount($v)) === [] ? DecimalAmount::sum($partValues) : null;
-        // Paid in full is the amount to pay after charges and deductions
-        // (DoZaplaty), not the gross total.
-        if ($this->text('Platnosc/Zaplacono', $fa) === '1') {
-            return [$base, '0.00'];
-        }
-        if ($mark === '2') {
-            return [$parts ?? $base, '0.00'];
-        }
-        if ($this->text('Rozliczenie/DoRozliczenia', $fa) !== null) {
-            return [null, '0.00'];
-        }
-        if ($mark === null && $partValues === []) {
-            return [null, $base];
-        }
-        if ($mark !== '1' || $partValues === []) {
-            return [$parts, null];
-        }
-        $negative = array_filter($partValues, static fn (string $v): bool => str_starts_with((string)DecimalAmount::normalize($v), '-'));
-        if ($negative !== [] && $base !== null && !str_starts_with((string)DecimalAmount::normalize($base), '-')) {
-            return [$parts, null];
-        }
-        if ($parts === null || $base === null || $this->all('Rozliczenie/Odliczenia', $fa) !== []) {
-            return [$parts, null];
-        }
-        $rest = DecimalAmount::difference($base, $parts);
-        if ($rest === null) {
-            return [$parts, null];
-        }
-        return [$parts, str_starts_with($rest, '-') ? '0.00' : $rest];
     }
 
     /**
