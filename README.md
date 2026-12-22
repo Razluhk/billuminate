@@ -189,6 +189,19 @@ occ app:enable zirpi
 The `zirpi` folder of this repository is the complete app as well,
 including the built script, so a copy of it works the same way.
 
+### Coming from Billuminate
+
+Up to version 1.5.0 the app was called Billuminate. For Nextcloud, Zirpi is a
+different app, so it does not replace the old one by itself. Remove that first,
+or both open your invoices:
+
+```
+occ app:remove billuminate
+occ app:enable zirpi
+```
+
+There is nothing to move: neither of them stores settings or data on the server.
+
 ## How it treats untrusted files
 
 An invoice comes from outside, so I treat it as hostile input.

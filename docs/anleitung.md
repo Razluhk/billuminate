@@ -125,6 +125,9 @@ manchmal hinter den drei Punkten dort. Die Tabelle hat eine Zeile je Rechnung.
   Minuszeichen; achten Sie beim Summieren auf die Spalte „Rechnungsart“.
 - Die Bankverbindung steht nur da, wo die Rechnung eine eindeutige Überweisung
   verlangt, wie beim GiroCode.
+- Bei Ratenzahlung bleibt die Spalte „Fälligkeitsdatum“ leer, damit kein Programm
+  den ganzen Betrag zur ersten Rate zahlt. Die Termine stehen in der letzten
+  Spalte.
 - Excel streicht beim Öffnen führende Nullen, etwa bei der Nummer 00042, und
   rundet Nummern mit mehr als 15 Ziffern; in der Datei stehen sie vollständig.
   Über **Daten > Aus Text/CSV** als Text eingelesen bleiben sie erhalten. Ein
@@ -163,6 +166,9 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
 
 - Nextcloud 33 bis 35, PHP 8.2 oder neuer, die Viewer-App aktiviert (sie
   gehört zu Nextcloud und ist von Haus aus an).
+- War noch Billuminate installiert (bis Version 1.5.0 der Name dieser App),
+  zuerst entfernen: `occ app:remove billuminate`. Einstellungen oder Daten gehen
+  dabei nicht verloren, die App speichert keine.
 - Aus dem App Store installieren, oder das Release-Archiv nach `custom_apps`
   entpacken und `occ app:enable zirpi` ausführen.
 - Kein Java, keine Hilfsprogramme, kein Cron-Job, keine Einstellungsseite. Es

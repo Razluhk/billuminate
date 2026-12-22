@@ -123,6 +123,8 @@ the three dots there. The table has one line per invoice.
   without a minus sign, so look at the column "Invoice type" before you add up.
 - Bank details are given only where the invoice asks for one clear transfer, as
   with the GiroCode.
+- With instalments the column "Due date" stays empty, so that no program pays the
+  whole amount with the first one. Their dates are in the last column.
 - Excel drops the leading zeros of a number like 00042 when it opens a table,
   and rounds numbers of more than 15 digits; the file has them in full. Import
   it as text with **Data > From Text/CSV** to keep them. A text that starts
@@ -159,6 +161,9 @@ addresses and bank details first.
 
 - Nextcloud 33 to 35, PHP 8.2 or newer, the Viewer app enabled (it comes with
   Nextcloud and is on by default).
+- If Billuminate is still installed (the name of this app up to version 1.5.0),
+  remove it first: `occ app:remove billuminate`. No settings or data are lost,
+  the app keeps none.
 - Install from the App Store, or unpack the release archive into
   `custom_apps` and run `occ app:enable zirpi`.
 - No Java, no helper programs, no cron job, no settings page. There is
