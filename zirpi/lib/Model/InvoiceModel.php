@@ -12,13 +12,12 @@ namespace OCA\Zirpi\Model;
 /**
  * An invoice in the EN 16931 semantic model, keyed by BT-/BG- numbers.
  *
- * Both readers (UBL, CII) produce this structure; the renderer knows nothing
- * else. The tree has the shape of the KoSIT XR intermediate model, which is
+ * Every reader produces this structure; the renderer knows nothing else. The tree has the shape of the KoSIT XR intermediate model, which is
  * what makes the field-by-field comparison with the golden files possible.
  */
 final class InvoiceModel {
     /**
-     * @param string $format Detector format constant (ubl-invoice, ubl-creditnote, cii)
+     * @param string $format Detector format constant
      * @param Node $root the xr:invoice root, id "invoice"
      * @param bool $selfBilled the document asks nobody to pay the seller: the
      *        buyer issued it (self-billing), or the issuer issued it to itself

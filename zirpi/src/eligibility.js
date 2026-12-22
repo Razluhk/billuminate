@@ -61,7 +61,7 @@ export function nodeIsEligible(node) {
 	if (node?.type !== 'file') {
 		return false
 	}
-	// Trash bin, public shares and other roots are not the user's files.
+	// The user's files and those of a public share; not the trash bin or other roots.
 	if (!(node.isDavResource && typeof node.root === 'string' && node.root.startsWith('/files'))) {
 		return false
 	}

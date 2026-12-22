@@ -99,7 +99,7 @@ def check():
         for s, error in broken:
             print(language, 'BROKEN ', json.dumps(s, ensure_ascii=False), error)
         print(f'{language}: {len(used)} source strings, {len(missing)} missing, {len(unused)} unused, {len(broken)} broken')
-        failed = failed or bool(missing) or bool(broken)
+        failed = failed or bool(missing) or bool(unused) or bool(broken)
     return 1 if failed else 0
 
 

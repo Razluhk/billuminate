@@ -5,8 +5,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Plain PHP test runner, no PHPUnit needed. Runs every tests/php/*Test.php
- * file in name order. Needs ext-dom, so it runs inside the Nextcloud
- * container (scripts/station/test-in-container.sh), not in the WSL PHP.
+ * file in name order. Needs PHP with ext-dom; without one,
+ * scripts/station/test-in-container.sh runs it in the Nextcloud container.
  *
  *   php tests/php/run.php            all test files
  *   php tests/php/run.php Golden     only files whose name contains "Golden"

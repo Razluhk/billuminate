@@ -23,7 +23,7 @@ final class ReaderException extends \RuntimeException {
     public const DOCTYPE = 'doctype';
     /** ZUGFeRD 1.0 (CrossIndustryDocument), recognised but not shown. */
     public const OLD_FORMAT = 'old_format';
-    /** Neither UBL invoice/credit note nor CII invoice, or a PDF without one. */
+    /** An XML in none of the supported invoice formats, or a PDF without one. */
     public const NOT_INVOICE = 'not_invoice';
 
     public function __construct(

@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Razluhk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Runs the PHP test suite inside the Nextcloud test container, because the WSL
-# PHP has no ext-dom. Copies tests/ and the app's lib/ and l10n/ (plus
+# Runs the PHP test suite inside the Nextcloud test container, with the PHP
+# that the app meets there. Copies tests/ and the app's lib/ and l10n/ (plus
 # composer/ once it exists) into the container and runs tests/php/run.php there.
 #
 # Usage (from the repository root, on Windows through WSL):

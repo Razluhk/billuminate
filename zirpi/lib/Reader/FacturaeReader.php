@@ -372,11 +372,6 @@ final class FacturaeReader {
     }
 
     /**
-     * The Spanish fields without an EN 16931 term, under their element name.
-     *
-     * @return list<Node>
-     */
-    /**
      * The instalments that say how this invoice is paid, and whether their
      * accounts apply: the factor's when the file is assigned to one and holds
      * only this invoice, else the invoice's own, without accounts when a
@@ -428,6 +423,8 @@ final class FacturaeReader {
     }
 
     /**
+     * The Spanish fields without an EN 16931 term, under their element name.
+     *
      * @return list<Node>
      */
     private function national(?\DOMElement $root, \DOMElement $invoice, ?\DOMElement $issue, ?string $kind, ?string $class): array {

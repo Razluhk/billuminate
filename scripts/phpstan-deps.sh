@@ -34,7 +34,12 @@ fetch() { # url, target folder name, archive top folder
         rm -rf "$tmp"
     fi
 }
+# phpstan.neon names the folder without the commit, so the commit is kept in it.
+if [ "$(cat "$dir/ocp-stable33/.commit" 2>/dev/null)" != "$OCP_COMMIT" ]; then
+    rm -rf "$dir/ocp-stable33"
+fi
 fetch "https://github.com/nextcloud-deps/ocp/archive/$OCP_COMMIT.zip" "$dir/ocp-stable33" "ocp-$OCP_COMMIT"
+echo "$OCP_COMMIT" > "$dir/ocp-stable33/.commit"
 for pkg in log:3.0.2 container:2.0.2 event-dispatcher:1.0.0 clock:1.0.0; do
     name=${pkg%%:*}
     version=${pkg##*:}
