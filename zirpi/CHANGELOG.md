@@ -96,6 +96,8 @@ All notable changes to this app are documented here. The format follows
 - Debit notes and prepayment invoices, and centimetres, millimetres, centilitres,
   seconds and watts have names instead of bare codes.
 - X-ray numbers the classification and the attributes of an item as well.
+- "Fill in a transfer" comes back when the page is loaded again after a request
+  that failed.
 
 ## 1.6.0 - not published
 

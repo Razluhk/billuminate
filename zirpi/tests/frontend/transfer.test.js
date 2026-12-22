@@ -44,6 +44,26 @@ describe('transfer panel', () => {
 		expect(self.transfers).toEqual([form])
 	})
 
+	// Code review 2026-12-22: one failed request kept the button away until
+	// the viewer was closed.
+	it('asks again after a request that failed, not after a refusal', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		vi.stubGlobal('fetch', answer({}, false, 423))
+		const self = viewer()
+		await self.loadTransfers()
+		expect(self.transfers).toEqual([])
+		vi.stubGlobal('fetch', answer({ text: 'x', transfers: [form] }))
+		await self.loadTransfers()
+		expect(self.transfers).toEqual([form])
+
+		const refused = answer({ refusal: 'changed' })
+		vi.stubGlobal('fetch', refused)
+		const other = viewer()
+		await other.loadTransfers()
+		await other.loadTransfers()
+		expect(refused).toHaveBeenCalledTimes(1)
+	})
+
 	it('has no button without a transfer, and no panel before a click', () => {
 		expect(transferButton(viewer(), h)).toBeNull()
 		const self = viewer({ transfers: [form] })

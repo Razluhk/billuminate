@@ -35,8 +35,9 @@ export const transferMethods = {
 	 * no button; the page has the same values.
 	 */
 	async loadTransfers() {
+		let path
 		try {
-			const path = summaryPath(this.fileid, this.etag)
+			path = summaryPath(this.fileid, this.etag)
 			if (this.transfersOf === path) {
 				return
 			}
@@ -48,6 +49,10 @@ export const transferMethods = {
 		} catch (error) {
 			// A file that cannot be shown says so on its page.
 			if (!error?.refusal) {
+				// The next load of the page asks again.
+				if (this.transfersOf === path) {
+					this.transfersOf = ''
+				}
 				// eslint-disable-next-line no-console -- the browser console is where an admin looks
 				console.error('zirpi: asking for the transfer failed', error)
 			}
