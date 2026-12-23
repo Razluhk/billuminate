@@ -22,22 +22,18 @@ It shows invoices, it does not validate them.
   saves. One click shows how it adds up.
 - **An invoice you can read:** seller, buyer, lines, VAT and payment details,
   with the codes explained.
-- **Quick to pay:** scan the GiroCode with your banking app, or copy IBAN,
-  amount and reference with one click each.
+- **Quick to pay:** copy payee, IBAN, amount and reference with one click each,
+  or scan the GiroCode with your banking app.
 - **Invoice and PDF side by side**, for PDFs with an invoice inside.
 - **Into a spreadsheet:** export one invoice as CSV, or select three or more
   in Files and get them all in one table.
 - **Wherever you need it:** on your phone, on public share links, in dark mode
   and on paper.
 
-**Compare with the PDF:** what people see at the left, what the file says at the
-right.
+**Paying an invoice:** click a line and paste it into your banking app, or scan
+the code.
 
-![The PDF of an invoice at the left, the invoice data from inside it at the right](docs/screenshots/invoice-compare.png)
-
-**Pay:** scan the code, or copy the values.
-
-<img src="docs/screenshots/invoice-payment.png" alt="Payment details with a GiroCode" width="720">
+![The payment details with the GiroCode at the left, payee, IBAN, BIC, amount and reference to copy at the right, two of them marked as copied](docs/screenshots/invoice-payment.png)
 
 ## Which invoices it reads
 
