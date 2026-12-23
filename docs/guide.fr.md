@@ -1,7 +1,6 @@
 # Guide de Zirpi
 
-[English](guide.md), [Deutsch](guide.de.md), [Español](guide.es.md),
-[Polski](guide.pl.md)
+[English](guide.md) · [Deutsch](guide.de.md) · Français · [Español](guide.es.md) · [Polski](guide.pl.md)
 
 L'essentiel en français : installer Zirpi, lire une facture, la payer et la
 reprendre dans un tableur. Tous les détails sont dans le
@@ -22,7 +21,10 @@ Java, ni d'autres programmes, ni de tâche cron.
 3. Ouvrez **Fichiers** et cliquez sur une facture XML. C'est tout, il n'y a rien
    à configurer.
 
-**En ligne de commande.** Dans le dossier de votre Nextcloud, ici sous Debian ou
+<details>
+<summary>En ligne de commande</summary>
+
+Dans le dossier de votre Nextcloud, ici sous Debian ou
 Ubuntu :
 
 ```
@@ -32,6 +34,11 @@ sudo -E -u www-data php occ app:install zirpi
 
 L'utilisateur est celui de votre serveur web : `www-data` sous Debian et Ubuntu,
 `apache` sous Fedora et CentOS, `http` sous Arch, `wwwrun` sous openSUSE.
+
+</details>
+
+<details>
+<summary>À la main, sans le magasin d'applications</summary>
 
 **Sans le magasin d'applications,** si le serveur ne peut pas le joindre :
 téléchargez `zirpi-1.7.0.tar.gz` depuis les
@@ -52,6 +59,8 @@ les applications ajoutées (`apps_paths`), utilisez-le à la place de `apps`.
 **Sans ligne de commande,** par exemple sur un hébergement mutualisé :
 décompressez l'archive sur votre ordinateur, envoyez le dossier `zirpi` dans le
 dossier `apps` de votre Nextcloud, puis activez Zirpi sous **Applications**.
+
+</details>
 
 <details>
 <summary>Docker, All-in-One et snap</summary>
@@ -95,6 +104,8 @@ Zirpi n'a pas d'icône dans le menu des applications. Tout se passe dans
   peut lire la facture si le lien autorise le téléchargement.
 
 ## Lire la facture
+
+![Une facture française dans Zirpi : le montant à payer sur une carte sombre à droite, vendeur et acheteur côte à côte, les lignes en dessous](screenshots/invoice-fr.png)
 
 - **La carte à droite** montre le montant à payer et la date d'échéance. Un clic
   montre le calcul. Le trait de couleur dit où vous en êtes : rouge pour une

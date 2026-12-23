@@ -7,107 +7,43 @@ All notable changes to this app are documented here. The format follows
 
 ### Added
 
-- "Compare with PDF" shows a hybrid invoice (ZUGFeRD, Factur-X) next to its PDF:
-  the PDF at the left, the invoice at the right. On screens from 1200 pixels, and
-  where Nextcloud's PDF viewer is enabled. Zirpi shows both side by side; it
-  does not check them against each other.
-- "Copy summary" below the invoice copies it as a few lines of plain text, for a
-  mail or a ticket: kind and number, seller, invoice date, due date and the
-  amount due or the credit amount, in your language. Bank details stay out.
-- "Fill in a transfer" opens payee, IBAN, BIC, amount and remittance information
-  beside the invoice. A click copies one of them, ready for the form of your
-  bank, and a check mark stays. The button is there only where the invoice asks
-  for a transfer. Zirpi nods when everything is copied.
-- "Export CSV" below the invoice saves its main data as a table: file, type,
-  number, dates, seller, buyer, references, totals and bank details. For three
-  or more invoices selected in Files, "Export invoice data (CSV)" makes one
-  table with a line for each; a file that cannot be read, is empty or is too
-  large has a line with the reason. A message says how many invoices and files
-  that were, and how far a long export is.
-- The guide covers installing step by step, first on an ordinary server, then on
-  Docker, All-in-One and snap. New in short form: French, Spanish and Polish.
+- **Compare with PDF:** a ZUGFeRD or Factur-X invoice next to its PDF, on screens
+  from 1200 pixels.
+- **Fill in a transfer:** copy payee, IBAN, BIC, amount and reference one by one.
+- **Export CSV:** one invoice, or three and more selected in Files, as a table.
+- **Copy summary:** the invoice in a few lines, for a mail or a ticket.
+- Short guides in French, Spanish and Polish, and install steps for every kind of
+  Nextcloud.
 
 ### Changed
 
-- Up to 1.5.0 the app was called Billuminate (`billuminate`); see 1.6.0 below. If
-  you installed Billuminate by hand, remove it (`occ app:remove billuminate`)
-  before you enable Zirpi.
-- An invoice without attachments no longer carries an empty attachments section,
-  on the page and on paper.
-- Beside the PDF the bar names both sides, "Original PDF and invoice data", and
-  its print button says "Print invoice data": the PDF viewer prints too.
-- The card with the amount due is a dark ink blue block, the same in light and
-  dark. Its lower edge is torn like a receipt, and Zirpi, the bird of the logo,
-  sits on it.
-- Fewer colours, in all four themes and on paper: one dark ink blue and a grey
-  mixed from it. On screen the highlighter stroke under the amount and the line
-  with the date say how things stand: red for overdue, green for a credit note.
-- The payment part is a card: every label stands above its value, the IBAN reads
-  in groups of four and is still copied without gaps, and the GiroCode has its
-  place at the right. On paper it stays as it was.
-- The button that shows the numbers of the standard is called "X-ray"
-  ("Röntgenblick" in German) instead of "Field numbers"; its tooltip says what it
-  shows.
-- A new icon: the invoice with the beak now has a torn edge at the bottom and is
-  easier to make out at the size of the file menu.
+- **New name:** up to 1.5.0 the app was called Billuminate. If you installed that
+  by hand, remove it first: `occ app:remove billuminate`.
+- **New look:** one ink blue instead of many colours, the amount on a card torn
+  like a receipt, and Zirpi, the bird of the logo, behind it. Red means overdue,
+  green a credit note.
+- The payment part is a card, with the IBAN in groups of four.
+- "Field numbers" is now called "X-ray".
+- An invoice without attachments no longer has an empty attachments section.
 
 ### Fixed
 
-- The section tabs mark the section you are reading. Until now the mark only
-  followed clicks and stayed on the first tab while you scrolled.
-- The highlighter stroke behind the amount due grows upwards only when the mouse
-  is on the card; its lower edge jumped along.
-- A KSeF invoice whose part payments do not fit their state (no state, one the
-  schema does not know, a part below zero, or paid in part without any part)
-  no longer offers the full sum or more to pay. The card says "Remaining amount
-  unclear" and opens the figures the invoice gives; there is no GiroCode and
-  no row to copy. The same for a FatturaPA instalment without its amount.
-- On paper a large GiroCode no longer covers a long remittance text: its column
-  is as wide as the code.
-- An empty remittance text before the real one no longer puts the invoice number
-  into the GiroCode.
-- Printing a file that gets a new version while the print is loading no longer
-  opens the version before in the print dialog.
-- With large text on a small phone, the text to copy by hand no longer pushes the
-  invoice out of the viewer: the bar scrolls, and the text has its own "Close".
-- A UBL document with a due date per payment instruction, or with payment terms
-  that have a date or an amount of their own, names every date, not only the
-  first, and offers no transfer over all of it.
-- Italian documents that a buyer or seller issues to itself (TD16 to TD23, TD27
-  to TD29) are called self-billed invoices and are no longer shown as overdue.
-- The file list no longer gets an outdated answer back for a file that changed
-  while the viewer was open.
-- A storage that fails while an invoice is opened or summed up gives the page
-  that says the file could not be read.
-- A time or time zone that cannot be (25:00, +25:00) makes a date unreadable
-  instead of counting days to it.
-- The object identifier of a line is shown with its scheme.
-- A large GiroCode keeps square modules on phones of 320 pixels.
-- Attached documents of a Facturae and the attachment of a KSeF invoice are
-  listed; the page said that there were none.
-- A date that cannot be read is said to be one in KSeF, Facturae, FatturaPA and
-  ebInterface too; 30 February was shown like any other day there.
-- A PDF whose cross-reference stream has more rows than it declares opens; it was
-  refused as unreadable.
-- FatturaPA: a discount or surcharge on the whole invoice is shown, every order,
-  contract and delivery note is named instead of the first, CUP and CIG are found
-  in an order too, and a rounding amount no longer opens a calculation that
-  explains nothing.
-- KSeF: an advance invoice lists the goods ordered and the value of the order; it
-  said that the invoice has no lines. A settlement names the advance invoices it
-  settles, and a correction of several invoices gives the KSeF number of each.
-- ebInterface: the heading and closing text of a group of lines are shown.
-- Every identifier of the buyer and every article code of an item is shown, with
-  the kind of code; only the first one was.
-- A line discount in percent without a base amount no longer ends in "of".
-- Debit notes and prepayment invoices, and centimetres, millimetres, centilitres,
-  seconds and watts have names instead of bare codes.
-- X-ray numbers the classification and the attributes of an item as well.
-- "Fill in a transfer" comes back when the page is loaded again after a request
-  that failed.
-- An invoice behind a very long comment at the start of its file is offered as one
-  in the file list.
-- On a public link a storage that fails no longer reads as "File not found."
+- **Payment:** no amount and no GiroCode where the invoice leaves open how much is
+  due (KSeF part payments, FatturaPA instalments). Every due date of a UBL invoice
+  is named. An empty reference no longer puts the invoice number into the code.
+- **FatturaPA:** discounts on the whole invoice, all orders and delivery notes, CUP
+  and CIG are shown. Self-billed documents (TD16 to TD23, TD27 to TD29) are no
+  longer overdue.
+- **KSeF:** advance invoices list their goods, settlements and corrections name the
+  invoices they belong to.
+- **ebInterface and Facturae:** headings of line groups, and attached documents.
+- **All formats:** every buyer identifier and article code is shown, more codes have
+  names, and an impossible date is called unreadable.
+- **Files:** a file that changed, a slow storage or a long comment at the start no
+  longer hides the invoice. More PDFs open.
+- **Page:** the tabs follow while you scroll, a large GiroCode covers nothing on
+  paper and stays readable on small phones, and large text no longer pushes the
+  invoice out of view.
 
 ## 1.6.0 - not published
 

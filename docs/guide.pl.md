@@ -1,7 +1,6 @@
 # Przewodnik po Zirpi
 
-[English](guide.md), [Deutsch](guide.de.md), [Français](guide.fr.md),
-[Español](guide.es.md)
+[English](guide.md) · [Deutsch](guide.de.md) · [Français](guide.fr.md) · [Español](guide.es.md) · Polski
 
 Najważniejsze informacje po polsku: jak zainstalować Zirpi, odczytać fakturę,
 zapłacić ją i przenieść do arkusza kalkulacyjnego. Wszystkie szczegóły są w
@@ -21,7 +20,10 @@ włączona. Zirpi nie dodaje tabel do bazy danych i nie wymaga Javy, dodatkowych
 3. Otwórz **Pliki** i kliknij fakturę XML. To wszystko, niczego nie trzeba
    ustawiać.
 
-**W wierszu poleceń.** W folderze Nextcloud, tutaj w systemie Debian lub Ubuntu:
+<details>
+<summary>W wierszu poleceń</summary>
+
+W folderze Nextcloud, tutaj w systemie Debian lub Ubuntu:
 
 ```
 cd /var/www/nextcloud
@@ -30,6 +32,11 @@ sudo -E -u www-data php occ app:install zirpi
 
 Użytkownik to ten, z którego korzysta serwer WWW: `www-data` w Debianie i Ubuntu,
 `apache` w Fedorze i CentOS, `http` w Archu, `wwwrun` w openSUSE.
+
+</details>
+
+<details>
+<summary>Ręcznie, bez sklepu z aplikacjami</summary>
 
 **Bez sklepu z aplikacjami,** gdy serwer nie ma do niego dostępu: pobierz
 `zirpi-1.7.0.tar.gz` ze strony
@@ -50,6 +57,8 @@ na dodatkowe aplikacje (`apps_paths`), użyj go zamiast `apps`.
 **Bez wiersza poleceń,** na przykład na hostingu współdzielonym: rozpakuj archiwum
 na swoim komputerze, prześlij folder `zirpi` do folderu `apps` w Nextcloud, a
 potem włącz Zirpi w sekcji **Aplikacje**.
+
+</details>
 
 <details>
 <summary>Docker, All-in-One i snap</summary>
@@ -92,6 +101,8 @@ Zirpi nie ma ikony w menu aplikacji. Wszystko odbywa się w sekcji **Pliki**.
   odczytać fakturę, jeśli link pozwala na pobieranie.
 
 ## Czytanie faktury
+
+![Faktura w Zirpi: kwota do zapłaty na ciemnej karcie po prawej, sprzedawca i nabywca obok siebie, pozycje poniżej](screenshots/invoice-light.png)
 
 - **Karta po prawej** pokazuje kwotę do zapłaty i termin płatności. Kliknięcie
   pokazuje, jak kwota została obliczona. Kolorowa kreska mówi, jak wygląda

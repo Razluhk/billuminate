@@ -1,222 +1,164 @@
-# Anleitung für Zirpi
+# Anleitung zu Zirpi
 
-[English](guide.md), [Français](guide.fr.md), [Español](guide.es.md),
-[Polski](guide.pl.md)
+[English](guide.md) · Deutsch · [Français](guide.fr.md) · [Español](guide.es.md) · [Polski](guide.pl.md)
 
-Diese Anleitung hat zwei Teile: einen für alle, die Rechnungen lesen
-(Buchhaltung, Einkauf), und einen für alle, die die Nextcloud betreiben.
+| Sie möchten ... | Hier steht es |
+|---|---|
+| eine Rechnung lesen, bezahlen oder exportieren | [Für Buchhaltung und Einkauf](#für-buchhaltung-und-einkauf) |
+| Zirpi installieren oder aktualisieren | [Zirpi installieren](#zirpi-installieren) |
+| ein Problem lösen | [Wenn etwas nicht stimmt](#wenn-etwas-nicht-stimmt) |
+| wissen, was Zirpi speichert und darf | [Für Administratoren](#für-administratoren) |
 
 ## Für Buchhaltung und Einkauf
 
 ### Eine Rechnung öffnen
 
-Zirpi hat kein eigenes Symbol im App-Menü. Öffnen Sie **Dateien** und dort den
-Ordner mit der Rechnung.
+Zirpi hat kein Symbol im App-Menü. Alles passiert in **Dateien**.
 
-- **XML-Rechnung** (XRechnung, Peppol, FatturaPA, auch signiert als `.p7m`, KSeF, ebInterface, Facturae, auch signiert als `.xsig`):
-  in Dateien auf die Datei klicken. Die Rechnung öffnet sich lesbar. Peppol ist
-  auch das Format der Rechnungen zwischen Unternehmen in Belgien, dort seit
-  2026 Pflicht.
-- **PDF mit eingebetteter Rechnung** (ZUGFeRD 2, Factur-X): Ein Klick öffnet
-  weiterhin das PDF. Für die Rechnungsansicht das Menü der Datei öffnen (die
-  drei Punkte) und **E-Rechnung anzeigen** wählen.
-- **Öffentlicher Freigabe-Link:** Wer kein Konto hat (zum Beispiel die
-  Steuerberatung), öffnet den Link. Ein Link auf eine einzelne XML-Rechnung
-  zeigt sie sofort, in einem Ordner genügt ein Klick darauf. Links mit „Download verbergen“ zeigen keinen Rechnungsinhalt.
-- Der Eintrag erscheint nur bei Dateien, die wirklich eine E-Rechnung
-  enthalten. Fehlt er, hilft „Wenn etwas nicht stimmt“ weiter.
+| Ihre Datei | So öffnen Sie sie |
+|---|---|
+| **XML-Rechnung** | Anklicken. |
+| **PDF mit Rechnung darin** (ZUGFeRD 2, Factur-X) | Drei Punkte, dann **E-Rechnung anzeigen**. Ein Klick öffnet weiter das PDF. |
+| **Öffentlicher Link** | Den Link öffnen. Das geht ohne Konto, außer der Link verbirgt den Download. |
+
+Zirpi liest XRechnung, Peppol (in Belgien zwischen Unternehmen Pflicht),
+FatturaPA, KSeF, ebInterface und Facturae, auch die signierten Dateien `.p7m` und
+`.xsig`.
 
 ### Was Sie sehen
 
-- **Oben:** der Kurzname des Formats (etwa „XRechnung 3.0“), Rechnungsnummer,
-  Rechnungsdatum, Fälligkeit und Bestellnummer. Rechts steht der Zahlbetrag
-  als Karte mit einem Textmarker-Strich; ein Klick darauf zeigt, wie er
-  zustande kommt (Positionen, Nachlässe, Zuschläge, Umsatzsteuer, Zahlungen),
-  ein zweiter Klick schließt die Berechnung. Auf der Karte steht auch, wann
-  der Betrag fällig ist („Fällig in 4 Tagen“, „Überfällig seit ...“) und was
-  Skonto bis wann spart. Bei einer Gutschrift steht dort nur ihr
-  Datum („Gutschrift zum ...“): Es ist nichts zu zahlen. Die Farbe des Strichs
-  sagt dasselbe: Rot heißt überfällig, Grün heißt Gutschrift.
-- **Verkäufer und Käufer:** nebeneinander mit Namen; ein Klick öffnet
-  Anschrift, Kennungen und Ansprechpartner.
-- **„Anzeige, keine Prüfung“:** steht neben dem Format; ein Klick zeigt Datei,
-  Syntax und Spezifikation, aus denen die Seite gelesen wurde.
-- **Reiter:** Positionen, Summen & Zahlung, Weitere Angaben und, wenn die
-  Rechnung welche mitbringt, Anlagen mit ihrer Anzahl bleiben beim Scrollen
-  im Blick, rechts daneben steht der Dateiname. Der Reiter des Abschnitts, den
-  Sie gerade lesen, ist markiert.
-- **Kopieren:** ein Klick markiert die ganze IBAN, den Verwendungszweck oder
-  den Zahlbetrag, fertig zum Einfügen ins Banking.
-- **Original-PDF:** bei einem PDF mit eingebetteter Rechnung öffnet der Knopf
-  unter der Rechnung das PDF selbst im PDF-Betrachter.
-- **Mit PDF vergleichen:** Ist der Bildschirm mindestens 1200 Pixel breit und
-  der PDF-Betrachter von Nextcloud eingeschaltet, steht
-  links das PDF und rechts die Rechnung. So sehen Sie, ob beide dasselbe sagen;
-  die App prüft das nicht. **Nur Rechnung** führt zurück.
-- **Positionen:** jede Rechnungsposition mit Menge, Einzelpreis, USt. und
-  Nettobetrag; Beschreibung, Nachlässe und Hinweise einer Position öffnen sich
-  darunter. Auf dem Handy zeigt die Tabelle Nummer, Artikel und Nettobetrag;
-  ein Tippen auf den Artikel öffnet den Rest.
-- **Summen & Zahlung:** Abschnitte zum Auf- und Zuklappen. Gesamtbeträge,
-  Aufschlüsselung der Umsatzsteuer, Zahlung und Bemerkungen sind offen,
-  Rechnungsdaten, Nachlässe und Zuschläge auf Rechnungsebene und Zahlungen
-  Dritter zugeklappt.
-- **Weitere Angaben:** Kennungen wie Umsatzsteuer-ID, SIREN oder Leitweg-ID,
-  elektronische Adressen, Lieferangaben und Referenzen.
-- **Anlagen:** Dokumente, auf die die Rechnung verweist oder die sie
-  mitbringt. Sie werden aufgelistet, nicht geöffnet.
+![Eine deutsche Rechnung in Zirpi: rechts der Zahlbetrag auf einer dunklen Karte, Verkäufer und Käufer nebeneinander, darunter die Positionen](screenshots/invoice-de.png)
 
-Codes erscheinen mit ihrer Bedeutung: „380 Rechnung“, „S Normalsatz“,
-„0002 SIREN“. Datum und Beträge stehen so da, wie man sie auf Deutsch
-schreibt.
+- **Die Karte** zeigt den Zahlbetrag und das Datum. Ein Klick zeigt, wie er sich
+  zusammensetzt. Der Strich ist rot, wenn die Rechnung überfällig ist, und grün
+  bei einer Gutschrift.
+- **Verkäufer und Käufer** klappen mit einem Klick auf: Anschrift, Steuernummern,
+  Kontakt.
+- **Die Reiter** führen zu Positionen, Summen und Zahlung, weiteren Angaben und
+  Anlagen. Anlagen werden aufgelistet, nicht geöffnet.
 
-### Mit dem GiroCode bezahlen
+Unter der Rechnung:
 
-Verlangt die Rechnung eine eindeutige Überweisung in Euro, zeigt der
-Zahlungsabschnitt einen GiroCode (QR-Code für SEPA-Überweisungen). Mit der
-Banking-App scannen:
-Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt. **Vor dem
-Bezahlen immer Empfänger, IBAN und Betrag mit der Rechnung vergleichen.** Die
-App zeigt, was in der Rechnung steht; ob die Rechnung echt ist, kann sie
-nicht beurteilen.
+| Knopf | Was er macht |
+|---|---|
+| **Überweisung ausfüllen** | Kopiert Empfänger, IBAN und Betrag einzeln |
+| **Mit PDF vergleichen** | Zeigt das PDF neben der Rechnung (Bildschirme ab 1200 Pixel). Ob beide dasselbe sagen, prüfen Sie. |
+| **Zusammenfassung kopieren** | Ein paar Zeilen Text für eine Mail oder ein Ticket, ohne Bankdaten |
+| **CSV exportieren** | Eine Tabelle für Excel und Co. |
+| **Röntgenblick** | Zeigt die Nummer jedes Feldes in der europäischen Norm, etwa BT-1 |
+| **Drucken** | Eine klare Fassung auf A4 |
 
-**Warum sehe ich keinen GiroCode?** Die App lässt ihn lieber weg, als etwas
-Falsches einzutragen. Er fehlt, wenn
+### Bezahlen
 
-- es eine Gutschrift oder eine Selbstabrechnung ist,
-- nichts zu zahlen ist oder unklar bleibt, wie viel noch offen ist,
-- in Raten gezahlt wird oder es mehrere Fälligkeiten gibt,
-- die Währung nicht Euro ist,
-- eine andere Zahlungsart verlangt wird, etwa Lastschrift oder Karte,
-- die IBAN fehlt oder ihre Prüfziffer nicht stimmt,
-- Empfänger oder Verwendungszweck nicht eindeutig sind,
-- der Verwendungszweck länger ist, als ein GiroCode erlaubt. **Überweisung
-  ausfüllen** gibt es dann trotzdem.
+> [!IMPORTANT]
+> Vergleichen Sie vor dem Bezahlen immer Empfänger, IBAN und Betrag mit der
+> Rechnung. Zirpi zeigt, was in der Rechnung steht. Ob sie echt ist, kann es nicht
+> wissen.
 
-### Eine Überweisung von Hand ausfüllen
+- **Am Computer:** auf **Überweisung ausfüllen** klicken, dann auf eine Zeile, um
+  sie zu kopieren, und im Online-Banking einfügen. Ein Haken zeigt, was erledigt
+  ist.
+- **Mit dem Handy daneben:** den GiroCode mit der Banking-App scannen.
+- **Auf dem Handy selbst:** oben im Zahlungsabschnitt einen Wert gedrückt halten
+  und **Kopieren** wählen.
 
-Sie bezahlen am selben Rechner im Online-Banking? Klicken Sie unter der
-Rechnung auf **Überweisung ausfüllen**. Empfänger, IBAN, BIC, Betrag und
-Verwendungszweck stehen dann neben der Rechnung, jeder Wert in einer Zeile. Ein
-Klick kopiert den Wert, ein Haken zeigt, was Sie schon kopiert haben. Die IBAN
-wird ohne Leerzeichen kopiert, der Betrag ohne Währung. Den Knopf gibt es nur,
-wenn die Rechnung eine Überweisung verlangt, also zum Beispiel nicht bei einer
-Gutschrift oder einer Lastschrift. Erlaubt der Browser das Kopieren nicht
-(Nextcloud ohne HTTPS), steht der Wert markiert unter der Rechnung, zum
-Selbstkopieren.
+<details>
+<summary>Warum sehe ich keinen GiroCode?</summary>
 
-Sie lesen die Rechnung auf dem Handy, mit dem Sie auch bezahlen? Dort stehen
-Empfänger, IBAN, Betrag und Verwendungszweck als große Zeilen oben im
-Zahlungsabschnitt. Einen Wert gedrückt halten, **Kopieren** wählen und in der
-Banking-App einfügen; die IBAN wird ohne Leerzeichen kopiert. Der GiroCode ist
-darunter zugeklappt, zum Scannen mit einem anderen Gerät.
+Zirpi lässt ihn lieber weg, als etwas Falsches einzutragen. Das ist so, wenn
 
-### Drucken und Röntgenblick
+- es eine Gutschrift oder eine selbst ausgestellte Rechnung ist,
+- nichts zu zahlen ist oder unklar ist, wie viel noch offen ist,
+- es Raten oder mehrere Fälligkeiten gibt,
+- die Währung nicht der Euro ist,
+- die Rechnung Lastschrift, Karte oder ein anderes Zahlungsmittel nennt,
+- die IBAN fehlt oder falsch ist oder Empfänger oder Verwendungszweck nicht
+  eindeutig sind,
+- der Verwendungszweck für einen GiroCode zu lang ist. **Überweisung ausfüllen**
+  geht dann trotzdem.
 
-- **Drucken** druckt die lesbare Rechnung. Ab der zweiten Seite steht die
-  Rechnungsnummer unten neben der Seitenzahl.
-- **Zusammenfassung kopieren** kopiert Art und Nummer, Verkäufer, Datum,
-  Fälligkeit und Betrag als reinen Text, etwa für eine Mail oder ein Ticket.
-  Bankdaten sind nicht dabei. Auf dem Handy heißt der Knopf **Kopieren**.
-- **Röntgenblick** blendet zu jedem Feld die Nummer der europäischen Norm ein
-  (BT-1 für die Rechnungsnummer, BG-4 für den Verkäufer, ...). Praktisch, wenn
-  Sie mit einem Lieferanten oder der IT über ein bestimmtes Feld sprechen.
+</details>
 
 ### Rechnungen in eine Tabelle übernehmen
 
-Klicken Sie unter einer geöffneten Rechnung auf **CSV exportieren**. Der Browser
-speichert eine Tabelle mit Dateiname, Rechnungsart, Rechnungsnummer, Rechnungs-
-und Fälligkeitsdatum, Verkäufer mit Umsatzsteuer-ID, Käufer, Bestellnummer und
-weiteren Referenzen, Währung, Summen, Zahlbetrag und Bankverbindung.
+- **Eine Rechnung:** darunter auf **CSV exportieren** klicken.
+- **Mehrere:** in Dateien mindestens drei markieren, dann oben
+  **Rechnungsdaten exportieren (CSV)**, manchmal hinter den drei Punkten. Sie
+  bekommen eine Zeile je Rechnung.
 
-Für mehrere Rechnungen in einer Tabelle markieren Sie sie in Dateien. Ab drei
-Rechnungen erscheint oben über der Liste **Rechnungsdaten exportieren (CSV)**,
-manchmal hinter den drei Punkten dort. Die Tabelle hat eine Zeile je Rechnung.
+Die Tabelle öffnet sich in Excel und LibreOffice. Sie ersetzt die Rechnung nicht:
+Bewahren Sie das Original auf.
 
-- XML-Rechnungen und PDFs mit Rechnungsdaten dürfen gemischt sein. Dateien ohne
-  Rechnung bleiben weg. Eine Datei, die sich nicht lesen lässt, leer oder zu groß
-  ist, bekommt eine Zeile mit ihrem Namen und dem Grund in der letzten Spalte.
-  Eine Meldung nennt, wie viele Rechnungen und Dateien es waren.
-- Mehr als 1.200 Dateien dauern einige Minuten: Nextcloud legt dann Pausen ein,
-  und der Export läuft von selbst weiter. Eine Meldung zeigt, wie weit er ist.
-- Die Tabelle öffnet sich per Doppelklick in Excel oder LibreOffice, wenn dort
-  dieselbe Sprache eingestellt ist wie in Nextcloud: auf Deutsch mit
-  Dezimalkomma und Semikolon. Daten stehen in jeder Sprache als 2026-12-22 da.
-- Die Beträge sind die der Rechnung. Eine Gutschrift nennt sie meist ohne
-  Minuszeichen; achten Sie beim Summieren auf die Spalte „Rechnungsart“.
-- Die Bankverbindung steht nur da, wo die Rechnung eine eindeutige Überweisung
-  verlangt, wie beim GiroCode.
-- Bei Ratenzahlung bleibt die Spalte „Fälligkeitsdatum“ leer, damit kein Programm
-  den ganzen Betrag zur ersten Rate zahlt. Die Termine stehen in der letzten
-  Spalte.
-- Excel streicht beim Öffnen führende Nullen, etwa bei der Nummer 00042, und
-  rundet Nummern mit mehr als 15 Ziffern; in der Datei stehen sie vollständig.
-  Über **Daten > Aus Text/CSV** als Text eingelesen bleiben sie erhalten. Ein
-  Text, der wie eine Formel beginnt, bekommt ein Hochkomma davor.
-- Das ist kein DATEV-Format und kein Ersatz für das Original: Ein
-  Buchhaltungsprogramm, das E-Rechnungen liest, bekommt am besten die XML- oder
-  PDF-Datei selbst.
+<details>
+<summary>Gut zu wissen zur Tabelle</summary>
 
-### Was die App nicht tut
+- Eine Datei, die sich nicht lesen lässt, bekommt eine Zeile mit dem Grund.
+  Dateien ohne Rechnung werden übersprungen, eine Meldung nennt die Anzahl.
+- Gutschriften nennen ihre Beträge meist ohne Minus. Sehen Sie vor dem Addieren in
+  die Spalte „Rechnungsart“.
+- Bei Raten bleibt die Spalte „Fälligkeitsdatum“ leer. Die Termine stehen in der
+  letzten Spalte.
+- Bankdaten stehen nur dort, wo die Rechnung eine eindeutige Überweisung verlangt.
+- Mehr als 1.200 Dateien dauern ein paar Minuten. Der Export läuft von selbst
+  weiter.
+- Komma oder Punkt richtet sich nach der Sprache Ihrer Nextcloud; Excel sollte auf
+  dieselbe eingestellt sein. Excel streicht führende Nullen und rundet sehr lange
+  Nummern: mit **Daten > Aus Text/CSV** als Text einlesen, dann bleiben sie.
+- Es ist kein DATEV-Format. Ein Programm, das E-Rechnungen liest, sollte die
+  Originaldatei bekommen.
 
-- Sie prüft eine Rechnung nicht gegen die Regeln. Dafür gibt es die App
-  INValidator in Nextcloud oder den KoSIT-Prüfer.
-- Sie prüft nicht die Signatur einer signierten Datei (`.p7m`, `.xsig`).
-- Sie verändert, verschiebt und archiviert keine Datei. Ihr Archiv führen Sie
-  weiter wie bisher.
-- Sie öffnet keine Anlagen.
-- Die ZUGFeRD-/Factur-X-Profile MINIMUM und BASIC WL enthalten keine Positionen,
-  die Seite sagt das dazu. Vom Profil EXTENDED zeigt sie den Teil, den EN 16931
-  festlegt.
+</details>
+
+### Was Zirpi nicht macht
+
+- **Prüfen:** Ob eine Rechnung den Regeln folgt, sagen die App INValidator oder der
+  KoSIT-Prüfer. Auch Signaturen werden nicht geprüft.
+- **Archivieren:** Zirpi ändert, verschiebt und speichert keine Datei.
+- **Ergänzen:** Die ZUGFeRD-Profile MINIMUM und BASIC WL haben keine Positionen, und
+  die Seite sagt das. Von EXTENDED zeigt sie den Teil, den EN 16931 festlegt.
 
 ### Wenn etwas nicht stimmt
 
-**„E-Rechnung anzeigen“ fehlt, oder ein Klick auf die XML-Datei öffnet den
-Texteditor?** Dann ist es einer dieser Gründe:
+**„E-Rechnung anzeigen“ fehlt, oder ein Klick öffnet den Texteditor?**
 
-- Die Datei enthält keine E-Rechnung. Viele PDF-Rechnungen sind einfach nur ein
-  PDF, ohne die Daten darin.
-- Das Format wird nicht unterstützt, die Datei ist beschädigt oder ein
-  verschlüsseltes PDF.
-- Die Datei ist zu groß: XML über 20 MB oder PDF über 50 MB.
-- Die Datei wurde ohne Download-Recht mit Ihnen geteilt.
-- Die Prüfung ist noch nicht durch, weil der Speicher langsam ist oder gerade ein
-  sehr großer Ordner geöffnet wurde. Eine Minute warten und die Seite neu laden.
+- Die Datei enthält keine E-Rechnung. Viele PDF-Rechnungen sind nur ein PDF.
+- Das Format wird nicht unterstützt, oder die Datei ist beschädigt, verschlüsselt
+  oder zu groß.
+- Die Datei wurde ohne Erlaubnis zum Herunterladen mit Ihnen geteilt.
+- Der Speicher ist langsam. Eine Minute warten und die Seite neu laden.
 
-Öffnet sich die Rechnung mit einer Meldung:
+**Eine Meldung statt der Rechnung?**
 
-| Meldung | Bedeutung |
+| Meldung | Was tun |
 |---|---|
-| Die Datei enthält keine E-Rechnung in einem Format, das die App liest. | Die Datei ist keine E-Rechnung oder in einem Format, das die App nicht liest. |
-| Dies ist eine Rechnung im Format ZUGFeRD 1.0, einem alten Format, das erkannt, aber nicht angezeigt wird. | Das alte Format von 2014. Den Lieferanten um ZUGFeRD 2 oder Factur-X bitten. |
-| Die Datei ist beschädigt oder unvollständig und kann nicht gelesen werden. | Die Datei ist kaputt. Den Lieferanten bitten, sie erneut zu schicken. |
-| Aus Sicherheitsgründen wird diese Datei nicht angezeigt. | Die Datei enthält etwas, das E-Rechnungen nie brauchen. An die IT geben. |
-| Die Datei ist größer als die Grenze für die Anzeige. | XML über 20 MB, PDF über 50 MB oder mehr als 50 Rechnungen in einer FatturaPA- oder Facturae-Datei. |
-| Diese Datei wurde ohne Download-Recht geteilt. | Wer sie geteilt hat, hat keinen Download erlaubt, deshalb wird der Inhalt nicht gezeigt. |
+| Die Datei enthält keine E-Rechnung in einem Format, das die App liest. | Den Lieferanten um eines der Formate oben bitten. |
+| Dies ist eine Rechnung im Format ZUGFeRD 1.0, einem alten Format, das erkannt, aber nicht angezeigt wird. | Um ZUGFeRD 2 oder Factur-X bitten. |
+| Die Datei ist beschädigt oder unvollständig und kann nicht gelesen werden. | Den Lieferanten bitten, sie erneut zu schicken. |
+| Aus Sicherheitsgründen wird diese Datei nicht angezeigt. | Sie enthält etwas, das Rechnungen nie brauchen. An die IT geben. |
+| Die Datei ist größer als die Grenze für die Anzeige. | Siehe [Grenzen](#grenzen). |
+| Diese Datei wurde ohne Download-Recht geteilt. | Wer sie geteilt hat, muss den Download erlauben. |
 
-Wird eine Rechnung falsch angezeigt, melden Sie das bitte im
-[Issue-Tracker](https://github.com/Razluhk/zirpi/issues). **Hängen Sie
-keine echte Rechnung an:** Beschreiben Sie, welches Feld betroffen ist, oder
-entfernen Sie vorher Namen, Adressen und Bankdaten.
+**Eine Rechnung wird falsch angezeigt?** Bitte sagen Sie es mir im
+[Issue-Tracker](https://github.com/Razluhk/zirpi/issues), aber **hängen Sie nie
+eine echte Rechnung an**. Der Name des Feldes genügt.
 
 ## Für Administratoren
 
 ### Zirpi installieren
 
-Sie brauchen Nextcloud 33 bis 35, PHP 8.2 oder neuer (Nextcloud 35 selbst
-verlangt 8.3) und die Viewer-App, die zu Nextcloud gehört und von Haus aus an ist. Keine Änderung an der Datenbank, kein
-Java, keine Hilfsprogramme, kein Cron-Job.
+Sie brauchen Nextcloud 33 bis 35 und PHP 8.2 oder neuer (Nextcloud 35 selbst
+verlangt 8.3). Die Viewer-App muss aktiviert sein; sie gehört zu Nextcloud.
 
-**Aus dem App Store.** Dieser Weg ist auf jeder Nextcloud gleich:
+**Aus dem App Store, auf jeder Nextcloud gleich:**
 
-1. Als Administrator anmelden, oben rechts auf das eigene Bild klicken und
-   **Apps** öffnen.
+1. Als Administrator oben rechts auf das eigene Bild klicken und **Apps** öffnen.
 2. Nach „Zirpi“ suchen und auf **Herunterladen und aktivieren** klicken.
-3. **Dateien** öffnen und eine XML-Rechnung anklicken. Das war es, es gibt
-   nichts einzurichten.
+3. **Dateien** öffnen und eine XML-Rechnung anklicken. Einzurichten gibt es nichts.
 
-**Auf der Kommandozeile.** Im Ordner Ihrer Nextcloud, hier unter Debian oder
-Ubuntu:
+<details>
+<summary>Auf der Kommandozeile</summary>
+
+Im Ordner Ihrer Nextcloud, hier unter Debian oder Ubuntu:
 
 ```
 cd /var/www/nextcloud
@@ -226,9 +168,14 @@ sudo -E -u www-data php occ app:install zirpi
 Der Benutzer ist der, unter dem Ihr Webserver läuft: `www-data` bei Debian und
 Ubuntu, `apache` bei Fedora und CentOS, `http` bei Arch, `wwwrun` bei openSUSE.
 
-**Ohne App Store,** wenn der Server ihn nicht erreicht: `zirpi-1.7.0.tar.gz`
-von den [Releases](https://github.com/Razluhk/zirpi/releases) herunterladen und
-in den Ordner `apps` entpacken:
+</details>
+
+<details>
+<summary>Von Hand, ohne App Store</summary>
+
+`zirpi-1.7.0.tar.gz` von den
+[Releases](https://github.com/Razluhk/zirpi/releases) herunterladen und in den
+Ordner `apps` entpacken:
 
 ```
 cd /var/www/nextcloud
@@ -237,18 +184,18 @@ sudo chown -R www-data:www-data apps/zirpi
 sudo -E -u www-data php occ app:enable zirpi
 ```
 
-Die Zeile mit `chown` bitte nicht auslassen: Ohne sie kann Nextcloud die App
-später weder aktualisieren noch entfernen. Nennt Ihre `config.php` einen eigenen
-Ordner für zusätzliche Apps (`apps_paths`), nehmen Sie diesen statt `apps`.
+Die Zeile mit `chown` bitte nicht auslassen: Ohne sie kann Nextcloud die App weder
+aktualisieren noch entfernen. Nennt Ihre `config.php` einen eigenen Ordner für
+zusätzliche Apps (`apps_paths`), nehmen Sie diesen statt `apps`.
 
-**Ohne Kommandozeile,** etwa auf gemietetem Webspace: das Archiv auf dem eigenen
-Rechner entpacken, den Ordner `zirpi` in den Ordner `apps` Ihrer Nextcloud
-hochladen und Zirpi in Nextcloud unter **Apps** aktivieren.
+**Keine Kommandozeile,** etwa auf gemietetem Webspace? Das Archiv auf dem eigenen
+Rechner entpacken, den Ordner `zirpi` nach `apps` hochladen und Zirpi unter
+**Apps** aktivieren.
+
+</details>
 
 <details>
 <summary>Docker, All-in-One und Snap</summary>
-
-Der App Store funktioniert dort genauso. Wer lieber die Kommandozeile nimmt:
 
 | Ihre Nextcloud | Befehl |
 |---|---|
@@ -257,86 +204,69 @@ Der App Store funktioniert dort genauso. Wer lieber die Kommandozeile nimmt:
 | Snap | `sudo nextcloud.occ app:install zirpi` |
 
 In der ersten Zeile ist `nextcloud` der Name Ihres Containers; `docker ps` zeigt
-ihn. Ein selbst entpacktes Archiv gehört im Docker-Image nach `custom_apps`, nicht
-nach `apps`.
+ihn. Ein selbst entpacktes Archiv gehört im Docker-Image nach `custom_apps`.
 
 </details>
 
 ### Aktualisieren und entfernen
 
-- **Aktualisieren:** unter **Apps** wie jede andere App, oder mit
-  `occ app:update zirpi`. Von Hand entpackt? Den Ordner `apps/zirpi` löschen,
-  das neue Archiv wie oben entpacken und `occ upgrade` ausführen.
-- **Entfernen:** unter **Apps** oder mit `occ app:remove zirpi`. Ihre Rechnungen
-  bleiben, wie sie sind.
-- **Bisher Billuminate benutzt,** so hieß diese App bis Version 1.5.0? Zuerst
-  mit `occ app:remove billuminate` entfernen, sonst öffnen beide Ihre
-  Rechnungen. Einstellungen oder Daten hatte sie keine.
+| | Unter **Apps** oder mit |
+|---|---|
+| **Aktualisieren** | `occ app:update zirpi` |
+| **Entfernen** | `occ app:remove zirpi` |
 
-`occ` steht für die lange Form von oben, etwa `sudo -E -u www-data php occ`.
+`occ` steht kurz für eine Zeile wie `sudo -E -u www-data php occ`.
 
-### Was die App speichert
+- **Von Hand aktualisieren:** den Ordner `apps/zirpi` löschen, das neue Archiv
+  entpacken und `occ upgrade` ausführen.
+- **Sie kommen von Billuminate,** dem Namen bis 1.5.0? Zuerst mit
+  `occ app:remove billuminate` entfernen, sonst öffnen beide Ihre Rechnungen.
 
-- Keine Datenbanktabellen, keine App-Einstellungen, keine Kopien von
-  Rechnungen.
-- Je Dateiversion einen Cache-Eintrag, welches Format die Datei hat (für den
-  Eintrag „E-Rechnung anzeigen“), 7 Tage lang. Er enthält keine
-  Rechnungsinhalte.
-- Fehler werden mit der Datei-ID und der Art des Fehlers geloggt, nie mit dem
-  Inhalt der Rechnung.
-- Im Browser merkt sich die App eine einzige Sache: ob der Röntgenblick
-  eingeschaltet ist.
-- Nach dem Deinstallieren bleiben auf dem Server nur Cache-Einträge, die von
-  selbst ablaufen.
+### Was Zirpi speichert
 
-### Zugriff und Grenzen
+| Wo | Was |
+|---|---|
+| Datenbank, Einstellungen | nichts |
+| Cache | das Format einer Datei, 7 Tage lang, ohne Rechnungsinhalt |
+| Protokoll | Datei-ID und Art des Fehlers, nie Rechnungsinhalt |
+| Browser | ob der Röntgenblick an ist |
 
-- Die App liest Dateien nur über die Dateien der jeweiligen Person, mit deren
-  Rechten. Eine ohne Download-Recht geteilte Datei wird nicht angezeigt.
-- Die Aktion gibt es bei den eigenen Dateien und auf öffentlichen
-  Freigabe-Links, nicht im Papierkorb. Bei einem Link prüft die App den Link
-  (Teilen per Link eingeschaltet, nicht abgelaufen, Passwort in diesem
-  Browser eingegeben), dass die Datei im Geteilten liegt und dass der Link
-  Downloads erlaubt; ein Link mit „Download verbergen“ zeigt keinen
-  Rechnungsinhalt.
-- Grenzen: XML bis 20 MB und 250 000 Elemente, PDF bis 50 MB, bis zu 50
-  Rechnungen in einer FatturaPA- oder Facturae-Datei; die Seite zeigt bis zu
-  5000 Positionen.
-- Die Formatprüfung hinter dem Menüeintrag ist begrenzt (120 Anfragen pro
-  Minute und Person).
-- Der Export in Dateien liest 20 Dateien je Anfrage und ist auf 60 Anfragen
-  pro Minute und Person begrenzt. Es gibt ihn für markierte eigene Dateien,
-  nicht auf öffentlichen Links.
+Es wird nichts an andere gesendet. Aufbewahrungspflichten wie die GoBD bleiben
+Sache Ihres Archivs.
+
+### Zugriff
+
+- Zirpi liest Dateien mit den Rechten des Benutzers, nie mit mehr. Eine Datei, die
+  ohne Download geteilt wurde, wird nicht angezeigt.
+- Bei öffentlichen Links prüft es, ob der Link gültig ist, das Passwort eingegeben
+  wurde und der Download erlaubt ist.
+- Im Papierkorb gibt es keinen Eintrag.
+
+### Grenzen
+
+| | |
+|---|---|
+| XML | 20 MB, 250.000 Elemente |
+| PDF | 50 MB |
+| FatturaPA, Facturae | 50 Rechnungen je Datei |
+| Positionen auf der Seite | 5.000 |
+| Formatprüfung | 120 Anfragen je Minute und Benutzer |
+| Export einer Auswahl | 60 Anfragen je Minute und Benutzer, je 20 Dateien |
 
 ### Sicherheit
 
-- Die Rechnungsseite entsteht auf dem Server, enthält kein Skript und wird in
-  einem abgeschotteten Rahmen mit strenger Content Security Policy gezeigt.
-  Sie hat keinen Zugriff auf die Nextcloud-Sitzung.
-- XML wird ohne externe Entitäten gelesen; eine DOCTYPE-Deklaration wird
-  abgelehnt.
-- PDFs liest ein eigener Parser der App mit festen Grenzen; externe Programme
-  werden nicht aufgerufen.
-- Signierte FatturaPA-Dateien (`.p7m`) werden entpackt; die Signatur selbst
-  wird nicht geprüft.
-- Sicherheitsprobleme bitte vertraulich melden, siehe
-  [SECURITY.md](../SECURITY.md).
+- Die Seite entsteht auf dem Server, ganz ohne Skripte, und läuft in einem
+  abgeschotteten Rahmen ohne Zugriff auf die Nextcloud-Sitzung.
+- XML wird ohne externe Verweise gelesen, ein DOCTYPE wird abgelehnt.
+- PDFs liest Zirpi mit einem eigenen Parser und festen Grenzen.
 
-### Aufbewahrung und Datenschutz
+Mehr dazu in [How it works](how-it-works.md) (englisch). Sicherheitsprobleme bitte
+vertraulich melden, siehe [SECURITY.md](../SECURITY.md).
 
-Die App liest nur. Sie verändert keine Datei, speichert keine
-Rechnungsinhalte und überträgt selbst nichts an Dritte. Wer eine Datei sehen
-kann, etwa über einen öffentlichen Link oder auf externem Speicher, bestimmt
-Ihre Nextcloud. Die Aufbewahrung nach GoBD regelt weiterhin
-Ihr Archiv; die App ist eine Lesehilfe, kein Archiv und kein Prüfwerkzeug.
+### Fehlersuche
 
-### Wenn etwas hakt
-
-- **„E-Rechnung anzeigen“ fehlt, oder ein Klick auf eine XML-Datei öffnet den
-  Texteditor:** Die üblichen Gründe stehen unter „Wenn etwas nicht stimmt“.
-  Betrifft es alle Dateien, ist die Viewer-App abgeschaltet. Kommt und geht es,
-  im Protokoll nach „Probing a file failed“ suchen (der Speicher hat nicht
-  geantwortet) und an die Begrenzung der Anfragen oben denken.
-- **Escape schließt den Viewer nicht mehr, nachdem in die Rechnung geklickt
-  wurde:** Der abgeschottete Rahmen kann die Taste nicht weitergeben. Mit Tab
-  den Rahmen verlassen oder neben die Rechnung klicken.
+- **„E-Rechnung anzeigen“ fehlt überall:** Die Viewer-App ist deaktiviert.
+- **Es fehlt nur manchmal:** im Protokoll nach „Probing a file failed“ suchen. Der
+  Speicher hat nicht geantwortet.
+- **Escape schließt die Ansicht nicht:** zuerst Tab drücken oder neben die Rechnung
+  klicken. Der abgeschottete Rahmen gibt die Taste nicht weiter.

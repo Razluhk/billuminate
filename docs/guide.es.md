@@ -1,7 +1,6 @@
 # Guía de Zirpi
 
-[English](guide.md), [Deutsch](guide.de.md), [Français](guide.fr.md),
-[Polski](guide.pl.md)
+[English](guide.md) · [Deutsch](guide.de.md) · [Français](guide.fr.md) · Español · [Polski](guide.pl.md)
 
 Lo esencial en español: instalar Zirpi, leer una factura, pagarla y llevarla a
 una hoja de cálculo. Todos los detalles están en la [guía en inglés](guide.md).
@@ -20,7 +19,10 @@ serie. Zirpi no añade tablas a la base de datos y no necesita Java, otros progr
 3. Abra **Archivos** y haga clic en una factura XML. Eso es todo, no hay nada que
    configurar.
 
-**En la línea de comandos.** En la carpeta de su Nextcloud, aquí en Debian o
+<details>
+<summary>En la línea de comandos</summary>
+
+En la carpeta de su Nextcloud, aquí en Debian o
 Ubuntu:
 
 ```
@@ -30,6 +32,11 @@ sudo -E -u www-data php occ app:install zirpi
 
 El usuario es el de su servidor web: `www-data` en Debian y Ubuntu, `apache` en
 Fedora y CentOS, `http` en Arch, `wwwrun` en openSUSE.
+
+</details>
+
+<details>
+<summary>A mano, sin la tienda de aplicaciones</summary>
 
 **Sin la tienda de aplicaciones,** si el servidor no puede acceder a ella:
 descargue `zirpi-1.7.0.tar.gz` desde las
@@ -50,6 +57,8 @@ aplicaciones añadidas (`apps_paths`), use esa en lugar de `apps`.
 **Sin línea de comandos,** por ejemplo en un alojamiento compartido: descomprima
 el paquete en su ordenador, suba la carpeta `zirpi` a la carpeta `apps` de su
 Nextcloud y active Zirpi en **Aplicaciones**.
+
+</details>
 
 <details>
 <summary>Docker, All-in-One y snap</summary>
@@ -92,6 +101,8 @@ Zirpi no tiene icono en el menú de aplicaciones. Todo ocurre en **Archivos**.
   factura si el enlace permite la descarga.
 
 ## Leer la factura
+
+![Una factura en Zirpi: el importe a pagar en una tarjeta oscura a la derecha, vendedor y comprador uno al lado del otro, las líneas debajo](screenshots/invoice-light.png)
 
 - **La tarjeta de la derecha** muestra el importe a pagar y cuándo vence. Un clic
   muestra el cálculo. El trazo de color indica la situación: rojo si está vencida,
