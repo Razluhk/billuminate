@@ -261,3 +261,6 @@ $prBig = $prFile(14, '<a>' . str_repeat(' ', 20 * 1024 * 1024) . '</a>');
 $prTable = $prAsk([11 => $prFile(11, $prUbl), 12 => $prFile(12, '<a/>'), 13 => $prFile(13, ''), 14 => $prBig, 15 => $prAway], null, static fn (DocumentController $c): mixed => $c->table('11,12,13,14,15,16')->getData());
 check([$prTable['invoices'], $prTable['failed'], $prTable['skipped']] === [1, 4, 1], 'table: one invoice, four files with a reason, one without an invoice');
 check(str_contains($prTable['rows'], '13.xml') && str_contains($prTable['rows'], 'The file is empty.') && str_contains($prTable['rows'], '14.xml') && str_contains($prTable['rows'], 'File too large') && !str_contains($prTable['rows'], '12.xml'), 'table: the empty file and the large one are named with the reason');
+// All tests share one process: 20 MB kept here would count in the peak that
+// ReaderTest.php measures.
+unset($prBig);

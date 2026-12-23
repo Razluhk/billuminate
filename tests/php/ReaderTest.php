@@ -115,13 +115,17 @@ unset($tooMany);
 
 // The largest document of this shape the limit admits (eight elements per
 // line) stays far below the memory limit and is bounded in time.
+$before = memory_get_usage();
+memory_reset_peak_usage();
 $start = microtime(true);
 $model = $reader->read($invoice(str_repeat($line, intdiv(\OCA\Zirpi\Service\XmlLoader::MAX_XML_ELEMENTS - 10, 8))));
 $seconds = microtime(true) - $start;
-$peak = intdiv(memory_get_peak_usage(true), 1024 * 1024);
+// Only what this read takes: all tests share one process, and what the files
+// before left behind (64 MB on 2026-12-23) is not the reader's.
+$peak = intdiv(memory_get_peak_usage() - $before, 1024 * 1024);
 // PHP 8.2 needs about twice the memory of 8.4 for the same DOM; the limit
 // here is for the heavier one and still far below a memory_limit of 512 MB.
-check($peak < 320, "peak memory with the largest admitted line count: {$peak} MB (limit 320 MB)");
+check($peak < 300, "peak memory with the largest admitted line count: {$peak} MB (limit 300 MB)");
 check($seconds < 15.0, sprintf('the largest admitted line count read in %.2f s (limit 15 s)', $seconds));
 unset($model);
 
