@@ -7,7 +7,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchTable, MAX_TABLE_IDS, saveTable, tableName } from '../../src/table.js'
+import { fetchTable, MAX_TABLE_IDS, MAX_WAITS, saveTable, tableName, WAIT_MS } from '../../src/table.js'
 
 const answer = (body, ok = true, status = 200) => vi.fn(async () => ({ ok, status, json: async () => body }))
 
@@ -50,6 +50,30 @@ describe('table', () => {
 			return { ok: true, status: 200, json: async () => ({ header: 'H\r\n', rows: 'a\r\n' }) }
 		})
 		await expect(fetchTable('/t', many, { fetchImpl })).rejects.toThrow(/500/)
+	})
+
+	// External review 2026-12-23: 1,201 files are 61 requests, one more than
+	// the server takes in a minute, and its 429 threw the whole table away.
+	it('waits when the server is asked too often, and keeps what it has', async () => {
+		const refused = { ok: false, status: 429 }
+		const part = (rows) => ({ ok: true, status: 200, json: async () => ({ header: 'H', rows }) })
+		const fetchImpl = vi.fn()
+			.mockResolvedValueOnce(part('a')).mockResolvedValueOnce(refused).mockResolvedValueOnce(refused)
+			.mockResolvedValueOnce(part('b')).mockResolvedValueOnce(part('c'))
+		const wait = vi.fn(async () => {})
+		const onPart = vi.fn()
+		expect(await fetchTable('/t', ids, { fetchImpl, wait, onPart })).toBe('Habc')
+		expect(wait.mock.calls).toEqual([[WAIT_MS], [WAIT_MS]])
+		expect(fetchImpl.mock.calls[3][0]).toBe(fetchImpl.mock.calls[1][0])
+		expect(onPart.mock.calls.map((call) => call[1])).toEqual([20, 40, 45])
+	})
+
+	it('gives up when the server still refuses after more than a minute', async () => {
+		const fetchImpl = answer({}, false, 429)
+		const wait = vi.fn(async () => {})
+		await expect(fetchTable('/t', ['1'], { fetchImpl, wait })).rejects.toThrow(/429/)
+		expect(wait).toHaveBeenCalledTimes(MAX_WAITS)
+		expect(MAX_WAITS * WAIT_MS).toBeGreaterThan(60000)
 	})
 
 	it('rejects when the answer has no rows string', async () => {

@@ -141,7 +141,7 @@ final class InvoiceTable {
         }
         if ($payment->instalments) {
             $dates = $this->dueDates($payment);
-            $notes[] = $dates === '' ? $this->tr->t('Paid in instalments') : $this->tr->t('Paid in instalments, due: %s', [$dates]);
+            $notes[] = $dates === '' ? $this->tr->t('To be paid in instalments') : $this->tr->t('To be paid in instalments, due: %s', [$dates]);
         }
         return implode(', ', $notes);
     }

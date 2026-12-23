@@ -10,9 +10,9 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { nodeIsEligible } from './eligibility.js'
 import InvoiceViewerComponent from './InvoiceViewerComponent.js'
-import { createProber, invoiceMime, P7M_MIME, PDF_MIME, PROBED_MIMES, SHOWN_FORMATS, XML_MIMES } from './probe.js'
+import { createProber, invoiceMime, P7M_MIME, PDF_MIME, SHOWN_FORMATS, XML_MIMES } from './probe.js'
 import { endpointBase, publicShareToken, sharedFileProbe } from './share.js'
-import { fetchTable, saveTable, tableName } from './table.js'
+import { exportTable, fitsTable } from './tableExport.js'
 
 const APP_ID = 'zirpi'
 
@@ -217,41 +217,6 @@ registerFileAction({
 	exec,
 })
 
-/**
- * Whether a file is sent along for a table of invoices. The server decides
- * what it is: it leaves out what is no invoice, and gives a line with the
- * reason to an invoice it cannot read. The probe answers "none" for both, so
- * nothing is left out here for that answer.
- *
- * @param {object} node a Files node
- * @return {boolean} whether the file can hold an invoice by its type
- */
-function fitsTable(node) {
-	return PROBED_MIMES.includes(invoiceMime(node)) && nodeIsEligible(node)
-}
-
-/**
- * Saves the invoices among the given files as one table.
- *
- * @param {object[]} nodes the selected nodes
- * @return {Promise<boolean>} whether there is a table; Files tells the user
- */
-async function exportTable(nodes) {
-	const files = nodes.filter(fitsTable)
-	try {
-		const table = await fetchTable(generateUrl(`${endpointBase()}/table`), files.map((node) => String(node.fileid)))
-		if (table === '') {
-			return false
-		}
-		saveTable(tableName(files, t(APP_ID, 'Invoices')), table)
-		return true
-	} catch (error) {
-		// eslint-disable-next-line no-console -- the browser console is where an admin looks
-		console.error('zirpi: exporting the invoices failed', error)
-		return false
-	}
-}
-
 /** So many invoices make a selection worth a table; one is exported from its view. */
 const MIN_TABLE_INVOICES = 3
 
@@ -270,7 +235,8 @@ registerFileAction({
 		if (!(nodes?.length >= MIN_TABLE_INVOICES) || getCurrentUser() === null || publicShareToken() !== null) {
 			return false
 		}
-		const files = nodes.filter(fitsTable)
+		// A file the server would refuse anyway costs no question here.
+		const files = nodes.filter((node) => fitsTable(node) && nodeIsEligible(node))
 		files.filter((node) => prober.formatOf(node) === undefined).forEach((node) => prober.request(node))
 		return files.filter((node) => SHOWN_FORMATS.includes(prober.formatOf(node))).length >= MIN_TABLE_INVOICES
 	},

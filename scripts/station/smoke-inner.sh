@@ -134,6 +134,7 @@ check "$(has "$T" 'gutschrift.xml')" "table: credit note"
 check "$(has "$T" 'facturx.pdf')" "table: Factur-X PDF"
 check "$(has "$T" 'zugferd1.pdf')" "table: an old format has a line with the reason"
 check "$(lacks "$T" 'sitemap.xml')" "table: a file without an invoice is left out"
+check "$(has "$T" '"skipped":1')" "table: and counted"
 check "$(lacks "$T" 'root:')" "table: no entity is resolved"
 T=$(curl -s -u "$USER:$PASS" -H "Accept: application/json" "$BASE/apps/zirpi/table?ids=$ID_UBL")
 check "$(has "$T" "CSRF check failed")" "table: keeps its CSRF check for requests without token"

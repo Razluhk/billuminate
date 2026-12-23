@@ -196,28 +196,35 @@ final class DocumentPages {
     /**
      * The lines of a file in a table of invoices (CSV), see InvoiceTable,
      * under the same rules as the page. A file without an invoice has none;
-     * an invoice that cannot be shown has a line with the reason.
+     * an invoice that cannot be shown has a line with the reason, and so has
+     * an empty file: it is what an interrupted upload leaves behind.
      *
      * @param bool $downloadAllowed see show()
+     * @return array{0: string, 1: int} the lines, and how many invoices they hold
      */
-    public function tableRows(File $file, bool $downloadAllowed): string {
+    public function tableRows(File $file, bool $downloadAllowed): array {
         $table = new InvoiceTable($this->translator());
         $name = $file->getName();
+        $failed = static fn (string $reason): array => [$table->failed($name, $reason), 0];
         try {
             if (!$downloadAllowed) {
-                return $table->failed($name, $this->l->t('This file was shared without permission to download it, so its content is not shown.'));
+                return $failed($this->l->t('This file was shared without permission to download it, so its content is not shown.'));
+            }
+            if ($file->getSize() === 0) {
+                return $failed($this->l->t('The file is empty.'));
             }
             InvoiceFile::checkReadable($file, '');
-            return $table->rows($name, InvoiceFile::load($file)['models']);
+            $models = InvoiceFile::load($file)['models'];
+            return [$table->rows($name, $models), count($models)];
         } catch (ReaderException $refused) {
-            return $refused->reason === ReaderException::NOT_INVOICE ? '' : $table->failed($name, $this->refusalText($refused->reason)[0]);
+            return $refused->reason === ReaderException::NOT_INVOICE ? ['', 0] : $failed($this->refusalText($refused->reason)[0]);
         } catch (LockedException) {
-            return $table->failed($name, $this->l->t('The file is in use at the moment and cannot be read.'));
+            return $failed($this->l->t('The file is in use at the moment and cannot be read.'));
         } catch (NotPermittedException | NotFoundException) {
-            return $table->failed($name, $this->l->t('The file could not be read.'));
+            return $failed($this->l->t('The file could not be read.'));
         } catch (Throwable $failure) {
             $this->failures->log('Putting the e-invoice into a table failed', $file, $failure);
-            return $table->failed($name, $this->l->t('The file could not be read.'));
+            return $failed($this->l->t('The file could not be read.'));
         }
     }
 

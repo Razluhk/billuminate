@@ -254,3 +254,10 @@ check($prService->format($prOnce, false) === Detector::NONE, 'a file that may no
 check($prLog->lines === [], 'nothing to log while nothing fails');
 $prProbe($prCache(['set']), $prLog)->format($prOnce, true);
 check(count($prLog->lines) === 1, 'a cache that fails is logged');
+
+// External review 2026-12-23: a table left out files without a word. The
+// answer now counts them, and an empty file has a line with the reason.
+$prBig = $prFile(14, '<a>' . str_repeat(' ', 20 * 1024 * 1024) . '</a>');
+$prTable = $prAsk([11 => $prFile(11, $prUbl), 12 => $prFile(12, '<a/>'), 13 => $prFile(13, ''), 14 => $prBig, 15 => $prAway], null, static fn (DocumentController $c): mixed => $c->table('11,12,13,14,15,16')->getData());
+check([$prTable['invoices'], $prTable['failed'], $prTable['skipped']] === [1, 4, 1], 'table: one invoice, four files with a reason, one without an invoice');
+check(str_contains($prTable['rows'], '13.xml') && str_contains($prTable['rows'], 'The file is empty.') && str_contains($prTable['rows'], '14.xml') && str_contains($prTable['rows'], 'File too large') && !str_contains($prTable['rows'], '12.xml'), 'table: the empty file and the large one are named with the reason');

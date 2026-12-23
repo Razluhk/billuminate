@@ -114,8 +114,11 @@ For several invoices in one table, select them in Files. From three invoices on,
 the three dots there. The table has one line per invoice.
 
 - XML invoices and PDFs with an invoice inside can be mixed. Files that hold no
-  invoice are left out. A file that cannot be read has a line with its name and
-  the reason in the last column.
+  invoice are left out. A file that cannot be read, is empty or is too large has
+  a line with its name and the reason in the last column. A message says how many
+  invoices and files that were.
+- More than 1,200 files take a few minutes: Nextcloud then pauses in between, and
+  the export goes on by itself. A message shows how far it is.
 - The table opens in Excel or LibreOffice with a double click when they are set
   to the same language as Nextcloud: decimal comma and semicolon, or decimal
   point and comma. Dates are written 2026-12-22 in every language.

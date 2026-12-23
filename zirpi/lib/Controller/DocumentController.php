@@ -152,27 +152,34 @@ final class DocumentController extends Controller {
 
     /**
      * The given files as lines of a table (CSV): {"header": "...", "rows":
-     * "..."}, see DocumentPages::tableRows(). The header comes with every
-     * answer, for the first of several; rows is empty when no file holds an
-     * invoice.
+     * "...", "invoices": 3, "failed": 1, "skipped": 0}, see
+     * DocumentPages::tableRows(). The header comes with every answer, for the
+     * first of several; rows is empty when no file holds an invoice. The
+     * numbers are the invoices in the table, the files with a line that says
+     * why they are not, and the files without an invoice.
      *
-     * @return JSONResponse<Http::STATUS_OK, array{header: string, rows: string}, array{}>
+     * @return JSONResponse<Http::STATUS_OK, array{header: string, rows: string, invoices: int, failed: int, skipped: int}, array{}>
      */
     #[NoAdminRequired]
     #[UserRateLimit(limit: 60, period: 60)]
     public function table(string $ids = ''): JSONResponse {
         $rows = '';
+        $invoices = $failed = $skipped = 0;
         $folder = $this->userFolder();
         foreach (self::validIds($ids, self::MAX_TABLE_IDS) as $id) {
             // A storage that fails for one file must not take the others along.
             try {
                 $file = $this->resolve($id, $folder, $ignored);
-                $rows .= $file === null ? $this->pages->tableGap() : $this->pages->tableRows($file, $this->downloadAllowed($file));
+                [$lines, $count] = $file === null ? [$this->pages->tableGap(), 0] : $this->pages->tableRows($file, $this->downloadAllowed($file));
             } catch (\Throwable) {
-                $rows .= $this->pages->tableGap();
+                [$lines, $count] = [$this->pages->tableGap(), 0];
             }
+            $rows .= $lines;
+            $invoices += $count;
+            $failed += $count === 0 && $lines !== '' ? 1 : 0;
+            $skipped += $lines === '' ? 1 : 0;
         }
-        return new JSONResponse(['header' => $this->pages->tableHeader(), 'rows' => $rows]);
+        return new JSONResponse(['header' => $this->pages->tableHeader(), 'rows' => $rows, 'invoices' => $invoices, 'failed' => $failed, 'skipped' => $skipped]);
     }
 
     /** @return list<string> the valid ids of a comma separated list, each once */

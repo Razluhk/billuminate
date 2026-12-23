@@ -21,8 +21,9 @@ All notable changes to this app are documented here. The format follows
 - "Export CSV" below the invoice saves its main data as a table: file, type,
   number, dates, seller, buyer, references, totals and bank details. For three
   or more invoices selected in Files, "Export invoice data (CSV)" makes one
-  table with a line for each; a file that cannot be read has a line with the
-  reason.
+  table with a line for each; a file that cannot be read, is empty or is too
+  large has a line with the reason. A message says how many invoices and files
+  that were, and how far a long export is.
 
 ### Changed
 

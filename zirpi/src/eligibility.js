@@ -49,6 +49,20 @@ export function downloadAllowed(node) {
 }
 
 /**
+ * Whether the server can look the node up at all: a file among the user's
+ * files or in a public share that the user may read.
+ *
+ * @param {object} node a Files node
+ * @return {boolean} whether the server knows the file
+ */
+export function nodeIsReachable(node) {
+	// Not the trash bin or other roots.
+	return node?.type === 'file'
+		&& Boolean(node.isDavResource && typeof node.root === 'string' && node.root.startsWith('/files'))
+		&& Boolean(node.permissions & Permission.READ)
+}
+
+/**
  * Everything about a node that can be decided without asking the server,
  * mirroring the guards of the Viewer's own file action (root below /files,
  * read permission, no end-to-end encrypted files) plus what this app adds:
@@ -58,14 +72,7 @@ export function downloadAllowed(node) {
  * @return {boolean} whether the node may get the "show e-invoice" action
  */
 export function nodeIsEligible(node) {
-	if (node?.type !== 'file') {
-		return false
-	}
-	// The user's files and those of a public share; not the trash bin or other roots.
-	if (!(node.isDavResource && typeof node.root === 'string' && node.root.startsWith('/files'))) {
-		return false
-	}
-	if (!(node.permissions & Permission.READ)) {
+	if (!nodeIsReachable(node)) {
 		return false
 	}
 	// End-to-end encrypted content cannot be read by the server; the two

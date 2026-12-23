@@ -116,8 +116,11 @@ Rechnungen erscheint oben über der Liste **Rechnungsdaten exportieren (CSV)**,
 manchmal hinter den drei Punkten dort. Die Tabelle hat eine Zeile je Rechnung.
 
 - XML-Rechnungen und PDFs mit Rechnungsdaten dürfen gemischt sein. Dateien ohne
-  Rechnung bleiben weg. Eine Datei, die sich nicht lesen lässt, bekommt eine
-  Zeile mit ihrem Namen und dem Grund in der letzten Spalte.
+  Rechnung bleiben weg. Eine Datei, die sich nicht lesen lässt, leer oder zu groß
+  ist, bekommt eine Zeile mit ihrem Namen und dem Grund in der letzten Spalte.
+  Eine Meldung nennt, wie viele Rechnungen und Dateien es waren.
+- Mehr als 1.200 Dateien dauern einige Minuten: Nextcloud legt dann Pausen ein,
+  und der Export läuft von selbst weiter. Eine Meldung zeigt, wie weit er ist.
 - Die Tabelle öffnet sich per Doppelklick in Excel oder LibreOffice, wenn dort
   dieselbe Sprache eingestellt ist wie in Nextcloud: auf Deutsch mit
   Dezimalkomma und Semikolon. Daten stehen in jeder Sprache als 2026-12-22 da.
