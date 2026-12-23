@@ -21,8 +21,7 @@ Ordner mit der Rechnung.
   Steuerberatung), öffnet den Link. Ein Link auf eine einzelne XML-Rechnung
   zeigt sie sofort, in einem Ordner genügt ein Klick darauf. Links mit „Download verbergen“ zeigen keinen Rechnungsinhalt.
 - Der Eintrag erscheint nur bei Dateien, die wirklich eine E-Rechnung
-  enthalten. Fehlt er, enthält die Datei keine, oder das Format wird nicht
-  unterstützt (siehe „Wenn etwas nicht stimmt“).
+  enthalten. Fehlt er, hilft „Wenn etwas nicht stimmt“ weiter.
 
 ### Was Sie sehen
 
@@ -46,7 +45,8 @@ Ordner mit der Rechnung.
   den Zahlbetrag, fertig zum Einfügen ins Banking.
 - **Original-PDF:** bei einem PDF mit eingebetteter Rechnung öffnet der Knopf
   unter der Rechnung das PDF selbst im PDF-Betrachter.
-- **Mit PDF vergleichen:** Ist der Bildschirm mindestens 1200 Pixel breit, steht
+- **Mit PDF vergleichen:** Ist der Bildschirm mindestens 1200 Pixel breit und
+  der PDF-Betrachter von Nextcloud eingeschaltet, steht
   links das PDF und rechts die Rechnung. So sehen Sie, ob beide dasselbe sagen;
   die App prüft das nicht. **Nur Rechnung** führt zurück.
 - **Positionen:** jede Rechnungsposition mit Menge, Einzelpreis, USt. und
@@ -68,12 +68,26 @@ schreibt.
 
 ### Mit dem GiroCode bezahlen
 
-Bei einer Überweisung in Euro mit IBAN zeigt der Zahlungsabschnitt einen
-GiroCode (QR-Code für SEPA-Überweisungen). Mit der Banking-App scannen:
+Verlangt die Rechnung eine eindeutige Überweisung in Euro, zeigt der
+Zahlungsabschnitt einen GiroCode (QR-Code für SEPA-Überweisungen). Mit der
+Banking-App scannen:
 Empfänger, IBAN, Betrag und Verwendungszweck sind ausgefüllt. **Vor dem
 Bezahlen immer Empfänger, IBAN und Betrag mit der Rechnung vergleichen.** Die
 App zeigt, was in der Rechnung steht; ob die Rechnung echt ist, kann sie
 nicht beurteilen.
+
+**Warum sehe ich keinen GiroCode?** Die App lässt ihn lieber weg, als etwas
+Falsches einzutragen. Er fehlt, wenn
+
+- es eine Gutschrift oder eine Selbstabrechnung ist,
+- nichts zu zahlen ist oder unklar bleibt, wie viel noch offen ist,
+- in Raten gezahlt wird oder es mehrere Fälligkeiten gibt,
+- die Währung nicht Euro ist,
+- eine andere Zahlungsart verlangt wird, etwa Lastschrift oder Karte,
+- die IBAN fehlt oder ihre Prüfziffer nicht stimmt,
+- Empfänger oder Verwendungszweck nicht eindeutig sind,
+- der Verwendungszweck länger ist, als ein GiroCode erlaubt. **Überweisung
+  ausfüllen** gibt es dann trotzdem.
 
 ### Eine Überweisung von Hand ausfüllen
 
@@ -107,9 +121,9 @@ darunter zugeklappt, zum Scannen mit einem anderen Gerät.
 ### Rechnungen in eine Tabelle übernehmen
 
 Klicken Sie unter einer geöffneten Rechnung auf **CSV exportieren**. Der Browser
-speichert eine Tabelle mit Datei, Art, Nummer, Daten, Verkäufer mit
-Umsatzsteuer-ID, Käufer, Bestellnummer und weiteren Referenzen, Währung, Summen,
-Zahlbetrag und Bankverbindung.
+speichert eine Tabelle mit Dateiname, Rechnungsart, Rechnungsnummer, Rechnungs-
+und Fälligkeitsdatum, Verkäufer mit Umsatzsteuer-ID, Käufer, Bestellnummer und
+weiteren Referenzen, Währung, Summen, Zahlbetrag und Bankverbindung.
 
 Für mehrere Rechnungen in einer Tabelle markieren Sie sie in Dateien. Ab drei
 Rechnungen erscheint oben über der Liste **Rechnungsdaten exportieren (CSV)**,
@@ -143,11 +157,26 @@ manchmal hinter den drei Punkten dort. Die Tabelle hat eine Zeile je Rechnung.
 
 - Sie prüft eine Rechnung nicht gegen die Regeln. Dafür gibt es die App
   INValidator in Nextcloud oder den KoSIT-Prüfer.
+- Sie prüft nicht die Signatur einer signierten Datei (`.p7m`, `.xsig`).
 - Sie verändert, verschiebt und archiviert keine Datei. Ihr Archiv führen Sie
   weiter wie bisher.
 - Sie öffnet keine Anlagen.
 
 ### Wenn etwas nicht stimmt
+
+**„E-Rechnung anzeigen“ fehlt, oder ein Klick auf die XML-Datei öffnet den
+Texteditor?** Dann ist es einer dieser Gründe:
+
+- Die Datei enthält keine E-Rechnung. Viele PDF-Rechnungen sind einfach nur ein
+  PDF, ohne die Daten darin.
+- Das Format wird nicht unterstützt, die Datei ist beschädigt oder ein
+  verschlüsseltes PDF.
+- Die Datei ist zu groß: XML über 20 MB oder PDF über 50 MB.
+- Die Datei wurde ohne Download-Recht mit Ihnen geteilt.
+- Die Prüfung ist noch nicht durch, weil der Speicher langsam ist oder gerade ein
+  sehr großer Ordner geöffnet wurde. Eine Minute warten und die Seite neu laden.
+
+Öffnet sich die Rechnung mit einer Meldung:
 
 | Meldung | Bedeutung |
 |---|---|
@@ -155,7 +184,7 @@ manchmal hinter den drei Punkten dort. Die Tabelle hat eine Zeile je Rechnung.
 | Dies ist eine Rechnung im Format ZUGFeRD 1.0, einem alten Format, das erkannt, aber nicht angezeigt wird. | Das alte Format von 2014. Den Lieferanten um ZUGFeRD 2 oder Factur-X bitten. |
 | Die Datei ist beschädigt oder unvollständig und kann nicht gelesen werden. | Die Datei ist kaputt. Den Lieferanten bitten, sie erneut zu schicken. |
 | Aus Sicherheitsgründen wird diese Datei nicht angezeigt. | Die Datei enthält etwas, das E-Rechnungen nie brauchen. An die IT geben. |
-| Die Datei ist größer als die Grenze für die Anzeige. | XML über 20 MB oder PDF über 50 MB. |
+| Die Datei ist größer als die Grenze für die Anzeige. | XML über 20 MB, PDF über 50 MB oder mehr als 50 Rechnungen in einer FatturaPA- oder Facturae-Datei. |
 | Diese Datei wurde ohne Download-Recht geteilt. | Wer sie geteilt hat, hat keinen Download erlaubt, deshalb wird der Inhalt nicht gezeigt. |
 
 Wird eine Rechnung falsch angezeigt, melden Sie das bitte im
@@ -186,8 +215,10 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
   Rechnungsinhalte.
 - Fehler werden mit der Datei-ID und der Art des Fehlers geloggt, nie mit dem
   Inhalt der Rechnung.
-- Nach dem Deinstallieren bleiben nur Cache-Einträge, die von selbst
-  ablaufen.
+- Im Browser merkt sich die App eine einzige Sache: ob der Röntgenblick
+  eingeschaltet ist.
+- Nach dem Deinstallieren bleiben auf dem Server nur Cache-Einträge, die von
+  selbst ablaufen.
 
 ### Zugriff und Grenzen
 
@@ -199,8 +230,9 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
   Browser eingegeben), dass die Datei im Geteilten liegt und dass der Link
   Downloads erlaubt; ein Link mit „Download verbergen“ zeigt keinen
   Rechnungsinhalt.
-- Grenzen: XML bis 20 MB und 250 000 Elemente, PDF bis 50 MB; die Seite zeigt
-  bis zu 5000 Positionen.
+- Grenzen: XML bis 20 MB und 250 000 Elemente, PDF bis 50 MB, bis zu 50
+  Rechnungen in einer FatturaPA- oder Facturae-Datei; die Seite zeigt bis zu
+  5000 Positionen.
 - Die Formatprüfung hinter dem Menüeintrag ist begrenzt (120 Anfragen pro
   Minute und Person).
 - Der Export in Dateien liest 20 Dateien je Anfrage und ist auf 60 Anfragen
@@ -224,17 +256,18 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
 ### Aufbewahrung und Datenschutz
 
 Die App liest nur. Sie verändert keine Datei, speichert keine
-Rechnungsinhalte und überträgt nichts an Dritte; durch die App entsteht keine
-zusätzliche Auftragsverarbeitung. Die Aufbewahrung nach GoBD regelt weiterhin
+Rechnungsinhalte und überträgt selbst nichts an Dritte. Wer eine Datei sehen
+kann, etwa über einen öffentlichen Link oder auf externem Speicher, bestimmt
+Ihre Nextcloud. Die Aufbewahrung nach GoBD regelt weiterhin
 Ihr Archiv; die App ist eine Lesehilfe, kein Archiv und kein Prüfwerkzeug.
 
 ### Wenn etwas hakt
 
-- **„E-Rechnung anzeigen“ fehlt bei einem PDF:** Das PDF enthält keine
-  eingebettete Rechnung.
-- **Ein Klick auf eine XML-Datei öffnet den Texteditor:** Die Datei ist keine
-  E-Rechnung in einem unterstützten Format, oder die Viewer-App ist
-  abgeschaltet.
+- **„E-Rechnung anzeigen“ fehlt, oder ein Klick auf eine XML-Datei öffnet den
+  Texteditor:** Die üblichen Gründe stehen unter „Wenn etwas nicht stimmt“.
+  Betrifft es alle Dateien, ist die Viewer-App abgeschaltet. Kommt und geht es,
+  im Protokoll nach „Probing a file failed“ suchen (der Speicher hat nicht
+  geantwortet) und an die Begrenzung der Anfragen oben denken.
 - **Escape schließt den Viewer nicht mehr, nachdem in die Rechnung geklickt
   wurde:** Der abgeschottete Rahmen kann die Taste nicht weitergeben. Mit Tab
   den Rahmen verlassen oder neben die Rechnung klicken.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Razluhk
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 68" width="416" height="136" role="img" aria-label="Zirpi">
+    <path fill="#f7f2e8" fill-rule="evenodd" d="M9 59V10Q9 4 15 4H31Q49 4 49 23V59L42.3 54L35.7 59L29 54L22.3 59L15.7 54ZM32.2 18.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0ZM17 29H41V33.5H17ZM17 38H33V42.5H17Z"/>
+    <path fill="#ff8065" fill-rule="evenodd" d="M48 15L62 22L49 29V23Q49 18 48 15Z"/>
+    <path fill="#f7f2e8" fill-rule="evenodd" d="M78 11H110V18L90 46H110V54H77V47L97.3 19H78ZM116 23H125V54H116ZM132 23H140.5V28.5C143 24 146.5 22 152 22.4V31.5C145 30.7 141 34 141 41V54H132ZM157 23H165.5V26.5C168 23.6 171.2 22 175.5 22C184.4 22 190.5 29 190.5 38.5S184.4 55 175.5 55C171.5 55 168 53.4 166 51V64H157ZM165.5 38.5C165.5 43.5 168.9 47 173.6 47S181.5 43.5 181.5 38.5S178.3 30 173.6 30S165.5 33.5 165.5 38.5ZM196 23H205V54H196ZM115.4 13.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0Z"/>
+    <path fill="#ff8065" fill-rule="evenodd" d="M195.4 13.4a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0Z"/>
+</svg>

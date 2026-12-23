@@ -22,8 +22,7 @@ folder with the invoice.
   away, in a folder one click on it is enough. Links with "hide download"
   show no invoice content.
 - The entry appears only on files that really contain an e-invoice. If it is
-  missing, the file holds none, or the format is not supported (see
-  "When something looks wrong").
+  missing, see "When something looks wrong".
 
 ### What you see
 
@@ -48,7 +47,8 @@ folder with the invoice.
   the amount due, ready to copy into your banking app.
 - **Original PDF:** for a PDF with an embedded invoice, the button below the
   invoice opens the PDF itself in the PDF viewer.
-- **Compare with PDF:** on a screen at least 1200 pixels wide, the PDF stands at
+- **Compare with PDF:** on a screen at least 1200 pixels wide, and with
+  Nextcloud's PDF viewer enabled, the PDF stands at
   the left and the invoice at the right. This way you see whether both say the
   same; the app does not check that for you. **Invoice only** leads back.
 - **Lines:** every invoice line with quantity, unit price, VAT and net amount;
@@ -67,11 +67,25 @@ Codes appear with their meaning: "380 Commercial invoice", "S Standard rate",
 
 ### Paying with the GiroCode
 
-For a credit transfer in euro with an IBAN, the payment section shows a
-GiroCode (a QR code for SEPA transfers). Scan it with your banking app:
+When the invoice asks for one clear credit transfer in euro, the payment
+section shows a GiroCode (a QR code for SEPA transfers). Scan it with your
+banking app:
 payee, IBAN, amount and reference are filled in. **Always compare payee, IBAN
 and amount with the invoice before you pay.** The app shows what the invoice
 says; it cannot tell whether the invoice is genuine.
+
+**Why do I see no GiroCode?** The app leaves it out rather than fill in
+something wrong. It is missing when
+
+- the document is a credit note or a self-billed invoice,
+- nothing is to be paid, or it is unclear how much is left,
+- the invoice is to be paid in instalments or has several due dates,
+- the currency is not the euro,
+- the invoice asks for another means of payment, such as direct debit or card,
+- the IBAN is missing or its check digits are wrong,
+- the payee or the remittance information is not clear,
+- the remittance information is longer than a GiroCode allows. In that case
+  **Fill in a transfer** is still there.
 
 ### Filling in a transfer by hand
 
@@ -139,10 +153,24 @@ the three dots there. The table has one line per invoice.
 
 - It does not check an invoice against the rules. For that, use the
   INValidator app in Nextcloud or the KoSIT validator.
+- It does not verify the signature of a signed file (`.p7m`, `.xsig`).
 - It does not change, move or archive any file. Keep your archive as before.
 - It does not open attachments.
 
 ### When something looks wrong
+
+**"Show e-invoice" is missing, or a click on the XML file opens the text
+editor?** One of these is the reason:
+
+- The file holds no e-invoice. Many PDF invoices are just a PDF, without the
+  data inside.
+- The format is not supported, or the file is damaged or an encrypted PDF.
+- The file is too large: XML over 20 MB or PDF over 50 MB.
+- The file was shared with you without permission to download it.
+- The check has not got through yet, because the storage is slow or a very large
+  folder was just opened. Wait a minute and reload the page.
+
+If the invoice opens with a message instead:
 
 | Message | What it means |
 |---|---|
@@ -150,7 +178,7 @@ the three dots there. The table has one line per invoice.
 | This is a ZUGFeRD 1.0 invoice, an old format that is recognised but not displayed. | The old format from 2014. Ask the supplier for ZUGFeRD 2 or Factur-X. |
 | The file is damaged or incomplete and cannot be read. | The file is broken. Ask the supplier to send it again. |
 | For safety reasons this file is not displayed. | The file contains something e-invoices never need. Give it to your IT. |
-| The file exceeds the size limit for display. | XML over 20 MB or PDF over 50 MB. |
+| The file exceeds the size limit for display. | XML over 20 MB, PDF over 50 MB, or more than 50 invoices in one FatturaPA or Facturae file. |
 | This file was shared without permission to download it. | Whoever shared it did not allow downloads, so the content is not shown. |
 
 If an invoice is displayed wrongly, please report it in the
@@ -179,7 +207,9 @@ addresses and bank details first.
   the "Show e-invoice" entry), kept for 7 days. It holds no invoice content.
 - Log entries on errors carry the file ID and the kind of error, never the
   invoice content.
-- Uninstalling leaves nothing behind but cache entries, which expire.
+- The browser keeps one choice for the app: whether X-ray is on.
+- Uninstalling leaves nothing behind on the server but cache entries, which
+  expire.
 
 ### Access and limits
 
@@ -190,8 +220,8 @@ addresses and bank details first.
   link switched on, not expired, password entered in this browser), that the
   file lies inside what was shared, and that the link allows downloads; a
   link with "hide download" shows no invoice content.
-- Limits: XML up to 20 MB and 250 000 elements, PDF up to 50 MB; the page
-  shows up to 5000 lines.
+- Limits: XML up to 20 MB and 250 000 elements, PDF up to 50 MB, a FatturaPA
+  or Facturae file with up to 50 invoices; the page shows up to 5000 lines.
 - The format check behind the menu entry is rate limited (120 requests per
   minute per user).
 - The export in Files reads 20 files per request and is rate limited to 60
@@ -218,10 +248,11 @@ your archive; the app is a reading aid, not an archive and not a validator.
 
 ### Troubleshooting
 
-- **"Show e-invoice" is missing on a PDF:** the PDF carries no embedded
-  invoice.
-- **A click on an XML file opens the text editor:** the file is no e-invoice
-  in a supported format, or the Viewer app is disabled.
+- **"Show e-invoice" is missing, or a click on an XML file opens the text
+  editor:** the usual reasons are listed under "When something looks wrong".
+  If it affects every file, the Viewer app is disabled. If it comes and goes,
+  look for "Probing a file failed" in the log (the storage did not answer) and
+  mind the rate limit above.
 - **Escape does not close the viewer after clicking into the invoice:** the
   sandboxed frame cannot pass the key on. Press Tab to leave the frame, or
   click outside the invoice.

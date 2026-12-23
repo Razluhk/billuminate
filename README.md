@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/icon-dark.svg">
-  <img src="docs/icon.svg" alt="" width="96" height="96">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo.svg" alt="Zirpi" width="260" height="85">
 </picture>
 
 # Zirpi for Nextcloud
@@ -11,7 +11,7 @@
 ![PHP 8.2 or newer](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
 
 **Click an e-invoice in Nextcloud and simply read it.** Zirpi understands the
-common formats from all over Europe, and your invoice never leaves your server.
+common formats from all over Europe and needs no outside service for it.
 It shows invoices, it does not validate them.
 
 ![An XRechnung in English: the amount due as a marked card with due date, discount and the calculation opened, seller and buyer side by side, then the lines](docs/screenshots/invoice-light.png)
@@ -50,11 +50,9 @@ Guide for accounting and administrators: [English](docs/guide.md),
 ## Why I built it
 
 Europe is switching to e-invoices, whether we like it or not. The EU agreed
-on a common standard (EN 16931), and one country after another now makes it
-mandatory between businesses: Italy since 2019, Belgium, Poland and France
-since 2026. In Germany every business has had to accept e-invoices since
-1 January 2025, and sending them becomes mandatory step by step until the end
-of 2027. From 1 July 2030 the same goes for business across EU borders.
+on a common standard (EN 16931), and one country after another makes
+e-invoices mandatory between businesses, each with its own dates and
+exceptions.
 
 Which means: the invoice in my inbox is suddenly an XML file. Open an
 XRechnung in a text editor and you get a wall of tags. A ZUGFeRD PDF looks
@@ -125,7 +123,8 @@ so keep the original file.
 
 ## What it does not do
 
-- It displays, it does not validate. The app does not check an invoice against
+- It displays, it does not validate, and it does not verify the signature of a
+  signed file. The app does not check an invoice against
   the XRechnung or EN 16931 rules; use the [KoSIT validator](https://github.com/itplr-kosit/validator)
   for that, or the Nextcloud app [INValidator](https://apps.nextcloud.com/apps/inv_validator)
   if you want a check inside Nextcloud.
@@ -135,8 +134,8 @@ so keep the original file.
 - From the ZUGFeRD / Factur-X profile EXTENDED it shows the part that EN 16931
   defines; the profiles MINIMUM and BASIC WL carry no lines, and the page says
   so.
-- Limits: XML up to 20 MB and 250 000 elements, PDF up to 50 MB; the page
-  shows up to 5000 lines.
+- Limits: XML up to 20 MB and 250 000 elements, PDF up to 50 MB, a FatturaPA
+  or Facturae file with up to 50 invoices; the page shows up to 5000 lines.
 - A file shared without permission to download it is not shown. The action
   is offered on your own files and on public share links (with the link's
   password, if it has one), not in the trash bin.
@@ -151,14 +150,17 @@ so keep the original file.
   original invoice stays exactly as it was received.
 - It stores no invoice content: no database tables, no settings, no copies.
   It caches only which format a file has (per file version, for 7 days).
-- Nothing leaves your server: no external service, no network access.
+  Your browser keeps one choice: whether X-ray is on.
+- It sends no invoice data to outside services: no analytics, no network access
+  of its own. Who gets to see a file, for example through a public link or on
+  external storage, is up to your Nextcloud.
 - Errors are logged with the file ID and the kind of error, never with the
   content of the invoice.
 
 **Germany (GoBD and data protection):** Zirpi is a reading aid. Keeping
 invoices as the GoBD rules require stays the job of your archive; the app
-replaces neither the archive nor a validation. It passes no data to third
-parties, so it adds no further processing on behalf of a controller.
+replaces neither the archive nor a validation. The app itself passes no data
+to third parties.
 
 **France (role next to the approved platform):** Zirpi only displays an
 e-invoice that you have already received. It does not replace your approved
@@ -292,7 +294,9 @@ npm test
 npm run build
 ```
 
-The PHP tests need PHP with `ext-dom` and run without a Nextcloud instance:
+The PHP tests need PHP with the extensions `dom`, `xmlreader`, `mbstring` and
+`zlib`, but no Nextcloud instance. Run them, like the commands below, from the
+root folder of the repository (`cd ..` after the block above):
 
 ```
 php tests/php/run.php
