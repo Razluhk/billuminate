@@ -26,11 +26,10 @@ html.dark,html.dark-contrast{--bird:#dbe5ec;--beak:#ff6b4f}
 .head:has(>.pay)::before,.head:has(>.pay)::after,.error::before,.error::after{content:"";position:absolute;width:64px;height:64px;pointer-events:none}
 .head:has(>.pay)::before,.error::before{background:var(--bird);clip-path:path(evenodd,"M9 59V10Q9 4 15 4H31Q49 4 49 23V59L42.3 54L35.7 59L29 54L22.3 59L15.7 54ZM32.2 18.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0ZM17 29H41V33.5H17ZM17 38H33V42.5H17Z")}
 .head:has(>.pay)::after,.error::after{background:var(--beak);clip-path:path("M48 15L62 22L49 29V23Q49 18 48 15Z")}
-/* On the card, looking at the invoice. It takes no room of its own: as a positioned child of the grid it hangs on the area of the card, its feet behind the upper edge. */
+/* On the card, looking at the invoice. It takes no room of its own: as a positioned child of the grid it hangs on the area of the card. Its body ends level with the upper edge: it sits behind the card. */
 .head{position:relative}
 .head:has(>.pay)::before,.head:has(>.pay)::after{grid-area:pay;top:-45px;right:20px;z-index:1;transform:scale(-.72,.72)}
-.head:has(>.credit)::before{--bird:var(--card-credit)}
-html.dark .head:has(>.credit)::before,html.dark-contrast .head:has(>.credit)::before{--bird:#dbe5ec}
+.head:has(>.pay)::before{clip-path:path(evenodd,"M9 50.6V10Q9 4 15 4H31Q49 4 49 23V50.6ZM32.2 18.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0ZM17 29H41V33.5H17ZM17 38H33V42.5H17Z")}
 header.top:has(.pay){padding-top:46px}
 /* The contrast themes keep the plain card with its frame. The mask is 2px taller than the card: one of the same height leaves a faint line under the teeth where the height is a fraction of a pixel. */
 html:is(.light,.dark) .pay{border:0;border-radius:14px 14px 0 0;padding-bottom:28px;mask:conic-gradient(from -45deg at 50% calc(100% - 2px),#0000,#000 1deg 89deg,#0000 90deg) 50% 0/20px calc(100% + 2px) repeat-x}

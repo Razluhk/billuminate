@@ -35,10 +35,11 @@ All notable changes to this app are documented here. The format follows
 - Beside the PDF the bar names both sides, "Original PDF and invoice data", and
   its print button says "Print invoice data": the PDF viewer prints too.
 - The card with the amount due is a dark ink blue block, the same in light and
-  dark; a credit note has it in dark green. Its lower edge is torn like a
-  receipt, and Zirpi, the bird of the logo, sits on it.
+  dark. Its lower edge is torn like a receipt, and Zirpi, the bird of the logo,
+  sits on it.
 - Fewer colours, in all four themes and on paper: one dark ink blue and a grey
-  mixed from it. Red is kept for an overdue invoice, green for a credit note.
+  mixed from it. On screen the highlighter stroke under the amount and the line
+  with the date say how things stand: red for overdue, green for a credit note.
 - The payment part is a card: every label stands above its value, the IBAN reads
   in groups of four and is still copied without gaps, and the GiroCode has its
   place at the right. On paper it stays as it was.

@@ -34,9 +34,10 @@ folder with the invoice.
   on it opens how it comes about (lines, allowances, charges, VAT, payments),
   ending in the same stroke, and a second click closes it. The card also says
   when the amount is due ("Due in 4 days", "Overdue since ...") and what an
-  early payment discount saves until when. A credit note gets a green card
-  that only names the date of the credit ("Credit as of ..."): nothing to
-  pay, so no countdown and no discount.
+  early payment discount saves until when. For a credit note it
+  only names the date of the credit ("Credit as of ..."): nothing to pay, so
+  no countdown and no discount. The colour of the stroke says the same: red for
+  overdue, green for a credit note.
 - **Seller and buyer:** side by side with their names; a click opens address,
   identifiers and contact.
 - **"Display only, not a validation":** next to the format; click it to see

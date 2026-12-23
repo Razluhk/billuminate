@@ -33,8 +33,9 @@ Ordner mit der Rechnung.
   zustande kommt (Positionen, Nachlässe, Zuschläge, Umsatzsteuer, Zahlungen),
   ein zweiter Klick schließt die Berechnung. Auf der Karte steht auch, wann
   der Betrag fällig ist („Fällig in 4 Tagen“, „Überfällig seit ...“) und was
-  Skonto bis wann spart. Eine Gutschrift bekommt eine grüne Karte, die nur ihr
-  Datum nennt („Gutschrift zum ...“): Es ist nichts zu zahlen.
+  Skonto bis wann spart. Bei einer Gutschrift steht dort nur ihr
+  Datum („Gutschrift zum ...“): Es ist nichts zu zahlen. Die Farbe des Strichs
+  sagt dasselbe: Rot heißt überfällig, Grün heißt Gutschrift.
 - **Verkäufer und Käufer:** nebeneinander mit Namen; ein Klick öffnet
   Anschrift, Kennungen und Ansprechpartner.
 - **„Anzeige, keine Prüfung“:** steht neben dem Format; ein Klick zeigt Datei,

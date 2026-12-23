@@ -16,18 +16,18 @@ namespace OCA\Zirpi\Service\Styles;
 final class ScreenStyles {
     public const CSS = <<<'CSS'
 :root{color-scheme:light}
-/* One ink and a grey mixed from it. Red is for what is overdue, green for a credit note. */
-html.light{--bg:#fff;--fg:#142b3c;--muted:#56636f;--line:#dce3e8;--head:#f2f5f7;--accent:#14324a;--note:#f4f7f9;--mark:#cfdde7;--mark-hi:#b9cedc;--credit:#abe7d3;--credit-hi:#88dfc5;--credit-ink:#087058;--warn:#c03a20;--tint:#f2f5f7;--tint-line:#d5dee5}
-html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#b2b8be;--line:#353d43;--head:#1f262b;--accent:#dbe5ec;--note:#1c2226;--mark:#36536a;--mark-hi:#41637e;--credit:#175844;--credit-hi:#126a50;--credit-ink:#87dfc6;--warn:#ff9a84;--tint:#1c262d;--tint-line:#33424d}
-html.light-contrast{--bg:#fff;--fg:#000;--muted:#1f3647;--line:#4f6373;--head:#e6edf2;--accent:#0a2438;--note:#eef3f6;--mark:#b9cedc;--mark-hi:#a3bfd1;--credit:#8ad8bb;--credit-hi:#66cca6;--credit-ink:#005040;--warn:#8a1f0a;--tint:#eaf0f4;--tint-line:#4f6b80}
-html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#e6e6e6;--line:#93a3af;--head:#10181d;--accent:#dbe8f0;--note:#0c1216;--mark:#36536a;--mark-hi:#41637e;--credit:#166650;--credit-hi:#1b7a60;--credit-ink:#a6f0d8;--warn:#ffb3a1;--tint:#0f171c;--tint-line:#8fa6b6}
-html{--card:#14324a;--card-ink:#c9d6df;--card-mark:#41637e;--card-mark-hi:#4d7391;--card-warn:#ffa793;--card-credit:#0e4034;--card-credit-ink:#9fe8d2;--card-credit-mark:#1b7a60;--card-credit-mark-hi:#23917a}
-html.dark{--card:#173650;--card-credit:#104a3c}
-html.light-contrast,html.dark-contrast{--card:#0a2438;--card-ink:#dce8ef;--card-mark:#36536a;--card-mark-hi:#41637e;--card-warn:#ffc0b0;--card-credit:#07342a;--card-credit-ink:#b8f2e0;--card-credit-mark:#166650;--card-credit-mark-hi:#1b7a60}
+/* One ink and a grey mixed from it. A colour says something about the money, and only the stroke of the highlighter and the line with the date carry it: red for overdue, green for a credit note. */
+html.light{--bg:#fff;--fg:#142b3c;--muted:#56636f;--line:#dce3e8;--head:#f2f5f7;--accent:#14324a;--note:#f4f7f9;--mark:#cfdde7;--mark-hi:#b9cedc;--credit:#abe7d3;--credit-hi:#88dfc5;--warn:#c03a20;--late:#f6cfc5;--tint:#f2f5f7;--tint-line:#d5dee5}
+html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#b2b8be;--line:#353d43;--head:#1f262b;--accent:#dbe5ec;--note:#1c2226;--mark:#36536a;--mark-hi:#41637e;--credit:#175844;--credit-hi:#126a50;--warn:#ff9a84;--late:#7d3829;--tint:#1c262d;--tint-line:#33424d}
+html.light-contrast{--bg:#fff;--fg:#000;--muted:#1f3647;--line:#4f6373;--head:#e6edf2;--accent:#0a2438;--note:#eef3f6;--mark:#b9cedc;--mark-hi:#a3bfd1;--credit:#8ad8bb;--credit-hi:#66cca6;--warn:#8a1f0a;--late:#f0b5a6;--tint:#eaf0f4;--tint-line:#4f6b80}
+html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#e6e6e6;--line:#93a3af;--head:#10181d;--accent:#dbe8f0;--note:#0c1216;--mark:#36536a;--mark-hi:#41637e;--credit:#166650;--credit-hi:#1b7a60;--warn:#ffb3a1;--late:#8a3b2a;--tint:#0f171c;--tint-line:#8fa6b6}
+html{--card:#14324a;--card-ink:#c9d6df;--card-mark:#41637e;--card-mark-hi:#4d7391;--card-warn:#ffa793;--card-late:#a3412d;--card-credit:#1b7a60;--card-credit-hi:#1f8468;--card-credit-ink:#9fe8d2}
+html.dark{--card:#173650}
+html.light-contrast,html.dark-contrast{--card:#0a2438;--card-ink:#dce8ef;--card-mark:#36536a;--card-mark-hi:#41637e;--card-warn:#ffc0b0;--card-late:#96392a;--card-credit:#166650;--card-credit-hi:#1b7a60;--card-credit-ink:#b8f2e0}
 *{box-sizing:border-box}
 body{--measure:1184px;--bar:48px;--pad:clamp(20px,3vw,40px);margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
 .invoice,body:has(>header.top){--ink:var(--accent);--swash:var(--mark)}
-.invoice:has(>header .credit),body:has(>header .credit){--ink:var(--credit-ink);--swash:var(--credit)}
+.invoice:has(>header .credit),body:has(>header .credit){--swash:var(--credit)}
 .invoice+.invoice{border-top:6px solid var(--line)}
 header.top,nav.jump,main{margin-inline:auto;max-width:var(--measure);padding-inline:var(--pad)}
 header.top{background:var(--bg);padding-block:clamp(24px,3vw,40px) 15px}
@@ -71,7 +71,10 @@ details.pay.credit>summary:hover mark.amount,details.pay.credit[open]>summary ma
    stays plain, hence screen only. */
 @media screen{
 .pay{--tint:var(--card);--fg:#fff;--ink:var(--card-ink);--accent:var(--card-ink);--mark:var(--card-mark);--mark-hi:var(--card-mark-hi);--warn:var(--card-warn);--bg:color-mix(in srgb,#fff 12%,var(--tint));--tint-line:color-mix(in srgb,#fff 24%,var(--tint));--muted:color-mix(in srgb,#fff 80%,var(--tint));--line:var(--tint-line);--head:var(--bg);--note:var(--bg)}
-.pay.credit{--tint:var(--card-credit);--ink:var(--card-credit-ink);--accent:var(--card-credit-ink);--credit:var(--card-credit-mark);--credit-hi:var(--card-credit-mark-hi)}
+.pay.credit{--credit:var(--card-credit);--credit-hi:var(--card-credit-hi)}
+.pay-hint.credit{color:var(--card-credit-ink);font-weight:600;font-size:14px}
+.pay:has(.overdue){--mark:var(--card-late);--mark-hi:var(--card-late)}
+.invoice:has(>header .overdue),body:has(>header .overdue){--swash:var(--late)}
 html.light-contrast .pay,html.dark-contrast .pay{--tint-line:color-mix(in srgb,#fff 62%,var(--tint))}
 a.pay:focus-visible{outline-offset:-5px}
 }
