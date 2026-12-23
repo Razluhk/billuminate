@@ -156,6 +156,9 @@ the three dots there. The table has one line per invoice.
 - It does not verify the signature of a signed file (`.p7m`, `.xsig`).
 - It does not change, move or archive any file. Keep your archive as before.
 - It does not open attachments.
+- The ZUGFeRD / Factur-X profiles MINIMUM and BASIC WL carry no lines, and the
+  page says so. From the profile EXTENDED it shows the part that EN 16931
+  defines.
 
 ### When something looks wrong
 
@@ -245,6 +248,10 @@ addresses and bank details first.
 The app only reads. It changes no file, stores no invoice content and sends
 nothing to anyone. Record keeping rules (such as the German GoBD) stay with
 your archive; the app is a reading aid, not an archive and not a validator.
+
+In France, Zirpi does not replace your approved platform (*plateforme agréée*,
+PA): it only displays an invoice you have already received and sends no life
+cycle status.
 
 ### Troubleshooting
 

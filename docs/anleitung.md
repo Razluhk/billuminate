@@ -161,6 +161,9 @@ manchmal hinter den drei Punkten dort. Die Tabelle hat eine Zeile je Rechnung.
 - Sie verändert, verschiebt und archiviert keine Datei. Ihr Archiv führen Sie
   weiter wie bisher.
 - Sie öffnet keine Anlagen.
+- Die ZUGFeRD-/Factur-X-Profile MINIMUM und BASIC WL enthalten keine Positionen,
+  die Seite sagt das dazu. Vom Profil EXTENDED zeigt sie den Teil, den EN 16931
+  festlegt.
 
 ### Wenn etwas nicht stimmt
 

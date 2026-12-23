@@ -1,0 +1,91 @@
+# How Zirpi works
+
+For everyone who wants to look inside: how the app treats files from outside,
+and how I check that it reads them correctly. How to build it stands in
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## How it treats untrusted files
+
+An invoice comes from outside, so I treat it as hostile input.
+
+- The XML is parsed without loading external entities; a document with a
+  DOCTYPE is refused.
+- The page is built on the server. Every value is escaped, the page contains
+  no script and loads nothing from the network.
+- It is shown in a sandboxed frame without any permission
+  (`Content-Security-Policy: sandbox; default-src 'none'`, among other
+  directives), so it has no access to your Nextcloud session.
+- The embedded invoice is taken out of a PDF by a small reader of this app,
+  not by a PDF library. It follows only the path from the document catalog to
+  the embedded files and has fixed limits for sizes, nesting and the amount of
+  work, so the cost of reading a PDF depends on that path and not on what
+  else the file contains. At most 64 MB are ever decompressed per file. A file
+  beyond a limit is refused.
+- An XML invoice may have at most 250 000 elements; reading is linear in its
+  size.
+
+The tests in `tests/php/PdfHostileTest.php` feed the PDF reader files built to
+exhaust memory or time, and several hundred damaged copies of real PDFs.
+
+## How the reader is tested
+
+I did not write the field mapping by hand. `scripts/mapping/gen-mapping.py` translates
+the templates of the official KoSIT visualization stylesheets into PHP tables
+(`zirpi/lib/Reader/Mapping/`). The KoSIT stylesheets themselves need
+XSLT 2.0 and Java; they run only at development time, to produce reference
+files. The PHP reader then has to return, field by field, the same values as
+the KoSIT stylesheets for 106 sample invoices (`tests/golden/`): 100 published
+by KoSIT, one by Mustangproject and five generated for this app.
+
+Where the KoSIT mapping itself is unhelpful for a reader (a subject code
+written in front of a note, the invoiced object listed again as an
+attachment, a field that occurs twice), I correct it in the display;
+the tests for that are in `tests/php/RendererTest.php`.
+
+I compared the PDF reader with the library it replaced
+(smalot/pdfparser) and with pypdf over 248 public sample PDFs: every invoice
+the library found, the reader finds too, with the same bytes apart from one
+trailing line break that the library adds. `scripts/pdf-oracle/pdf-oracle-compare.sh`
+repeats that comparison; the corpus is not part of this repository.
+
+ZUGFeRD 2.6 / Factur-X 1.10 (valid from 4 January 2027): I ran all example
+files of the German package (130 files: 65 invoices as XML and PDF, profiles
+MINIMUM to EXTENDED and XRechnung) and of the French package (90 files:
+EN 16931 and EXTENDED, including sub-lines, several sellers and netting)
+through the app. They are read and displayed without error, with the same
+key facts from the XML and the PDF. `scripts/check-sample-package.php` repeats the check against an
+unpacked package; the packages are not part of this repository (terms of use
+of FeRD and FNFE-MPE).
+
+FatturaPA (Italy): the assignment follows the official table of the Agenzia
+delle Entrate (Technical Rules for European Invoicing). I read the six
+official example files and compare them with the official stylesheets locally:
+every value the reader takes over appears in the text the official
+stylesheet makes of the same file (`scripts/check-fatturapa-stylesheet.php`).
+Their publisher reserves all rights, so they are not part of this
+repository; the tests use invented invoices that are valid against the
+official schemas, signed copies included (`tests/fixtures/fatturapa/`).
+
+KSeF (Poland, FA(3)): all 26 example invoices of the Polish Ministry of
+Finance are read and displayed; the same script checks them from a folder
+named `przyklady`. FA(3) is no syntax of EN 16931 and there is no official
+table between the two, so the assignment of fields is my own; it is described
+in `zirpi/lib/Reader/KsefReader.php`. The tests use an invented invoice
+that is valid against the official schema (`tests/fixtures/ksef/`).
+
+ebInterface 6.1 (Austria) and Facturae 3.2.2 (Spain): no official binding to
+EN 16931 exists either; the assignment is described in
+`zirpi/lib/Reader/EbInterfaceReader.php` and `FacturaeReader.php`. The
+five ebInterface examples of the official repository are read and displayed
+(they carry no licence and are not part of this repository); for Facturae no
+official examples are published. The tests use invented invoices that are
+valid against the official schemas (`tests/fixtures/ebinterface/`,
+`tests/fixtures/facturae/`).
+
+## Rebuilding the reference files
+
+To rebuild the reference files after a new KoSIT release:
+`scripts/mapping/fetch-sources.sh`, `scripts/mapping/make-golden.sh`, `scripts/mapping/gen-mapping.py`.
+The sample PDFs are generated by `scripts/mapping/make-sample-pdfs.py`. These tools
+need Java 11 or newer and Python 3.11 with lxml, pypdf, drafthorse, reportlab
+and pikepdf; set `PYTHON` if your interpreter is not `py -3.11`.

@@ -21,6 +21,10 @@ fields (without a real invoice), translations and focused pull requests.
   cd zirpi && npm ci && npm run lint && npm test && npm run build
   ```
 
+  The app is in `zirpi/`, tests and tooling around it. The PHP tests need PHP
+  with the extensions `dom`, `xmlreader`, `mbstring` and `zlib`, but no
+  Nextcloud instance.
+
   PHPStan runs at level 9 with no findings, ESLint with the Nextcloud
   configuration; a change keeps it that way.
 
