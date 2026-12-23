@@ -98,6 +98,8 @@ All notable changes to this app are documented here. The format follows
 - X-ray numbers the classification and the attributes of an item as well.
 - "Fill in a transfer" comes back when the page is loaded again after a request
   that failed.
+- An invoice behind a very long comment at the start of its file is offered as one
+  in the file list.
 - On a public link a storage that fails no longer reads as "File not found."
 
 ## 1.6.0 - not published

@@ -96,8 +96,8 @@ final class InvoiceSource {
 
     /**
      * The format of the invoice a file holds, as cheaply as possible:
-     * XML by its first 64 KB, PDF by reading it in chunks and giving up as
-     * soon as it cannot be a PDF, then by the path-driven PdfExtractor. Whatever the
+     * XML by its first 64 KB, all of it only when no element stands in them;
+     * PDF by reading it in chunks and giving up as soon as it cannot be one, then by the path-driven PdfExtractor. Whatever the
      * content holds, the answer is a format; "none" is a statement about the
      * file and may be cached.
      *
@@ -129,20 +129,36 @@ final class InvoiceSource {
             // Not a PDF after the first bytes: nothing else of it was read.
             return Detector::NONE;
         }
+        if ($want < $size && $this->endsBeforeRoot($bytes)) {
+            $bytes .= $this->readFully($stream, $size - $want, false);
+        }
         try {
             if ($isSigned) {
                 $content = Pkcs7::content($bytes, XmlLoader::MAX_XML_BYTES);
-                return $content === null ? Detector::NONE : $this->detector->detect(substr($content, 0, Detector::HEAD_BYTES));
+                return $content === null ? Detector::NONE : $this->detector->detect($content);
             }
             if (!$isPdf) {
                 return $this->detector->detect($bytes);
             }
             $file = $this->extractor->extractInvoice($bytes);
-            return $file === null ? Detector::NONE : $this->detector->detect(substr($file['content'], 0, Detector::HEAD_BYTES));
+            return $file === null ? Detector::NONE : $this->detector->detect($file['content']);
         } catch (\Throwable) {
             // Unreadable, refused (DOCTYPE, too large to decode) or broken:
             // the content itself is the reason, so this answer is final.
             return Detector::NONE;
+        }
+    }
+
+    /**
+     * Whether the head of an XML file ends before its first element, behind a
+     * long comment for example. Only what looks like XML so far is worth
+     * reading the rest.
+     */
+    private function endsBeforeRoot(string $head): bool {
+        try {
+            return str_contains(substr(ltrim($head), 0, 8), '<') && $this->detector->detectIn($head) === null;
+        } catch (ReaderException) {
+            return false;
         }
     }
 

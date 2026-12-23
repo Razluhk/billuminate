@@ -54,6 +54,16 @@ final class Detector {
      * @throws ReaderException DOCTYPE present
      */
     public function detect(string $head): string {
+        return $this->detectIn($head) ?? self::NONE;
+    }
+
+    /**
+     * The same, but null when $head ends before the root element: a long
+     * comment may stand in front of it. More of the file can still tell.
+     *
+     * @throws ReaderException DOCTYPE present
+     */
+    public function detectIn(string $head): ?string {
         if (trim($head) === '') {
             return self::NONE;
         }
@@ -72,7 +82,7 @@ final class Detector {
                     return ($root !== null && $root[0] === $reader->localName) ? $root[1] : self::NONE;
                 }
             }
-            return self::NONE;
+            return null;
         } finally {
             $reader->close();
         }

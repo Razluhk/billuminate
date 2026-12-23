@@ -81,6 +81,25 @@ $ubl = (string)file_get_contents(TESTS_ROOT . '/fixtures/ubl/01.01a-INVOICE_ubl.
 $late = $prolog . substr($ubl, strpos($ubl, '?>') + 2);
 check(strlen((string)fread(ChunkedStream::open($late), Detector::HEAD_BYTES)) === 8192, 'test stream reproduces the 8 KB reads of storage wrappers');
 check($source->probe('application/xml', ChunkedStream::open($late), strlen($late)) === Detector::UBL_INVOICE, 'probe: root after a 20 KB prolog found through 8 KB reads');
+
+// External review 2026-12-23: behind a comment longer than the head the root
+// element was never reached, and "none" was kept for a week.
+$later = '<?xml version="1.0" encoding="UTF-8"?><!--' . str_repeat('x', Detector::HEAD_BYTES) . '-->' . substr($ubl, strpos($ubl, '?>') + 2);
+check($source->probe('application/xml', ChunkedStream::open($later), strlen($later)) === Detector::UBL_INVOICE, 'probe: root behind a comment longer than the head is found');
+$cut = false;
+try {
+    $source->probe('application/xml', $stream(substr($later, 0, Detector::HEAD_BYTES + 100)), strlen($later));
+} catch (\RuntimeException) {
+    $cut = true;
+}
+check($cut, 'probe: a storage that fails while the rest is read throws as well');
+foreach (['another root' => '<a>' . str_repeat('x', 200 * 1024) . '</a>', 'no XML' => str_repeat('x', 200 * 1024)] as $what => $other) {
+    $otherStream = $stream($other);
+    check($source->probe('application/xml', $otherStream, strlen($other)) === Detector::NONE && ftell($otherStream) <= Detector::HEAD_BYTES, "probe: {$what}: the rest is not read");
+}
+$embedded = (string)preg_replace('~\?>~', '?><!--' . str_repeat('x', Detector::HEAD_BYTES) . '-->', $cii, 1);
+check($probe('application/pdf', PdfTools::onePage(PdfTools::NAMES_ONE_FILE, PdfTools::attachmentObjects($embedded))) === Detector::CII, 'probe: the same for the invoice inside a PDF');
+
 $pdf = (string)file_get_contents(TESTS_ROOT . '/fixtures/pdf/factur-x-en16931.pdf');
 check($source->probe('application/pdf', ChunkedStream::open($pdf), strlen($pdf)) === Detector::CII, 'probe: PDF read in full through 8 KB reads');
 
