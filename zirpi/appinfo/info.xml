@@ -49,8 +49,8 @@ Zirpi has no icon of its own in the app menu: open Files and click an invoice.
   works on public share links too, for people without an account.
 * **Invoice and PDF side by side:** on a wide screen a hybrid invoice stands
   next to its PDF. And **copy a summary** as plain text for a mail or a ticket.
-* **Nothing to install, nothing leaves your server:** no Java, no helper
-  programs, no external service, no subscription. The app changes no file and
+* **Nothing to install, no external service:** no Java, no helper programs, no
+  subscription. The app changes no file and
   stores no invoice content, so the original stays exactly as it was received.
 * **Reads correctly:** the fields follow the official KoSIT visualization.
   Every release is checked against 106 reference invoices, among them the
@@ -112,8 +112,8 @@ auf eine Rechnung.
 * **Rechnung und PDF nebeneinander:** Auf einem breiten Bildschirm steht eine
   Hybrid-Rechnung neben ihrem PDF. Und eine **Zusammenfassung** lässt sich als
   reiner Text für eine Mail oder ein Ticket kopieren.
-* **Nichts zu installieren, nichts verlässt den Server:** kein Java, keine
-  Hilfsprogramme, kein externer Dienst, kein Abo. Die App verändert keine
+* **Nichts zu installieren, kein externer Dienst:** kein Java, keine
+  Hilfsprogramme, kein Abo. Die App verändert keine
   Datei und speichert keine Rechnungsinhalte, das Original bleibt genau so,
   wie es empfangen wurde.
 * **Liest richtig:** Die Felder folgen der offiziellen KoSIT-Visualisierung.
@@ -177,8 +177,8 @@ cliquez sur une facture.
 * **Facture et PDF côte à côte :** sur un grand écran, une facture hybride
   s'affiche à côté de son PDF. Et un **résumé** se copie en texte brut pour un
   e-mail ou un ticket.
-* **Rien à installer, rien ne quitte votre serveur :** pas de Java, pas de
-  programme auxiliaire, pas de service externe, pas d'abonnement.
+* **Rien à installer, aucun service externe :** pas de Java, pas de
+  programme auxiliaire, pas d'abonnement.
   L'application ne modifie aucun fichier et ne conserve aucun contenu de
   facture : l'original reste exactement tel qu'il a été reçu.
 * **Une lecture exacte :** les champs suivent la visualisation officielle
@@ -241,8 +241,8 @@ een factuur.
 * **Factuur en pdf naast elkaar:** op een breed scherm staat een hybride factuur
   naast haar pdf. En een **samenvatting** kopieert u als platte tekst voor een
   e-mail of een ticket.
-* **Niets te installeren, niets verlaat uw server:** geen Java, geen
-  hulpprogramma's, geen externe dienst, geen abonnement. De app wijzigt geen
+* **Niets te installeren, geen externe dienst:** geen Java, geen
+  hulpprogramma's, geen abonnement. De app wijzigt geen
   bestand en bewaart geen factuurinhoud: het origineel blijft precies zoals
   het ontvangen is.
 * **Leest correct:** de velden volgen de officiële KoSIT-visualisatie. Elke
@@ -305,8 +305,8 @@ clic en una factura.
 * **Factura y PDF juntos:** en una pantalla ancha, una factura híbrida se muestra
   al lado de su PDF. Y un **resumen** se copia como texto sin formato para un
   correo o un tique.
-* **Nada que instalar, nada sale de su servidor:** sin Java, sin programas
-  auxiliares, sin servicios externos, sin suscripción. La aplicación no
+* **Nada que instalar, ningún servicio externo:** sin Java, sin programas
+  auxiliares, sin suscripción. La aplicación no
   modifica ningún archivo ni guarda contenido de facturas: el original queda
   exactamente como se recibió.
 * **Lee correctamente:** los campos siguen la visualización oficial de KoSIT.
@@ -369,8 +369,8 @@ clic su una fattura.
 * **Fattura e PDF affiancati:** su uno schermo largo una fattura ibrida sta
   accanto al suo PDF. E un **riepilogo** si copia come testo semplice per una
   mail o un ticket.
-* **Niente da installare, niente lascia il Suo server:** niente Java, nessun
-  programma ausiliario, nessun servizio esterno, nessun abbonamento. L'app
+* **Niente da installare, nessun servizio esterno:** niente Java, nessun
+  programma ausiliario, nessun abbonamento. L'app
   non modifica alcun file e non conserva contenuti delle fatture: l'originale
   resta esattamente come è stato ricevuto.
 * **Legge correttamente:** i campi seguono la visualizzazione ufficiale KoSIT.
@@ -392,6 +392,66 @@ questo usi l'app INValidator o il validatore KoSIT), non modifica alcun file
 e non archivia nulla. ZUGFeRD 1.0 viene
 riconosciuto e indicato, ma non visualizzato. Gli allegati vengono elencati,
 non aperti. L'app Viewer, inclusa in Nextcloud, deve essere attivata.
+]]></description>
+    <description lang="pl"><![CDATA[
+Zirpi to przeglądarka e-faktur w Nextcloud. E-faktura to plik XML, napisany
+dla maszyn; Zirpi pokazuje ją tak, jak czytają fakturę ludzie: kto ją wystawił,
+za co, ile trzeba zapłacić, do kiedy i na jakie konto. Czyta XRechnung
+i Peppol BIS (UBL i CII), pliki PDF z osadzoną fakturą ZUGFeRD 2 lub Factur-X,
+polską fakturę KSeF (FA(3)), włoską FatturaPA, także podpisaną jako .xml.p7m,
+austriacki ebInterface 6.1 i hiszpańską Facturae, także podpisaną jako .xsig.
+Obejmuje to faktury zgodne z normą europejską EN 16931 z Niemiec, Francji,
+Belgii, Holandii, Włoch i innych krajów, które ją stosują, oraz formaty krajowe
+Włoch, Polski, Austrii i Hiszpanii.
+
+Zirpi nie ma własnej ikony w menu aplikacji: otwórz Pliki i kliknij fakturę.
+
+* **Kwota do zapłaty od razu widoczna:** wyróżniona na górze; kliknięcie
+  pokazuje, z czego się składa. Pod nią sprzedawca i nabywca obok siebie,
+  potem pozycje; zakładki sekcji pozostają widoczne podczas przewijania.
+* **Kody zrozumiałymi słowami:** „380 Faktura”, „S Stawka podstawowa”,
+  „0002 SIREN”, „0204 Leitweg-ID”. Jednostki, kraje, daty i kwoty są zapisane
+  tak, jak w Twoim języku.
+* **Zapłać w kilka sekund:** przy przelewie w euro sekcja płatności pokazuje
+  GiroCode (kod QR do przelewów SEPA). Zeskanuj go aplikacją bankową, a odbiorca,
+  IBAN, kwota i tytuł przelewu zostaną wypełnione. Albo kliknij **Wypełnij
+  przelew** i skopiuj każdą wartość jednym kliknięciem. Na telefonie są to duże
+  wiersze do skopiowania.
+* **Do arkusza kalkulacyjnego:** **Eksportuj CSV** pod fakturą zapisuje numer,
+  daty, sprzedawcę, sumy, numer zamówienia i dane bankowe jako tabelę. Zaznacz
+  w Plikach trzy lub więcej faktur, aby mieć je wszystkie w jednej tabeli,
+  każdą w osobnym wierszu.
+* **Wydrukuj** czytelną fakturę, a gdy chcesz porozmawiać o konkretnym polu,
+  pokaż numery z normy (BT-1, BG-4, ...) przyciskiem **Prześwietlenie**.
+* **Otwiera się tam, gdzie trzeba:** kliknięcie faktury XML otwiera widok
+  faktury, a „Pokaż e-fakturę” pojawia się tylko przy plikach, które naprawdę
+  zawierają fakturę. PDF nadal otwiera się jako PDF, a widok faktury jest w jego
+  menu. Działa też przez publiczne linki udostępniania, dla osób bez konta.
+* **Faktura i PDF obok siebie:** na szerokim ekranie faktura hybrydowa stoi obok
+  swojego pliku PDF. A **podsumowanie** skopiujesz jako zwykły tekst do wiadomości
+  e-mail lub zgłoszenia.
+* **Nic do instalowania, żadnej usługi zewnętrznej:** bez Javy, bez programów
+  pomocniczych, bez abonamentu. Aplikacja nie zmienia żadnego pliku i nie
+  przechowuje treści faktur, więc oryginał pozostaje dokładnie taki, jaki
+  został otrzymany.
+* **Czyta poprawnie:** pola odpowiadają oficjalnej wizualizacji KoSIT. Każda
+  wersja jest sprawdzana na 106 fakturach wzorcowych, w tym na oficjalnym
+  zestawie testów XRechnung, na przykładach ZUGFeRD 2.6 / Factur-X 1.10 oraz na
+  uszkodzonych i złośliwych plikach PDF. PDF zmieniony po utworzeniu pokazuje
+  swoją najnowszą wersję.
+* **Ostrożnie z tym, co przychodzi z zewnątrz:** strona powstaje na serwerze bez
+  żadnego skryptu i jest pokazywana w odizolowanej ramce, bez dostępu do Twojej
+  sesji Nextcloud. XML jest czytany bez odwołań zewnętrznych, a PDF w stałych
+  granicach rozmiaru.
+* Czytelna na telefonie, w jasnym i ciemnym motywie, po polsku, angielsku,
+  niemiecku, francusku, niderlandzku, hiszpańsku i włosku. Otwarty kod (AGPL),
+  z odtwarzalnym archiwum wydania.
+
+Tylko wyświetlanie: aplikacja nie sprawdza faktury pod kątem reguł (do tego służy
+aplikacja INValidator lub walidator KoSIT), nie zmienia żadnego pliku i niczego
+nie archiwizuje. ZUGFeRD 1.0 jest rozpoznawany i nazywany, ale nie wyświetlany.
+Załączniki są wymienione, ale nie są otwierane. Aplikacja Viewer, dostarczana
+z Nextcloud, musi być włączona.
 ]]></description>
     <version>1.7.0</version>
     <licence>AGPL-3.0-or-later</licence>

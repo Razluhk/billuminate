@@ -44,6 +44,8 @@ All notable changes to this app are documented here. The format follows
 - The button that shows the numbers of the standard is called "X-ray"
   ("Röntgenblick" in German) instead of "Field numbers"; its tooltip says what it
   shows.
+- A new icon: the invoice with the beak now has a torn edge at the bottom and is
+  easier to make out at the size of the file menu.
 
 ### Fixed
 
@@ -67,8 +69,8 @@ All notable changes to this app are documented here. The format follows
 - A UBL document with a due date per payment instruction, or with payment terms
   that have a date or an amount of their own, names every date, not only the
   first, and offers no transfer over all of it.
-- Italian documents that a buyer or seller issues to itself (TD16 to TD29) are
-  called self-billed invoices and are no longer shown as overdue.
+- Italian documents that a buyer or seller issues to itself (TD16 to TD23, TD27
+  to TD29) are called self-billed invoices and are no longer shown as overdue.
 - The file list no longer gets an outdated answer back for a file that changed
   while the viewer was open.
 - A storage that fails while an invoice is opened or summed up gives the page
