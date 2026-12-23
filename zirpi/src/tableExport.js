@@ -80,7 +80,7 @@ function resultText({ invoices, failed, skipped }) {
 	return [
 		t(APP_ID, 'Invoices exported: {count}', { count: invoices }),
 		failed > 0 ? t(APP_ID, 'Not readable, reason in the table: {count}', { count: failed }) : '',
-		skipped > 0 ? t(APP_ID, 'Files without an invoice: {count}', { count: skipped }) : '',
+		skipped > 0 ? t(APP_ID, 'Skipped files: {count}', { count: skipped }) : '',
 	].filter(Boolean).join(' · ')
 }
 

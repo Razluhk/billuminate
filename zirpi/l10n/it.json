@@ -107,7 +107,7 @@
         "Exporting invoices: {done} of {total} files": "Esportazione delle fatture: {done} file su {total}",
         "Invoices exported: {count}": "Fatture esportate: {count}",
         "Not readable, reason in the table: {count}": "Non leggibili, motivo nella tabella: {count}",
-        "Files without an invoice: {count}": "File senza fattura: {count}",
+        "Skipped files: {count}": "File ignorati: {count}",
         "The file is empty.": "Il file è vuoto.",
         "Unreadable date: \"%s\"": "Data non leggibile: «%s»",
         "Buyer reference": "Riferimento acquirente",

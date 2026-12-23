@@ -90,7 +90,7 @@ describe('tableExport', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		expect(fetchMock.mock.calls[0][0]).toMatch(/1,2,3,4,5$/)
 		expect(globalThis.window.OCP.Toast.warning).toHaveBeenCalledTimes(1)
-		expect(globalThis.window.OCP.Toast.warning.mock.calls[0][0]).toBe('Invoices exported: 3 · Not readable, reason in the table: 2 · Files without an invoice: 1')
+		expect(globalThis.window.OCP.Toast.warning.mock.calls[0][0]).toBe('Invoices exported: 3 · Not readable, reason in the table: 2 · Skipped files: 1')
 		expect(globalThis.window.OCP.Toast.success).not.toHaveBeenCalled()
 		expect(globalThis.document.body.append).toHaveBeenCalledTimes(1)
 	})

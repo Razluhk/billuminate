@@ -33,6 +33,8 @@ html.dark,html.dark-contrast{--bird:#dbe5ec;--beak:#ff6b4f}
 header.top:has(.pay){padding-top:46px}
 /* The contrast themes keep the plain card with its frame. The mask is 2px taller than the card: one of the same height leaves a faint line under the teeth where the height is a fraction of a pixel. */
 html:is(.light,.dark) .pay{border:0;border-radius:14px 14px 0 0;padding-bottom:28px;mask:conic-gradient(from -45deg at 50% calc(100% - 2px),#0000,#000 1deg 89deg,#0000 90deg) 50% 0/20px calc(100% + 2px) repeat-x}
+/* The teeth are 10px tall and would cut a focus ring that lies lower. */
+html:is(.light,.dark) a.pay:focus-visible{outline-offset:-12px}
 .error{position:relative;max-width:620px;margin-inline:auto;padding-top:clamp(120px,24vh,220px);text-align:center}
 .error::before,.error::after{left:calc(50% - 32px);top:calc(clamp(120px,24vh,220px) - 88px);transform:rotate(-7deg) scale(1.5)}
 }

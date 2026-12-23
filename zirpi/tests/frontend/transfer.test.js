@@ -95,9 +95,11 @@ describe('transfer panel', () => {
 		const self = viewer({ transfers: [form] })
 		await copyRow(self, '0-0', form.rows[0])
 		expect(writeText).toHaveBeenCalledWith('DE790000')
+		expect(self.transferSaid).toBe('IBAN: Copied')
 		await copyRow(self, '0-1', form.rows[1])
 		expect(self.transferCopied).toEqual(['0-0', '0-1'])
-		expect(self.transferSaid).toBe('Amount: Copied')
+		// The bird that says so on screen is silent to a screen reader.
+		expect(self.transferSaid).toBe('Amount: Copied. All copied')
 	})
 
 	it('says so once every line of a transfer is copied', () => {

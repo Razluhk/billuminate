@@ -108,7 +108,7 @@ OC.L10N.register(
         "Exporting invoices: {done} of {total} files": "Export des factures : {done} fichiers sur {total}",
         "Invoices exported: {count}": "Factures exportées : {count}",
         "Not readable, reason in the table: {count}": "Illisibles, raison dans le tableau : {count}",
-        "Files without an invoice: {count}": "Fichiers sans facture : {count}",
+        "Skipped files: {count}": "Fichiers ignorés : {count}",
         "The file is empty.": "Le fichier est vide.",
         "Unreadable date: \"%s\"": "Date illisible : « %s »",
         "Buyer reference": "Référence acheteur",

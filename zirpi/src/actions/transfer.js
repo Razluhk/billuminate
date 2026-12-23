@@ -68,6 +68,15 @@ export const transferMethods = {
 }
 
 /**
+ * @param {object} view the viewer component
+ * @param {number|string} i which transfer of the file
+ * @return {boolean} whether every row of it is copied
+ */
+function allCopied(view, i) {
+	return view.transfers[i].rows.every((row, j) => view.transferCopied.includes(`${i}-${j}`))
+}
+
+/**
  * Copies one row. The value is there already, so the click still counts.
  *
  * @param {object} view the viewer component
@@ -85,7 +94,9 @@ export async function copyRow(view, key, row) {
 		return
 	}
 	view.transferCopied = [...view.transferCopied.filter((other) => other !== key), key]
-	view.transferSaid = `${row.label}: ${t(APP_ID, 'Copied')}`
+	const said = `${row.label}: ${t(APP_ID, 'Copied')}`
+	const form = key.split('-')[0]
+	view.transferSaid = allCopied(view, form) ? `${said}. ${t(APP_ID, 'All copied')}` : said
 }
 
 /**
@@ -139,7 +150,7 @@ export function transferPanel(view, h) {
 					row.note ? h('span', { class: 'erechnung-viewer__row-note' }, row.note) : null,
 				])
 			}),
-			form.rows.every((row, j) => view.transferCopied.includes(`${i}-${j}`))
+			allCopied(view, i)
 				? h('p', { class: 'erechnung-viewer__done' }, [
 						h('span', { class: view.theme.startsWith('dark') ? 'erechnung-viewer__bird erechnung-viewer__bird--dark' : 'erechnung-viewer__bird', attrs: { 'aria-hidden': 'true' } }),
 						t(APP_ID, 'All copied'),

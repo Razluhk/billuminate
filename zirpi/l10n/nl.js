@@ -108,7 +108,7 @@ OC.L10N.register(
         "Exporting invoices: {done} of {total} files": "Facturen worden geëxporteerd: {done} van {total} bestanden",
         "Invoices exported: {count}": "Facturen geëxporteerd: {count}",
         "Not readable, reason in the table: {count}": "Niet leesbaar, reden in de tabel: {count}",
-        "Files without an invoice: {count}": "Bestanden zonder factuur: {count}",
+        "Skipped files: {count}": "Overgeslagen bestanden: {count}",
         "The file is empty.": "Het bestand is leeg.",
         "Unreadable date: \"%s\"": "Onleesbare datum: ‘%s’",
         "Buyer reference": "Referentie koper",
