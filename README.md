@@ -11,8 +11,8 @@
 ![PHP 8.2 or newer](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
 
 **Click an e-invoice in Nextcloud and simply read it.** Zirpi understands the
-formats from all over Europe, and your invoice never leaves your server. It
-shows invoices, it does not validate them.
+common formats from all over Europe, and your invoice never leaves your server.
+It shows invoices, it does not validate them.
 
 ![An XRechnung in English: the amount due as a marked card with due date, discount and the calculation opened, seller and buyer side by side, then the lines](docs/screenshots/invoice-light.png)
 
