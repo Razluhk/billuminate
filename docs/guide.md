@@ -1,6 +1,7 @@
 # Zirpi guide
 
-Deutsch: [Anleitung](anleitung.md)
+[Deutsch](guide.de.md), [Français](guide.fr.md), [Español](guide.es.md),
+[Polski](guide.pl.md)
 
 This guide has two parts: one for the people who read invoices (accounting,
 purchasing), one for the people who run the Nextcloud.
@@ -194,17 +195,80 @@ addresses and bank details first.
 
 ## For administrators
 
-### Requirements and installation
+### Installing Zirpi
 
-- Nextcloud 33 to 35, PHP 8.2 or newer, the Viewer app enabled (it comes with
-  Nextcloud and is on by default).
-- If Billuminate is still installed (the name of this app up to version 1.5.0),
-  remove it first: `occ app:remove billuminate`. No settings or data are lost,
-  the app keeps none.
-- Install from the App Store, or unpack the release archive into
-  `custom_apps` and run `occ app:enable zirpi`.
-- No Java, no helper programs, no cron job, no settings page. There is
-  nothing to configure.
+You need Nextcloud 33 to 35, PHP 8.2 or newer and the Viewer app, which comes
+with Nextcloud and is on by default. No database changes, no Java, no helper
+programs, no cron job.
+
+**From the App Store.** This way is the same on every Nextcloud:
+
+1. Sign in as an administrator, click your picture at the top right and open
+   **Apps**.
+2. Search for "Zirpi" and click **Download and enable**.
+3. Open **Files** and click an XML invoice. That is all, there is nothing to
+   set up.
+
+**On the command line.** In the folder of your Nextcloud, here on Debian or
+Ubuntu:
+
+```
+cd /var/www/nextcloud
+sudo -E -u www-data php occ app:install zirpi
+```
+
+The user is the one your web server runs as: `www-data` on Debian and Ubuntu,
+`apache` on Fedora and CentOS, `http` on Arch, `wwwrun` on openSUSE.
+
+**Without the App Store,** for a server that cannot reach it: download
+`zirpi-<version>.tar.gz` from the
+[releases](https://github.com/Razluhk/zirpi/releases) and unpack it into the
+folder `apps`:
+
+```
+cd /var/www/nextcloud
+sudo tar -xzf /tmp/zirpi-<version>.tar.gz -C apps
+sudo chown -R www-data:www-data apps/zirpi
+sudo -E -u www-data php occ app:enable zirpi
+```
+
+Do not skip the `chown` line: without it Nextcloud can neither update nor
+remove the app later. If your `config.php` names a folder of its own for added
+apps (`apps_paths`), use that one instead of `apps`.
+
+**Without a command line,** on rented web space for example: unpack the archive
+on your computer, upload the folder `zirpi` into the folder `apps` of your
+Nextcloud, then enable Zirpi in Nextcloud under **Apps**.
+
+<details>
+<summary>Docker, All-in-One and snap</summary>
+
+The App Store works there as well. If you prefer the command line:
+
+| Your Nextcloud | Command |
+|---|---|
+| Docker image | `docker exec -it --user www-data <container> php occ app:install zirpi` |
+| All-in-One | `sudo docker exec --user www-data -it nextcloud-aio-nextcloud php occ app:install zirpi` |
+| snap | `sudo nextcloud.occ app:install zirpi` |
+
+An archive you unpack yourself goes into `custom_apps` in the Docker image, not
+into `apps`.
+
+</details>
+
+### Updating and removing
+
+- **Update:** under **Apps**, like every other app, or with
+  `occ app:update zirpi`. Unpacked by hand? Delete the folder `apps/zirpi`,
+  unpack the new archive as above and run `occ upgrade`.
+- **Remove:** under **Apps**, or with `occ app:remove zirpi`. Your invoices stay
+  as they are.
+- **Coming from Billuminate,** the name of this app up to version 1.5.0? Remove
+  that one first with `occ app:remove billuminate`, or both open your invoices.
+  It kept no settings or data.
+
+`occ` stands for the long form above, such as
+`sudo -E -u www-data php occ`.
 
 ### What the app stores
 

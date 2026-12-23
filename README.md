@@ -54,31 +54,22 @@ the icon is an invoice that became a small bird.
 
 ## Install it
 
-You need Nextcloud 33 to 35 and PHP 8.2 or newer. In Nextcloud open Apps,
-search for "Zirpi" and enable it. There is nothing to set up.
+You need Nextcloud 33 to 35 and PHP 8.2 or newer.
 
-Then open Files and click an XML invoice. For a PDF with an invoice inside,
-choose "Show e-invoice" in the menu of the file.
+1. In Nextcloud, open **Apps** as an administrator.
+2. Search for "Zirpi" and click **Download and enable**.
+3. Open **Files** and click an XML invoice. There is nothing to set up.
 
-<details>
-<summary>Without the App Store, or coming from Billuminate</summary>
+For a PDF with an invoice inside, choose "Show e-invoice" in the menu of the
+file.
 
-Download `zirpi-<version>.tar.gz` from the
-[releases](https://github.com/Razluhk/zirpi/releases), unpack it into the
-`custom_apps` directory of your Nextcloud and enable the app:
-
-```
-occ app:enable zirpi
-```
-
-Up to version 1.5.0 the app was called Billuminate. Remove that one first, or
-both open your invoices. There are no settings or data to move:
-
-```
-occ app:remove billuminate
-```
-
-</details>
+On the command line, by hand without the App Store, on Docker, or coming from
+Billuminate (the name up to 1.5.0): the guide has the steps, in
+[English](docs/guide.md#installing-zirpi),
+[German](docs/guide.de.md#zirpi-installieren),
+[French](docs/guide.fr.md#installer-zirpi),
+[Spanish](docs/guide.es.md#instalar-zirpi) and
+[Polish](docs/guide.pl.md#instalacja-zirpi).
 
 ## Good to know
 
@@ -90,8 +81,8 @@ occ app:remove billuminate
   are not verified either.
 - **It is no archive**, and no tax or legal advice. Keep the original file.
 
-Everything else, from limits to troubleshooting, is in the guide:
-[English](docs/guide.md), [German](docs/anleitung.md).
+Everything else, from limits to troubleshooting, is in the
+[guide](docs/guide.md).
 
 ## Why I built it
 

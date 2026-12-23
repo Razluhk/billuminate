@@ -24,6 +24,8 @@ All notable changes to this app are documented here. The format follows
   table with a line for each; a file that cannot be read, is empty or is too
   large has a line with the reason. A message says how many invoices and files
   that were, and how far a long export is.
+- The guide covers installing step by step, first on an ordinary server, then on
+  Docker, All-in-One and snap. New in short form: French, Spanish and Polish.
 
 ### Changed
 
