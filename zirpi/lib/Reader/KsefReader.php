@@ -273,7 +273,7 @@ final class KsefReader {
 
     /**
      * The rate of a header group, when the lines name exactly one of the
-     * group's rates.
+     * group's rates. An advance invoice has the lines of the order instead.
      *
      * @param list<string> $rates
      */
@@ -282,7 +282,7 @@ final class KsefReader {
             return null;
         }
         $found = [];
-        foreach ($this->all('FaWiersz/P_12', $fa) as $rate) {
+        foreach ([...$this->all('FaWiersz/P_12', $fa), ...$this->all('Zamowienie/ZamowienieWiersz/P_12Z', $fa)] as $rate) {
             $value = trim($rate->textContent);
             if (in_array($value, $rates, true)) {
                 $found[$value] = true;

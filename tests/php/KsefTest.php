@@ -189,6 +189,10 @@ $ksOrdered = $ksAdvance->all('BG-25');
 check($ksAdvance->value('BT-3') === '386' && count($ksOrdered) === 1 && $ksOrdered[0]->value('BT-126') === '1' && $ksOrdered[0]->value('BT-129') === '2' && $ksOrdered[0]->value('BT-131') === '9999.00'
     && $ksOrdered[0]->value('BG-29/BT-146') === '4999.50' && $ksOrdered[0]->value('BG-30/BT-152') === '23' && $ksOrdered[0]->value('BG-31/BT-153') === 'Maszyna testowa'
     && $ksOrdered[0]->value('BG-31/BT-155') === 'M-1' && $ksOrdered[0]->value('BG-31/BT-157') === '4006381333931', 'an advance invoice lists the lines of the order');
+$ksRates = static fn ($model): array => array_map(static fn ($g): ?string => $g->value('BT-119'), $model->all('BG-23'));
+check($ksRates($ksAdvance)[0] === '23' && $ksRates($ksAdvance)[0] === $ksRates($ksReader->read($ksXml))[0], 'the VAT breakdown of an advance invoice names the rate of the order lines');
+$ksTwoRates = str_replace('</Zamowienie>', '<ZamowienieWiersz><NrWierszaZam>2</NrWierszaZam><P_12Z>22</P_12Z></ZamowienieWiersz></Zamowienie>', $ksOrder);
+check($ksRates($ksReader->read((string)preg_replace(['~<FaWiersz>.*</FaWiersz>~s', '~</Fa>~'], ['', $ksTwoRates . '</Fa>'], $ksXml)))[0] === null, 'no rate when the order lines name two of the group');
 $ksOrderedNotes = array_map(static fn ($a): string => $a->value('BT-160') . '=' . $a->value('BT-161'), $ksOrdered[0]->find('BG-31')->childrenOf('BG-32'));
 check($ksOrderedNotes === ['Zamowienie=pozycja zamówienia', 'P_11VatZ=2299.77', 'UU_IDZ=u-1', 'StanPrzedZ=stan przed korektą'], 'they are marked as order lines, under their own field names');
 $ksAdvanceText = $ksText($ksAdvance);
