@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Zirpi\Service;
 
+use OCA\Zirpi\Service\Styles\BirdStyles;
 use OCA\Zirpi\Service\Styles\NarrowStyles;
 use OCA\Zirpi\Service\Styles\PrintStyles;
 use OCA\Zirpi\Service\Styles\ScreenStyles;
@@ -24,5 +25,5 @@ use OCA\Zirpi\Service\Styles\ScreenStyles;
  * The order of the parts matters: a later one overrides those before it.
  */
 final class Stylesheet {
-    public const CSS = ScreenStyles::CSS . "\n" . NarrowStyles::CSS . "\n" . PrintStyles::CSS;
+    public const CSS = ScreenStyles::CSS . "\n" . NarrowStyles::CSS . "\n" . BirdStyles::CSS . "\n" . PrintStyles::CSS;
 }

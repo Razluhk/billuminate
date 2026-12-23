@@ -307,6 +307,7 @@ OC.L10N.register(
         "Copy": "Kopiëren",
         "Copy summary": "Samenvatting kopiëren",
         "Copied": "Gekopieerd",
+        "All copied": "Alles gekopieerd",
         "Summary": "Samenvatting",
         "Copying did not work. Please try again.": "Het kopiëren is niet gelukt. Probeer het opnieuw.",
         "The file has changed since it was opened. Open it again to copy its summary.": "Het bestand is gewijzigd sinds het werd geopend. Open het opnieuw om de samenvatting te kopiëren.",

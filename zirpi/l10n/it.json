@@ -306,6 +306,7 @@
         "Copy": "Copia",
         "Copy summary": "Copia riepilogo",
         "Copied": "Copiato",
+        "All copied": "Tutto copiato",
         "Summary": "Riepilogo",
         "Copying did not work. Please try again.": "La copia non è riuscita. Riprovi.",
         "The file has changed since it was opened. Open it again to copy its summary.": "Il file è stato modificato dopo l’apertura. Lo riapra per copiare il riepilogo.",

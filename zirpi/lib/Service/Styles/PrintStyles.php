@@ -18,7 +18,7 @@ final class PrintStyles {
 @media print{
 .scroll{overflow:visible}
 html.dark,html.light,html.dark-contrast,html.light-contrast{--bg:#fff;--fg:#000;--muted:#444;--line:#bbb;--head:#eee;--accent:#000;--note:#fff}
-html.dark,html.dark-contrast{--mark:#b6d4e7;--credit:#bfe6cb}
+html.dark,html.dark-contrast{--mark:#cfdde7;--credit:#bfe6cb}
 body{font-size:10pt}
 header.top{padding:0 0 12px}
 .head{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"ident pay" "parties parties";grid-template-rows:auto auto;column-gap:28px}
@@ -40,7 +40,7 @@ table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td,
   @bottom-right { content: counter(page) "  /  " counter(pages); font: 8pt system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color: #485e70; }
 }
 @media print {
-  html[class] { --line: #c4cfd5; --muted: #435568; --fg: #13293a; --accent: #046594; --head: #f0f5f7; color-scheme: light; }
+  html[class] { --line: #c4cfd5; --muted: #435568; --fg: #13293a; --accent: #14324a; --head: #f0f5f7; color-scheme: light; }
   body { font: 9pt/1.32 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .invoice + .invoice { break-before: page; border: 0; }
   header.top { padding: 0; border-top: 2pt solid var(--accent); }
@@ -137,7 +137,7 @@ table.lines tbody tr:hover td,table.totals tr:hover th,table.totals tr:hover td,
 }
 /* The screen design changes rules that print shares; print keeps its A4 look. Highlights are the light ones in every theme, also where the details are open. */
 @media print {
-  html[class] { --mark: #b6d4e7; --mark-hi: #9cc5df; --credit: #bfe6cb; --credit-hi: #a3dab4; }
+  html[class] { --mark: #cfdde7; --mark-hi: #b9cedc; --credit: #bfe6cb; --credit-hi: #a3dab4; }
   h1 { letter-spacing: -.03em; line-height: 1.25; }
   h2 { letter-spacing: -.02em; }
   details.source>summary { gap: 4px 12px; min-height: 0; }

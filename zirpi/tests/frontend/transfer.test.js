@@ -100,6 +100,13 @@ describe('transfer panel', () => {
 		expect(self.transferSaid).toBe('Amount: Copied')
 	})
 
+	it('says so once every line of a transfer is copied', () => {
+		const last = (transferCopied) => transferPanel(viewer({ transfers: [form, form], transferOpen: true, transferCopied }), h)
+			.children.slice(1).map((node) => node.children.at(-1)?.data?.class ?? null)
+		expect(last(['0-0'])).toEqual([null, null])
+		expect(last(['0-0', '0-1', '1-0'])).toEqual(['erechnung-viewer__done', null])
+	})
+
 	it('offers the value to select where the browser does not copy', async () => {
 		vi.stubGlobal('navigator', {})
 		const self = viewer({ transfers: [form] })

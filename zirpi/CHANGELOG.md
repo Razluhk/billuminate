@@ -3,7 +3,7 @@
 All notable changes to this app are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 1.7.0 - 2026-12-22
+## 1.7.0 - 2026-12-23
 
 ### Added
 
@@ -17,7 +17,7 @@ All notable changes to this app are documented here. The format follows
 - "Fill in a transfer" opens payee, IBAN, BIC, amount and remittance information
   beside the invoice. A click copies one of them, ready for the form of your
   bank, and a check mark stays. The button is there only where the invoice asks
-  for a transfer.
+  for a transfer. Zirpi nods when everything is copied.
 - "Export CSV" below the invoice saves its main data as a table: file, type,
   number, dates, seller, buyer, references, totals and bank details. For three
   or more invoices selected in Files, "Export invoice data (CSV)" makes one
@@ -35,9 +35,10 @@ All notable changes to this app are documented here. The format follows
 - Beside the PDF the bar names both sides, "Original PDF and invoice data", and
   its print button says "Print invoice data": the PDF viewer prints too.
 - The card with the amount due is a dark ink blue block, the same in light and
-  dark; a credit note has it in dark green. Table heads, lines and notes take
-  warm paper tones instead of a cool light blue, in all four themes. Text and
-  highlighter stroke stay blue, paper stays white.
+  dark; a credit note has it in dark green. Its lower edge is torn like a
+  receipt, and Zirpi, the bird of the logo, sits on it.
+- Fewer colours, in all four themes and on paper: one dark ink blue and a grey
+  mixed from it. Red is kept for an overdue invoice, green for a credit note.
 - The payment part is a card: every label stands above its value, the IBAN reads
   in groups of four and is still copied without gaps, and the GiroCode has its
   place at the right. On paper it stays as it was.

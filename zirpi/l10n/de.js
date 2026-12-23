@@ -307,6 +307,7 @@ OC.L10N.register(
         "Copy": "Kopieren",
         "Copy summary": "Zusammenfassung kopieren",
         "Copied": "Kopiert",
+        "All copied": "Alles kopiert",
         "Summary": "Zusammenfassung",
         "Copying did not work. Please try again.": "Kopieren hat nicht geklappt. Bitte noch einmal versuchen.",
         "The file has changed since it was opened. Open it again to copy its summary.": "Die Datei wurde geändert, seit sie geöffnet wurde. Öffne sie erneut, um die Zusammenfassung zu kopieren.",

@@ -139,6 +139,12 @@ export function transferPanel(view, h) {
 					row.note ? h('span', { class: 'erechnung-viewer__row-note' }, row.note) : null,
 				])
 			}),
+			form.rows.every((row, j) => view.transferCopied.includes(`${i}-${j}`))
+				? h('p', { class: 'erechnung-viewer__done' }, [
+						h('span', { class: view.theme.startsWith('dark') ? 'erechnung-viewer__bird erechnung-viewer__bird--dark' : 'erechnung-viewer__bird', attrs: { 'aria-hidden': 'true' } }),
+						t(APP_ID, 'All copied'),
+					])
+				: null,
 		])),
 	])
 }

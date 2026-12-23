@@ -245,6 +245,59 @@
 	content: '\2713\00a0';
 }
 
+/* Every line copied: the bird of the logo nods. Same outlines as in BirdStyles.php. */
+.erechnung-viewer__done {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 10px 0 4px;
+	font-weight: 600;
+}
+
+.erechnung-viewer__bird {
+	position: relative;
+	flex: none;
+	width: 64px;
+	height: 64px;
+	margin: -10px;
+	scale: 0.68;
+	animation: erechnung-viewer-nod 0.5s ease-out 2;
+}
+
+.erechnung-viewer__bird::before,
+.erechnung-viewer__bird::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+.erechnung-viewer__bird::before {
+	background: #14324a;
+	clip-path: path(evenodd, 'M9 59V10Q9 4 15 4H31Q49 4 49 23V59L42.3 54L35.7 59L29 54L22.3 59L15.7 54ZM32.2 18.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0ZM17 29H41V33.5H17ZM17 38H33V42.5H17Z');
+}
+
+.erechnung-viewer__bird::after {
+	background: #e5482d;
+	clip-path: path('M48 15L62 22L49 29V23Q49 18 48 15Z');
+}
+
+.erechnung-viewer__bird--dark::before {
+	background: #dbe5ec;
+}
+
+@keyframes erechnung-viewer-nod {
+	50% {
+		rotate: 14deg;
+		translate: 0 2px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.erechnung-viewer__bird {
+		animation: none;
+	}
+}
+
 /* Without that room it stands between the invoice and the buttons. */
 .erechnung-viewer--beside.erechnung-viewer--paying {
 	grid-template: 'frame' minmax(0, 1fr) 'transfer' auto 'bar' auto / minmax(0, 1fr);

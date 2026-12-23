@@ -16,13 +16,14 @@ namespace OCA\Zirpi\Service\Styles;
 final class ScreenStyles {
     public const CSS = <<<'CSS'
 :root{color-scheme:light}
-html.light{--bg:#fff;--fg:#142b3c;--muted:#56636f;--line:#e2dbcf;--head:#f6f2ea;--accent:#00699b;--note:#f9f6f0;--err:#8a2f2f;--mark:#98d9fc;--mark-hi:#72c9fc;--credit:#abe7d3;--credit-hi:#88dfc5;--credit-ink:#087058;--warn:#a34011;--tint:#f7f2e8;--tint-line:#e4d9c4}
-html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#b2b8be;--line:#3d3833;--head:#24211d;--accent:#83d1ff;--note:#1f1c19;--err:#f0a3a3;--mark:#12517a;--mark-hi:#126290;--credit:#175844;--credit-hi:#126a50;--credit-ink:#87dfc6;--warn:#ffb689;--tint:#2a2620;--tint-line:#4a4237}
-html.light-contrast{--bg:#fff;--fg:#000;--muted:#1f3647;--line:#6b5e4c;--head:#efe8db;--accent:#004a70;--note:#f5f0e6;--err:#6b0000;--mark:#7fcaf5;--mark-hi:#5cbcf0;--credit:#8ad8bb;--credit-hi:#66cca6;--credit-ink:#005040;--warn:#7a1f00;--tint:#f4eddf;--tint-line:#7a6440}
-html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#e6e6e6;--line:#a39a8c;--head:#1a1814;--accent:#a3dcff;--note:#12100d;--err:#ffc7c7;--mark:#155a87;--mark-hi:#1a6da2;--credit:#166650;--credit-hi:#1b7a60;--credit-ink:#a6f0d8;--warn:#ffc7a8;--tint:#1a1610;--tint-line:#b9a37c}
-html{--card:#14324a;--card-ink:#9bdcff;--card-mark:#2478ae;--card-mark-hi:#2f8cc8;--card-warn:#ffc29c;--card-credit:#0e4034;--card-credit-ink:#9fe8d2;--card-credit-mark:#1b7a60;--card-credit-mark-hi:#23917a}
+/* One ink and a grey mixed from it. Red is for what is overdue, green for a credit note. */
+html.light{--bg:#fff;--fg:#142b3c;--muted:#56636f;--line:#dce3e8;--head:#f2f5f7;--accent:#14324a;--note:#f4f7f9;--mark:#cfdde7;--mark-hi:#b9cedc;--credit:#abe7d3;--credit-hi:#88dfc5;--credit-ink:#087058;--warn:#c03a20;--tint:#f2f5f7;--tint-line:#d5dee5}
+html.dark{color-scheme:dark;--bg:#171717;--fg:#ececec;--muted:#b2b8be;--line:#353d43;--head:#1f262b;--accent:#dbe5ec;--note:#1c2226;--mark:#36536a;--mark-hi:#41637e;--credit:#175844;--credit-hi:#126a50;--credit-ink:#87dfc6;--warn:#ff9a84;--tint:#1c262d;--tint-line:#33424d}
+html.light-contrast{--bg:#fff;--fg:#000;--muted:#1f3647;--line:#4f6373;--head:#e6edf2;--accent:#0a2438;--note:#eef3f6;--mark:#b9cedc;--mark-hi:#a3bfd1;--credit:#8ad8bb;--credit-hi:#66cca6;--credit-ink:#005040;--warn:#8a1f0a;--tint:#eaf0f4;--tint-line:#4f6b80}
+html.dark-contrast{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#e6e6e6;--line:#93a3af;--head:#10181d;--accent:#dbe8f0;--note:#0c1216;--mark:#36536a;--mark-hi:#41637e;--credit:#166650;--credit-hi:#1b7a60;--credit-ink:#a6f0d8;--warn:#ffb3a1;--tint:#0f171c;--tint-line:#8fa6b6}
+html{--card:#14324a;--card-ink:#c9d6df;--card-mark:#41637e;--card-mark-hi:#4d7391;--card-warn:#ffa793;--card-credit:#0e4034;--card-credit-ink:#9fe8d2;--card-credit-mark:#1b7a60;--card-credit-mark-hi:#23917a}
 html.dark{--card:#173650;--card-credit:#104a3c}
-html.light-contrast,html.dark-contrast{--card:#0a2438;--card-ink:#c4e8ff;--card-mark:#1c6696;--card-mark-hi:#2478ae;--card-warn:#ffd3b8;--card-credit:#07342a;--card-credit-ink:#b8f2e0;--card-credit-mark:#166650;--card-credit-mark-hi:#1b7a60}
+html.light-contrast,html.dark-contrast{--card:#0a2438;--card-ink:#dce8ef;--card-mark:#36536a;--card-mark-hi:#41637e;--card-warn:#ffc0b0;--card-credit:#07342a;--card-credit-ink:#b8f2e0;--card-credit-mark:#166650;--card-credit-mark-hi:#1b7a60}
 *{box-sizing:border-box}
 body{--measure:1184px;--bar:48px;--pad:clamp(20px,3vw,40px);margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
 .invoice,body:has(>header.top){--ink:var(--accent);--swash:var(--mark)}
@@ -239,15 +240,12 @@ tr.depth1,tr.depth2,tr.depth3,tr.depth4,tr.depth5{font-size:13px}
 .qr td{width:4px;height:4px;padding:0;border:0;background:#fff}
 .qr td.k{background:#000}
 @media screen and (max-width:360px){.qr.large{padding:12px}.qr.large td{width:3px;height:3px}}
-.error{padding-top:30px}
-.error h1{color:var(--err)}
 @media screen and (hover:hover){
 table.lines tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--ink);color:var(--ink)}
 table.lines tbody tr:hover td:last-child{text-decoration:underline var(--swash) 4px;text-underline-offset:3px;text-decoration-skip-ink:none}
 details.party>summary:hover .name,details.fold>summary:hover h3{color:var(--ink)}
 }
-/* Payment is a card like the one with the amount: the label above its value as in the head, the GiroCode at the right in its fixed size. In the dark it takes the blue of that card, the paper tone looks muddy there. */
-html.dark .payment{--tint:#1a2730;--tint-line:#2f4351}
+/* Payment is a card like the one with the amount: the label above its value as in the head, the GiroCode at the right in its fixed size. */
 @media screen and (min-width:701px){
 .payment{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:16px 34px;margin:4px 0 6px;padding:22px 24px;background:var(--tint);border:1px solid var(--tint-line);border-radius:14px}
 .pay-data{min-width:0}
