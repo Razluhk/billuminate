@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use OCA\Zirpi\Payment\PaymentSummary;
 use OCA\Zirpi\Rendering\TransferForm;
+use OCA\Zirpi\Service\HtmlRenderer;
 use OCA\Zirpi\Service\InvoiceSource;
 use OCA\Zirpi\Service\Translator;
 
@@ -78,3 +79,10 @@ $tfLong = $tfForms((string)preg_replace('#<ram:PaymentReference>[^<]*</ram:Payme
 $tfLast = $tfLong[count($tfLong) - 1];
 check($tfLast['copy'] === $tfText && str_contains($tfLast['note'] ?? '', '184'), 'transfer form: a remittance text that is too long says so');
 check(!isset($tfGerman[0]['rows'][4]['note']), 'transfer form: any other has no note');
+
+// Belgium, where Peppol is mandatory between businesses: the enterprise
+// number by its name, and the structured communication unchanged.
+$tfBelgian = $tfFixture('own/BE-F-2026-118.xml');
+check(array_values($tfCopies($tfForms($tfBelgian, 'nl')[0])) === ['Voorbeeld Drukkerij BV', 'BE68539007547034', 'GKCCBEBB', '227,00', '+++090/9337/55493+++'], 'transfer form: a Belgian invoice with its structured communication');
+$tfBelgianPage = (new HtmlRenderer($tfTr('en')))->render($tfSource->load('application/xml', $tfBelgian)['models'][0], ['name' => 'F-2026-118.xml'], 'light');
+check(str_contains($tfBelgianPage, 'Peppol BIS 3.0') && str_contains($tfBelgianPage, 'Belgian enterprise number'), 'the page of a Belgian invoice names Peppol and the enterprise number');

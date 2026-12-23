@@ -13,7 +13,9 @@ Zirpi hat kein eigenes Symbol im App-Menü. Öffnen Sie **Dateien** und dort den
 Ordner mit der Rechnung.
 
 - **XML-Rechnung** (XRechnung, Peppol, FatturaPA, auch signiert als `.p7m`, KSeF, ebInterface, Facturae, auch signiert als `.xsig`):
-  in Dateien auf die Datei klicken. Die Rechnung öffnet sich lesbar.
+  in Dateien auf die Datei klicken. Die Rechnung öffnet sich lesbar. Peppol ist
+  auch das Format der Rechnungen zwischen Unternehmen in Belgien, dort seit
+  2026 Pflicht.
 - **PDF mit eingebetteter Rechnung** (ZUGFeRD 2, Factur-X): Ein Klick öffnet
   weiterhin das PDF. Für die Rechnungsansicht das Menü der Datei öffnen (die
   drei Punkte) und **E-Rechnung anzeigen** wählen.

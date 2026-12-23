@@ -13,7 +13,9 @@ Zirpi has no icon of its own in the app menu. Open **Files** and go to the
 folder with the invoice.
 
 - **XML invoice** (XRechnung, Peppol, FatturaPA, also signed as `.p7m`, KSeF, ebInterface, Facturae, also signed as `.xsig`):
-  click the file in Files. The invoice opens in readable form.
+  click the file in Files. The invoice opens in readable form. Peppol is also
+  the format of the invoices between businesses in Belgium, mandatory there
+  since 2026.
 - **PDF with an embedded invoice** (ZUGFeRD 2, Factur-X): a click still opens
   the PDF. For the invoice view, open the file's menu (the three dots) and
   choose **Show e-invoice**.

@@ -39,7 +39,8 @@ the code.
 
 | Country | Format |
 |---|---|
-| Europe | Peppol BIS Billing 3.0 and other EN 16931 invoices (UBL, CII) |
+| Belgium, and everywhere Peppol is used | Peppol BIS Billing 3.0 |
+| Europe | other invoices after the standard EN 16931 (UBL, CII) |
 | Germany | XRechnung 3.0 |
 | Germany, France | ZUGFeRD 2 and Factur-X, the PDF with the invoice inside |
 | Italy | FatturaPA 1.2, also signed (`.xml.p7m`) |
