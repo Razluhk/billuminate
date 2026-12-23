@@ -30,9 +30,14 @@ It shows invoices, it does not validate them.
 - **Wherever you need it:** on your phone, on public share links, in dark mode
   and on paper.
 
-| Compare with the PDF | Pay |
-|---|---|
-| ![A Factur-X PDF at the left, the invoice data from inside it at the right](docs/screenshots/invoice-compare.png) | ![Payment details with a GiroCode](docs/screenshots/invoice-payment.png) |
+**Compare with the PDF:** what people see at the left, what the file says at the
+right.
+
+![The PDF of an invoice at the left, the invoice data from inside it at the right](docs/screenshots/invoice-compare.png)
+
+**Pay:** scan the code, or copy the values.
+
+<img src="docs/screenshots/invoice-payment.png" alt="Payment details with a GiroCode" width="720">
 
 ## Which invoices it reads
 
