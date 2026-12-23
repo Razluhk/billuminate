@@ -1,5 +1,5 @@
 /*!
- * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-FileCopyrightText: 2026 Chris Funk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { defineConfig } from 'vite'
 
 /** Written at the top of js/main.js; the minifier would drop a plain banner. */
-const BANNER = '/*! SPDX-FileCopyrightText: 2026 Razluhk\n * SPDX-License-Identifier: AGPL-3.0-or-later\n * Third-party licences: main.js.license */'
+const BANNER = '/*! SPDX-FileCopyrightText: 2026 Chris Funk\n * SPDX-License-Identifier: AGPL-3.0-or-later\n * Third-party licences: main.js.license */'
 
 /**
  * @param {string} moduleId absolute path of a bundled module
@@ -85,7 +85,7 @@ function licenseFile() {
 			// The header of the generated file, not of this one.
 			// REUSE-IgnoreStart
 			const parts = [
-				'SPDX-FileCopyrightText: 2026 Razluhk',
+				'SPDX-FileCopyrightText: 2026 Chris Funk',
 				'SPDX-License-Identifier: AGPL-3.0-or-later',
 				'',
 				'js/main.js is built from the sources in src/ and bundles the third-party',

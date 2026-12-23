@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-FileCopyrightText: 2026 Chris Funk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Generates the PHP field mapping tables of the readers from the KoSIT
@@ -223,7 +223,7 @@ def generate(xsl_name, class_name):
         '<?php',
         '',
         '/**',
-        ' * SPDX-FileCopyrightText: 2026 Razluhk',
+        ' * SPDX-FileCopyrightText: 2026 Chris Funk',
         ' * SPDX-FileCopyrightText: KoSIT Bremen (xrechnung-visualization, Apache-2.0)',
         ' * SPDX-License-Identifier: AGPL-3.0-or-later AND Apache-2.0',
         ' *',

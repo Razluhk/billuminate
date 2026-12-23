@@ -1,5 +1,5 @@
 /*!
- * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-FileCopyrightText: 2026 Chris Funk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The print button's notice when the server refuses the file (external

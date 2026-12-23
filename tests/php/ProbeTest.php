@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-FileCopyrightText: 2026 Chris Funk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The probe asks for many files at once. What goes wrong with one of them,

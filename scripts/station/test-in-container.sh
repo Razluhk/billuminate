@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-FileCopyrightText: 2026 Chris Funk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Runs the PHP test suite inside the Nextcloud test container, with the PHP

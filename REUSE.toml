@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-FileCopyrightText: 2026 Chris Funk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Copyright and licence of the files that cannot carry a header of their own
@@ -19,7 +19,7 @@ path = [
     "tests/fixtures/README.md", "tests/qr/goldens.json",
 ]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Razluhk"
+SPDX-FileCopyrightText = "2026 Chris Funk"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 # Later tables win over earlier ones where several match a file.
@@ -45,7 +45,7 @@ path = [
     "tests/golden/pdf_factur-x-*.xr.xml",
 ]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Razluhk"
+SPDX-FileCopyrightText = "2026 Chris Funk"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 # Test resource of Mustangproject, unchanged, with its extracted invoice.

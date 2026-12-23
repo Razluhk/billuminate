@@ -1,5 +1,5 @@
 /*!
- * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-FileCopyrightText: 2026 Chris Funk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The table: the server hands it out in parts, the name says what is in it,

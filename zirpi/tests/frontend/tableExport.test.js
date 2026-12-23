@@ -1,5 +1,5 @@
 /*!
- * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-FileCopyrightText: 2026 Chris Funk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The invoices among the selected files as one table, and what the reader is

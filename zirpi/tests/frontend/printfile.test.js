@@ -1,5 +1,5 @@
 /*!
- * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-FileCopyrightText: 2026 Chris Funk
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Printing and the file shown (second external review 2026-12-18): print

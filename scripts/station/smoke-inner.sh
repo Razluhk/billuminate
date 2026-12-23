@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-FileCopyrightText: 2026 Chris Funk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Smoke test of the zirpi app, run INSIDE the Nextcloud container by

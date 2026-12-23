@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2026 Razluhk
+ * SPDX-FileCopyrightText: 2026 Chris Funk
  * SPDX-FileCopyrightText: KoSIT Bremen (xrechnung-visualization, Apache-2.0)
  * SPDX-License-Identifier: AGPL-3.0-or-later AND Apache-2.0
  *

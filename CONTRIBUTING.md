@@ -53,10 +53,10 @@ down a pull request over its wording.
 Contributions are published under the AGPL-3.0-or-later, like the rest of
 the app, and stay available under it in this repository.
 
-So that I can also offer the app under other terms later (for example
-together with a commercial extension), I need that right for every part of
-it. By opening a pull request you therefore also grant me, Razluhk,
-a perpetual, worldwide, non-exclusive, royalty-free and irrevocable licence
-to use, modify, sublicense and distribute your contribution under other
-licence terms as well. You confirm that the contribution is your own work, or
-that you have the right to contribute it under these terms.
+So that I can also offer the app under other terms later (for example together
+with a commercial extension), I need that right for every part of it. By
+opening a pull request you therefore also grant me, Chris Funk (Razluhk), a
+perpetual, worldwide, non-exclusive, royalty-free and irrevocable licence to
+use, modify, sublicense and distribute your contribution under other licence
+terms as well. You confirm that the contribution is your own work, or that you
+have the right to contribute it under these terms.

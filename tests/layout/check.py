@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Razluhk
+# SPDX-FileCopyrightText: 2026 Chris Funk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Layout of the invoice page in a real browser: what no unit test can see.
 

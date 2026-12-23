@@ -122,7 +122,7 @@ you can check that yourself.
 
 ## Licence
 
-Copyright 2026 Razluhk, [AGPL-3.0-or-later](COPYING). The field mapping comes
-from the KoSIT
+Copyright 2026 Chris Funk (Razluhk), [AGPL-3.0-or-later](COPYING). The field
+mapping comes from the KoSIT
 [xrechnung-visualization](https://github.com/itplr-kosit/xrechnung-visualization)
 (Apache-2.0); [zirpi/NOTICE](zirpi/NOTICE) lists all third-party material.
