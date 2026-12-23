@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Invented sample invoice for the tests of Billuminate (FatturaPA 1.2, FPR12, between businesses). All names, numbers and addresses are made up; the IBAN is the documentation example for Italy. -->
+<!-- Invented sample invoice for the tests of Zirpi (FatturaPA 1.2, FPR12, between businesses). All names, numbers and addresses are made up; the IBAN is the documentation example for Italy. -->
 <p:FatturaElettronica versione="FPR12" xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
 	<FatturaElettronicaHeader>
 		<DatiTrasmissione>
