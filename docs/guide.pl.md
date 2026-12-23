@@ -9,9 +9,9 @@ zapłacić ją i przenieść do arkusza kalkulacyjnego. Wszystkie szczegóły s�
 
 ## Instalacja Zirpi
 
-Potrzebne są Nextcloud 33 do 35, PHP 8.2 lub nowsze oraz aplikacja Viewer, która
-należy do Nextcloud i jest domyślnie włączona. Zirpi nie dodaje tabel do bazy
-danych i nie wymaga Javy, dodatkowych programów ani zadań cron.
+Potrzebne są Nextcloud 33 do 35, PHP 8.2 lub nowsze (sam Nextcloud 35 wymaga
+PHP 8.3) oraz aplikacja Viewer, która należy do Nextcloud i jest domyślnie
+włączona. Zirpi nie dodaje tabel do bazy danych i nie wymaga Javy, dodatkowych programów ani zadań cron.
 
 **Ze sklepu z aplikacjami.** Tak samo w każdym Nextcloud:
 
@@ -32,13 +32,13 @@ Użytkownik to ten, z którego korzysta serwer WWW: `www-data` w Debianie i Ubun
 `apache` w Fedorze i CentOS, `http` w Archu, `wwwrun` w openSUSE.
 
 **Bez sklepu z aplikacjami,** gdy serwer nie ma do niego dostępu: pobierz
-`zirpi-<version>.tar.gz` ze strony
+`zirpi-1.7.0.tar.gz` ze strony
 [releases](https://github.com/Razluhk/zirpi/releases) i rozpakuj do folderu
 `apps`:
 
 ```
 cd /var/www/nextcloud
-sudo tar -xzf /tmp/zirpi-<version>.tar.gz -C apps
+sudo tar -xzf /tmp/zirpi-1.7.0.tar.gz -C apps
 sudo chown -R www-data:www-data apps/zirpi
 sudo -E -u www-data php occ app:enable zirpi
 ```
@@ -58,11 +58,12 @@ Sklep z aplikacjami działa tam tak samo. W wierszu poleceń:
 
 | Twój Nextcloud | Polecenie |
 |---|---|
-| Obraz Docker | `docker exec -it --user www-data <container> php occ app:install zirpi` |
+| Obraz Docker | `docker exec -it --user www-data nextcloud php occ app:install zirpi` |
 | All-in-One | `sudo docker exec --user www-data -it nextcloud-aio-nextcloud php occ app:install zirpi` |
 | snap | `sudo nextcloud.occ app:install zirpi` |
 
-W obrazie Docker ręcznie rozpakowane archiwum trafia do `custom_apps`, a nie do
+W pierwszym wierszu `nextcloud` to nazwa Twojego kontenera; pokazuje ją
+`docker ps`. W obrazie Docker ręcznie rozpakowane archiwum trafia do `custom_apps`, a nie do
 `apps`.
 
 </details>

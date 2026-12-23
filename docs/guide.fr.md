@@ -9,9 +9,10 @@ reprendre dans un tableur. Tous les détails sont dans le
 
 ## Installer Zirpi
 
-Il vous faut Nextcloud 33 à 35, PHP 8.2 ou plus récent et l'application Viewer,
-fournie avec Nextcloud et activée d'origine. Zirpi n'ajoute aucune table à la base
-de données et n'a besoin ni de Java, ni d'autres programmes, ni de tâche cron.
+Il vous faut Nextcloud 33 à 35, PHP 8.2 ou plus récent (Nextcloud 35 exige
+lui-même PHP 8.3) et l'application Viewer, fournie avec Nextcloud et activée
+d'origine. Zirpi n'ajoute aucune table à la base de données et n'a besoin ni de
+Java, ni d'autres programmes, ni de tâche cron.
 
 **Depuis le magasin d'applications.** C'est la même chose sur chaque Nextcloud :
 
@@ -33,13 +34,13 @@ L'utilisateur est celui de votre serveur web : `www-data` sous Debian et Ubuntu,
 `apache` sous Fedora et CentOS, `http` sous Arch, `wwwrun` sous openSUSE.
 
 **Sans le magasin d'applications,** si le serveur ne peut pas le joindre :
-téléchargez `zirpi-<version>.tar.gz` depuis les
+téléchargez `zirpi-1.7.0.tar.gz` depuis les
 [releases](https://github.com/Razluhk/zirpi/releases) et décompressez-le dans le
 dossier `apps` :
 
 ```
 cd /var/www/nextcloud
-sudo tar -xzf /tmp/zirpi-<version>.tar.gz -C apps
+sudo tar -xzf /tmp/zirpi-1.7.0.tar.gz -C apps
 sudo chown -R www-data:www-data apps/zirpi
 sudo -E -u www-data php occ app:enable zirpi
 ```
@@ -59,11 +60,12 @@ Le magasin d'applications y fonctionne aussi. En ligne de commande :
 
 | Votre Nextcloud | Commande |
 |---|---|
-| Image Docker | `docker exec -it --user www-data <container> php occ app:install zirpi` |
+| Image Docker | `docker exec -it --user www-data nextcloud php occ app:install zirpi` |
 | All-in-One | `sudo docker exec --user www-data -it nextcloud-aio-nextcloud php occ app:install zirpi` |
 | snap | `sudo nextcloud.occ app:install zirpi` |
 
-Dans l'image Docker, une archive décompressée à la main va dans `custom_apps`, et
+Dans la première ligne, `nextcloud` est le nom de votre conteneur ; `docker ps`
+l'affiche. Dans l'image Docker, une archive décompressée à la main va dans `custom_apps`, et
 non dans `apps`.
 
 </details>

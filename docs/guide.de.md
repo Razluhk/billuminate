@@ -203,8 +203,8 @@ entfernen Sie vorher Namen, Adressen und Bankdaten.
 
 ### Zirpi installieren
 
-Sie brauchen Nextcloud 33 bis 35, PHP 8.2 oder neuer und die Viewer-App, die zu
-Nextcloud gehört und von Haus aus an ist. Keine Änderung an der Datenbank, kein
+Sie brauchen Nextcloud 33 bis 35, PHP 8.2 oder neuer (Nextcloud 35 selbst
+verlangt 8.3) und die Viewer-App, die zu Nextcloud gehört und von Haus aus an ist. Keine Änderung an der Datenbank, kein
 Java, keine Hilfsprogramme, kein Cron-Job.
 
 **Aus dem App Store.** Dieser Weg ist auf jeder Nextcloud gleich:
@@ -226,13 +226,13 @@ sudo -E -u www-data php occ app:install zirpi
 Der Benutzer ist der, unter dem Ihr Webserver läuft: `www-data` bei Debian und
 Ubuntu, `apache` bei Fedora und CentOS, `http` bei Arch, `wwwrun` bei openSUSE.
 
-**Ohne App Store,** wenn der Server ihn nicht erreicht: `zirpi-<version>.tar.gz`
+**Ohne App Store,** wenn der Server ihn nicht erreicht: `zirpi-1.7.0.tar.gz`
 von den [Releases](https://github.com/Razluhk/zirpi/releases) herunterladen und
 in den Ordner `apps` entpacken:
 
 ```
 cd /var/www/nextcloud
-sudo tar -xzf /tmp/zirpi-<version>.tar.gz -C apps
+sudo tar -xzf /tmp/zirpi-1.7.0.tar.gz -C apps
 sudo chown -R www-data:www-data apps/zirpi
 sudo -E -u www-data php occ app:enable zirpi
 ```
@@ -252,11 +252,12 @@ Der App Store funktioniert dort genauso. Wer lieber die Kommandozeile nimmt:
 
 | Ihre Nextcloud | Befehl |
 |---|---|
-| Docker-Image | `docker exec -it --user www-data <container> php occ app:install zirpi` |
+| Docker-Image | `docker exec -it --user www-data nextcloud php occ app:install zirpi` |
 | All-in-One | `sudo docker exec --user www-data -it nextcloud-aio-nextcloud php occ app:install zirpi` |
 | Snap | `sudo nextcloud.occ app:install zirpi` |
 
-Ein selbst entpacktes Archiv gehört im Docker-Image nach `custom_apps`, nicht
+In der ersten Zeile ist `nextcloud` der Name Ihres Containers; `docker ps` zeigt
+ihn. Ein selbst entpacktes Archiv gehört im Docker-Image nach `custom_apps`, nicht
 nach `apps`.
 
 </details>

@@ -197,8 +197,8 @@ addresses and bank details first.
 
 ### Installing Zirpi
 
-You need Nextcloud 33 to 35, PHP 8.2 or newer and the Viewer app, which comes
-with Nextcloud and is on by default. No database changes, no Java, no helper
+You need Nextcloud 33 to 35, PHP 8.2 or newer (Nextcloud 35 itself asks for 8.3)
+and the Viewer app, which comes with Nextcloud and is on by default. No database changes, no Java, no helper
 programs, no cron job.
 
 **From the App Store.** This way is the same on every Nextcloud:
@@ -221,13 +221,13 @@ The user is the one your web server runs as: `www-data` on Debian and Ubuntu,
 `apache` on Fedora and CentOS, `http` on Arch, `wwwrun` on openSUSE.
 
 **Without the App Store,** for a server that cannot reach it: download
-`zirpi-<version>.tar.gz` from the
+`zirpi-1.7.0.tar.gz` from the
 [releases](https://github.com/Razluhk/zirpi/releases) and unpack it into the
 folder `apps`:
 
 ```
 cd /var/www/nextcloud
-sudo tar -xzf /tmp/zirpi-<version>.tar.gz -C apps
+sudo tar -xzf /tmp/zirpi-1.7.0.tar.gz -C apps
 sudo chown -R www-data:www-data apps/zirpi
 sudo -E -u www-data php occ app:enable zirpi
 ```
@@ -247,10 +247,11 @@ The App Store works there as well. If you prefer the command line:
 
 | Your Nextcloud | Command |
 |---|---|
-| Docker image | `docker exec -it --user www-data <container> php occ app:install zirpi` |
+| Docker image | `docker exec -it --user www-data nextcloud php occ app:install zirpi` |
 | All-in-One | `sudo docker exec --user www-data -it nextcloud-aio-nextcloud php occ app:install zirpi` |
 | snap | `sudo nextcloud.occ app:install zirpi` |
 
+In the first line `nextcloud` is the name of your container; `docker ps` shows it.
 An archive you unpack yourself goes into `custom_apps` in the Docker image, not
 into `apps`.
 

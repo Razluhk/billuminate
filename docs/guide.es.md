@@ -8,9 +8,9 @@ una hoja de cálculo. Todos los detalles están en la [guía en inglés](guide.m
 
 ## Instalar Zirpi
 
-Necesita Nextcloud 33 a 35, PHP 8.2 o posterior y la aplicación Viewer, que viene
-con Nextcloud y está activada de serie. Zirpi no añade tablas a la base de datos y
-no necesita Java, otros programas ni tareas cron.
+Necesita Nextcloud 33 a 35, PHP 8.2 o posterior (el propio Nextcloud 35 exige
+PHP 8.3) y la aplicación Viewer, que viene con Nextcloud y está activada de
+serie. Zirpi no añade tablas a la base de datos y no necesita Java, otros programas ni tareas cron.
 
 **Desde la tienda de aplicaciones.** Es igual en cualquier Nextcloud:
 
@@ -32,13 +32,13 @@ El usuario es el de su servidor web: `www-data` en Debian y Ubuntu, `apache` en
 Fedora y CentOS, `http` en Arch, `wwwrun` en openSUSE.
 
 **Sin la tienda de aplicaciones,** si el servidor no puede acceder a ella:
-descargue `zirpi-<version>.tar.gz` desde las
+descargue `zirpi-1.7.0.tar.gz` desde las
 [releases](https://github.com/Razluhk/zirpi/releases) y descomprímalo en la
 carpeta `apps`:
 
 ```
 cd /var/www/nextcloud
-sudo tar -xzf /tmp/zirpi-<version>.tar.gz -C apps
+sudo tar -xzf /tmp/zirpi-1.7.0.tar.gz -C apps
 sudo chown -R www-data:www-data apps/zirpi
 sudo -E -u www-data php occ app:enable zirpi
 ```
@@ -58,11 +58,12 @@ La tienda de aplicaciones también funciona ahí. En la línea de comandos:
 
 | Su Nextcloud | Comando |
 |---|---|
-| Imagen de Docker | `docker exec -it --user www-data <container> php occ app:install zirpi` |
+| Imagen de Docker | `docker exec -it --user www-data nextcloud php occ app:install zirpi` |
 | All-in-One | `sudo docker exec --user www-data -it nextcloud-aio-nextcloud php occ app:install zirpi` |
 | snap | `sudo nextcloud.occ app:install zirpi` |
 
-En la imagen de Docker, un paquete descomprimido a mano va en `custom_apps`, no en
+En la primera línea, `nextcloud` es el nombre de su contenedor; lo muestra
+`docker ps`. En la imagen de Docker, un paquete descomprimido a mano va en `custom_apps`, no en
 `apps`.
 
 </details>

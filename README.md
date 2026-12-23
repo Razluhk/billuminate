@@ -14,7 +14,7 @@
 common formats from all over Europe and needs no outside service for it.
 It shows invoices, it does not validate them.
 
-![An XRechnung in English: the amount due as a marked card with due date, discount and the calculation opened, seller and buyer side by side, then the lines](docs/screenshots/invoice-light.png)
+![A Peppol invoice in English: the amount due as a marked card with due date, discount and the calculation opened, seller and buyer side by side, then the lines](docs/screenshots/invoice-light.png)
 
 ## What you get
 
@@ -54,7 +54,7 @@ the icon is an invoice that became a small bird.
 
 ## Install it
 
-You need Nextcloud 33 to 35 and PHP 8.2 or newer.
+You need Nextcloud 33 to 35 and PHP 8.2 or newer; Nextcloud 35 itself asks for 8.3.
 
 1. In Nextcloud, open **Apps** as an administrator.
 2. Search for "Zirpi" and click **Download and enable**.

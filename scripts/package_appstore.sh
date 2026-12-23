@@ -78,6 +78,14 @@ if ! grep -q "^## $VERSION\b" "$ROOT/$APP/CHANGELOG.md"; then
     exit 1
 fi
 
+# The guides name the archive in a command to paste.
+for guide in "$ROOT"/docs/guide*.md; do
+    if ! grep -q "$APP-$VERSION\.tar\.gz" "$guide"; then
+        echo "ERROR: $guide does not name $APP-$VERSION.tar.gz" >&2
+        exit 1
+    fi
+done
+
 # Owner and group are fixed: the archive would otherwise carry the name of
 # whoever built it into every installation.
 # Reproducible: the same commit always gives the same bytes, so the App Store
