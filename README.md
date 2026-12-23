@@ -26,12 +26,9 @@ It shows invoices, it does not validate them.
 | Austria | ebInterface 6.1 | |
 | Spain | Facturae 3.2, 3.2.1, 3.2.2 | also signed as `.xsig` |
 
-The interface speaks English, German, French, Dutch, Spanish, Italian and
-Polish. App id: `zirpi`. Up to version 1.5.0 the app was called
-Billuminate (`billuminate`).
-
-The name comes from the German word "zirpen", to chirp: the icon is an
-invoice that became a small bird.
+Zirpi speaks seven languages: English, German, French, Dutch, Spanish,
+Italian and Polish. The name comes from the German word "zirpen", to chirp:
+the icon is an invoice that became a small bird.
 
 Guide for accounting and administrators: [English](docs/guide.md),
 [German](docs/anleitung.md).
