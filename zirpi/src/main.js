@@ -26,7 +26,7 @@ const APP_ID = 'zirpi'
 const HANDLER_MIME = 'application/x-zirpi'
 
 /** The drawing of img/app.svg, in the text colour of the menu. */
-const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.8 2H12a6 6 0 0 1 5.54 3.7L23 8.7l-5 2.5v9a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 20.2V3.8A1.8 1.8 0 0 1 5.8 2ZM13.6 6.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6ZM7 12.8v1.5h8v-1.5H7Zm0 2.8v1.5h8v-1.5H7Zm0 2.8v1.5h5v-1.5H7Z"/></svg>'
+const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 59V10Q9 4 15 4H31Q44.7 4 48 15L62 22L49 29V59L42.3 54L35.7 59L29 54L22.3 59L15.7 54ZM32.2 18.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0ZM17 29H41V33.5H17ZM17 38H33V42.5H17Z"/></svg>'
 
 /** A table with a head and two columns, in the text colour of the menu. */
 const TABLE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 5v3.5h6V9H5Zm8 0v3.5h6V9h-6Zm-8 5.5V18h6v-3.5H5Zm8 0V18h6v-3.5h-6Z"/></svg>'
