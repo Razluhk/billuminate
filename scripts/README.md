@@ -25,8 +25,8 @@ says how to run it. Run it after a change to the stylesheet or the markup.
 ## `mapping/`: the reference of the KoSIT
 
 Rebuild the field mapping and the golden files after a new XRechnung
-release. Need Java 11 or newer and Python 3.11 with lxml, pypdf, drafthorse
-and reportlab.
+release. Need Java 11 or newer and Python 3.11 with lxml, pypdf, drafthorse,
+reportlab and pikepdf.
 
 | Script | What it does |
 |---|---|

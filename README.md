@@ -3,17 +3,18 @@
   <img src="docs/icon.svg" alt="" width="96" height="96">
 </picture>
 
-# Zirpi for Nextcloud (E-Rechnung)
+# Zirpi for Nextcloud
 
 [![CI](https://github.com/Razluhk/zirpi/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/zirpi/actions/workflows/ci.yml)
 [![Licence: AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](COPYING)
 ![Nextcloud 33 to 35](https://img.shields.io/badge/Nextcloud-33%20to%2035-0082c9)
 ![PHP 8.2 or newer](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
 
-**A viewer for e-invoices from all over Europe, right in Nextcloud Files.** Display
-only, no validation, and the invoice never leaves your server.
+**Click an e-invoice in Nextcloud and simply read it.** Zirpi understands the
+formats from all over Europe, and your invoice never leaves your server. It
+shows invoices, it does not validate them.
 
-![An XRechnung in German: the amount due as a marked card with due date and discount, seller and buyer side by side, then the lines](docs/screenshots/invoice-de.png)
+![An XRechnung in English: the amount due as a marked card with due date, discount and the calculation opened, seller and buyer side by side, then the lines](docs/screenshots/invoice-light.png)
 
 | Country | Format | Read |
 |---|---|---|
@@ -41,7 +42,7 @@ Guide for accounting and administrators: [English](docs/guide.md),
 | | |
 |---|---|
 | ![The invoice in French](docs/screenshots/invoice-fr.png) | ![Payment details with a GiroCode](docs/screenshots/invoice-payment.png) |
-| ![The same invoice in Nextcloud's dark theme](docs/screenshots/invoice-dark.png) | ![The calculation under the amount due, opened, in English](docs/screenshots/invoice-light.png) |
+| ![The same invoice in Nextcloud's dark theme](docs/screenshots/invoice-dark.png) | ![The invoice in German](docs/screenshots/invoice-de.png) |
 | ![A Factur-X PDF at the left, the invoice data from inside it at the right](docs/screenshots/invoice-compare.png) | |
 
 </details>
