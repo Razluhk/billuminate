@@ -17,7 +17,7 @@ outside service for it. It's made for reading, not for validating.
   <img src="docs/readme/invoice-light.png" alt="A Peppol invoice in Zirpi: the amount due on a card at the right, seller and buyer side by side, then the lines">
 </picture>
 
-## What you get
+## Open it, read it, pay it
 
 <table>
 <tr>
@@ -61,7 +61,7 @@ outside service for it. It's made for reading, not for validating.
 - **Works where you are:** on your phone, on public share links, in dark mode
   and on paper.
 
-## What it reads
+## Invoices from all over Europe
 
 | Country | Format |
 |---|---|
@@ -80,7 +80,7 @@ Zirpi speaks seven languages: English, German, French, Dutch, Spanish,
 Italian and Polish. And the name? "Zirpen" is German for "to chirp". The icon
 is an invoice that turned into a little bird.
 
-## Get it
+## Install Zirpi
 
 1. Open **Apps** in Nextcloud as an administrator.
 2. Search for **Zirpi** and hit **Download and enable**.
@@ -99,7 +99,7 @@ as Zirpi was called up to 1.5.0? The guide walks you through it, in
 [Spanish](docs/guide.es.md#instalar-zirpi) and
 [Polish](docs/guide.pl.md#instalacja-zirpi).
 
-## Good to know
+## What Zirpi won't do
 
 - **It only reads.** Your file stays exactly as you got it. Zirpi doesn't store
   what's in your invoices and doesn't send it to outside services.
