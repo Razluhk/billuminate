@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Chris Funk
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Idea
+description: An invoice format that is missing, or something that would make Zirpi nicer to use.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach a real invoice.** Invoices carry names, addresses, bank
+        accounts and amounts of other people and companies, and this issue is
+        public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to have
+      description: What are you doing with your invoices, and what gets in your way today?
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: Country and format
+      description: For a new format, its name and a link to the official specification or sample files.
