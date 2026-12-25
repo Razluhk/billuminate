@@ -10,32 +10,32 @@
 ![Nextcloud 33 to 35](https://img.shields.io/badge/Nextcloud-33%20to%2035-0082c9)
 ![PHP 8.2 or newer](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
 
-**Click an e-invoice in Nextcloud and simply read it.** Zirpi understands the
-common formats from all over Europe and needs no outside service for it.
-It shows invoices, it does not validate them.
+**Your invoice is an XML file now? Click it in Nextcloud and just read it.**
+Zirpi knows the common e-invoice formats from all over Europe and needs no
+outside service for it. It's made for reading, not for validating.
 
 ![A Peppol invoice in English: the amount due as a marked card with due date, discount and the calculation opened, seller and buyer side by side, then the lines](docs/screenshots/invoice-light.png)
 
 ## What you get
 
-- **The amount due at a glance**, with the due date and what an early payment
-  saves. One click shows how it adds up.
-- **An invoice you can read:** seller, buyer, lines, VAT and payment details,
-  with the codes explained.
+- **How much, and until when?** The amount due sits right at the top, with the
+  due date and what you save by paying early. One click shows how it adds up.
+- **An invoice you can actually read:** seller, buyer, lines, VAT and payment
+  details, with the codes explained.
 - **Quick to pay:** copy payee, IBAN, amount and reference with one click each,
   or scan the GiroCode with your banking app.
-- **Invoice and PDF side by side**, for PDFs with an invoice inside.
-- **Into a spreadsheet:** export one invoice as CSV, or select three or more
-  in Files and get them all in one table.
-- **Wherever you need it:** on your phone, on public share links, in dark mode
+- **Got a PDF with an invoice inside?** See both side by side.
+- **Need it in a spreadsheet?** Export one invoice as CSV, or select three or
+  more in Files and get them all in one table.
+- **Works where you are:** on your phone, on public share links, in dark mode
   and on paper.
 
-**Paying an invoice:** click a line and paste it into your banking app, or scan
+**Time to pay?** Click a line and paste it into your banking app, or just scan
 the code.
 
 ![The payment details with the GiroCode at the left, payee, IBAN, BIC, amount and reference to copy at the right, two of them marked as copied](docs/screenshots/invoice-payment.png)
 
-## Which invoices it reads
+## What it reads
 
 | Country | Format |
 |---|---|
@@ -48,23 +48,25 @@ the code.
 | Austria | ebInterface 6.1 |
 | Spain | Facturae 3.2 to 3.2.2, also signed (`.xsig`) |
 
+Yours is missing? [Tell me which one](https://github.com/Razluhk/zirpi/issues/new/choose).
+
 Zirpi speaks seven languages: English, German, French, Dutch, Spanish,
-Italian and Polish. The name comes from the German word "zirpen", to chirp:
-the icon is an invoice that became a small bird.
+Italian and Polish. And the name? "Zirpen" is German for "to chirp". The icon
+is an invoice that turned into a little bird.
 
-## Install it
+## Get it
 
-You need Nextcloud 33 to 35 and PHP 8.2 or newer; Nextcloud 35 itself asks for 8.3.
+1. Open **Apps** in Nextcloud as an administrator.
+2. Search for **Zirpi** and hit **Download and enable**.
+3. Go to **Files** and click an XML invoice. That's it, nothing to set up.
 
-1. In Nextcloud, open **Apps** as an administrator.
-2. Search for "Zirpi" and click **Download and enable**.
-3. Open **Files** and click an XML invoice. There is nothing to set up.
+Invoice inside a PDF? Pick "Show e-invoice" in the menu of the file.
 
-For a PDF with an invoice inside, choose "Show e-invoice" in the menu of the
-file.
+You need Nextcloud 33 to 35 and PHP 8.2 or newer (Nextcloud 35 itself wants
+8.3).
 
-On the command line, by hand without the App Store, on Docker, or coming from
-Billuminate (the name up to 1.5.0): the guide has the steps, in
+Rather by hand, on the command line or with Docker? Or still on Billuminate,
+as Zirpi was called up to 1.5.0? The guide walks you through it, in
 [English](docs/guide.md#installing-zirpi),
 [German](docs/guide.de.md#zirpi-installieren),
 [French](docs/guide.fr.md#installer-zirpi),
@@ -73,16 +75,15 @@ Billuminate (the name up to 1.5.0): the guide has the steps, in
 
 ## Good to know
 
-- **It only reads.** Your file stays exactly as it was received. Zirpi stores
-  no invoice content and sends none to outside services.
-- **It does not check.** Whether an invoice follows the rules is a job for the
-  [KoSIT validator](https://github.com/itplr-kosit/validator) or the Nextcloud
-  app [INValidator](https://apps.nextcloud.com/apps/inv_validator). Signatures
-  are not verified either.
-- **It is no archive**, and no tax or legal advice. Keep the original file.
+- **It only reads.** Your file stays exactly as you got it. Zirpi doesn't store
+  what's in your invoices and doesn't send it to outside services.
+- **It doesn't check.** Want to know if an invoice follows the rules? That's a
+  job for the [KoSIT validator](https://github.com/itplr-kosit/validator) or the
+  Nextcloud app [INValidator](https://apps.nextcloud.com/apps/inv_validator).
+  Signatures aren't verified either.
+- **It's no archive**, and no tax or legal advice. Keep the original file.
 
-Everything else, from limits to troubleshooting, is in the
-[guide](docs/guide.md).
+Limits, troubleshooting and all the rest are in the [guide](docs/guide.md).
 
 ## Why I built it
 
@@ -99,17 +100,17 @@ It is just me: one developer, and Zirpi is what I do in my free time. It is my
 first larger open-source project, so tell me what is broken. I answer as time
 allows.
 
-## Feedback and code
+## Something off?
 
-Is an invoice displayed wrongly or not at all? Please tell me in the
-[issue tracker](https://github.com/Razluhk/zirpi/issues), but never attach a
-real invoice. Security problems go to a private report, see
+An invoice looks wrong, or doesn't show up at all?
+[Tell me](https://github.com/Razluhk/zirpi/issues/new/choose), but please never
+attach a real one. Found a security hole? That goes into a private report, see
 [SECURITY.md](SECURITY.md).
 
-Want to look inside or help? [How it works](docs/how-it-works.md) explains how
-Zirpi treats untrusted files and how I test it, and
+Curious what's inside, or want to help? [How it works](docs/how-it-works.md)
+shows how Zirpi treats files it can't trust and how I test it,
 [CONTRIBUTING.md](CONTRIBUTING.md) how to build it. I work with AI coding
-assistants; I review and test what goes into a release, and the tests are how
+assistants. I review and test what goes into a release, and the tests are how
 you can check that yourself.
 
 ## Licence
