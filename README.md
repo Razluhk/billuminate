@@ -1,9 +1,7 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-  <img src="docs/logo.svg" alt="Zirpi" width="260" height="85">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.png">
+  <img src="docs/readme/banner-light.png" alt="Zirpi: e-invoices you can actually read, right in your Nextcloud. A bird pulls a readable slip with the amount due out of an XML file">
 </picture>
-
-# Zirpi for Nextcloud
 
 [![CI](https://github.com/Razluhk/zirpi/actions/workflows/ci.yml/badge.svg)](https://github.com/Razluhk/zirpi/actions/workflows/ci.yml)
 [![Licence: AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](COPYING)
@@ -14,26 +12,54 @@
 Zirpi knows the common e-invoice formats from all over Europe and needs no
 outside service for it. It's made for reading, not for validating.
 
-![A Peppol invoice in English: the amount due as a marked card with due date, discount and the calculation opened, seller and buyer side by side, then the lines](docs/screenshots/invoice-light.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/invoice-dark.png">
+  <img src="docs/readme/invoice-light.png" alt="A Peppol invoice in Zirpi: the amount due on a card at the right, seller and buyer side by side, then the lines">
+</picture>
 
 ## What you get
 
-- **How much, and until when?** The amount due sits right at the top, with the
-  due date and what you save by paying early. One click shows how it adds up.
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/amount-dark.png">
+  <img src="docs/readme/amount-light.png" alt="The card with the amount due, the due date and the calculation">
+</picture>
+
+**How much, and until when?**<br>The amount due sits right at the top, with what you save by paying early. One click shows how it adds up.
+
+</td>
+<td width="33%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/pay-dark.png">
+  <img src="docs/readme/pay-light.png" alt="Payee, IBAN, BIC and amount, each marked as copied">
+</picture>
+
+**Time to pay?**<br>Click a line, paste it into your banking app. Or just scan the GiroCode.
+
+</td>
+<td width="33%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/pdf-dark.png">
+  <img src="docs/readme/pdf-light.png" alt="A PDF invoice at the left and the same invoice in Zirpi at the right">
+</picture>
+
+**Got a PDF with an invoice inside?**<br>See both side by side.
+
+</td>
+</tr>
+</table>
+
 - **An invoice you can actually read:** seller, buyer, lines, VAT and payment
   details, with the codes explained.
-- **Quick to pay:** copy payee, IBAN, amount and reference with one click each,
-  or scan the GiroCode with your banking app.
-- **Got a PDF with an invoice inside?** See both side by side.
 - **Need it in a spreadsheet?** Export one invoice as CSV, or select three or
   more in Files and get them all in one table.
 - **Works where you are:** on your phone, on public share links, in dark mode
   and on paper.
-
-**Time to pay?** Click a line and paste it into your banking app, or just scan
-the code.
-
-![The payment details with the GiroCode at the left, payee, IBAN, BIC, amount and reference to copy at the right, two of them marked as copied](docs/screenshots/invoice-payment.png)
 
 ## What it reads
 
